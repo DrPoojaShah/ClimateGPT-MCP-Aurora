@@ -36,8 +36,7 @@ traceable, our reviews stay consistent, and no work is lost or silently overwrit
 7. [Escalation and Disagreement](#7-escalation-and-disagreement)
 8. [Quick Reference](#8-quick-reference)
 9. [Enforcing This Workflow on GitHub](#9-enforcing-this-workflow-on-github)
-10. [Availability, Sign-off, and Version History](#10-availability-sign-off-and-version-history)
-- [Appendix A — Pull Request Template](#appendix-a--pull-request-template)
+
 
 ---
 
@@ -360,82 +359,6 @@ pattern `main`:
 | `.gitignore` | Repository root | Keeps secrets, dependencies, and build output out of history |
 
 ---
-
-## 10. Availability, Sign-off, and Version History
-
-### 10.1 Availability
-
-- This document lives at the root of the Team Aurora repository, so it is visible to every
-  member with repository access, and GitHub surfaces it automatically on the pull request and
-  issue screens.
-- The link is pinned in the team communication channel.
-- The link is attached to the YouTrack ticket for this task.
-
-### 10.2 Team sign-off
-
-This workflow is a team agreement, not one person's preference. Each member confirms they have
-read it and will follow it.
-
-| Team member | Role | Agreed on |
-| --- | --- | --- |
-| Bhuvan Sri Sai Damarla | Author | |
-| | | |
-| | | |
-| | | |
-| | | |
-
-### 10.3 Version history
-
-| Version | Date | Author | Change |
-| --- | --- | --- | --- |
-| 1.0 | 2026-09-01 | Bhuvan Sri Sai Damarla | Initial workflow: branching, commits, pull requests, peer review, enforcement |
-
----
-
-## Appendix A — Pull Request Template
-
-Save the block below as `.github/pull_request_template.md` in the repository root's `.github`
-folder. GitHub will pre-fill every new pull request with it.
-
-```markdown
-## Summary
-
-<!-- What does this PR change, and why? 2-4 sentences. -->
-
-## YouTrack Ticket
-
-<!-- Paste the issue link. -->
-
-Refs: AUR-
-
-## Type of Change
-
-- [ ] Feature (`feat`)
-- [ ] Bug fix (`fix`)
-- [ ] Documentation (`docs`)
-- [ ] Refactor (`refactor`)
-- [ ] Tests (`test`)
-- [ ] Chore / config (`chore`)
-
-## How to Test
-
-1.
-2.
-3.
-
-## Screenshots / Recording
-
-<!-- Required for any UI change. Delete this section if not applicable. -->
-
-## Author Checklist
-
-- [ ] Branch is up to date with `main` and conflicts are resolved
-- [ ] Project builds and runs locally
-- [ ] Existing tests pass; new tests added where appropriate
-- [ ] I reviewed my own diff and removed debug logs, commented-out code, and stray files
-- [ ] No secrets, keys, `.env` files, or build artifacts committed
-- [ ] The linked ticket's exit criteria are met
-- [ ] At least one reviewer assigned
 
 ## Notes for Reviewers
 
