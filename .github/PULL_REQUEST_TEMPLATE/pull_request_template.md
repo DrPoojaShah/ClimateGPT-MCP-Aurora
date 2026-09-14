@@ -1,63 +1,22 @@
-## Description
-Please include a summary of the changes and which issue is fixed. Include relevant motivation and context.
+<!-- Title: <YouTrack-ID>: <what this PR does>   e.g. 01A-60: Add PVOUT lookup for pilot cities -->
 
-Fixes # (issue number)
+**YouTrack task:** https://daencapstone.myjetbrains.com/youtrack/issue/01A-XX
 
-## Type of Change
-Please delete options that are not relevant.
+**What does this change do?**
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Code refactoring
-- [ ] Performance improvement
-- [ ] Test addition/modification
 
-## Changes Made
-Please provide a detailed list of changes:
--
--
--
+**Why is it needed?**
 
-## Testing
-Please describe the tests that you ran to verify your changes:
-- [ ] Unit tests
-- [ ] Integration tests
-- [ ] End-to-end tests
-- [ ] Manual testing
 
-### Test Configuration
-- Python Version:
-- OS:
-- Dependencies updated: Yes/No
+**How was it tested?**
+<!-- Commands run: flake8 src tests / black --check src tests / pytest tests/unit, plus anything manual -->
 
-## Checklist
-Please check all that apply:
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
-- [ ] Any dependent changes have been merged and published
-- [ ] I have updated the requirements.txt if necessary
-- [ ] I have updated the README.md if necessary
 
-## Screenshots (if applicable)
-Add screenshots to demonstrate the changes.
+**What should the reviewer look at closely?**
 
-## Dependencies
-List any new dependencies added:
--
 
-## Breaking Changes
-List any breaking changes and migration steps:
--
-
-## Additional Notes
-Add any additional notes for reviewers.
-
-## Reviewers
-@mention team members who should review this PR
+---
+- [ ] Branch is named `<YouTrack-ID>-<short-description>` and commits start with the YouTrack ID
+- [ ] Local checks pass (`flake8 src tests`, `black --check src tests`, `pytest tests/unit`)
+- [ ] No raw data, keys, or generated files are committed
+- [ ] Docs affected by this change are updated in this PR

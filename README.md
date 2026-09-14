@@ -73,3 +73,36 @@ MCP Server
 Climate Data Source
   ↓
 Structured Data Response
+
+---
+
+## Data Sources
+
+| Dataset | Provider | Licence | Use |
+|---|---|---|---|
+| Global Solar Atlas (GHI, DNI, GTI, PVOUT, OPTA, TEMP, ELE layers) | World Bank / ESMAP, data by Solargis | CC BY 4.0 | Primary |
+| Surface PM2.5 (V6.GL.02.04) | Washington University in St. Louis, ACAG | CC BY 4.0 | Backup |
+
+Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When a file is downloaded for the project, its URL, download date, and SHA-256 checksum are recorded in this section.
+
+---
+
+## Setup
+
+```bash
+git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
+cd 202670-001-Team-Aurora
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                # fill in any keys you hold
+pytest tests/unit
+```
+
+Docker: `docker-compose up --build` uses the files in `docker/`.
+
+---
+
+## Contributing
+
+How we branch, commit, open pull requests, and review each other's work is documented in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before your first change. Tasks are tracked in YouTrack (project 01A); GitHub holds the code, documents, and reviews.
+
