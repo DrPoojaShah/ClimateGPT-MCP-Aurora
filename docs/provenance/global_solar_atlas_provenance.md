@@ -2,138 +2,252 @@
 
 ## 1. Purpose
 
-This document records the provenance, governance, licensing, selected data layers, units, climatological meaning, storage approach, and data re-acquisition procedure for the Global Solar Atlas (GSA) dataset used by Team Aurora in the ClimateGPT MCP Data Integration project.
+This document records the provenance, governance, licensing, selected data layers, units, spatial and temporal characteristics, storage approach, acquisition and re-pull procedure, processing lineage, and traceability information for the Global Solar Atlas (GSA) dataset used by Team Aurora in the ClimateGPT Model Context Protocol (MCP) Data Integration project.
 
-The purpose of this record is to ensure that the dataset used by the project is traceable, reproducible, and appropriately documented for downstream processing and MCP-based data access.
+The purpose of this record is to ensure that the Global Solar Atlas data used by the project is traceable, reproducible, appropriately documented, and suitable for downstream processing and MCP-based data access.
+
+This record reflects the Global Solar Atlas data package prepared for Team Aurora during Sprint 2 and should be updated if the selected layers, processing workflow, storage environment, or project requirements change.
+
+---
 
 ## 2. Data Provider and Source
 
 - **Dataset:** Global Solar Atlas (GSA)
-- **Provider:** World Bank Group / ESMAP
-- **Data source:** Global Solar Atlas
-- **Dataset version:** 2.2.68
-- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **Provider:** World Bank Group / Energy Sector Management Assistance Program (ESMAP)
+- **Data provider / developer:** Solargis
+- **Dataset/model version:** v2.2.68
+- **Source package file date:** 2026-05-06
+- **Dataset period:** Ending 2025
+- **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 - **Project use:** Solar-resource data source for the ClimateGPT MCP integration
+- **Team data package prepared:** 15 September 2026
 
-The Global Solar Atlas provides geospatial solar-resource information that can be used to evaluate solar-energy potential at locations covered by the dataset.
+The Global Solar Atlas provides geospatial solar-resource and photovoltaic power-potential information that can be used to evaluate solar-energy conditions at locations covered by the dataset.
+
+For Team Aurora, the original Global Solar Atlas downloads are treated as the source-of-record data. Processed CSV and Parquet products are derived from these source files for analysis and eventual MCP-based access.
+
+---
 
 ## 3. Selected Data Layers
 
-Global Solar Atlas provides several solar-resource and supporting layers, including:
+The Global Solar Atlas source package used by Team Aurora contains the following solar-resource and supporting layers:
 
-- Global Horizontal Irradiation (GHI)
-- Direct Normal Irradiation (DNI)
-- Global Tilted Irradiation (GTI)
-- Photovoltaic Power Output (PVOUT)
-- Optimum Tilt Angle (OPTA)
-- Air Temperature (TEMP)
-- Elevation (ELE)
+| Layer | Description |
+|---|---|
+| PVOUT | Photovoltaic power potential |
+| PVOUT monthly | Monthly photovoltaic power potential (`pvout_m01` through `pvout_m12`) |
+| GHI | Global Horizontal Irradiation |
+| DNI | Direct Normal Irradiation |
+| DIF | Diffuse Horizontal Irradiation |
+| GTI | Global Irradiation at Optimum Tilt |
+| OPTA | Optimum PV Panel Tilt |
+| TEMP | Air Temperature |
+| ELE | Elevation |
 
-For the initial Sprint 2 implementation, **PVOUT is currently being treated as the working primary layer, pending final team confirmation**.
+For the initial Sprint 2 implementation, **PVOUT is being treated as the working primary layer**, pending final confirmation by Team Aurora and the project partners.
 
-Additional GSA layers may be incorporated where required by the approved project use cases and MCP data-access requirements.
+The other layers remain available in the processed dataset and may be incorporated where required by approved project use cases, MCP tools, or downstream analyses.
+
+---
 
 ## 4. PVOUT Layer
 
-**PVOUT (Photovoltaic Power Output)** represents the estimated electricity production potential of a photovoltaic power system based on the solar resource and associated modelling assumptions.
+PVOUT (Photovoltaic Power Output / photovoltaic power potential) represents modeled photovoltaic electricity-generation potential for a location.
 
-The GSA data represents climatological or long-term-average conditions rather than real-time or daily observations. Therefore, the dataset should not be interpreted as current weather conditions or short-term solar forecasts.
+For the Team Aurora Global Solar Atlas package, the `pvout` field represents the **long-term annual-average PV power potential**, expressed in:
 
-The exact unit, spatial resolution, temporal interpretation, and relevant modelling assumptions used for the selected PVOUT files will be verified against the Global Solar Atlas documentation and the downloaded source files before this record is finalized.
+**kWh/kWp per day**
+
+The annual figure presented by the Global Solar Atlas website can be obtained by multiplying the daily long-term average by approximately 365.
+
+The processed dataset also contains monthly climatological PVOUT fields:
+
+`pvout_m01` through `pvout_m12`
+
+These represent long-term monthly-average PV power potential for January through December.
+
+The PVOUT values should not be interpreted as real-time electricity generation, measured plant production, or a daily historical time series. They represent modeled long-term climatological solar-energy potential.
+
+PVOUT is therefore suitable for location-based comparisons and solar-resource assessment use cases, provided the units and climatological interpretation are retained in MCP responses.
+
+---
 
 ## 5. Spatial and Temporal Characteristics
 
-The Global Solar Atlas distributes geospatial raster data, including GeoTIFF products, that support location-based solar-resource analysis.
+The Global Solar Atlas data used in the Team Aurora package is geospatial raster data derived from GeoTIFF source products.
 
-For the Team Aurora implementation:
+For the Team Aurora processed implementation:
 
-- Source data format: GeoTIFF
-- Geographic coverage: Global
-- Initial project layer: PVOUT
-- Spatial resolution: To be verified from the selected source file and GSA documentation
-- Temporal meaning: Climatological / long-term average
-- Real-time data: No
+- **Coordinate reference:** WGS84
+- **Processed grid:** Approximately 1 km
+- **Processed grid spacing:** Approximately 30 arc-seconds
+- **Latitude/longitude:** Cell-center coordinates
+- **Geographic coverage:** Global, subject to source-data coverage
+- **Primary PVOUT temporal meaning:** Long-term annual average
+- **Monthly PVOUT temporal meaning:** Long-term monthly climatology
+- **Real-time data:** No
+- **Daily historical time series:** No
 
-These characteristics will be preserved in the project metadata so that downstream MCP consumers can correctly interpret returned values.
+The package documentation notes that the values are long-term modeled averages rather than daily or yearly observational time-series records.
 
-## 6. Licence and Attribution
+The processed 1-km representation is the working representation prepared for Team Aurora. Source-specific spatial characteristics should continue to be preserved in provenance documentation where they differ from the processed representation.
 
-The Global Solar Atlas data used by the project is provided under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** licence.
+---
 
-Appropriate attribution to the Global Solar Atlas, World Bank Group, and ESMAP will be maintained in project documentation and downstream use of the data.
+## 6. Column Definitions and Units
 
-The final attribution wording will be recorded according to the attribution guidance supplied with the Global Solar Atlas dataset.
+The Team Aurora processed Global Solar Atlas dataset uses the following principal fields.
 
-## 7. Data Storage and Repository Governance
+| Column | Meaning | Unit |
+|---|---|---|
+| `lat` | Latitude of processed grid-cell center | degrees |
+| `lon` | Longitude of processed grid-cell center | degrees |
+| `pvout` | Long-term annual-average PV power potential | kWh/kWp per day |
+| `pvout_m01`–`pvout_m12` | Long-term monthly-average PV power potential, January–December | kWh/kWp per day |
+| `ghi` | Global Horizontal Irradiation | kWh/m² per day |
+| `dni` | Direct Normal Irradiation | kWh/m² per day |
+| `dif` | Diffuse Horizontal Irradiation | kWh/m² per day |
+| `gti` | Global Irradiation at Optimum Tilt | kWh/m² per day |
+| `opta` | Optimum PV panel tilt | degrees |
+| `temp` | Long-term average air temperature at approximately 2 m | °C |
+| `ele` | Elevation | m |
+| `source` | Data-source provenance field | text |
+| `version` | Dataset/version provenance field | text |
+| `layer_date` | Source-layer date/provenance field | text |
 
-Raw Global Solar Atlas downloads should not be committed directly to the GitHub repository.
+Units and temporal meanings must be retained when the dataset is exposed through MCP so that returned values can be interpreted correctly.
 
-The repository documentation indicates that raw downloads are excluded from version control. Project code, metadata, documentation, and reproducible acquisition/processing instructions may be maintained in GitHub while large source-data files are stored separately.
+---
 
-The final shared storage location for the Global Solar Atlas source data will be recorded once confirmed by the team.
+## 7. Source Files and Raw Data Package
 
-- **Raw data storage location:** Pending team confirmation
-- **Total source-data size:** Pending verification
-- **GitHub storage:** Raw source data not committed
-- **Processed/sample data:** Stored only where consistent with repository size and governance requirements
+The Team Aurora data package was generated from nine original Global Solar Atlas downloads.
 
-## 8. Data Acquisition and Re-Pull Procedure
+The source package contains data associated with:
 
-The Global Solar Atlas data can be re-acquired from the original provider rather than relying on a manually maintained copy.
+1. DIF
+2. DNI
+3. ELE
+4. GHI
+5. GTI
+6. OPTA
+7. PVOUT
+8. Monthly PVOUT
+9. TEMP
 
-Team Aurora currently has acquisition and processing scripts prepared for the Global Solar Atlas workflow. These scripts support downloading and processing the source data for project use.
+The source manifest is recorded in:
 
-The reproducible re-pull procedure will document:
+`world_manifest.json`
 
-1. the authoritative Global Solar Atlas source;
-2. the selected layer(s);
-3. the acquisition script or download procedure;
-4. the source file format;
-5. the processing/conversion procedure where applicable; and
-6. the resulting project-ready data artefacts.
+The original downloaded ZIP files total approximately:
 
-The exact command and storage path will be added after the team confirms the Sprint 2 storage environment and execution workflow.
+**18.3 GB**
 
-## 9. Refresh and Version Management
+The original GeoTIFF ZIP files are retained as the source of record and are not intended to be committed directly to the GitHub repository.
 
-Global Solar Atlas is being treated as a reference/climatological dataset rather than a continuously updated real-time data feed.
+A SHA-256 checksum is recorded for each of the nine original source ZIP files in:
 
-Dataset version, source-file dates, and relevant acquisition dates will be recorded so that the project can identify which GSA release was used.
+`SHA256SUMS_raw_zips.txt`
 
-If the upstream dataset changes, the team should re-run the documented acquisition and processing procedure and verify that schema, units, spatial characteristics, and metadata remain compatible with the MCP integration.
+These checksums allow the team to verify that a downloaded source file matches the version used to create the Sprint 2 processed data package.
 
-## 10. Provenance Traceability
+---
 
-The following provenance information will be maintained for the selected GSA data:
+## 8. Processed Data Products
 
-- Provider and authoritative source
-- Dataset/version information
-- Selected layer(s)
-- Source-file dates
-- Units
-- Spatial resolution
-- Temporal/climatological meaning
-- Geographic coverage
-- Licence and attribution
-- Storage location
-- Acquisition/re-pull procedure
-- Processing steps
-- Refresh/version information
+The raw Global Solar Atlas GeoTIFF data has already been processed into project-friendly representations for Team Aurora.
 
-This information provides traceability from the original Global Solar Atlas source through Team Aurora's processing workflow and eventual MCP-accessible outputs.
+The processing workflow reads the source raster data in manageable windows/chunks and produces processed tabular outputs.
 
-## 11. Open Items
+The package contains:
 
-The following items require confirmation before this provenance record is considered final:
+### CSV extracts
 
-- Final confirmation that PVOUT is the initial Sprint 2 layer
-- Exact PVOUT unit from the selected GSA product
-- Exact spatial resolution of the selected PVOUT source file
-- Source/download file dates
-- Total downloaded data size
-- Final shared raw-data storage location
-- Final re-pull command/procedure
-- Official attribution wording
-- Refresh/update information from GSA documentation
+The `extracts/` directory contains smaller plain CSV files intended for quick inspection and exploratory analysis.
 
-These items will be updated as the Sprint 2 data foundation and deployment environment are finalized.
+Documented extracts include:
+
+- `gsa_pilot_places_all_layers.csv`  
+  Contains selected pilot locations with all available layers using the nearest processed 1-km grid cell.
+
+- `gsa_virginia_1km.csv`  
+  Contains the processed Virginia 1-km grid within the documented bounding area.
+
+- `gsa_world_10km.csv`  
+  Contains a global grid thinned to approximately every tenth processed cell, or approximately 10 km, for lighter-weight global exploration.
+
+- `gsa_column_summary.csv`  
+  Contains summary statistics and null-share information for columns in the processed dataset.
+
+### Parquet data
+
+The package also contains a larger processed Parquet representation of the approximately 1-km global grid.
+
+The Parquet dataset is partitioned by latitude band so that data can be queried selectively rather than loading the entire global dataset into memory.
+
+The documented package size for this processed Parquet representation is approximately **10 GB**.
+
+These processed representations are more appropriate than the raw GeoTIFF files for tabular querying, exploratory analysis, and development of MCP-based data-access functionality.
+
+---
+
+## 9. Data Acquisition and Re-Pull Procedure
+
+The Global Solar Atlas data should be acquired from the original provider rather than relying solely on manually copied or redistributed files.
+
+Team Aurora currently has an acquisition and processing workflow prepared for the Global Solar Atlas data.
+
+The documented processing workflow uses project scripts to:
+
+1. identify the Global Solar Atlas source files;
+2. download the required source packages;
+3. retain the source GeoTIFF ZIP files as the source of record;
+4. verify source files using SHA-256 checksums;
+5. read the raster data in manageable processing windows;
+6. resample/process the data into the Team Aurora working grid;
+7. generate processed CSV extracts;
+8. generate the partitioned Parquet representation; and
+9. preserve source, version, and layer-date provenance information with the processed data.
+
+The package documentation identifies the following workflow scripts:
+
+- `scripts/solar_download.sh`
+- `scripts/gsa_to_parquet.py`
+- `scripts/gsa_extracts.py`
+
+The exact execution environment and final team-approved re-pull command sequence should be documented once the Sprint 2 VM/storage workflow is finalized.
+
+The source data should be reproducible from the documented acquisition process rather than requiring the team to preserve a single manually downloaded copy indefinitely.
+
+---
+
+## 10. Processing Lineage
+
+The current Global Solar Atlas data lineage for Team Aurora can be represented as:
+
+```text
+Global Solar Atlas
+        ↓
+Original GSA source packages
+        ↓
+Nine downloaded GeoTIFF ZIP files
+        ↓
+SHA-256 integrity verification
+        ↓
+Raster processing in manageable windows
+        ↓
+Processed approximately 1-km global grid
+        ↓
+CSV extracts + partitioned Parquet dataset
+        ↓
+Project data-access layer
+        ↓
+MCP server / MCP tools
+        ↓
+ClimateGPT / MCP client
+        ↓
+Structured response with provenance
+
+```
+
+This lineage should be maintained throughout the project so that an MCP-returned value can be traced back through the processed representation to the corresponding Global Solar Atlas source data.
