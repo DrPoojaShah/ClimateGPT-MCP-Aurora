@@ -164,6 +164,8 @@ The independently calculated checksum matched the checksum recorded for the OPTA
 
 The remaining source archives are governed through the package checksum manifest and shared raw-data storage. This independent OPTA verification serves as a reproducibility and integrity spot-check and should not be interpreted as an independent verification of every source archive by the author of this record.
 
+The original source archives are maintained in the Team Aurora shared project storage rather than in the GitHub repository because of their large file sizes.
+
 ---
 
 ## 8. Processed Data Products
@@ -215,7 +217,7 @@ The documented processing workflow uses project scripts to:
 1. identify the Global Solar Atlas source files;
 2. download the required source packages;
 3. retain the source GeoTIFF ZIP files as the source of record;
-4. verify source files using SHA-256 checksums;
+4. verify source-file integrity using the recorded SHA-256 checksum manifest, with independent spot-checks performed where required;
 5. read the raster data in manageable processing windows;
 6. resample/process the data into the Team Aurora working grid;
 7. generate processed CSV extracts;
@@ -236,7 +238,7 @@ The source data should be reproducible from the documented acquisition process r
 
 ## 10. Processing Lineage
 
-The current Global Solar Atlas data lineage for Team Aurora can be represented as:
+The current and planned Global Solar Atlas data lineage for Team Aurora can be represented as:
 
 ```text
 Global Solar Atlas
