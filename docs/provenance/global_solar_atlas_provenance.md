@@ -19,6 +19,7 @@ This record reflects the Global Solar Atlas data package prepared for Team Auror
 - **Source package file date:** 2026-05-06
 - **Dataset period:** Ending 2025
 - **License:** Creative Commons Attribution 4.0 (CC BY 4.0), subject to the mandatory additional terms stated in the Global Solar Atlas Terms of Use.
+- **Attribution:** Data obtained from the “Global Solar Atlas 2.0”, a free, web-based application developed and operated by Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP).
 - **Project use:** Solar-resource data source for the ClimateGPT MCP integration
 - **Team data package prepared:** 15 September 2026
   
@@ -274,3 +275,17 @@ Structured response with provenance
 ```
 
 This lineage should be maintained throughout the project so that, once MCP-based data access is implemented, returned values can be traced through the processed representation to the corresponding Global Solar Atlas source data.
+
+---
+
+## 11. Official References
+
+The provider, dataset version, selected layers, units, spatial characteristics, temporal interpretation, licensing, and attribution requirements documented in this record were verified against the official Global Solar Atlas documentation and the metadata distributed with the downloaded source package.
+
+Official Global Solar Atlas references:
+
+- Global Solar Atlas: https://globalsolaratlas.info/
+- Global Solar Atlas FAQ and technical documentation: https://globalsolaratlas.info/support/faq
+- Global Solar Atlas Terms of Use: https://globalsolaratlas.info/support/terms-of-use
+
+Package-specific version, release-date, represented-period, file-size, and checksum information in this record is based on the source files and manifests retained by Team Aurora for the staged Global Solar Atlas package.
