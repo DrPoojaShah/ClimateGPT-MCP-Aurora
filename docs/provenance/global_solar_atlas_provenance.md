@@ -151,6 +151,19 @@ A SHA-256 checksum is recorded for each of the nine original source ZIP files in
 
 These checksums allow the team to verify that a downloaded source file matches the version used to create the Sprint 2 processed data package.
 
+### Independent Source-File Integrity Check
+
+As an additional integrity check, the OPTA source archive was independently verified against the SHA-256 checksum recorded for the source package.
+
+- **File:** `World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip`
+- **Expected SHA-256:** `06f4f474574dc4ac49b331c7ffecb4b169c9e1f4fa1a51443c7a44a8b1ce8af8`
+- **Calculated SHA-256:** `06f4f474574dc4ac49b331c7ffecb4b169c9e1f4fa1a51443c7a44a8b1ce8af8`
+- **Verification result:** PASS
+
+The independently calculated checksum matched the checksum recorded for the OPTA source archive. This confirms that the OPTA ZIP used for the Team Aurora data package is byte-for-byte consistent with the corresponding recorded source-file checksum.
+
+The remaining source archives are governed through the package checksum manifest and shared raw-data storage. This independent OPTA verification serves as a reproducibility and integrity spot-check and should not be interpreted as an independent verification of every source archive by the author of this record.
+
 ---
 
 ## 8. Processed Data Products
@@ -195,7 +208,7 @@ These processed representations are more appropriate than the raw GeoTIFF files 
 
 The Global Solar Atlas data should be acquired from the original provider rather than relying solely on manually copied or redistributed files.
 
-Team Aurora currently has an acquisition and processing workflow prepared for the Global Solar Atlas data.
+Source-file integrity is tracked using SHA-256 checksums recorded with the raw-data package. An independent spot-check was also completed for the OPTA source archive, and the calculated SHA-256 checksum matched the recorded value.
 
 The documented processing workflow uses project scripts to:
 
