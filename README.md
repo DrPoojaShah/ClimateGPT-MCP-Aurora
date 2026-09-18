@@ -61,6 +61,8 @@ The current project direction is based on the Model Context Protocol (MCP) for c
 
 At a high level, the proposed interaction is:
 
+At a high level, the proposed interaction is:
+
 ```text
 User
   ↓
@@ -73,6 +75,7 @@ MCP Server
 Climate Data Source
   ↓
 Structured Data Response
+```
 
 ---
 
@@ -83,6 +86,11 @@ Structured Data Response
 | Global Solar Atlas (GHI, DNI, GTI, PVOUT, OPTA, TEMP, ELE layers) | World Bank / ESMAP, data by Solargis | CC BY 4.0 | Primary |
 | Surface PM2.5 (V6.GL.02.04) | Washington University in St. Louis, ACAG | CC BY 4.0 | Backup |
 
+### Global Solar Atlas Documentation
+
+Detailed provenance, governance, licensing, layer definitions, climatological interpretation, storage, integrity verification, and re-pull information is documented in the [Global Solar Atlas Data Provenance and Governance Record](docs/provenance/global_solar_atlas_provenance.md).
+
+Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When a file is downloaded for the project, its URL, download date, and SHA-256 checksum are recorded in the project provenance records.
 Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When a file is downloaded for the project, its URL, download date, and SHA-256 checksum are recorded in this section.
 
 ---
