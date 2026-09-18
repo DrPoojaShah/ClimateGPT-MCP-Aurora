@@ -1,1 +1,4 @@
 
+requests
+rasterio
+numpy
