@@ -2,3 +2,6 @@
 requests
 rasterio
 numpy
+flask
+flask-cors
+python-dotenv
