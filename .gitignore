@@ -236,3 +236,7 @@ yarn-error.log
 # Test output
 test-results/
 .screenshots/
+notebooks/fig/
+notebooks/fig2/
+notebooks/*.csv
+notebooks/*.geojson
