@@ -17,7 +17,7 @@ If a rule here stops working for the team, say so at stand-up and change this fi
 | Commits | Small and focused. The subject line starts with the YouTrack ID, is written in the imperative, and is 72 characters or fewer. |
 | Getting code into `main` | Pull request only. No direct commits, no direct pushes, no force pushes. |
 | Approvals | One approval from a teammate who is not the author. Authors never approve their own pull request. |
-| Automated checks | Run `flake8 src tests`, `black --check src tests` and `pytest tests/unit` locally before every push; CI is not enabled on this repo. |
+| Automated checks | Run the local checks before every push. The PC-hosted runner checks open PR heads and posts `team-aurora/local-ci`; GitHub Actions remains disabled. See [CI operations](scripts/ci/README.md). |
 | Merge method | Squash and merge. Delete the branch after merging. |
 | Review turnaround | First response within one working day; full review within two working days. |
 | Backlog | YouTrack is the single source of truth for tasks. GitHub holds code, documents, and reviews. |
@@ -83,7 +83,7 @@ are now returned as null with a coverage flag, so callers can tell
 - Generated files: `__pycache__`, `.venv`, `logs/`, build output, editor settings.
 - Large binary files. Reports and slides belong in the team's shared drive.
 
-**Before every push,** run the local checks. CI is not enabled on this repository, so nothing runs for you; these three commands are the checks, and the reviewer will run them too:
+**Before every push,** run the local checks below. The PC-hosted runner also checks new commits on open PRs and posts `team-aurora/local-ci` after its next poll. A pending or absent status is not a pass. See [CI operations](scripts/ci/README.md) for deployment, isolation and dependency-bundle details:
 
 ```
 flake8 src tests
@@ -91,7 +91,7 @@ black --check src tests
 pytest tests/unit
 ```
 
-`flake8`, `black` and `pytest` are in `requirements.txt`; the same three steps are what `.github/workflows/ci.yml` runs once Actions is enabled.
+Install the pinned check tools from `scripts/ci/tools.txt` in your development environment. `bash scripts/check.sh` runs the runner's fatal-error lint, formatting and unit-test checks locally. Runtime packages remain in `requirements.txt`; the PC's offline package bundle is maintained separately as described in the CI runbook.
 
 **Identity.** Commit under your real name and the email address linked to your GitHub account (`git config user.name "Your Name"`, `git config user.email "you@example.com"`) so your work is attributed to you.
 

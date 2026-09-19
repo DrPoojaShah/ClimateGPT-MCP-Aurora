@@ -1,0 +1,245 @@
+"""Regression checks run outside PR jobs: python -m unittest discover -s tests/ci.
+
+Set CI_TEST_IMAGE to an immutable image ID for PC container integration checks.
+No test posts GitHub statuses or uses a real credential.
+"""
+
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "ci_status", ROOT / "scripts/ci_status.py"
+)
+ci = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ci)
+
+
+class ControllerTests(unittest.TestCase):
+    def test_interrupted_status_is_closed_on_recovery(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            marker = work / ("inflight-" + "1" * 40 + ".json")
+            marker.write_text(json.dumps({"sha": "1" * 40, "pr": 1}))
+            controller = ci.Controller(work, "image", "fixture-secret")
+            calls = []
+            controller.status = lambda *args: calls.append(args)
+            controller.recover()
+            self.assertEqual(calls[0][1], "error")
+            self.assertFalse(marker.exists())
+
+    def test_failed_fetch_and_wrong_sha_never_produce_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, archive = Path(d) / "repo", Path(d) / "source.tar"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "requirements.txt").write_text("pytest==9.0.2\n")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "-c",
+                    "user.name=CI fixture",
+                    "-c",
+                    "user.email=fixture@example.invalid",
+                    "commit",
+                    "-qm",
+                    "fixture",
+                ],
+                check=True,
+            )
+            for ref in ("HEAD", "refs/heads/missing"):
+                with self.assertRaises(ci.InfrastructureError):
+                    ci.archive_commit(str(repo), ref, "0" * 40, archive)
+                self.assertFalse(archive.exists())
+            sha = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+            ).strip()
+            ci.archive_commit(str(repo), "HEAD", sha, archive)
+            with tarfile.open(archive) as t:
+                self.assertEqual(
+                    t.extractfile("requirements.txt").read(), b"pytest==9.0.2\n"
+                )
+
+    def test_subprocess_does_not_inherit_token(self):
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "fixture-secret"}):
+            code, out = ci.command(
+                [sys.executable, "-c", "import os; print(os.getenv('GITHUB_TOKEN'))"]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "None")
+
+    def test_timeout_and_output_are_bounded(self):
+        with self.assertRaisesRegex(ci.InfrastructureError, "timed out"):
+            ci.command(
+                [sys.executable, "-c", "import time; time.sleep(10)"], timeout=0.1
+            )
+        with self.assertRaisesRegex(ci.InfrastructureError, "output limit"):
+            ci.command([sys.executable, "-c", "print('x'*10000)"], output_limit=100)
+
+    def test_errors_are_reported_retried_and_do_not_block_other_prs(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            (work / "logs").mkdir()
+            controller = ci.Controller(work, "sha256:" + "1" * 64, "fixture-secret")
+            prs = [{"number": n, "head": {"sha": str(n) * 40}} for n in (1, 2)]
+            calls = []
+            controller.pulls = lambda: iter(prs)
+            controller.status = lambda sha, state, desc: calls.append((sha, state))
+            with patch.object(
+                ci,
+                "archive_commit",
+                side_effect=ci.InfrastructureError("fixture-secret"),
+            ):
+                controller.poll()
+                self.assertEqual([s for _, s in calls], ["pending", "error"] * 2)
+                state = json.loads((work / "state.json").read_text())
+                for row in state.values():
+                    row["retry_after"] = 0
+                (work / "state.json").write_text(json.dumps(state))
+                controller.poll()
+                self.assertEqual(len(calls), 8)
+            for log in (work / "logs").glob("*.log"):
+                self.assertNotIn("fixture-secret", log.read_text())
+
+    def test_report_failure_is_not_cached(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            (work / "logs").mkdir()
+            controller = ci.Controller(work, "image", "fixture-secret")
+            controller.pulls = lambda: iter([{"number": 1, "head": {"sha": "1" * 40}}])
+            controller.status = lambda *args: (_ for _ in ()).throw(OSError("offline"))
+            controller.poll()
+            self.assertFalse((work / "state.json").exists())
+
+
+@unittest.skipUnless(os.environ.get("CI_TEST_IMAGE"), "PC image required")
+class ContainerTests(unittest.TestCase):
+    def test_archive_traversal_is_a_setup_error(self):
+        archive = self.fixture("def test_fixture():\n    assert True\n")
+        with tarfile.open(archive, "a") as t:
+            entry = tarfile.TarInfo("../../opt/ci/override")
+            entry.size = 4
+            t.addfile(entry, io.BytesIO(b"evil"))
+        result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+        self.assertEqual(result, "error", log)
+
+    def fixture(self, test, requirements=""):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        archive = Path(folder.name) / "source.tar"
+        with tarfile.open(archive, "w") as t:
+            for name, text in {
+                "src/__init__.py": "",
+                "tests/unit/test_fixture.py": test,
+                "requirements.txt": requirements,
+            }.items():
+                payload = text.encode()
+                entry = tarfile.TarInfo(name)
+                entry.size = len(payload)
+                t.addfile(entry, io.BytesIO(payload))
+        return archive
+
+    def test_actual_pass_and_fail(self):
+        for assertion, expected in (("True", "success"), ("False", "failure")):
+            archive = self.fixture(f"def test_fixture():\n    assert {assertion}\n")
+            result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+            self.assertEqual(result, expected, log)
+
+    def test_isolation(self):
+        source = """import os
+from pathlib import Path
+import socket
+
+
+def test_isolation():
+    assert os.getuid() == 65532
+    assert "GITHUB_TOKEN" not in os.environ
+    assert not Path("/var/run/docker.sock").exists()
+    assert not Path("/home/matt").exists()
+    assert not Path("/etc/team-aurora-ci/env").exists()
+    status = Path("/proc/self/status").read_text()
+    assert "NoNewPrivs:\\t1" in status
+    assert "CapEff:\\t0000000000000000" in status
+    assert set(os.listdir("/sys/class/net")) == {"lo"}
+    try:
+        Path("/opt/ci/unauthorized").write_text("bad")
+    except OSError:
+        pass
+    else:
+        raise AssertionError("root filesystem writable")
+    with socket.socket() as sock:
+        sock.settimeout(1)
+        assert sock.connect_ex(("1.1.1.1", 443)) != 0
+"""
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "fixture-secret"}):
+            result, _, log = ci.run_job(
+                self.fixture(source), os.environ["CI_TEST_IMAGE"]
+            )
+        self.assertEqual(result, "success", log)
+
+    def test_dependency_change_cannot_reuse_previous_job(self):
+        archive = self.fixture(
+            "def test_fixture():\n    assert True\n",
+            "aurora-fixture-missing-package==0.0.0\n",
+        )
+        result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+        self.assertEqual(result, "error", log)
+        self.assertIn("Dependency setup failed", log)
+
+    def test_geospatial_wheels_load_and_read_raster(self):
+        source = """import numpy as np
+from rasterio.io import MemoryFile
+from rasterio.transform import from_origin
+
+
+def test_raster_roundtrip():
+    with MemoryFile() as memory:
+        with memory.open(
+            driver="GTiff",
+            width=1,
+            height=1,
+            count=1,
+            dtype="float32",
+            crs="EPSG:4326",
+            transform=from_origin(0, 1, 1, 1),
+        ) as dataset:
+            dataset.write(np.array([[4.0]], dtype="float32"), 1)
+            assert dataset.read(1)[0, 0] == 4.0
+            assert dataset.crs.to_epsg() == 4326
+"""
+        result, _, log = ci.run_job(
+            self.fixture(source, "rasterio==1.4.3\nnumpy==2.2.6\n"),
+            os.environ["CI_TEST_IMAGE"],
+        )
+        self.assertEqual(result, "success", log)
+
+    def test_timeout_removes_container_and_next_job_succeeds(self):
+        archive = self.fixture(
+            "import time\n\n\ndef test_fixture():\n    time.sleep(90)\n"
+        )
+        with self.assertRaisesRegex(ci.InfrastructureError, "timed out"):
+            ci.run_job(archive, os.environ["CI_TEST_IMAGE"], timeout=8)
+        ids = ci.checked(
+            ["docker", "ps", "-aq", "--filter", "label=org.team-aurora.ci=isolated-v2"]
+        )
+        self.assertEqual(ids, "")
+        result, _, log = ci.run_job(
+            self.fixture("def test_fixture():\n    assert True\n"),
+            os.environ["CI_TEST_IMAGE"],
+        )
+        self.assertEqual(result, "success", log)
+
+
+if __name__ == "__main__":
+    unittest.main()

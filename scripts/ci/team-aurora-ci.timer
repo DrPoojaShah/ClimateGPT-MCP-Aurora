@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll Team Aurora PRs every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Unit=team-aurora-ci.service
+
+[Install]
+WantedBy=timers.target
