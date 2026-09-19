@@ -1,0 +1,55 @@
+raw storage folder: /content/gsa_raw
+
+== PVOUT_LTAy: World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip (3 members)
+   World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif.pdf  (55,557 bytes)
+   World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif.xml  (23,962 bytes)
+   World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif  (369,134,394 bytes)
+
+-- World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif
+   driver      : GTiff
+   crs         : EPSG:4326
+   cols x rows : 43200 x 15000
+   bands       : 1, dtype float32
+   resolution  : (0.008333333333333333, 0.008333333333333333) degrees (30.0 arc-seconds)
+   bounds      : W -180.0000  S -60.0000  E 180.0000  N 65.0000
+   nodata      : nan
+   NoData share, top 100 rows   : 0.640
+   NoData share, middle 100 rows: 0.776
+   value range, middle rows  : 1.889 to 5.296 kWh/kWp/day
+   tags        : {'TIFFTAG_IMAGEDESCRIPTION': 'This data layer represents an output from the Solargis global solar model. It has been delivered for the Global Solar Atlas (https://globalsolaratlas.info/), online platform funded by the Energy Sector Management Assistance Program (ESMAP), a multi-donor trust fund administered by The World Bank, under a global initiative on Renewable Energy Resource Mapping. Data is released within Creative Commons 4.0 Attribution International license (CC BY 4.0) with the mandatory and binding addition, which can be found at https://globalsolaratlas.info/support/terms-of-use. More metadata is available in the PDF and XML files, provided with this GeoTIFF datafile.', 'AREA_OR_POINT': 'Area'}
+
+== OPTA: World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip (3 members)
+   World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/OPTA.tif.pdf  (55,191 bytes)
+   World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/OPTA.tif.xml  (23,076 bytes)
+   World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/OPTA.tif  (6,392,820 bytes)
+
+-- World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/OPTA.tif
+   driver      : GTiff
+   crs         : EPSG:4326
+   cols x rows : 10800 x 3750
+   bands       : 1, dtype float32
+   resolution  : (0.03333333333333333, 0.03333333333333333) degrees (120.0 arc-seconds)
+   bounds      : W -180.0000  S -60.0000  E 180.0000  N 65.0000
+   nodata      : nan
+   NoData share, top 100 rows   : 0.661
+   NoData share, middle 100 rows: 0.761
+   value range, middle rows  : 0.000 to 9.000 degrees
+   tags        : {'TIFFTAG_IMAGEDESCRIPTION': 'This data layer represents an output from the Solargis databse. It has been delivered for the Global Solar Atlas (https://globalsolaratlas.info/), online platform funded by the Energy Sector Management Assistance Program (ESMAP), a multi-donor trust fund administered by The World Bank, under a global initiative on Renewable Energy Resource Mapping. Data is released within Creative Commons 4.0 Attribution International license (CC BY 4.0) with the mandatory and binding addition, which can be found at https://globalsolaratlas.info/support/terms-of-use. More metadata is available in the PDF and XML files, provided with this GeoTIFF datafile.', 'AREA_OR_POINT': 'Area'}
+
+== TEMP: World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip (3 members)
+   World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/TEMP.tif.pdf  (55,420 bytes)
+   World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/TEMP.tif.xml  (23,738 bytes)
+   World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/TEMP.tif  (229,136,555 bytes)
+
+-- World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/TEMP.tif
+   driver      : GTiff
+   crs         : EPSG:4326
+   cols x rows : 43200 x 15000
+   bands       : 1, dtype float32
+   resolution  : (0.008333333333333333, 0.008333333333333333) degrees (30.0 arc-seconds)
+   bounds      : W -180.0000  S -60.0000  E 180.0000  N 65.0000
+   nodata      : None
+   NoData share, top 100 rows   : 0.000
+   NoData share, middle 100 rows: 0.000
+   value range, middle rows  : 3.688 to 31.125 degrees C
+   tags        : {'AREA_OR_POINT': 'Area'}
