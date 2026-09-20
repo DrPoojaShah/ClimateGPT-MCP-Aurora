@@ -1,0 +1,27 @@
+place,preset,query_lat,query_lon
+"Richmond, VA",virginia-cities,37.5407,-77.436
+"Virginia Beach, VA",virginia-cities,36.8529,-75.978
+"Norfolk, VA",virginia-cities,36.8508,-76.2859
+"Arlington, VA",virginia-cities,38.8816,-77.091
+"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078
+"Charlottesville, VA",virginia-cities,38.0293,-78.4767
+"Roanoke, VA",virginia-cities,37.271,-79.9414
+"Blacksburg, VA",virginia-cities,37.2296,-80.4139
+"Harrisonburg, VA",virginia-cities,38.4496,-78.8689
+"Bristol, VA",virginia-cities,36.5951,-82.1887
+"Washington, DC",use-case-cities,38.9072,-77.0369
+"Phoenix, US",use-case-cities,33.4484,-112.074
+"Seattle, US",use-case-cities,47.6062,-122.3321
+"Nairobi, Kenya",use-case-cities,-1.2921,36.8219
+"Lagos, Nigeria",use-case-cities,6.5244,3.3792
+"Cairo, Egypt",use-case-cities,30.0444,31.2357
+"Berlin, Germany",use-case-cities,52.52,13.405
+"Madrid, Spain",use-case-cities,40.4168,-3.7038
+"New Delhi, India",use-case-cities,28.6139,77.209
+"Beijing, China",use-case-cities,39.9042,116.4074
+"Santiago, Chile",use-case-cities,-33.4489,-70.6693
+"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929
+"Sydney, Australia",use-case-cities,-33.8688,151.2093
+"Reykjavik, Iceland",use-case-cities,64.1466,-21.9426
+"Riyadh, Saudi Arabia",use-case-cities,24.7136,46.6753
+"Jakarta, Indonesia",use-case-cities,-6.2088,106.8456
