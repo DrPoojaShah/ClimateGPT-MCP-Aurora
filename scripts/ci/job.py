@@ -1,0 +1,90 @@
+"""Trusted entrypoint installed in the image, never loaded from a PR."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+
+
+def run(args, timeout=180):
+    print("RUN:", " ".join(args), flush=True)
+    try:
+        return subprocess.run(args, timeout=timeout, cwd="/work/src").returncode
+    except subprocess.TimeoutExpired:
+        print("command timed out", flush=True)
+        return 124
+
+
+def main():
+    source = Path("/work/src")
+    source.mkdir()
+    with tarfile.open(fileobj=sys.stdin.buffer, mode="r|*") as archive:
+        archive.extractall(source, filter="data")
+    os.chdir(source)
+    if subprocess.run(
+        [sys.executable, "-I", "-m", "venv", "--system-site-packages", "/work/venv"]
+    ).returncode:
+        return 2
+    py = "/work/venv/bin/python"
+    env = {
+        "HOME": "/work",
+        "PATH": "/work/venv/bin:/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PIP_CONFIG_FILE": "/dev/null",
+        "PIP_NO_INDEX": "1",
+        "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    }
+    os.environ.clear()
+    os.environ.update(env)
+    if (source / "requirements.txt").exists():
+        code = run(
+            [
+                py,
+                "-I",
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--no-cache-dir",
+                "--only-binary=:all:",
+                "--find-links=/opt/wheels",
+                "--constraint=/opt/ci/tools.txt",
+                "-r",
+                "requirements.txt",
+            ]
+        )
+        if code:
+            print(
+                "Dependency setup failed; update the reviewed offline wheel bundle.",
+                flush=True,
+            )
+            return 2
+    checks = [
+        [
+            py,
+            "-I",
+            "-m",
+            "flake8",
+            "src",
+            "tests",
+            "--count",
+            "--select=E9,F63,F7,F82",
+            "--show-source",
+            "--statistics",
+        ],
+        [py, "-I", "-m", "black", "--check", "src", "tests"],
+        [py, "-m", "pytest", "tests/unit", "-v"],
+    ]
+    codes = [run(args) for args in checks]
+    return 2 if 124 in codes else int(any(codes))
+
+
+if __name__ == "__main__":
+    try:
+        result = main()
+    except Exception as exc:
+        print("Job setup error:", exc, flush=True)
+        result = 2
+    raise SystemExit(result)

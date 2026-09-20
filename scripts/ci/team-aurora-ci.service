@@ -1,0 +1,36 @@
+[Unit]
+Description=Team Aurora isolated CI controller
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=aurora-ci
+Group=aurora-ci
+SupplementaryGroups=docker
+Environment=CI_WORKDIR=/var/lib/team-aurora-ci
+EnvironmentFile=/etc/team-aurora-ci/env
+ExecStart=/usr/bin/python3 /opt/team-aurora-ci/ci_status.py
+ExecStopPost=/opt/team-aurora-ci/ci/cleanup.sh
+ExecStopPost=/usr/bin/python3 /opt/team-aurora-ci/ci_status.py --recover
+TimeoutStartSec=90min
+TimeoutStopSec=30
+KillMode=control-group
+UMask=0077
+StateDirectory=team-aurora-ci
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=512M
+TasksMax=64
+StandardOutput=journal
+StandardError=journal
