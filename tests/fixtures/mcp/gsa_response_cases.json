@@ -1,0 +1,100 @@
+{
+  "status": "PROPOSED SYNTHETIC TEST CONTRACT; NOT AN APPROVED SCHEMA OR REAL MCP OUTPUT",
+  "fixture_values": [
+    2.0,
+    4.0,
+    null
+  ],
+  "cases": [
+    {
+      "id": "point",
+      "kind": "point",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What is the long-term PVOUT at a validated pilot point?",
+      "expected": {
+        "status": "available",
+        "value": 4.0,
+        "unit": "kWh/kWp/day",
+        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
+        "source_version": "fixture-v1",
+        "resolution_m": 250,
+        "temporal_meaning": "long-term annual climatology"
+      }
+    },
+    {
+      "id": "comparison",
+      "kind": "comparison",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "How much higher is PVOUT at pilot A than pilot B?",
+      "expected": {
+        "status": "available",
+        "value": 2.0,
+        "operation": "A minus B",
+        "unit": "kWh/kWp/day",
+        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
+        "source_version": "fixture-v1",
+        "resolution_m": 250,
+        "temporal_meaning": "long-term annual climatology"
+      }
+    },
+    {
+      "id": "aggregation",
+      "kind": "aggregation",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What is the mean across an area with incomplete source coverage?",
+      "expected": {
+        "status": "available",
+        "value": 3.0,
+        "valid_count": 2,
+        "total_count": 3,
+        "missing_count": 1,
+        "coverage": 0.6666666666666666,
+        "method": "unweighted mean of valid fixture cells",
+        "unit": "kWh/kWp/day",
+        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
+        "source_version": "fixture-v1",
+        "resolution_m": 250,
+        "temporal_meaning": "long-term annual climatology"
+      }
+    },
+    {
+      "id": "nodata",
+      "kind": "nodata",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What does a source NoData point return?",
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "source_nodata"
+      }
+    },
+    {
+      "id": "unsupported_temporal",
+      "kind": "limitation",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What was GSA solar potential last week?",
+      "expected": {
+        "status": "unsupported",
+        "value": null,
+        "reason": "GSA does not supply dated daily observations"
+      }
+    },
+    {
+      "id": "invalid_location",
+      "kind": "error",
+      "catalogue_id": null,
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What happens for latitude 100 degrees?",
+      "expected": {
+        "status": "error",
+        "value": null,
+        "reason": "invalid_coordinates"
+      }
+    }
+  ]
+}
