@@ -4,7 +4,6 @@ import urllib.request
 
 import pandas as pd
 
-
 # ---------------------------------------------------------
 # 01A-64: Validate pilot PVOUT against GSA public LTA endpoint
 # ---------------------------------------------------------
@@ -13,12 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 INPUT = ROOT / "data" / "processed" / "pilot_pvout_values.csv"
 
-OUTPUT = (
-    ROOT
-    / "data"
-    / "processed"
-    / "pilot_pvout_api_validation.csv"
-)
+OUTPUT = ROOT / "data" / "processed" / "pilot_pvout_api_validation.csv"
 
 API_URL = "https://api.globalsolaratlas.info/data/lta?loc={},{}"
 
@@ -51,19 +45,12 @@ def main():
 
     df = pd.read_csv(INPUT)
 
-    selected = df[
-        df["place"].isin(VALIDATION_PLACES)
-    ].copy()
+    selected = df[df["place"].isin(VALIDATION_PLACES)].copy()
 
     if len(selected) != len(VALIDATION_PLACES):
         found = set(selected["place"])
-        missing = [
-            p for p in VALIDATION_PLACES
-            if p not in found
-        ]
-        raise ValueError(
-            f"Missing validation places: {missing}"
-        )
+        missing = [p for p in VALIDATION_PLACES if p not in found]
+        raise ValueError(f"Missing validation places: {missing}")
 
     results = []
 
@@ -79,10 +66,8 @@ def main():
         try:
             api_json, api_url = get_gsa_data(lat, lon)
 
-           # Annual PVOUT returned by the GSA endpoint
-            api_annual_kwh_kwp = float(
-                api_json["annual"]["data"]["PVOUT_csi"]
-          )
+            # Annual PVOUT returned by the GSA endpoint
+            api_annual_kwh_kwp = float(api_json["annual"]["data"]["PVOUT_csi"])
 
             # Convert annual energy yield to average daily PVOUT
             # so it is comparable with the raster's
@@ -95,9 +80,7 @@ def main():
             absolute_difference = abs(difference)
 
             percent_difference = (
-                absolute_difference / raster_daily * 100
-                if raster_daily != 0
-                else None
+                absolute_difference / raster_daily * 100 if raster_daily != 0 else None
             )
 
             results.append(
@@ -116,18 +99,10 @@ def main():
                 }
             )
 
-            print(
-                f"Raster: {raster_daily:.3f} kWh/kWp/day"
-            )
-            print(
-                f"API annual: {api_annual_kwh_kwp:.3f} kWh/kWp/year"
-            )
-            print(
-                f"API daily equivalent: {api_daily:.3f} kWh/kWp/day"
-            )
-            print(
-                f"Difference: {difference:.4f}"
-            )
+            print(f"Raster: {raster_daily:.3f} kWh/kWp/day")
+            print(f"API annual: {api_annual_kwh_kwp:.3f} kWh/kWp/year")
+            print(f"API daily equivalent: {api_daily:.3f} kWh/kWp/day")
+            print(f"Difference: {difference:.4f}")
 
         except Exception as exc:
 
