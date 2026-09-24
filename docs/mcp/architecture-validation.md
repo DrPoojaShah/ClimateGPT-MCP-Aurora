@@ -28,7 +28,7 @@ handles protocol messages; no custom MCP wire protocol is implemented.
 | Units, spatial/temporal metadata, NoData | Not exercised by empty server | 01A-83 must test real values and metadata against 01A-78 evidence later |
 | ClimateGPT integration | Not tested | Partner supplies compatible connection expectations and test environment |
 | Remote machine and HTTP access | Not deployed/tested | Validate locally on VM first; decide whether remote HTTP is actually required |
-| CI | Local suite only | Extend offline dependency bundle and runner test command before claiming CI coverage |
+| CI | Offline PC runner executes six unit and six MCP tests; [validation](evidence/ci-validation.md) | Keep the reviewed wheel bundle synchronized with lock changes; production data tools remain untested |
 
 ## Proposed local-first decision
 

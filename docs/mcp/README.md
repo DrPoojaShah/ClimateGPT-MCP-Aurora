@@ -72,12 +72,20 @@ protocol failures return a failing result, never an invented solar value.
 | `requirements-mcp.txt` | Hash-locked Python 3.12 dependencies |
 | `docs/mcp/architecture-validation.md` | What works, what remains, and later machine handoff |
 
-The dedicated requirements keep this local validation environment separate from
-the existing GSA application environment. The PC CI currently installs only
-`requirements.txt` and runs `tests/unit`; **it does not run `tests/mcp`**.
-A green existing CI status therefore does not certify this harness. Adding the
-locked MCP dependencies to its reviewed offline bundle and an explicit MCP test
-step remains a separate integration task before relying on automated coverage.
+The dedicated requirements keep this validation environment separate from the
+existing GSA application environment. The PC runner now installs
+`requirements-mcp.txt` with hash verification from its reviewed offline bundle
+into a separate MCP virtual environment and runs **all six `tests/mcp` checks**.
+It also runs the existing six `tests/unit` checks and includes
+`scripts/mcp_validation` in fatal-error lint and Black checks.
+
+The runner update is tracked in [PR #22](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/22).
+The exact branch archive passed both suites in the candidate image before
+release `20260924T024425Z` was deployed. All 17 runner regression tests passed,
+including intentional MCP failure and dependency-hash rejection. See
+[evidence/ci-validation.md](evidence/ci-validation.md). GitHub Actions remains
+disabled; the active PC status is `team-aurora/local-ci`. This certifies the
+reference connection harness, not production GSA tools or partner integration.
 
 ## Sources
 
