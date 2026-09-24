@@ -114,3 +114,9 @@ Docker: `docker-compose up --build` uses the files in `docker/`.
 
 How we branch, commit, open pull requests, and review each other's work is documented in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before your first change. Tasks are tracked in YouTrack (project 01A); GitHub holds the code, documents, and reviews.
 
+
+## Local MCP connection validation
+
+Matt's independent reference server, connection probe, and reproducible local tests
+are documented in [the MCP validation guide](docs/mcp/README.md).
+This verifies the local protocol foundation; GSA data tools are a later stage.
