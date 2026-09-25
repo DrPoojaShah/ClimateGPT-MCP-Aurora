@@ -60,3 +60,40 @@ The notebook contains an explicit exit-criteria coverage table. Only notebook pr
 - Black passes for the added Python files. Repository-wide Black still flags the unchanged `src/preprocessing/extract_pilot_pvout.py` and `src/preprocessing/validate_pilot_pvout.py` inherited from main `c6c92a4`.
 
 Source attribution and license are retained in `docs/provenance/gsa_manifest.json`: Global Solar Atlas 2.0, developed by Solargis for the World Bank Group, funded by ESMAP. Refer to that manifest for the provider's license and terms links.
+
+## September 25 iteration: proposed processed-record adapter
+
+`src/validation/processed_contract.py:compare_record` compares one proposed
+PR26 record with an independent reference and a separate provenance handoff.
+It returns discrepancies without changing inputs. It checks values/nulls, native
+point coordinates, units, source/version, resolution, temporal interpretation,
+source hashes, and area boundary/selection/weighting/counts/coverage. It targets
+PR26 commit e7d71ade966182b6bb7e8b1140c8928eeb133677; it is not a substitute for
+that schema's full validator. Explicit aliases map global_solar_atlas to gsa,
+the recorded release string to v2.2.68, and equal axis resolutions to a scalar.
+Source-product identifiers currently must match PVOUT_LTAy; agree any alternate
+archive-name mapping before changing the adapter.
+
+The submitted-record tests project raw references into synthetic candidate
+records and deliberately corrupt them. Passing proves the comparator works;
+it does not prove the production pipeline generated correct output. No final
+pipeline records have been compared in this iteration; notebook/reference.json
+retain their original execution evidence.
+
+Request from 01A-77: pipeline commit, regenerate command/configuration, output
+file and SHA256, source manifest/archive/raster hashes, dataset version and
+field definitions. Compare at least 26 points and one identically defined area.
+The existing reference is a Virginia BBOX, unweighted, native cell centres with
+west/south inclusive and east/north exclusive boundaries. For state polygons or
+area-weighted means, generate a matching independent reference before comparing.
+Cell-count coverage must not be described as area coverage.
+
+The provenance argument supplies source_archive_sha256, source_raster_sha256,
+source_version and crs; areas also require bbox and selection. Dataset identity,
+artifact hash and generation command must be reconciled with the delivered
+manifest separately; the adapter only checks dataset_version is nonempty.
+Validate candidate output from 77 before finalizing the 79 artifact/dictionary
+handoff; do not create a circular dependency by waiting for final 79 first.
+
+Merged main supplies the shared Black configuration and VM CI. Earlier formatting
+failure notes above describe the original preparation run, not this iteration.
