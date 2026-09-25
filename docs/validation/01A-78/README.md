@@ -1,0 +1,62 @@
+# 01A-78 validation preparation
+
+This branch prepares Matt's validation work while the approved schema (01A-76), final pipeline (01A-77) and artifact/metadata handoff (01A-79) are pending. It does not close 01A-78.
+
+## What is demonstrated
+
+- Executed `notebooks/03_gsa_quality_validation.ipynb` independently reads annual PVOUT native cells for all 26 pilot points. The existing **01A-64** CSV matches coordinates, unit, annual value and null status at absolute tolerance `1e-9`. There are 25 available values and one masked/null point (Reykjavik).
+- The Virginia **bounding box**, `[-83.68, 36.54, -75.24, 39.47]`, has a native-cell mean of **3.927481541279844 kWh/kWp/day**, using 346,101 valid of 355,563 selected cells (9,462 missing; coverage 0.973388682174467). This is a raw reference, not yet a comparison with a processed aggregate or a Virginia state-polygon result.
+- Cells are selected by their centres (west/south inclusive, east/north exclusive). The mean is unweighted; masked/nonfinite values are excluded and real zero is included. No team-approved minimum coverage threshold is applied.
+- The original archive SHA256 matches `docs/provenance/gsa_manifest.json`; the extracted TIFF hash matches the streamed TIFF member of that archive. Source version/unit/temporal interpretation are attributed to the manifest; spatial resolution and CRS are measured from the TIFF. This establishes raw-input lineage, not final processed-output lineage.
+- `reference.json` records all point references, the aggregate, input hashes and execution environment. It is deliberately committed as small validation evidence. The notebook includes real execution outputs; raw rasters and archives stay outside Git.
+
+The reference module is separate from production preprocessing. Field names are provisional and informed by [schema PR #26](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/26); these reference objects are not claimed to conform to the complete proposed schema.
+
+## Reproduce
+
+From the repository root, create a Python 3.12 environment and install `docs/validation/01A-78/requirements.txt`. Use the team's staged annual PVOUT archive named in `docs/provenance/gsa_manifest.json` and its extracted `PVOUT.tif`. Set absolute local paths:
+
+```sh
+export GSA_PVOUT_ZIP=/your/local/path/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip
+export GSA_PVOUT_TIF=/your/local/path/PVOUT.tif
+python -m pytest tests/unit -q
+python - <<'PY'
+import sys
+from pathlib import Path
+import nbformat
+from nbclient import NotebookClient
+from jupyter_client import KernelManager
+
+path = Path('notebooks/03_gsa_quality_validation.ipynb')
+notebook = nbformat.read(path, as_version=4)
+manager = KernelManager(kernel_name='python3')
+manager.kernel_spec.argv = [sys.executable, '-m', 'ipykernel_launcher', '-f', '{connection_file}']
+try:
+    NotebookClient(notebook, km=manager, timeout=240,
+                   resources={'metadata': {'path': str(Path.cwd())}}).execute()
+    nbformat.write(notebook, path)
+finally:
+    if manager.has_kernel:
+        manager.shutdown_kernel(now=True)
+PY
+```
+
+Execution reads and hashes the archive and raster locally and rewrites the notebook and reference JSON. It requires the original full annual archive and available local disk; it makes no downloads. Timestamps/environment metadata will differ on reruns. Monthly PVOUT and other layers are outside this preparation.
+
+## Handoff needed to complete 01A-78
+
+1. **01A-76:** confirm the approved schema, null/status semantics, coordinate conventions and aggregation validity/coverage rule. Adapt the reference comparison to the approved fields; do not invent a sufficiency threshold.
+2. **01A-77:** provide a reproducible pipeline run and its commit/configuration, with at least the 26 points and one matching area aggregate. Compare its output with these raw references, including NoData and partial/all-missing behavior. Do not substitute the legacy pilot CSV for this output.
+3. **01A-79:** provide the final artifact, dictionary and source/version/provenance fields. Hash the processed artifact and verify coordinate, unit, resolution, temporal interpretation and provenance on every checked record against the source manifest. The legacy CSV lacks per-record resolution/time/source-version fields.
+4. Investigate every difference with its cause and resolution; update the executed notebook and evidence. No numerical/coordinate discrepancies were found in this preliminary annual comparison; missing legacy metadata is a documented limitation.
+5. Have an independent teammate reproduce the run and record their environment, result and sign-off. The current execution is the author's run only.
+
+The notebook contains an explicit exit-criteria coverage table. Only notebook preparation and preliminary checks are ready for review.
+
+## Local checks
+
+- 24 unit tests pass, including 18 new cases covering point boundaries, invalid coordinates, native-cell selection, zero, masked/nonfinite values, partial/all-missing/empty areas, bounded reads and corrupted legacy comparisons.
+- Fatal flake8 checks (`--select=E9,F63,F7,F82`) pass.
+- Black passes for the added Python files. Repository-wide Black still flags the unchanged `src/preprocessing/extract_pilot_pvout.py` and `src/preprocessing/validate_pilot_pvout.py` inherited from main `c6c92a4`.
+
+Source attribution and license are retained in `docs/provenance/gsa_manifest.json`: Global Solar Atlas 2.0, developed by Solargis for the World Bank Group, funded by ESMAP. Refer to that manifest for the provider's license and terms links.
