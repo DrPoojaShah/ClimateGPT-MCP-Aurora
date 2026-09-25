@@ -73,7 +73,7 @@ protocol failures return a failing result, never an invented solar value.
 | `docs/mcp/architecture-validation.md` | What works, what remains, and later machine handoff |
 
 The dedicated requirements keep this validation environment separate from the
-existing GSA application environment. The PC runner now installs
+existing GSA application environment. The VM runner now installs
 `requirements-mcp.txt` with hash verification from its reviewed offline bundle
 into a separate MCP virtual environment and runs **all six `tests/mcp` checks**.
 It also runs the existing six `tests/unit` checks and includes
@@ -84,7 +84,7 @@ The exact branch archive passed both suites in the candidate image before
 release `20260924T024425Z` was deployed. All 17 runner regression tests passed,
 including intentional MCP failure and dependency-hash rejection. See
 [evidence/ci-validation.md](evidence/ci-validation.md). GitHub Actions remains
-disabled; the active PC status is `team-aurora/local-ci`. This certifies the
+disabled; the active VM status is `team-aurora/local-ci`. This certifies the
 reference connection harness, not production GSA tools or partner integration.
 
 ## Sources
@@ -93,3 +93,5 @@ reference connection harness, not production GSA tools or partner integration.
 - [SDK server concepts](https://py.sdk.modelcontextprotocol.io/servers/)
 - [01A-83](https://daencapstone.myjetbrains.com/youtrack/issue/01A-83)
 - [01A-94](https://daencapstone.myjetbrains.com/youtrack/issue/01A-94)
+
+Current handoff and scope supersede the historical next-sprint note: see [September 25 architecture update](architecture-validation.md#september-25-update-and-handoff-to-pranavi) and [VM evidence](../../scripts/ci/VM-EVIDENCE.md).
