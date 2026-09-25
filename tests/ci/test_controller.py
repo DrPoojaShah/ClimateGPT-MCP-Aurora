@@ -224,6 +224,131 @@ def test_raster_roundtrip():
         )
         self.assertEqual(result, "success", log)
 
+    def test_web_dependencies_work_offline(self):
+        source = """from io import StringIO
+
+from dotenv import dotenv_values
+from flask import Flask
+from flask_cors import CORS
+
+
+def test_web_stack():
+    app = Flask(__name__)
+    CORS(app, origins=["https://example.invalid"])
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    response = app.test_client().get(
+        "/health", headers={"Origin": "https://example.invalid"}
+    )
+    assert response.json == {"status": "ok"}
+    assert response.headers["Access-Control-Allow-Origin"] == "https://example.invalid"
+    assert dotenv_values(stream=StringIO("MODE=fixture"))["MODE"] == "fixture"
+"""
+        result, _, log = ci.run_job(
+            self.fixture(
+                source, "requests\nrasterio\nnumpy\nflask\nflask-cors\npython-dotenv\n"
+            ),
+            os.environ["CI_TEST_IMAGE"],
+        )
+        self.assertEqual(result, "success", log)
+
+    def test_duckdb_parquet_aggregation_works_offline(self):
+        source = """import duckdb
+
+
+def test_duckdb_roundtrip(tmp_path):
+    path = str(tmp_path / "sample.parquet")
+    with duckdb.connect() as connection:
+        connection.execute(
+            "CREATE TABLE sample AS SELECT * FROM "
+            "(VALUES (2.0), (4.0), (NULL)) AS t(value)"
+        )
+        connection.execute("COPY sample TO ? (FORMAT PARQUET)", [path])
+        row = connection.execute(
+            "SELECT count(*), count(value), avg(value) FROM read_parquet(?)",
+            [path],
+        ).fetchone()
+        assert row == (3, 2, 3.0)
+"""
+        result, _, log = ci.run_job(
+            self.fixture(source, "requests\nrasterio\nnumpy\nduckdb>=1.0\n"),
+            os.environ["CI_TEST_IMAGE"],
+        )
+        self.assertEqual(result, "success", log)
+
+    def mcp_fixture(self, assertion="True", include_lock=True):
+        archive = self.fixture("def test_fixture():\n    assert True\n")
+        source = """import asyncio
+import sys
+from pathlib import Path
+
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+
+def test_mcp_connection():
+    async def connect():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["server.py"],
+            cwd=Path.cwd(),
+        )
+        async with Client(params, read_timeout_seconds=5) as client:
+            assert client.server_info.name == "CI reference"
+            result = await client.list_tools()
+            assert result.tools == []
+
+    asyncio.run(connect())
+    assert ASSERTION
+""".replace("ASSERTION", assertion)
+        files = {
+            "tests/mcp/test_connection.py": source,
+            "server.py": 'from mcp.server import MCPServer\nMCPServer("CI reference").run(transport="stdio")\n',
+        }
+        if include_lock:
+            files["requirements-mcp.txt"] = (
+                ROOT / "scripts/ci/mcp-requirements.txt"
+            ).read_text()
+        with tarfile.open(archive, "a") as target:
+            for name, content in files.items():
+                payload = content.encode()
+                entry = tarfile.TarInfo(name)
+                entry.size = len(payload)
+                target.addfile(entry, io.BytesIO(payload))
+        return archive
+
+    def test_mcp_subprocess_pass_and_failure_are_checked(self):
+        for assertion, expected in (("True", "success"), ("False", "failure")):
+            result, _, log = ci.run_job(
+                self.mcp_fixture(assertion), os.environ["CI_TEST_IMAGE"]
+            )
+            self.assertEqual(result, expected, log)
+            self.assertIn("/work/mcp-venv/bin/python -m pytest tests/mcp", log)
+            self.assertIn("test_mcp_connection", log)
+
+    def test_mcp_tests_without_lock_are_setup_error(self):
+        result, _, log = ci.run_job(
+            self.mcp_fixture(include_lock=False), os.environ["CI_TEST_IMAGE"]
+        )
+        self.assertEqual(result, "error", log)
+        self.assertIn("MCP tests require requirements-mcp.txt", log)
+
+    def test_mcp_incorrect_hash_is_setup_error(self):
+        archive = self.mcp_fixture(include_lock=False)
+        lock = "mcp==2.2.0 --hash=sha256:" + "0" * 64 + "\n"
+        with tarfile.open(archive, "a") as target:
+            payload = lock.encode()
+            entry = tarfile.TarInfo("requirements-mcp.txt")
+            entry.size = len(payload)
+            target.addfile(entry, io.BytesIO(payload))
+        result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+        self.assertEqual(result, "error", log)
+        self.assertIn("MCP dependency setup failed", log)
+        self.assertIn("DO NOT MATCH THE HASHES", log)
+
     def test_timeout_removes_container_and_next_job_succeeds(self):
         archive = self.fixture(
             "import time\n\n\ndef test_fixture():\n    time.sleep(90)\n"

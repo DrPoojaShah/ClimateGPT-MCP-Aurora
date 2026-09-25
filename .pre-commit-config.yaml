@@ -1,0 +1,9 @@
+# Keep this revision aligned with black in scripts/ci/tools.txt.
+repos:
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.1.0
+    hooks:
+      - id: black
+        # Match the Python paths checked by the CI runner.
+        files: ^(src/|tests/|scripts/mcp_validation/)
+        stages: [pre-commit]
