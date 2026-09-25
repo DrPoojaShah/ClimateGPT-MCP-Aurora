@@ -1,6 +1,6 @@
 # Contributing to the Team Aurora repository
 
-Team Aurora — DAEN 690, Fall 2026 — Version 1.1 (13 September 2026)
+Team Aurora — DAEN 690, Fall 2026 — Version 1.2 (25 September 2026)
 
 Welcome. This file explains how we work together in this repository: how to start a task, how to save and share your work, how we review each other's changes, and how a change reaches `main`. Read it once before your first change and come back to it whenever you are unsure. It applies to code, tests, and documents alike.
 
@@ -17,7 +17,7 @@ If a rule here stops working for the team, say so at stand-up and change this fi
 | Commits | Small and focused. The subject line starts with the YouTrack ID, is written in the imperative, and is 72 characters or fewer. |
 | Getting code into `main` | Pull request only. No direct commits, no direct pushes, no force pushes. |
 | Approvals | One approval from a teammate who is not the author. Authors never approve their own pull request. |
-| Automated checks | Run the local checks before every push. The PC-hosted runner checks open PR heads and posts `team-aurora/local-ci`; GitHub Actions remains disabled. See [CI operations](scripts/ci/README.md). |
+| Automated checks | Run the local checks before every push. The school VM runner checks open PR heads and posts `team-aurora/local-ci`; GitHub Actions remains disabled. See [CI operations](scripts/ci/README.md). |
 | Merge method | Squash and merge. Delete the branch after merging. |
 | Review turnaround | First response within one working day; full review within two working days. |
 | Backlog | YouTrack is the single source of truth for tasks. GitHub holds code, documents, and reviews. |
@@ -175,6 +175,51 @@ Most disagreements are settled in the PR thread. If author and reviewer still di
 ## 6. Contribution guidelines
 
 **Setting up.** Clone the repository, create a virtual environment with `python -m venv .venv` and activate it, run `pip install -r requirements.txt`, copy `.env.example` to `.env` and fill in any keys you hold, then run `pytest`. When it passes, tell the Scrum Master so the team knows everyone can run the project.
+
+### Automatic Python formatting (one-time setup per checkout)
+
+After this change merges, save/commit your current work and bring `origin/main`
+into your task branch (`git fetch origin`, then `git merge origin/main`). Resolve
+any conflicts before continuing. Updating `main` does not update existing task
+branches automatically.
+
+From the repository root, with your Python 3.11+ project virtual environment
+activated (Python 3.12 recommended to match the VM), run:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pre_commit install
+python -m pre_commit run --all-files
+```
+
+The first command installs the developer tools pinned to CI's versions. The
+second activates the hook in this local checkout; cloning or pulling the config
+alone does not activate it. The third formats existing tracked Python files in
+`src/`, `tests/` and `scripts/mcp_validation/`, matching the CI runner's scope.
+Initial setup requires network access to download Black's isolated environment.
+This hook does not format notebooks, Markdown or datasets.
+
+On subsequent commits, Black 26.1.0 runs on staged Python files in those paths.
+If it edits files, the commit pauses: review `git diff`, stage only the intended
+formatted files with `git add <file-paths>`, then commit again. An initial
+"files were modified" result means the formatter made changes; rerun the command
+after reviewing them. Keep the virtual environment used to install the hook; if
+it is recreated, rerun the install commands. Do not use `--overwrite` on existing
+hooks; normal installation preserves existing hooks through pre-commit migration.
+
+CI still checks formatting and runs tests after you push; it does not edit your
+branch. Black standardizes style, not correctness. A hook can be skipped or left
+uninstalled, so it does not replace CI. To format/check manually:
+
+```sh
+python -m black src tests
+python -m black --check src tests
+```
+
+When changing Black versions, update both `scripts/ci/tools.txt` and the hook's
+`rev` together, and validate/redeploy the CI image before adopting the new version.
+See the [Black integration guide](https://black.readthedocs.io/en/stable/integrations/source_version_control.html)
+and [pre-commit setup guide](https://pre-commit.com/#install).
 
 **Where things go.**
 

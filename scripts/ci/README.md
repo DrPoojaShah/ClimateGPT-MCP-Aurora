@@ -1,6 +1,57 @@
-# PC CI operations
+# CI operations
 
-## Deployment status — September 18, 2026
+The active host is now the school VM **aurora** (September 25, 2026). The PC timer is disabled; its installation is retained for rollback. See [VM migration](VM-MIGRATION.md) and [deployment evidence](VM-EVIDENCE.md). GitHub status context remains `team-aurora/local-ci`. Polling runs independently of the Mac and its VPN connection; VPN/campus access is needed for SSH administration.
+
+New hosts must explicitly provision root-owned mode-0600 `/etc/team-aurora-ci/env` before installation. The installer no longer reads a PC user's home directory.
+
+For the historical PC deployment notes below, substitute the school SSH target `jkope@10.192.127.86` for `pc` when administering the active runner. Use the school's VPN/campus network. Do not re-enable the PC scheduler while the VM runner is active.
+
+## MCP connection checks - September 23, 2026
+
+PR #20 adds `tests/mcp` with a separately hash-locked MCP 2.2.0 environment.
+When that directory is present, the trusted job requires `requirements-mcp.txt`,
+installs it from `/opt/mcp-wheels` with `--require-hashes`, and runs
+`python -m pytest tests/mcp -v` in a separate venv. The regular QA environment
+and `tests/unit` run remain unchanged. The optional `scripts/mcp_validation`
+harness is included in fatal-error lint and Black checks.
+
+`scripts/ci/mcp-requirements.txt` is the reviewed copy used to build the offline
+wheel bundle. A PR cannot fetch dependencies or change the trusted job code.
+When its lock changes, review the new lock, update the bundle, and repeat the
+container regressions before deployment. Missing locks, unavailable wheels and
+incorrect hashes are setup errors; a failing MCP test produces a failed check.
+
+The integration regressions launch a real MCP stdio server and client, prove
+that a failing MCP assertion fails the job, and reject missing/bad-hash locks.
+Existing dependency, timeout, traversal and isolation tests remain enabled.
+All 17 controller/container tests passed before atomic installation of release
+`20260924T024425Z`. PR #20 then passed six unit and six MCP tests under the
+deployed runner. One expected legacy-ping deprecation warning remains.
+
+The source update carries forward the already-deployed Flask and DuckDB bundle
+maintenance from September 21-23. It was prepared in a separate worktree; the
+existing CI worktree's uncommitted changes were preserved.
+
+## DuckDB dependency — September 23, 2026
+
+PR #13 added `duckdb>=1.0`. The offline image now bundles DuckDB 1.4.3.
+The added regression installs the PR dependency list without network access and
+checks a Parquet roundtrip plus count/average behavior with a null value.
+The old image reproduces the dependency setup error. Controller and job
+isolation code are unchanged. All 14 controller/container regression tests passed
+before atomic deployment of release `20260924T013816Z`.
+
+## Dependency maintenance — September 21, 2026
+
+PR #19 added Flask, Flask-CORS and python-dotenv to requirements.txt, which the
+offline image could not install. The reviewed bundle now pins Flask 3.1.3,
+Flask-CORS 6.0.5 and python-dotenv 1.2.3 alongside the existing geospatial packages.
+The new offline regression exercises a Flask endpoint, CORS response headers and
+dotenv parsing using the PR's six-package requirements list. It fails at dependency
+setup with the old image and passes with the replacement. All 13 controller and
+container regression tests pass. Controller code and job isolation are unchanged.
+
+## Previous deployment — September 18, 2026
 
 The isolated runner is deployed on the project's Windows PC under Ubuntu/WSL and runs independently of the Mac. The Mac LaunchAgent is retired. Twelve controller/container regression tests pass, including an offline Rasterio GeoTIFF roundtrip using the reviewed wheel bundle.
 
@@ -15,6 +66,11 @@ Every PR gets a fresh bare Git fetch and exact SHA verification, then a source a
 GitHub status context remains `team-aurora/local-ci`. The school credential is explicit and verified as Matt2434; no ambient gh identity is used. Tokens are supplied only to API calls and a Git askpass helper; no credential URL is saved. The service token lives in root-only `/etc/team-aurora-ci/env`. Do not print/source that file in an interactive shell.
 
 ## Validation and deployment
+
+Pause `team-aurora-ci.timer` and wait for the active service to finish before
+container validation. Its scheduled cleanup uses the same container label and
+can otherwise remove a validation job. Restore the timer after validation or
+deployment, including on failure. Do not stop an active controller mid-job.
 
 From the Mac, stage only the reviewed `scripts/ci_status.py`, `scripts/ci/`, and `tests/ci/` under the corresponding paths in `/tmp/aurora-ci-validation` on the PC. Never copy `.env` or an entire project tree. Build the trusted image:
 
