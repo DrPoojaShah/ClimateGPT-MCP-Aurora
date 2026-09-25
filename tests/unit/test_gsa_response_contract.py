@@ -34,6 +34,18 @@ def assert_fields(actual, expected, path="response"):
 def assert_response(actual, case):
     """Proposed semantic contract; expected values come from independent evidence."""
     assert_fields(actual, case["expected"])
+    if "n_expected" in actual:
+        valid, total, missing = (
+            actual[k] for k in ("n_valid", "n_expected", "n_missing")
+        )
+        assert all(type(v) is int and v >= 0 for v in (valid, total, missing))
+        assert valid + missing == total
+        assert type(actual["coverage"]) in (int, float)
+        assert (
+            actual["coverage"] == pytest.approx(valid / total)
+            if total
+            else actual["coverage"] is None
+        )
     if actual["status"] != "available":
         assert (
             actual["value"] is None
@@ -42,10 +54,10 @@ def assert_response(actual, case):
     value = actual["value"]
     assert type(value) in (int, float) and math.isfinite(value)
     if case["kind"] == "aggregation":
-        valid, total = actual["valid_count"], actual["total_count"]
+        valid, total = actual["n_valid"], actual["n_expected"]
         assert type(valid) is int and type(total) is int
         assert 0 < valid <= total
-        assert actual["missing_count"] == total - valid
+        assert actual["n_missing"] == total - valid
         assert actual["coverage"] == pytest.approx(valid / total)
 
 
@@ -62,15 +74,20 @@ def test_proposed_assertions_accept_synthetic_examples(case):
         ("point", "value", True),
         ("point", "unit", "wrong-unit"),
         ("point", "source_version", "wrong-version"),
-        ("point", "resolution_m", 1000),
-        ("point", "temporal_meaning", "current observation"),
+        ("point", "resolution_arcsec", 1000),
+        ("point", "temporal_interpretation", "current observation"),
         ("comparison", "value", -2.0),
         ("aggregation", "value", 2.0),
-        ("aggregation", "valid_count", 3),
+        ("aggregation", "n_valid", 3),
         ("aggregation", "coverage", 1.0),
         ("nodata", "value", 0.0),
         ("unsupported_temporal", "status", "available"),
         ("invalid_location", "value", 0.0),
+        ("insufficient_aggregation", "value", 3.0),
+        ("insufficient_aggregation", "n_valid", True),
+        ("insufficient_aggregation", "coverage", 1.0),
+        ("current_output", "value", 4.0),
+        ("comparison", "operands", ["fixture:B", "fixture:A"]),
     ],
 )
 def test_proposed_assertions_reject_misleading_results(case_id, field, value):

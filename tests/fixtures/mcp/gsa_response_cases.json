@@ -9,80 +9,92 @@
     {
       "id": "point",
       "kind": "point",
-      "catalogue_id": null,
+      "catalogue_id": "Q01",
       "evidence": "synthetic only; replace with 01A-78 validated evidence",
-      "question": "What is the long-term PVOUT at a validated pilot point?",
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
       "expected": {
         "status": "available",
         "value": 4.0,
         "unit": "kWh/kWp/day",
-        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
         "source_version": "fixture-v1",
-        "resolution_m": 250,
-        "temporal_meaning": "long-term annual climatology"
-      }
+        "source_id": "gsa",
+        "resolution_arcsec": 30,
+        "temporal_interpretation": "long_term_climatology"
+      },
+      "catalogue_expectation": "Supported by GSA"
     },
     {
       "id": "comparison",
       "kind": "comparison",
-      "catalogue_id": null,
+      "catalogue_id": "Q04",
       "evidence": "synthetic only; replace with 01A-78 validated evidence",
-      "question": "How much higher is PVOUT at pilot A than pilot B?",
+      "question": "How does typical solar potential in Fairfax compare with Richmond?",
       "expected": {
         "status": "available",
         "value": 2.0,
-        "operation": "A minus B",
         "unit": "kWh/kWp/day",
-        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
         "source_version": "fixture-v1",
-        "resolution_m": 250,
-        "temporal_meaning": "long-term annual climatology"
-      }
+        "source_id": "gsa",
+        "resolution_arcsec": 30,
+        "temporal_interpretation": "long_term_climatology",
+        "statistic": "difference",
+        "operands": [
+          "fixture:A",
+          "fixture:B"
+        ]
+      },
+      "catalogue_expectation": "Supported by GSA with processing"
     },
     {
       "id": "aggregation",
       "kind": "aggregation",
-      "catalogue_id": null,
+      "catalogue_id": "Q09",
       "evidence": "synthetic only; replace with 01A-78 validated evidence",
-      "question": "What is the mean across an area with incomplete source coverage?",
+      "question": "What is the average PVOUT for this region when some raster cells contain NoData?",
       "expected": {
         "status": "available",
         "value": 3.0,
-        "valid_count": 2,
-        "total_count": 3,
-        "missing_count": 1,
         "coverage": 0.6666666666666666,
-        "method": "unweighted mean of valid fixture cells",
         "unit": "kWh/kWp/day",
-        "source": "SYNTHETIC_GSA_TEST_FIXTURE",
         "source_version": "fixture-v1",
-        "resolution_m": 250,
-        "temporal_meaning": "long-term annual climatology"
-      }
+        "source_id": "gsa",
+        "resolution_arcsec": 30,
+        "temporal_interpretation": "long_term_climatology",
+        "n_valid": 2,
+        "n_expected": 3,
+        "n_missing": 1,
+        "aggregation_method": "unweighted mean of valid fixture cells",
+        "statistic": "mean",
+        "weighting": "unweighted",
+        "completeness": "partial"
+      },
+      "catalogue_expectation": "GSA must qualify: valid observations only; never treat NoData as zero"
     },
     {
       "id": "nodata",
       "kind": "nodata",
-      "catalogue_id": null,
+      "catalogue_id": "Q28",
       "evidence": "synthetic only; replace with 01A-78 validated evidence",
-      "question": "What does a source NoData point return?",
+      "question": "What is the PVOUT for Reykjavik when GSA has no valid PVOUT value at that location?",
       "expected": {
         "status": "unavailable",
         "value": null,
-        "reason": "source_nodata"
-      }
+        "reason": "masked_in_bounds"
+      },
+      "catalogue_expectation": "GSA must qualify: NoData/unavailable; do not fabricate or substitute zero"
     },
     {
       "id": "unsupported_temporal",
       "kind": "limitation",
-      "catalogue_id": null,
+      "catalogue_id": "Q29",
       "evidence": "synthetic only; replace with 01A-78 validated evidence",
-      "question": "What was GSA solar potential last week?",
+      "question": "What will the solar conditions in Fairfax be next week?",
       "expected": {
         "status": "unsupported",
         "value": null,
-        "reason": "GSA does not supply dated daily observations"
-      }
+        "reason": "forecast_not_supported"
+      },
+      "catalogue_expectation": "GSA must identify an additional-data need; current GSA + NASA POWER direction is not a forecast source"
     },
     {
       "id": "invalid_location",
@@ -94,7 +106,80 @@
         "status": "error",
         "value": null,
         "reason": "invalid_coordinates"
+      },
+      "catalogue_note": "Supplemental robustness case, not a catalogue question."
+    },
+    {
+      "id": "ev_solar_component",
+      "kind": "comparison",
+      "catalogue_id": "Q31",
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "Which of these locations has better solar conditions for supporting a solar-powered EV charging station?",
+      "expected": {
+        "status": "available",
+        "value": 2.0,
+        "unit": "kWh/kWp/day",
+        "source_version": "fixture-v1",
+        "source_id": "gsa",
+        "resolution_arcsec": 30,
+        "temporal_interpretation": "long_term_climatology",
+        "statistic": "difference",
+        "operands": [
+          "fixture:A",
+          "fixture:B"
+        ]
+      },
+      "catalogue_expectation": "Partially supported. GSA can compare solar potential and seasonality, but overall EV charging site selection requires additional data such as charging demand, grid access, land and cost.",
+      "scope": "Annual solar comparison component only; seasonal profile and overall siting not tested. No feasibility recommendation is asserted."
+    },
+    {
+      "id": "current_output",
+      "kind": "limitation",
+      "catalogue_id": "Q30",
+      "question": "What is the actual solar output in Fairfax right now?",
+      "evidence": "synthetic only",
+      "expected": {
+        "status": "unsupported",
+        "value": null,
+        "reason": "current_generation_not_supported"
       }
+    },
+    {
+      "id": "insufficient_aggregation",
+      "kind": "aggregation",
+      "catalogue_id": "Q09",
+      "evidence": "synthetic only; replace with 01A-78 validated evidence",
+      "question": "What is the average PVOUT for this region when some raster cells contain NoData?",
+      "expected": {
+        "status": "insufficient_data",
+        "value": null,
+        "coverage": 0.6666666666666666,
+        "unit": "kWh/kWp/day",
+        "source_version": "fixture-v1",
+        "source_id": "gsa",
+        "resolution_arcsec": 30,
+        "temporal_interpretation": "long_term_climatology",
+        "n_valid": 2,
+        "n_expected": 3,
+        "n_missing": 1,
+        "aggregation_method": "unweighted mean of valid fixture cells",
+        "statistic": "mean",
+        "weighting": "unweighted",
+        "completeness": "partial",
+        "reason": "insufficient_evidence"
+      },
+      "catalogue_expectation": "GSA must qualify: valid observations only; never treat NoData as zero",
+      "scope": "Caller-supplied insufficiency outcome; no approved coverage threshold invented."
     }
-  ]
+  ],
+  "schema_reference": {
+    "pr": 26,
+    "commit": "e7d71ade966182b6bb7e8b1140c8928eeb133677",
+    "status": "proposed; semantic subset, not full record validation"
+  },
+  "catalogue_reference": {
+    "url": "https://gmuedu.sharepoint.com/sites/Fall-2026-DAEN-690-001-GRP-TeamA2/Shared%20Documents/01A-73(usecases).xlsx",
+    "sha256": "ed53601aa161277e401e5fbd581efa4559426db4527b4ad0a018729edb7cb77b",
+    "observed": "2026-09-25"
+  }
 }
