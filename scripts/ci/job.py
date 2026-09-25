@@ -61,22 +61,60 @@ def main():
                 flush=True,
             )
             return 2
+    # MCP has its own hash-locked SDK/test dependencies. Do not replace the
+    # trusted QA tools or share their system-site-packages environment.
+    mcp_tests = (source / "tests/mcp").is_dir()
+    mcp_py = "/work/mcp-venv/bin/python"
+    if mcp_tests:
+        if not (source / "requirements-mcp.txt").is_file():
+            print("MCP tests require requirements-mcp.txt", flush=True)
+            return 2
+        if subprocess.run(
+            [sys.executable, "-I", "-m", "venv", "/work/mcp-venv"]
+        ).returncode:
+            return 2
+        code = run(
+            [
+                mcp_py,
+                "-I",
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--no-cache-dir",
+                "--only-binary=:all:",
+                "--require-hashes",
+                "--find-links=/opt/mcp-wheels",
+                "-r",
+                "requirements-mcp.txt",
+            ]
+        )
+        if code:
+            print(
+                "MCP dependency setup failed; update the reviewed offline lock.",
+                flush=True,
+            )
+            return 2
+    lint_paths = ["src", "tests"]
+    if (source / "scripts/mcp_validation").is_dir():
+        lint_paths.append("scripts/mcp_validation")
     checks = [
         [
             py,
             "-I",
             "-m",
             "flake8",
-            "src",
-            "tests",
+            *lint_paths,
             "--count",
             "--select=E9,F63,F7,F82",
             "--show-source",
             "--statistics",
         ],
-        [py, "-I", "-m", "black", "--check", "src", "tests"],
+        [py, "-I", "-m", "black", "--check", *lint_paths],
         [py, "-m", "pytest", "tests/unit", "-v"],
     ]
+    if mcp_tests:
+        checks.append([mcp_py, "-m", "pytest", "tests/mcp", "-v"])
     codes = [run(args) for args in checks]
     return 2 if 124 in codes else int(any(codes))
 
