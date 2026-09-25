@@ -185,8 +185,8 @@ def run_job(archive, image, timeout=600):
         if code == 0:
             return "success", "flake8, black, pytest passed", log
         if code == 1:
-            return "failure", "checks failed; see PC CI logs", log
-        return "error", "job setup/runtime error; see PC CI logs", log
+            return "failure", "checks failed; see CI host logs", log
+        return "error", "job setup/runtime error; see CI host logs", log
     finally:
         command(["docker", "rm", "-f", name], timeout=20)
 
