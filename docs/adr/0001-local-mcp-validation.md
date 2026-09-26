@@ -1,15 +1,15 @@
-# Local MCP validation before data tools
+# ADR 0001 — Local MCP reference validation
 
 Status: Proposed for team review; implemented in Matt's local validation harness.
 Date: 2026-09-23
 
 ## Context
 
-Matt reports partner direction to establish MCP infrastructure this sprint and
-implement data tools next sprint. The professor permits local-first execution
-before transfer to the team machine. Matt owns connection-test/architecture
+The September 23 discussion permitted local-first reference execution before
+transfer to the team machine. Current Sprint 2 tasks still require a real GSA
+tool and semantic validation; this reference milestone does not defer them. Matt owns connection-test/architecture
 validation work; Pranavi owns the team server. Existing YouTrack criteria include
-later data behavior and remain unchanged.
+real data behavior and remain unchanged.
 
 ## Decision
 

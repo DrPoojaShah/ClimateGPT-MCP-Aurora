@@ -119,4 +119,5 @@ How we branch, commit, open pull requests, and review each other's work is docum
 
 Matt's independent reference server, connection probe, and reproducible local tests
 are documented in [the MCP validation guide](docs/mcp/README.md).
-This verifies the local protocol foundation; GSA data tools are a later stage.
+This verifies the local reference protocol foundation. Actual GSA tools and
+response validation remain required in Sprint 2 under 01A-81/83/94.

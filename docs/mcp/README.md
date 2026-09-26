@@ -5,10 +5,10 @@ This delivers a real local MCP connection and independent test harness for
 before the team server arrives. Pranavi retains ownership of 01A-81's production
 server. No GSA or NASA POWER tools are implemented here.
 
-Matt clarified on September 23, 2026: the professor permits running locally first,
-then moving to the machine; the partner wants MCP infrastructure now and data
-tools next sprint. This record reflects that reported direction, not a formal
-change to YouTrack acceptance criteria.
+Current Sprint 2 scope includes a real GSA-backed tool (01A-81), response tests
+(01A-83) and implementation/architecture validation (01A-94). The September 23
+local-first discussion justified starting with a reference harness; it does not
+defer those current acceptance criteria to another sprint.
 
 ## Run the demonstration
 
@@ -60,6 +60,9 @@ requires an empty list. This is connection validation, not data correctness or
 approval of arbitrary discovered tools. The probe has a timeout (15 seconds by
 default, maximum 120) and bounded pagination. Startup failures, timeouts and
 protocol failures return a failing result, never an invented solar value.
+SDK subprocess cleanup can add roughly 2–4 seconds after the timeout; the
+wall-clock budget must include cleanup. An empty discovery result is not evidence
+that the real GSA data-access tool has been implemented.
 
 ## Files and responsibilities
 
@@ -73,19 +76,26 @@ protocol failures return a failing result, never an invented solar value.
 | `docs/mcp/architecture-validation.md` | What works, what remains, and later machine handoff |
 
 The dedicated requirements keep this validation environment separate from the
-existing GSA application environment. The VM runner now installs
-`requirements-mcp.txt` with hash verification from its reviewed offline bundle
-into a separate MCP virtual environment and runs **all six `tests/mcp` checks**.
-It also runs the existing six `tests/unit` checks and includes
-`scripts/mcp_validation` in fatal-error lint and Black checks.
+existing GSA application environment. The VM runner installs the hash-locked
+`requirements-mcp.txt` from its reviewed offline bundle into a separate MCP venv
+and executes `tests/mcp`. Unit tests run in the separate application environment;
+`scripts/mcp_validation` joins fatal-error lint and Black checks.
 
-The runner update is tracked in [PR #22](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/22).
-The exact branch archive passed both suites in the candidate image before
-release `20260924T024425Z` was deployed. All 17 runner regression tests passed,
-including intentional MCP failure and dependency-hash rejection. See
-[evidence/ci-validation.md](evidence/ci-validation.md). GitHub Actions remains
-disabled; the active VM status is `team-aurora/local-ci`. This certifies the
-reference connection harness, not production GSA tools or partner integration.
+Historical execution evidence must be attributed to its host and exact commit:
+
+| Host / date | Evidence | Scope |
+|---|---|---|
+| PC, September 23 EDT | Release `20260924T024425Z`; 17 runner regressions; [PC record](evidence/ci-validation.md) | Corrected reference archive: 6 unit + 6 MCP tests |
+| GMU VM, September 25 UTC | Release `20260925T170545Z`; 20 runner regressions; [VM record](../../scripts/ci/VM-EVIDENCE.md) | PR20 `6756f19`, successful at 17:13:57Z |
+
+The infrastructure originally proposed in PR22 reached main through merged
+[PR28](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/28)
+at `527227a`; PR22 is historical/superseded. Neither historical result proves
+execution of the latest PR20 head. GitHub Actions remains disabled; check the
+current head's `team-aurora/local-ci` status separately. This validates the
+reference connection harness, not real GSA tools or ClimateGPT integration.
+[01A-95](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95) tracks real
+server/tool CI acceptance after the implementation handoff.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # 01A-94 — Local architecture validation
 
-Observed September 23, 2026 EDT. Status: local reference implementation validated;
+Updated September 26, 2026 EDT. Status: local reference implementation validated;
 independent teammate reproduction and actual team-server validation pending.
 
 ## Implemented path
@@ -25,10 +25,10 @@ handles protocol messages; no custom MCP wire protocol is implemented.
 | Failure handling | Crashed child and nonresponsive child tests; timeout reaps child | Service monitoring/restart policy needed for persistent deployment |
 | Evidence reporting | CLI exits nonzero and overwrites stale success on failure | Use unique dated output paths for retained verification history |
 | Data pipeline and storage | Not connected | Use validated output from 01A-77/78/79 before enabling GSA data tools |
-| Units, spatial/temporal metadata, NoData | Not exercised by empty server | 01A-83 must test real values and metadata against 01A-78 evidence later |
+| Units, spatial/temporal metadata, NoData | Not exercised by empty server | 01A-83 must test real values and metadata against 01A-78 evidence within Sprint 2 |
 | ClimateGPT integration | Not tested | Partner supplies compatible connection expectations and test environment |
 | Remote machine and HTTP access | Reference harness tested by VM CI; remote HTTP not tested | Probe actual team server when delivered |
-| CI | Offline runner executes six unit and six MCP tests; [validation](evidence/ci-validation.md) | Keep the reviewed wheel bundle synchronized with lock changes; production data tools remain untested |
+| CI | VM historical run: six unit and six MCP tests at 6756f19; [VM validation](../../scripts/ci/VM-EVIDENCE.md) | Keep the reviewed wheel bundle synchronized with lock changes; production data tools remain untested |
 
 ## Proposed local-first decision
 
@@ -61,9 +61,9 @@ questions, pipeline comparisons and data semantics; 01A-94 requires implemented
 architecture evidence. Local connection evidence satisfies only foundation work.
 Do not mark these full cards Done on the strength of this demonstration.
 
-Proposed team clarification: identify the server-foundation milestone for the
-current sprint, retain data tools and data-semantic tests for next sprint, and
-confirm the runtime/transport expected on the machine. No board edits made.
+Current scope: retain real GSA access and data-semantic tests in Sprint 2.
+Confirm the executable, transport and data contract with Pranavi. The earlier
+next-sprint suggestion is superseded by current task criteria. No board edits made.
 
 ## September 25 update and handoff to Pranavi
 
@@ -98,7 +98,7 @@ Integration gaps and next steps:
   probe first and retain startup/discovery failures if it cannot connect.
 - Data: 77 output and 78 independent comparisons pending; use reference fixtures
   only for harness tests, never as production evidence.
-- Metadata: 76 remains proposed, 79 pending; pin the draft and record unresolved
+- Metadata: 76 baseline merged in main 2e67d5f, 79 pending; pin it and record unresolved
   status, coverage and uncertainty rules rather than inventing agreement.
 - Integration: real tool invocation/83 and partner client pending; follow
   connection validation with exact tool calls and semantic comparisons.
@@ -106,3 +106,33 @@ Integration gaps and next steps:
 Foundation evidence is reviewable now. The full architecture task remains In
 Progress until the actual implementation has been evaluated and independently
 reviewed; failed/incomplete components remain explicit findings.
+
+## Architecture source and component mapping
+
+This is a validation view of the proposed path in [01A-81 (server/tool)](https://daencapstone.myjetbrains.com/youtrack/issue/01A-81),
+[01A-83 (response validation)](https://daencapstone.myjetbrains.com/youtrack/issue/01A-83)
+and [01A-94 (architecture validation)](https://daencapstone.myjetbrains.com/youtrack/issue/01A-94),
+read September 26. The local-first reference decision is recorded in
+[ADR 0001](../adr/0001-local-mcp-validation.md); it is not a claim that the
+team/partner approved this as the final deployed architecture. The generic
+record contract is [ADR 0002](../adr/0002-generic-output-schema.md).
+
+Offline path: versioned raw GSA → 77 preprocessing → validated processed artefacts
+(78 checks against raw; 79 dictionary/lineage). Runtime path: client ⇄ MCP server
+(81) ⇄ processed data. Validation clients (83/94) call the server from the side;
+95 runs these checks in CI. The reference fixture currently implements only the
+client/stdio/server boundary with an empty tool list. ClimateGPT remains an
+external, untested consumer. Testing is not a production request intermediary.
+
+## Contingency if dependencies slip (01A-94 EC5)
+
+| Gap | Action available in Sprint 2 | What it cannot certify |
+|---|---|---|
+| 81 server unavailable | Exercise the delivered data-access function directly against 78 evidence, if available; retain synthetic/reference tests separately | MCP tool discovery/calls, real protocol error behavior |
+| 77 processed outputs unavailable | Continue independent raw-reference and schema negative controls; record failed/missing handoff explicitly | Pipeline correctness or final artifact lineage |
+| Configuration/transport mismatch | Retain bounded startup failure; obtain launch cwd/configuration or add a separately reviewed transport adapter | A successful GSA call or remote/partner compatibility |
+| Partner runtime unavailable | Run local/VM client against actual team server once delivered | ClimateGPT integration |
+
+These are evidence-preserving fallbacks, not substitutes for the missing exit
+criteria. Record the implemented component, limitation, owner and next check;
+keep 94 In Progress until the real implementation and independent review exist.
