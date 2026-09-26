@@ -1,6 +1,6 @@
 # 01A-78 validation preparation
 
-This branch prepares Matt's validation work while the approved schema (01A-76), final pipeline (01A-77) and artifact/metadata handoff (01A-79) are pending. It does not close 01A-78.
+This branch prepares Matt's validation work against the merged schema baseline (01A-76), while final pipeline (01A-77) and artifact/metadata handoff (01A-79) are pending. It does not close 01A-78.
 
 ## What is demonstrated
 
@@ -10,7 +10,7 @@ This branch prepares Matt's validation work while the approved schema (01A-76), 
 - The original archive SHA256 matches `docs/provenance/gsa_manifest.json`; the extracted TIFF hash matches the streamed TIFF member of that archive. Source version/unit/temporal interpretation are attributed to the manifest; spatial resolution and CRS are measured from the TIFF. This establishes raw-input lineage, not final processed-output lineage.
 - `reference.json` records all point references, the aggregate, input hashes and execution environment. It is deliberately committed as small validation evidence. The notebook includes real execution outputs; raw rasters and archives stay outside Git.
 
-The reference module is separate from production preprocessing. Field names are provisional and informed by [schema PR #26](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/26); these reference objects are not claimed to conform to the complete proposed schema.
+The reference module is separate from production preprocessing. Field names are informed by the merged baseline in [schema PR #26](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/26); these reference objects are not claimed to conform to the complete schema.
 
 ## Reproduce
 
@@ -55,20 +55,20 @@ The notebook contains an explicit exit-criteria coverage table. Only notebook pr
 
 ## Local checks
 
-- 24 unit tests pass, including 18 new cases covering point boundaries, invalid coordinates, native-cell selection, zero, masked/nonfinite values, partial/all-missing/empty areas, bounded reads and corrupted legacy comparisons.
+- 99 unit tests pass, 1 optional Parquet test skips without pyarrow, including 18 reference cases covering point boundaries, invalid coordinates, native-cell selection, zero, masked/nonfinite values, partial/all-missing/empty areas, bounded reads and corrupted legacy comparisons.
 - Fatal flake8 checks (`--select=E9,F63,F7,F82`) pass.
-- Black passes for the added Python files. Repository-wide Black still flags the unchanged `src/preprocessing/extract_pilot_pvout.py` and `src/preprocessing/validate_pilot_pvout.py` inherited from main `c6c92a4`.
+- Black passes across src/tests with CI pin 26.1.0. The prior inherited formatting failures were resolved on main.
 
 Source attribution and license are retained in `docs/provenance/gsa_manifest.json`: Global Solar Atlas 2.0, developed by Solargis for the World Bank Group, funded by ESMAP. Refer to that manifest for the provider's license and terms links.
 
 ## September 25 iteration: proposed processed-record adapter
 
-`src/validation/processed_contract.py:compare_record` compares one proposed
-PR26 record with an independent reference and a separate provenance handoff.
+`src/validation/processed_contract.py:compare_record` compares one merged-schema
+record with an independent reference and a separate provenance handoff.
 It returns discrepancies without changing inputs. It checks values/nulls, native
 point coordinates, units, source/version, resolution, temporal interpretation,
 source hashes, and area boundary/selection/weighting/counts/coverage. It targets
-PR26 commit e7d71ade966182b6bb7e8b1140c8928eeb133677; it is not a substitute for
+main 2e67d5f (merged PR26); it is not a substitute for
 that schema's full validator. Explicit aliases map global_solar_atlas to gsa,
 the recorded release string to v2.2.68, and equal axis resolutions to a scalar.
 Source-product identifiers currently must match PVOUT_LTAy; agree any alternate
@@ -89,11 +89,32 @@ area-weighted means, generate a matching independent reference before comparing.
 Cell-count coverage must not be described as area coverage.
 
 The provenance argument supplies source_archive_sha256, source_raster_sha256,
-source_version and crs; areas also require bbox and selection. Dataset identity,
-artifact hash and generation command must be reconciled with the delivered
-manifest separately; the adapter only checks dataset_version is nonempty.
+source_version, crs and dataset_version; areas also require bbox and selection.
+The record dataset_version must match the declared handoff. Artifact hash and
+generation command must still be reconciled with the delivered manifest separately.
+This checks declared handoff hashes; artifact hash/dataset linkage is not implemented.
+A caller can copy declarations, so passing is not proof of processed-output lineage.
 Validate candidate output from 77 before finalizing the 79 artifact/dictionary
 handoff; do not create a circular dependency by waiting for final 79 first.
 
 Merged main supplies the shared Black configuration and VM CI. Earlier formatting
 failure notes above describe the original preparation run, not this iteration.
+
+## September 26 comparator review corrections
+
+The adapter rejects mislabeled Virginia polygons, wrong data basis and
+median/mean disagreement, incorrect month/provisional/period fields, GHI labels
+on PVOUT records, and dataset versions differing from the handoff. Variable
+labels follow the merged schema sample convention (point place in parentheses;
+mean over Virginia bounding box). A different producer label or statistic needs
+an explicit mapping, not a silent alias. Area names must match the independent
+bbox label or be explicitly null. These annual reference periods have null dates:
+do not manufacture 2025 observation dates from a climatology ending in 2025.
+
+NumPy scalar values/counts are normalized with item(); numeric booleans remain
+invalid. Value tolerance is 1e-6 kWh/kWp/day (absolute, no relative tolerance),
+allowing float32 casts and the observed sub-micro-unit CSV roundoff. This is
+serialization tolerance, not a 5% scientific uncertainty rule. Spatial and other
+float metadata retain 1e-9 tolerance; count integers are exact. Coarsely rounded
+outputs still fail. Raw notebook/legacy checks retain their original 1e-9 policy
+and original execution evidence; the notebook was not rerun in this iteration.
