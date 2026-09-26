@@ -1,10 +1,19 @@
 #!/bin/bash
-# Run via sudo on the PC from a reviewed staging copy. Never from PR code.
+# Run via sudo on an Ubuntu CI host from a reviewed staging copy. Never from PR code.
 set -euo pipefail
+if [ "$(id -u)" -ne 0 ]; then
+    echo 'Run this reviewed installer as root.' >&2
+    exit 1
+fi
+# Provision this root-only file explicitly on new hosts. Never search a user's home.
+python3 "$(dirname "$0")/validate_env.py" /etc/team-aurora-ci/env
 ci_source=$(cd "$(dirname "$0")/.." && pwd)
 ci_image=$(docker image inspect team-aurora-ci:isolated-v2 --format '{{.Id}}')
 case "$ci_image" in sha256:*) ;; *) exit 1 ;; esac
-systemctl stop team-aurora-ci.timer
+# Fresh hosts have no timer yet. Other systemctl failures must remain fatal.
+if [ "$(systemctl show team-aurora-ci.timer -p LoadState --value)" != "not-found" ]; then
+    systemctl stop team-aurora-ci.timer
+fi
 if systemctl is-active --quiet team-aurora-ci.service; then
     echo 'A CI job is active; let it finish before deploying.' >&2
     exit 1
@@ -18,7 +27,7 @@ install -d -m 755 "$ci_dest/ci"
 install -m 644 "$ci_source/ci_status.py" "$ci_dest/ci_status.py"
 install -m 644 "$ci_source"/ci/*.{py,txt,service,timer} "$ci_dest/ci/"
 install -m 755 "$ci_source/ci/askpass.py" "$ci_source/ci/cleanup.sh" "$ci_dest/ci/"
-install -m 644 "$ci_source/ci/README.md" "$ci_source/ci/Dockerfile" "$ci_dest/ci/"
+install -m 644 "$ci_source/ci/README.md" "$ci_source/ci/VM-MIGRATION.md" "$ci_source/ci/VM-EVIDENCE.md" "$ci_source/ci/Dockerfile" "$ci_dest/ci/"
 CI_INSTALL_IMAGE="$ci_image" CI_INSTALL_DEST="$ci_dest" python3 - <<'PY'
 import hashlib
 import json
@@ -37,7 +46,7 @@ from pathlib import Path
 import shlex
 os.umask(0o077)
 target = Path('/etc/team-aurora-ci/env')
-source = target if target.exists() else Path('/home/matt/.local/share/team-aurora-ci/env')
+source = target
 values = {}
 for line in source.read_text().splitlines():
     if line.strip() and not line.lstrip().startswith('#'):

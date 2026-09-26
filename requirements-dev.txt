@@ -1,0 +1,3 @@
+# QA versions are shared with CI; application dependencies stay separate.
+-r scripts/ci/tools.txt
+pre-commit==4.6.2
