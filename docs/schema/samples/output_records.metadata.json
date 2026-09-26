@@ -1,0 +1,29 @@
+{
+  "schema_version": "0.1.0",
+  "crs": "EPSG:4326",
+  "adr": "docs/adr/0002-generic-output-schema.md",
+  "requirements": "docs/requirements/01A-74-consumer-output-requirements.md",
+  "datasets": {
+    "gsa-v2.2.68-2026-05-06": {
+      "source": "Global Solar Atlas 2.0 (Solargis for World Bank/ESMAP)",
+      "model_version": "v2.2.68",
+      "release": "2026-05",
+      "source_file_date": "2026-05-06",
+      "licence": "CC BY 4.0 with the Global Solar Atlas terms of use",
+      "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+      "definition": "PVOUT: PV power potential of a reference 1 kWp fixed, optimally tilted crystalline-silicon system (long-term daily average).",
+      "coverage": "60S-60N (65N west of 40E); Iceland absent",
+      "manifest": "docs/provenance/gsa_manifest.json"
+    },
+    "power-daily-v2.10.0-2026-09-25": {
+      "source": "NASA POWER Daily API",
+      "api_version": "v2.10.0",
+      "community": "RE",
+      "licence": "CC BY 4.0",
+      "attribution": "Data from the NASA Langley Research Center POWER Project.",
+      "definition": "ALLSKY_SFC_SW_DWN: all-sky surface shortwave downward irradiance (radiation, not PV output).",
+      "fill_value": -999.0,
+      "solar_grid": "1 x 1 degree"
+    }
+  }
+}
