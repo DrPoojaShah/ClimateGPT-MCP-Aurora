@@ -102,4 +102,6 @@ controlled regression archive, not a broken test committed to the shared branch.
    retain raw logs locally. Repeat real-tool acceptance when the handoff arrives.
 
 Historical source: [September 25 VM validation](../../../scripts/ci/VM-EVIDENCE.md).
-New execution evidence will be added here after the authenticated VM run.
+New execution evidence: [September 26 authenticated VM validation](vm-validation-2026-09-26.md).
+All 20 CI regressions and exact archives for PR20/21/27/32 passed; see the record
+for inherited Parquet skips and remaining real-tool acceptance.
