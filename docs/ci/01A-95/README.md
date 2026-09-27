@@ -1,0 +1,105 @@
+# 01A-95 — MCP CI integration and acceptance
+
+Status: In Progress. Owner: Matt. Started September 26, 2026.
+[YouTrack task](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95).
+
+## Work in progress
+
+- Configure real MCP tests to run in the isolated VM CI environment.
+- Prepare the server dependency and configuration handoff.
+- Map the exit criteria to existing evidence and the remaining pass/fail tests.
+
+The reference-MCP CI implementation already reached main through PR #28; PR #22
+is superseded. This task extends its acceptance to Pranavi's actual GSA server and
+data-access tests. The reference server has no GSA tools. Passing its suite is
+foundation evidence, not completion of this task.
+
+## Existing execution configuration
+
+The GMU VM uses the trusted root-owned controller and immutable offline image
+specified in [CI operations](../../../scripts/ci/README.md). GitHub Actions is
+disabled. The scheduled controller posts `team-aurora/local-ci` on exact PR heads.
+It verifies the head SHA, exports a source archive and starts a disposable job.
+The PR cannot replace the installed job entrypoint or fetch packages from the
+network. Tests run as an unprivileged user without host mounts or credentials.
+
+| Suite | Environment / invocation | What it establishes |
+|---|---|---|
+| Application/unit tests | QA venv; `python -m pytest tests/unit -v` | Schema and response/comparator checks once their PRs are included |
+| MCP tests | Separate venv; `python -m pytest tests/mcp -v` | Actual subprocess protocol tests present in that commit |
+| Trusted CI regression | Reviewed main; `python3 -m unittest discover -s tests/ci -v`, with `CI_TEST_IMAGE` | Runner/container success, failure diagnostics, lock handling and isolation |
+
+`tests/mcp` activates the MCP path and requires `requirements-mcp.txt`. That lock
+is installed with `--require-hashes` from the reviewed `/opt/mcp-wheels` bundle.
+The fixture/harness implementation is in PR #20; response assertions are in #21;
+raw-output comparator preparation is in #27. They remain separate open PRs, so
+main alone must not be described as containing these suites. Test exact archives
+separately until reviewed integration occurs. Do not merge topic branches merely
+to obtain a green check.
+
+The MCP venv is separate from the application venv: adding a package only to
+`requirements.txt` does not make it available to the server launched by the MCP
+Python interpreter. Review the actual server imports, extend the MCP lock and
+trusted offline bundle as needed, then rebuild/test through the CI runbook.
+Do not copy a PR-supplied controller or Dockerfile over the running release.
+
+## Handoff required from 01A-81 / 77 / 79
+
+Record these concrete fields before enabling the actual data-access acceptance:
+
+| Input | Required evidence |
+|---|---|
+| Server implementation | Reviewed commit, module/entrypoint, Python version, transport |
+| Launch | Argument vector (no shell), cwd relative to checkout, interpreter from MCP venv |
+| Configuration | Explicit non-secret test env names and small fixture paths; no production credentials |
+| Dependencies | Hash-locked SDK/server/test packages and matching reviewed offline wheel bundle |
+| Tool contract | Exact tool name, input schema, output schema/version and error semantics |
+| Dataset | Small offline fixture, source/version/license, checksum and generation method |
+| Expected results | Independent 01A-78 evidence; do not generate expectations with the function under test |
+| Cases | Supported point/comparison/area operations actually implemented, NoData and invalid/unsupported requests |
+
+Use stdio only if the delivered server supports it. The PR20 probe discovers tools
+without calling them. Its child inherits the SDK's minimal environment and uses
+the checkout as cwd; arbitrary shell environment is not implicitly passed through.
+Agree and implement any required explicit configuration adapter before claiming
+real-server compatibility. HTTP would require a separately reviewed client path.
+
+Keep representative fixtures small and offline. Large staged rasters and partner
+ClimateGPT are not CI dependencies. Preserve source unit, resolution, temporal
+meaning and null/coverage semantics. D1/D2 policy decisions remain unresolved;
+CI must not invent a minimum coverage or universal scientific uncertainty cutoff.
+
+## Acceptance matrix
+
+| Board exit criterion | Foundation available | Remaining completion evidence |
+|---|---|---|
+| Server/data-access tests execute in CI | Runner executes `tests/mcp` when present; PR20 tests reference protocol | Actual 81 server/tool plus data-backed cases executed on an exact PR SHA |
+| No production ClimateGPT required | Offline isolated reference suite | Same proof for real GSA tests and local fixtures |
+| Success produces passing result | Existing runner pass regression; exact PR20 status | Real-tool successful run with suite count and immutable image ID |
+| Failure produces visible failing result and diagnostics | Intentional MCP assertion-failure regression | Controlled mutation of a real-tool expectation; nonzero result and useful case diagnostic |
+| Dependencies/config documented | This handoff and CI runbook | Actual launch/config/lock/fixture details validated after delivery |
+| Evidence committed and independently reviewed | This PR and linked historical VM evidence | Independent teammate reproduction/sign-off |
+
+Do not turn missing implementation into a skipped “passing” acceptance test.
+Keep missing inputs explicit in the matrix. An intentional failure belongs in a
+controlled regression archive, not a broken test committed to the shared branch.
+
+## VM validation procedure
+
+1. Read timer/service state and deployed release/image metadata. Do not read or
+   print the credential file. Reuse the installed immutable image; no deployment
+   is needed merely to rerun tests.
+2. Stop the CI timer, let an active service finish, and arrange restoration on
+   success/failure. The scheduled cleanup otherwise removes identically labelled
+   validation containers. Never stop the active service mid-job.
+3. Stage reviewed CI regression source from main separately from PR archives.
+   Run all trusted regression tests with the immutable image ID. These tests use
+   fixture credentials, do not post GitHub statuses and include intentional failure.
+4. Run exact source archives for PR20/21/27 through the trusted `run_job`, keeping
+   each result and log separate. Record SHA, host, UTC time, image, count/skips and
+   outcome. This covers their actual content, not an unbuilt merged combination.
+5. Restore the timer and confirm it is active. Commit concise sanitized evidence;
+   retain raw logs locally. Repeat real-tool acceptance when the handoff arrives.
+
+Historical source: [September 25 VM validation](../../../scripts/ci/VM-EVIDENCE.md).
+New execution evidence will be added here after the authenticated VM run.
