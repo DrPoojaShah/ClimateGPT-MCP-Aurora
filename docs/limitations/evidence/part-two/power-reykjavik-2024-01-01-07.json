@@ -1,0 +1,49 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -21.943,
+      64.147,
+      101.24
+    ]
+  },
+  "properties": {
+    "parameter": {
+      "ALLSKY_SFC_SW_DWN": {
+        "20240101": 0.0389,
+        "20240102": 0.055,
+        "20240103": 0.047,
+        "20240104": 0.0624,
+        "20240105": 0.0662,
+        "20240106": 0.0626,
+        "20240107": 0.053
+      }
+    }
+  },
+  "header": {
+    "title": "NASA/POWER Source Native Resolution Daily Data",
+    "api": {
+      "version": "v2.10.0",
+      "name": "POWER Daily API"
+    },
+    "sources": [
+      "SYN1DEG"
+    ],
+    "fill_value": -999.0,
+    "time_standard": "LST",
+    "start": "20240101",
+    "end": "20240107"
+  },
+  "messages": [],
+  "parameters": {
+    "ALLSKY_SFC_SW_DWN": {
+      "units": "kW-hr/m^2/day",
+      "longname": "All Sky Surface Shortwave Downward Irradiance"
+    }
+  },
+  "times": {
+    "data": 0.123,
+    "process": 0.01
+  }
+}

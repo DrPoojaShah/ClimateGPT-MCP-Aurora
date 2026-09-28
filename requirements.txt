@@ -2,6 +2,7 @@
 requests
 rasterio
 numpy
+duckdb>=1.0
 flask
 flask-cors
 python-dotenv
