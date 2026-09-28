@@ -1,101 +1,127 @@
-# Field definitions - Sprint 2 processed tables
+# Field definitions - Sprint 2 processed records (Global Solar Atlas)
 
-Part of the data dictionary for task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79). Read `README.md` in this folder first for the layout and the reading rules; this file defines each column. The coverage check (`src/preprocessing/check_dictionary_coverage.py`) parses the tables below: every column in a processed file must appear in the "Field" column of the table for its file, spelled exactly.
+Part of the data dictionary for task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79). Read `README.md` in this folder first for the layout and the reading rules; this file defines each field.
 
-Types are the logical types; CSV stores them as text, Parquet and SQLite as the native type in the "Storage" column. "Null" says whether the field may be NULL and when.
+The processed artefact is a set of **output records** in the generic schema decided in [ADR 0002](../adr/0002-generic-output-schema.md) (`docs/adr/0002-generic-output-schema.md`, task 01A-76). One record holds one value or one statistic for one place or area, one layer and one period. There is no wide table: the twelve monthly PVOUT values of a place are twelve records, and the yearly PVOUT, GHI, DNI, DIF, GTI, OPTA, TEMP and ELE values are one record each. Every record has every field below, in this order; a field that does not apply is null, never blank and never 0.
 
-## Table: tier tables (`gsa_pvout_countries.csv`, `gsa_pvout_admin1.csv`, `gsa_pvout_cities.csv`, `gsa_pvout_grid10km.parquet`)
+The machine-readable definition is `src/schema/output_record.py` (`FIELDS`, `validate_record`). The tables below repeat that definition and add what each field holds when the source is the Global Solar Atlas. If the two ever disagree, `src/schema/output_record.py` wins and this file is corrected in the same pull request: `src/preprocessing/check_dictionary_coverage.py` fails when a field is in one and not the other, and `tests/unit/test_processed_artefacts.py` runs that check.
 
-All four tier tables have the same columns.
+Types are the logical types of ADR 0002; CSV stores everything as text (empty cell = null), Parquet and JSON store the native type.
 
-### Identity
+## Record fields
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| place_id | string | text | - | never | Stable key for the row. countries: ISO 3166-1 alpha-3 (`USA`); admin1: GeoNames admin1 code (`US.VA`); cities: GeoNames id as text (`4758023` for Fairfax); grid10km: `g10_<lat>_<lon>` with the cell centre to 2 decimals (`g10_38.85_-77.30`). Unique within a table. |
-| tier | string | text | - | never | One of `countries`, `admin1`, `cities`, `grid10km`. Repeated in every row so a union of the tables stays unambiguous. |
-| place_name | string | text | - | never | Display name: GeoNames ASCII name for countries, admin1 and cities; the cell id for grid10km. Not unique; never match on it alone. |
-| country_iso3 | string | text | - | never | ISO 3166-1 alpha-3 of the country the place belongs to; for grid10km the country containing the cell centre, or `XXX` for open ocean cells. |
-| admin1_name | string | text | - | countries, grid10km | First-level administrative unit name (state, province) for admin1 and cities rows. |
-| geoname_id | integer | int64 | - | grid10km | GeoNames id of the place; present for countries, admin1 and cities. |
-| latitude | decimal | float64 | degrees, WGS84 | never | Latitude of the lookup point: the GeoNames coordinate for places, the cell centre for grid10km. |
-| longitude | decimal | float64 | degrees, WGS84 | never | Longitude of the lookup point, -180 to 180. |
+### Identity and version
 
-### Solar values (long-term averages; see temporal rule)
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| schema_version | string | never | Version of the record schema, `1.0` for ADR 0002 as accepted. A consumer refuses a record whose major version it does not know. |
+| record_id | string | never | `<source>:<layer>:<place or area>[:<period>]`, unique within one dataset_version. Examples: `gsa:PVOUT:point_38.8500_-77.3000`, `gsa:PVOUT_07:point_38.8500_-77.3000` (July climatology), `gsa:PVOUT:bbox_...` for an area statistic. The place part is the query point to four decimals or the area name. |
+| record_kind | string | never | `point_value` (one raster cell at a point), `area_statistic` (a statistic over the cells in a bounding box), `comparison` (a derived record comparing two operands; see `operands`). Sprint 2 produces point values and area statistics. |
+| source_id | string | never | `gsa`. (`nasa_power` is reserved by the ADR for the second source; no NASA POWER records exist in Sprint 2.) |
+| source_version | string | never | Provider model version, `v2.2.68` as printed in the provider's metadata PDF (the XML edition tag says "version 1" and is not the model version). |
+| source_product | string | never | `Global Solar Atlas 2.0, World GIS data (GeoTIFF)`. |
+| dataset_version | string | never | `gsa-v2.2.68-2026-05-06`: source, model version and the provider release date of the staged archives. Key into the metadata block. A new provider release means a new dataset_version, a pipeline re-run and a new manifest. |
+| retrieved_at | timestamp | never | When the raw archives were downloaded by the staging task (01A-60), ISO 8601 UTC; one value for the whole dataset_version, copied into every record. |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| pvout_ltay | decimal | float64 | kWh/kWp/day | when nodata_reason is set | Photovoltaic power potential, yearly long-term average of daily totals, for a 1 kWp fixed, optimally tilted crystalline-silicon reference system. Provider layer `PVOUT_LTAy_AvgDailyTotals`. Multiply by 365.25 for kWh/kWp/year. Observed range in the audit: 0.725 to 6.735. |
-| pvout_ltam_01 ... pvout_ltam_12 | decimal | float64 | kWh/kWp/day | when nodata_reason is set | Monthly long-term average of daily PVOUT totals for January (01) to December (12). Twelve columns. A climatology, not any particular year. Day-weighted mean over the twelve months agrees with pvout_ltay within 0.001. |
-| ghi | decimal | float64 | kWh/m2/day | when nodata_reason is set | Global horizontal irradiation, long-term yearly average of daily totals. Native 9 arcsec layer. |
-| dni | decimal | float64 | kWh/m2/day | when nodata_reason is set | Direct normal irradiation, long-term yearly average of daily totals. |
-| dif | decimal | float64 | kWh/m2/day | when nodata_reason is set | Diffuse horizontal irradiation, long-term yearly average of daily totals. |
-| gti | decimal | float64 | kWh/m2/day | when nodata_reason is set | Global tilted irradiation at the optimum tilt, long-term yearly average of daily totals. |
-| opta | decimal | float64 | degrees | when nodata_reason is set | Optimum tilt angle of a fixed PV module to maximise yearly yield. Native 120 arcsec layer (coarser than the others). Observed 0 to 65. |
+### Layer and value
 
-### Other layers
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| layer | string | never | Provider layer code: `PVOUT` (yearly), `PVOUT_01` to `PVOUT_12` (monthly climatology, January to December), `GHI`, `DNI`, `DIF`, `GTI`, `OPTA`, `TEMP`, `ELE`. The raw archive each code comes from is in the metadata block. |
+| variable_name | string | never | Human name of the layer: `PV power potential`, `PV power potential, July`, `Global horizontal irradiation`, `Direct normal irradiation`, `Diffuse horizontal irradiation`, `Global tilted irradiation at optimum angle`, `Optimum tilt angle`, `Air temperature at 2 m`, `Terrain elevation`. |
+| value | number | when status is not `available` | The value, in `unit`. Null whenever the record is unavailable, unsupported, insufficient or in error; a consumer never reads `value` without reading `status`. |
+| unit | string | never | Unit of `value` after the pipeline's conversion: `kWh/kWp/day` (PVOUT), `kWh/m2/day` (GHI, DNI, DIF, GTI), `deg` (OPTA), `degC` (TEMP), `m` (ELE). `Wh/m2` is in the ADR vocabulary for the second source and does not occur in GSA records. Units are taken from the provider documentation, not from the raster (its band tags are empty). |
+| source_unit | string | never | Unit as published by the provider for the layer. For every GSA layer it equals `unit` (no conversion); it is kept so a consumer can see that. |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| temp_c | decimal | float64 | degrees C | out_of_extent only | Air temperature at 2 m, long-term yearly average. Present in some places where solar layers are masked (Reykjavik: 4.31). |
-| elevation_m | integer | int32 | metres | out_of_extent only | Terrain elevation from the provider's ELE layer, which includes GEBCO bathymetry: negative values are sea floor, down to -5,059 in the audit. Not land elevation; apply a land mask before terrain use. |
+### Status and reason
 
-### Availability and NoData
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| status | string | never | `available` (value present), `unavailable` (the source has no value here), `insufficient_data` (a statistic could not be computed to the agreed standard), `unsupported` (the question is outside what the source can answer), `error` (the request itself failed). Only `available` records carry a number. |
+| reason | string | when status is `available` | Why the record is not available; one of the ADR reason codes for the status. `unavailable`: `outside_bounds` (north of the coverage edge, south of 60 S), `masked_in_bounds` (inside the raster but masked by the provider, for example Reykjavik and all of Iceland), `nonfinite` (NaN or infinity in the cell), `source_fill_value` (the provider's declared NoData value), `no_valid_values` (an area statistic where every cell was one of the above). `insufficient_data`: `too_few_periods`, `incomplete_inputs`, `below_agreed_threshold`. `unsupported`: `temporal_not_available` (a dated year, week or day: GSA is a climatology), `forecast_not_available`, `variable_not_in_source`, `site_level_not_supported`. `error`: `invalid_coordinates`, `invalid_parameter`, `data_access_failure`, `timeout`, `version_not_found`. |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| pvout_available | boolean | bool | - | never | True when pvout_ltay is not NULL. The one-column answer to "can this place be answered". |
-| nodata_reason | string | text | - | when pvout_available is true | Why the solar values are NULL: `out_of_extent`, `masked_in_bounds`, `non_finite`, `no_valid_cells`. NULL when a value is present. Never blank, never 0. |
+### Where
 
-### Aggregation and completeness
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| geometry_type | string | never | `point` for point values; `bbox` for area statistics. |
+| query_lat | number | for bbox records | Latitude the consumer asked for, WGS84 degrees, -90 to 90. |
+| query_lon | number | for bbox records | Longitude asked for, -180 to 180. |
+| cell_lat | number | when no cell was read | Latitude of the centre of the raster cell that supplied the value (30 arcsec grid; 9 arcsec for the irradiation layers; 120 arcsec for OPTA). Lets a consumer see how far the cell is from the query. |
+| cell_lon | number | when no cell was read | Longitude of that cell centre. |
+| area_name | string | for point records | Name the consumer gave the area, if any (for example `Fairfax County`), else the bbox as text. |
+| area_bbox | string | for point records | `min_lon,min_lat,max_lon,max_lat` in WGS84 degrees. |
+| data_basis | string | never | `cell_at_point` (the single cell containing the query point), `area_statistic` (computed over the cells in `area_bbox`), `grid_cell` (a whole native cell, for grid exports), `derived` (computed from other records, for example a comparison). A consumer only compares records with the same data_basis. |
+| resolution_arcsec | integer | never | Native resolution of the layer read: 30 for PVOUT, PVOUT_01 to PVOUT_12, TEMP and ELE; 9 for GHI, DNI, DIF and GTI; 120 for OPTA. |
+| uncertainty_class | string | until the rule is implemented | `typical` (about +/-4 % on irradiation) or `elevated` (up to +/-8 %: latitude above 50 degrees, humid tropics, coasts, high-aerosol and mountain regions). Null in Sprint 2 for every record, because the rule that assigns it is not implemented yet (see D3 below). |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| data_basis | string | text | - | never | `centroid_cell` (the raster cell containing the lookup point) or `area_mean` (mean of valid cells inside the place polygon or the 10 km cell). Countries and admin1 rows are area_mean; cities are centroid_cell in Sprint 2 (a polygon tier is a Sprint 3 decision); grid10km rows are area_mean over the 30 arcsec cells in the 10 km cell. |
-| n_cells | integer | int32 | cells | never | Number of 30 arcsec raster cells considered. 1 for centroid_cell. |
-| n_valid_cells | integer | int32 | cells | never | Number of those cells with a finite PVOUT value. |
-| completeness | decimal | float64 | ratio 0 to 1 | never | n_valid_cells / n_cells. 1.0 for a centroid_cell row with a value, 0.0 for one without. |
-| uncertainty_class | string | text | - | when pvout_available is false | `typical` (about +/-4 % on irradiation) or `elevated` (up to +/-8 %), assigned by the Task 4.3 rule from latitude, coast distance and terrain class. Differences under 5 % between places are within model uncertainty. |
+### When
 
-### Temporal
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| temporal_interpretation | string | never | What the value means in time. GSA records are `long_term_climatology` (yearly layers) or `monthly_climatology` (PVOUT_01 to PVOUT_12: the average January, not January of any year). The other ADR values (`historical_dated`, `higher_frequency_dated`, `recent_provisional`, `current_condition`, `forecast`) never occur for GSA; a question that needs one gets `status = unsupported`, `reason = temporal_not_available`. |
+| temporal_resolution | string | never | `long_term` for the yearly layers, `monthly` for the monthly layers. `daily` and `hourly` are reserved for the second source. |
+| period_start | date | always for GSA | Start of a dated period. Null for every GSA record: a climatology has no dated period. The provider's averaging window is stated in `period_description` and in the metadata block. |
+| period_end | date | always for GSA | End of a dated period; null for GSA, as above. |
+| period_description | string | never | Human text for the period: `long-term average of daily totals over the provider's regional window (1994, 1999, 2007, 2017 or 2019 to 2025 depending on region), release 2026` for yearly layers; the same with `, July` for a monthly layer. |
+| month | integer | unless the layer is monthly | 1 to 12 for PVOUT_01 to PVOUT_12; null for every other layer. |
+| time_standard | string | for climatologies | `LST` or `UTC` for dated values. Null for GSA records, which have no clock time. |
+| provisional | boolean | never | `false` for every GSA record; the provider publishes finished releases, not provisional data. |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| period_start | integer | int16 | year | never | First year of the provider's averaging window for the row's location (1994, 1999, 2007, 2017 or 2019 depending on region). |
-| period_end | integer | int16 | year | never | Last year of the window: 2025 for the 2026 release. |
-| period_kind | string | text | - | never | Always `long_term_average`. Present so a consumer that unions this table with a future time-series table can tell the two apart. |
+### How the value was computed
 
-### Provenance
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| statistic | string | for point values | The statistic an `area_statistic` record holds, as named in `src/schema/output_record.py` (mean, minimum, maximum, and so on). Null for `point_value` records, which hold the cell value itself. |
+| aggregation_method | string | for point values | How the cells were combined, as named in the schema module; describes the computation, not the weighting. |
+| weighting | string | for point values | `unweighted` (every valid cell counts once), `area_weighted` (cells weighted by their area, which shrinks with latitude), `day_weighted_365_25` (months weighted by their length, used when a yearly figure is derived from the twelve monthly layers). |
+| n_expected | integer | for point values | Number of cells (or periods) the statistic should have used. |
+| n_valid | integer | for point values | Number that held a finite value and were used. |
+| n_missing | integer | for point values | `n_expected - n_valid`. NoData cells are never counted as 0 and never imputed. |
+| coverage | number | for point values | `n_valid / n_expected`, 0 to 1. Reported with every statistic so a consumer can judge it; the record itself does not decide whether the coverage is enough. |
+| completeness | string | never | `complete` (every expected input used), `partial` (a statistic from some inputs; check `coverage`), `unavailable` (no numeric result). A point value is `complete` when available and `unavailable` otherwise. |
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| source_id | string | text | - | never | Key into `gsa_sources.csv`, for example `gsa_v2_2026_world`. |
-| extracted_at | timestamp | text, ISO 8601 UTC | - | never | When the pipeline produced the row, for example `2026-09-30T14:05:00Z`. Same value for every row of one run. |
-| pipeline_version | string | text | - | never | Git commit of `202670-001-Team-Aurora` that produced the file, short hash, for example `0ef73ef`. |
+### Derived records
 
-## Table: `gsa_sources.csv`
+| Field | Type | Null | Meaning, and the value for Global Solar Atlas records |
+|---|---|---|---|
+| operands | string | unless record_kind is `comparison` | The `record_id` values a comparison was computed from, as a JSON list in CSV and Parquet, a list in JSON. |
+| within_uncertainty | boolean | unless record_kind is `comparison` | `true` when the two operands differ by less than the uncertainty of the source (about 4 % for GSA irradiation), meaning the difference is not meaningful. |
 
-One row per provider layer used. Referenced by `source_id`; consumers join to it to attribute and to know what they are looking at.
+## Metadata block
 
-| Field | Type | Storage | Unit | Null | Meaning |
-|---|---|---|---|---|---|
-| source_id | string | text | - | never | Key, for example `gsa_v2_2026_world`. One id covers the whole 2026 World release; layers are rows under it. |
-| layer | string | text | - | never | Provider layer code: `PVOUT_LTAy`, `PVOUT_LTAm`, `GHI`, `DNI`, `DIF`, `GTI`, `OPTA`, `TEMP`, `ELE`. |
-| provider | string | text | - | never | `World Bank Group / ESMAP, data by Solargis`. |
-| dataset | string | text | - | never | `Global Solar Atlas 2.0, World GIS data`. |
-| release | string | text | - | never | `2026 (period to 2025)`; the previous release was 2019. |
-| model_version | string | text | - | never | `Solargis v2.2.68` as printed in the provider's metadata PDF (the XML edition tag says "version 1" and is not the model version). |
-| archive_file | string | text | - | never | Raw archive file name, for example `World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip`. |
-| archive_sha256 | string | text | - | never | SHA-256 of the raw archive, matching `data/raw/gsa/SHA256SUMS.txt` and `docs/provenance/gsa_manifest.md`. |
-| archive_bytes | integer | int64 | bytes | never | Size of the raw archive. |
-| native_resolution_arcsec | integer | int16 | arcseconds | never | 30 for PVOUT, TEMP, ELE; 9 for GHI, DNI, DIF, GTI; 120 for OPTA. |
-| nodata_native | string | text | - | never | How the raster marks missing data: `NaN` for the float32 solar layers; `none declared` for TEMP and ELE. |
-| unit | string | text | - | never | Unit of the layer's values as documented here (the raster band tags are empty). |
-| source_url | string | text | - | never | `https://globalsolaratlas.info/download/world`. |
-| licence | string | text | - | never | `CC BY 4.0` with the World Bank addition (binding mediation and arbitration clause). |
-| attribution | string | text | - | never | The required attribution sentence, verbatim, as in the README of this folder. |
-| retrieved_on | date | text, ISO 8601 | - | never | Date the archive was downloaded by the staging task. |
+One metadata block accompanies every set of records, keyed by `dataset_version`. It carries what is the same for every record and is therefore not repeated per record: provider and product, model version, provider release date, `retrieved_at`, the raw archive name and SHA-256 for each `layer` (matching `data/raw/gsa/SHA256SUMS.txt` and `docs/provenance/gsa_manifest.md`), native resolution, declared NoData handling (`NaN` for the float32 solar layers, none declared for TEMP and ELE), the provider's averaging window, spatial coverage (60 S to 60 N, to 65 N west of 40 E), licence (`CC BY 4.0` with the World Bank addition) and the attribution sentence that must travel with any value shown to a user:
 
-## Column order
+"Obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP)."
 
-Files are written with the columns in the order they appear above, identity first and provenance last, so a `head -1` of any tier table reads as a sentence. The coverage check does not depend on order.
+The exact keys are those of `docs/schema/samples/output_records.metadata.json`; the block is stored inside the JSON serialisation, as a sidecar `<file>.metadata.json` next to a CSV, and in the file metadata of a Parquet file.
+
+## Serialisations
+
+The same record is written in any of the four forms ADR 0002 allows. Field names and order are identical in all of them.
+
+| Form | File | Notes |
+|---|---|---|
+| JSON | `<name>.json` | `{"metadata": {...}, "records": [...]}`; lists stay lists. |
+| CSV | `<name>.csv` + `<name>.metadata.json` | UTF-8, header row of the field names in schema order, empty cell = null, `operands` as a JSON string. |
+| Parquet | `<name>.parquet` | Native types; metadata block in the file's key-value metadata. Preferred for the full processed release. |
+| GeoJSON | `<name>.geojson` | One Feature per record; geometry from `query_lat`/`query_lon` (Point) or `area_bbox` (Polygon); every field in `properties`. |
+
+Reference examples of all four, produced from the schema module, are in `docs/schema/samples/`.
+
+## Field order
+
+Files are written with the fields in the order they appear above, which is the order of `FIELDS` in `src/schema/output_record.py`: identity and version first, derived-record fields last. The coverage check compares names, not order.
+
+## Provisional items (D1 to D6)
+
+Decisions the schema leaves to the pipeline or to a later task. Each is labelled in the tables above; none is implemented in this pull request.
+
+| Item | What is open | Owner |
+|---|---|---|
+| D1 | Exact `record_id` place part for area statistics (area name versus bbox text). | 01A-76 / 01A-77 |
+| D2 | Whether monthly records repeat the yearly `period_description` or shorten it. | 01A-77 |
+| D3 | The rule that assigns `uncertainty_class`; until it exists the field is null. | Task 4.3 owner |
+| D4 | The names allowed in `statistic` and `aggregation_method` beyond mean, minimum and maximum. | `src/schema/output_record.py` |
+| D5 | Whether Sprint 2 writes grid exports (`data_basis = grid_cell`) or only point values and area statistics. | 01A-77 |
+| D6 | Minimum acceptable `coverage` for an area statistic; not fixed here, decided per use case, so records report coverage and never hide a partial result. | consumer / Task 5.2 |

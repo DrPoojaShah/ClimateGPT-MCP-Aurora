@@ -1,10 +1,12 @@
 """Offline checks for the Sprint 2 processed artefacts (task 01A-79).
 
-No data is needed: the tests build tiny CSV files in a temporary folder and
-check that the manifest and the dictionary-coverage check behave as the exit
-criteria require.
+No data is needed. The tests read the dictionary, build tiny record files in
+a temporary folder, and check that the coverage check and the manifest behave
+as the exit criteria require. The comparison with the real schema module
+(src/schema/output_record.py, ADR 0002) runs whenever that module is present.
 """
 
+import json
 from pathlib import Path
 
 import pytest
@@ -17,91 +19,177 @@ DICTIONARY = ROOT / "docs" / "data_dictionary" / "gsa_pvout_processed.md"
 README = ROOT / "docs" / "data_dictionary" / "README.md"
 HANDOFF = ROOT / "docs" / "handoff" / "sprint2_processed_handoff.md"
 
-TIER_HEADER = (
-    "place_id,tier,place_name,country_iso3,admin1_name,geoname_id,latitude,longitude,"
-    "pvout_ltay,pvout_ltam_01,ghi,dni,dif,gti,opta,temp_c,elevation_m,"
-    "pvout_available,nodata_reason,data_basis,n_cells,n_valid_cells,completeness,"
-    "uncertainty_class,period_start,period_end,period_kind,source_id,extracted_at,pipeline_version"
-)
+DICTIONARY_TEXT = DICTIONARY.read_text(encoding="utf-8")
+DOCUMENTED = cov.documented_fields(DICTIONARY_TEXT)
+
+# One available point value, one unavailable, in the documented field order.
+_FAIRFAX = {
+    "schema_version": "1.0",
+    "record_id": "gsa:PVOUT:point_38.8500_-77.3000",
+    "record_kind": "point_value",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "Global Solar Atlas 2.0, World GIS data (GeoTIFF)",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": "2026-09-05T00:00:00Z",
+    "layer": "PVOUT",
+    "variable_name": "PV power potential",
+    "value": 4.01,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "available",
+    "geometry_type": "point",
+    "query_lat": 38.85,
+    "query_lon": -77.30,
+    "cell_lat": 38.8542,
+    "cell_lon": -77.2958,
+    "data_basis": "cell_at_point",
+    "resolution_arcsec": 30,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_description": "long-term average of daily totals, release 2026",
+    "provisional": False,
+    "completeness": "complete",
+}
+
+
+def _record(**overrides) -> dict:
+    rec = {f: None for f in DOCUMENTED}
+    rec.update(_FAIRFAX)
+    rec.update(overrides)
+    return rec
 
 
 def _write_processed(tmp_path: Path, extra_col: str = "") -> Path:
     d = tmp_path / "processed"
     d.mkdir()
-    header = TIER_HEADER + (f",{extra_col}" if extra_col else "")
-    ident = "4758023,cities,Fairfax,USA,Virginia,4758023,38.85,-77.30"
-    values = "4.01,2.1,4.5,4.6,1.7,5.0,33,13.2,120"
-    flags = "true,,centroid_cell,1,1,1.0,typical,1999,2025,long_term_average"
-    prov = "gsa_v2_2026_world,2026-09-30T00:00:00Z,abc1234"
-    row = f"{ident},{values},{flags},{prov}"
-    (d / "gsa_pvout_cities.csv").write_text(f"{header}\n{row}\n")
-    s1 = "source_id,layer,provider,dataset,release,model_version,archive_file"
-    s2 = "archive_sha256,archive_bytes,native_resolution_arcsec,nodata_native"
-    s3 = "unit,source_url,licence,attribution,retrieved_on"
-    sources_header = f"{s1},{s2},{s3}"
-    (d / "gsa_sources.csv").write_text(sources_header + "\n")
+    records = [
+        _record(),
+        _record(
+            record_id="gsa:PVOUT:point_64.1300_-21.9000",
+            value=None,
+            status="unavailable",
+            reason="masked_in_bounds",
+            query_lat=64.13,
+            query_lon=-21.90,
+            cell_lat=64.1292,
+            cell_lon=-21.8958,
+            completeness="unavailable",
+        ),
+    ]
+    header = list(DOCUMENTED) + ([extra_col] if extra_col else [])
+    lines = [",".join(header)]
+    for rec in records:
+        cells = ["" if rec.get(f) is None else str(rec.get(f)) for f in header]
+        lines.append(",".join(cells))
+    (d / "gsa_output_records.csv").write_text("\n".join(lines) + "\n")
+    (d / "gsa_output_records.metadata.json").write_text(
+        json.dumps({"dataset_version": "gsa-v2.2.68-2026-05-06"})
+    )
+    (d / "gsa_output_records.json").write_text(
+        json.dumps({"metadata": {}, "records": records})
+    )
     return d
 
 
-def test_dictionary_documents_required_semantics():
-    text = README.read_text(encoding="utf-8").lower()
+@pytest.fixture
+def schema_from_dictionary(monkeypatch):
+    """Stand in for src/schema/output_record.py when it is not on the branch."""
+    monkeypatch.setattr(cov, "schema_field_names", lambda: list(DOCUMENTED))
+
+
+def test_readme_covers_required_semantics():
+    text = README.read_text(encoding="utf-8")
+    lower = text.lower()
     for phrase in (
         "nodata",
         "long-term average",
-        "source_id",
+        "temporal_interpretation",
+        "dataset_version",
         "data_basis",
+        "coverage",
         "completeness",
-        "period_start",
+        "adr 0002",
     ):
-        assert phrase in text, f"README does not cover {phrase}"
-    assert "docs/limitations/gsa_pvout_limitations.md" in README.read_text(
-        encoding="utf-8"
-    )
+        assert phrase in lower, f"README does not cover {phrase}"
+    assert "](../limitations/gsa_pvout_limitations.md)" in text
+    assert "01A-77" in text, "README must say the artefacts wait for 01A-77"
 
 
 def test_dictionary_field_tables_parse():
-    fields = cov.documented_fields(DICTIONARY.read_text(encoding="utf-8"))
-    assert "pvout_ltay" in fields["tier"]
-    assert "pvout_ltam_12" in fields["tier"]
-    assert "nodata_reason" in fields["tier"]
-    assert "attribution" in fields["sources"]
+    assert len(DOCUMENTED) == len(set(DOCUMENTED)), "a field is documented twice"
+    for name in ("schema_version", "status", "reason", "within_uncertainty"):
+        assert name in DOCUMENTED
+    for old in ("place_id", "pvout_ltay", "nodata_reason", "pvout_available"):
+        assert old not in DOCUMENTED, f"pre-ADR field {old} still documented"
 
 
-def test_coverage_passes_when_every_column_documented(tmp_path):
+def test_dictionary_matches_schema_module():
+    pytest.importorskip("src.schema.output_record")
+    assert cov.check_schema(DICTIONARY_TEXT, cov.schema_field_names()) == []
+
+
+def test_coverage_passes_when_every_column_documented(tmp_path, schema_from_dictionary):
     d = _write_processed(tmp_path)
-    assert cov.check(d, DICTIONARY.read_text(encoding="utf-8")) == []
+    assert cov.check(d, DICTIONARY_TEXT) == []
 
 
-def test_coverage_fails_on_undocumented_column(tmp_path):
+def test_coverage_fails_on_undocumented_column(tmp_path, schema_from_dictionary):
     d = _write_processed(tmp_path, extra_col="mystery")
-    problems = cov.check(d, DICTIONARY.read_text(encoding="utf-8"))
+    problems = cov.check(d, DICTIONARY_TEXT)
     assert any("mystery" in p for p in problems)
 
 
-def test_manifest_build_and_verify(tmp_path, monkeypatch):
+def test_coverage_reads_parquet_list_columns_by_name(tmp_path, schema_from_dictionary):
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    d = tmp_path / "processed"
+    d.mkdir()
+    rec = _record(record_kind="comparison", operands=["a", "b"])
+    table = pa.table({f: [rec.get(f)] for f in DOCUMENTED})
+    pq.write_table(table, d / "gsa_output_records.parquet")
+    assert cov.file_columns(d / "gsa_output_records.parquet") == list(DOCUMENTED)
+    assert cov.check(d, DICTIONARY_TEXT) == []
+
+
+def test_coverage_reports_schema_field_missing_from_dictionary(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        cov, "schema_field_names", lambda: list(DOCUMENTED) + ["new_field"]
+    )
+    problems = cov.check(None, DICTIONARY_TEXT)
+    assert problems == [
+        "dictionary: field 'new_field' is in the schema but not documented"
+    ]
+
+
+def test_coverage_skips_files_when_folder_missing(tmp_path, schema_from_dictionary):
+    assert cov.check(tmp_path / "absent", DICTIONARY_TEXT) == []
+
+
+def test_manifest_build_and_verify(tmp_path, monkeypatch, schema_from_dictionary):
     d = _write_processed(tmp_path)
     monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
     monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
     manifest = pm.build(d)
     assert {e["file"] for e in manifest["files"]} == {
-        "gsa_pvout_cities.csv",
-        "gsa_sources.csv",
+        "gsa_output_records.csv",
+        "gsa_output_records.metadata.json",
+        "gsa_output_records.json",
     }
-    assert (
-        next(e for e in manifest["files"] if e["file"] == "gsa_pvout_cities.csv")[
-            "rows"
-        ]
-        == 1
+    csv_entry = next(
+        e for e in manifest["files"] if e["file"] == "gsa_output_records.csv"
     )
+    assert csv_entry["rows"] == 2
     assert pm.verify(d) is True
-    (d / "gsa_sources.csv").write_text("changed\n")
+    (d / "gsa_output_records.metadata.json").write_text("changed\n")
     assert pm.verify(d) is False
 
 
 def test_handoff_note_exists_and_names_consumers():
     text = HANDOFF.read_text(encoding="utf-8")
-    for phrase in ("Task 5.2", "Sprint 3", "processed_manifest", "not_supported"):
+    for phrase in ("Task 5.2", "Sprint 3", "processed_manifest", "unsupported"):
         assert phrase in text, f"handoff note lacks {phrase}"
+    assert "status" in text and "reason" in text
 
 
 @pytest.mark.parametrize("stage", ["raw", "interim", "processed"])

@@ -22,7 +22,7 @@ if [ ! -d "$PROCESSED_DIR" ] || [ -z "$(ls -A "$PROCESSED_DIR" 2>/dev/null)" ]; 
   echo "no processed files in $PROCESSED_DIR - run the pipeline first"; exit 1
 fi
 
-echo "== coverage: every column must be in docs/data_dictionary/gsa_pvout_processed.md"
+echo "== coverage: dictionary vs src/schema/output_record.py, and every file column"
 python -m src.preprocessing.check_dictionary_coverage
 
 echo "== manifest"
@@ -31,9 +31,10 @@ python -m src.preprocessing.processed_manifest build
 echo "== release note"
 COMMIT=$(git rev-parse --short HEAD)
 {
-  echo "Team Aurora - Global Solar Atlas PVOUT, Sprint 2 processed release"
+  echo "Team Aurora - Global Solar Atlas output records (ADR 0002 schema), Sprint 2 processed release"
   echo "Generated $(date -u +'%Y-%m-%d %H:%M UTC') from pipeline commit $COMMIT (task 01A-79)."
   echo "Files, sizes, row counts and SHA-256 sums: docs/provenance/processed_manifest.md in the repository."
+  echo "Record schema: docs/adr/0002-generic-output-schema.md and src/schema/output_record.py."
   echo "Field definitions and reading rules: docs/data_dictionary/ in the repository."
   echo "Limitations: docs/limitations/gsa_pvout_limitations.md."
   echo

@@ -1,16 +1,16 @@
-# Data dictionary - Sprint 2 processed data (Global Solar Atlas PVOUT)
+# Data dictionary - Sprint 2 processed data (Global Solar Atlas)
 
-Task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79) - Data dictionary and processed Sprint 2 artefact. Version 1.0, September 2026. Owner: Bhuvan Sri Sai Damarla. Verifier: ______.
+Task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79) - Data dictionary and processed Sprint 2 artefact. Version 2.0, September 2026. Owner: Bhuvan Sri Sai Damarla. Verifier: John Matthew Kope.
 
-This folder documents every field in the processed tables the Sprint 2 pipeline produces, the rules a consumer must apply when reading them, and where the files live. It is the contract between the pipeline (Task 4.2), the cleaning rules (Task 4.3), the MCP server skeleton (Task 5.2) and the Sprint 3 server work. If a field is not in this dictionary it is not part of the contract.
+This folder documents every field of the processed records the Sprint 2 pipeline (task 01A-77) produces, the rules a consumer must apply when reading them, and where the files live. The records follow the generic output schema decided in [ADR 0002](../adr/0002-generic-output-schema.md) (task 01A-76); this dictionary does not define a schema of its own, it explains that one for the Global Solar Atlas source. It is the contract between the pipeline, the cleaning rules (Task 4.3), the MCP server skeleton (Task 5.2) and the Sprint 3 server work. If a field is not in `src/schema/output_record.py` it is not part of the contract.
 
 Files in this folder:
 
-- `README.md` (this file): layout, reading rules, semantics that apply to every table
-- `gsa_pvout_processed.md`: field-by-field definitions for the tier tables and the sources table
-- `../limitations/gsa_pvout_limitations.md`: the limitations record (Task 3.3, 01A-70) that these rules come from; read it before using any value
+- `README.md` (this file): layout, artefact list, reading rules that apply to every record
+- `gsa_pvout_processed.md`: field-by-field definitions, the metadata block, the serialisations and the open items D1 to D6
+- [`../limitations/gsa_pvout_limitations.md`](../limitations/gsa_pvout_limitations.md): the limitations record (Task 3.3, 01A-70) that these rules come from; read it before using any value
 
-Coverage is enforced: `src/preprocessing/check_dictionary_coverage.py` reads every processed file and fails if a column is missing from `gsa_pvout_processed.md`; `tests/unit/test_processed_artefacts.py` runs it.
+Coverage is enforced two ways: `src/preprocessing/check_dictionary_coverage.py` compares the field tables in `gsa_pvout_processed.md` with `FIELDS` in `src/schema/output_record.py` and fails on any difference, and, once processed files exist, checks that every column in every file is one of those fields; `tests/unit/test_processed_artefacts.py` runs both.
 
 ## 1. Repository and data layout
 
@@ -19,53 +19,55 @@ Data never enters git. The three stages are separate folders with one direction 
 | Stage | Path (git-ignored) | Contents | Written by | May be deleted |
 |---|---|---|---|---|
 | raw | `data/raw/gsa/` | the nine provider archives, unchanged, plus `SHA256SUMS.txt` | staging task (01A-60), manual re-pull only | never |
-| interim | `data/interim/gsa/` | unzipped GeoTIFFs, the 1 km parquet (49 files, 184.5 M rows), per-tier intermediate extracts | pipeline (Task 4.2) | yes, regenerable |
-| processed | `data/processed/gsa/` | the tier tables, the sources table, the SQLite bundle, `README.txt` | pipeline final run | only by a new pipeline run |
+| interim | `data/interim/gsa/` | unzipped GeoTIFFs and any intermediate extracts the pipeline keeps between steps | pipeline (01A-77) | yes, regenerable |
+| processed | `data/processed/gsa/` | the output records in the ADR 0002 serialisations, their metadata block, `README.txt` | pipeline final run | only by a new pipeline run |
 
 The same three folders exist at the agreed storage locations: team VM `aurora` at `/srv/aurora/data/{raw,interim,processed}` (working copy) and SharePoint `Data > global-solar-atlas > {raw,interim,processed}` (backup). Checksums of everything under processed are committed in `docs/provenance/processed_manifest.md` and `.json`, produced by `src/preprocessing/processed_manifest.py build`; a consumer verifies a copy with `... verify`.
 
+The pilot files already under `data/processed/` on `main` (`pilot_locations.csv`, `pilot_pvout_values.csv`, `pilot_pvout_api_validation.csv`, task 01A-64) are the pilot validation set, not the Sprint 2 release, and are not covered by this dictionary.
+
 ## 2. Processed artefacts (Sprint 2 release)
 
-| File | Tier | Grain | Rows (expected) | Format |
-|---|---|---|---|---|
-| `gsa_pvout_countries.csv` | countries | one row per country (ISO 3166-1 alpha-3) | about 200 | CSV, UTF-8, header |
-| `gsa_pvout_admin1.csv` | admin1 | one row per first-level administrative unit (GeoNames admin1 code) | about 3,800 | CSV |
-| `gsa_pvout_cities.csv` | cities | one row per GeoNames populated place with population >= 15,000 (cities15000) | about 26,000 | CSV |
-| `gsa_pvout_grid10km.parquet` | grid10km | one row per 10 km cell centre, 60 S to 60 N | about 1.8 M | Parquet |
-| `gsa_sources.csv` | - | one row per source layer used | 20 | CSV |
-| `gsa_pvout_sprint2.sqlite` | all | the five tables above as SQLite tables of the same names | - | SQLite 3 |
-| `README.txt` | - | release note: pipeline commit, run date, row counts, attribution | - | text |
+Status: **pending the first full run of the 01A-77 pipeline.** No Sprint 2 processed file exists yet, so this table lists what the release contains and is completed (row counts, checksums) by `scripts/release_processed.sh` on the day the run happens. Until then criterion 2 of the task is open and this pull request says so.
 
-All tables share the column set in `gsa_pvout_processed.md`; the tier tables differ only in what `place_id` means. Row counts are filled in from the final run and recorded in `README.txt` and the manifest.
+| File (planned) | Contents | Form |
+|---|---|---|
+| `gsa_output_records.parquet` | every output record of the release: one record per layer per place or area | Parquet, metadata block in file metadata |
+| `gsa_output_records.csv` + `gsa_output_records.metadata.json` | the same records for tools without Parquet support | CSV, header in schema order, plus sidecar metadata |
+| `gsa_output_records.json` | the same records with the metadata block inline, for the server skeleton and the samples | JSON |
+| `README.txt` | release note: pipeline commit, run date, record count, dataset_version, attribution | text |
 
-## 3. Reading rules that apply to every table
+Whatever names 01A-77 finally writes, the coverage check reads every CSV, Parquet and JSON file in the folder, so a renamed file is caught, not missed. Which places and areas the release covers (the pilot set, a country list, a grid) is a 01A-77 decision recorded in that task; this dictionary defines the record, not the place list.
 
-These are the semantics the exit criteria ask for. Each rule names the limitation it implements.
+## 3. Reading rules that apply to every record
 
-Availability and NoData (L1, L2). A value column is NULL when the provider has no value. NULL is never 0, and rows are never dropped for being NULL. The reason is always given in `nodata_reason`, one of: `out_of_extent` (the place is outside the raster, north of the coverage edge or south of 60 S), `masked_in_bounds` (inside the raster but masked by the provider, for example Reykjavik and all of Iceland), `non_finite` (the raster cell holds NaN or infinity), `no_valid_cells` (an area mean where every cell was one of the above), or NULL when the value is present. `pvout_available` is the boolean shortcut for "pvout_ltay is not NULL". The temperature and elevation layers can be present where the solar layers are masked; `nodata_reason` describes the solar layers.
+These are the semantics the exit criteria ask for. Each rule names the limitation it implements and the schema field that carries it.
 
-Temporal interpretation (L4). Every value is a long-term average over the provider's regional averaging window, not a measurement of any year and not a series. `period_start` and `period_end` give that window for the row's location (1994 to 2025 at the earliest start, 2019 to 2025 at the latest, as published by the provider; release 2026). The monthly columns are a climatology: the average January, not January of any year. A consumer must not compute trends, must not present a value as "current", and converts daily to yearly with 365.25. Questions about a specific year, a trend, or today's conditions are not supported by this data.
+Availability and NoData (L1, L2). Read `status` before `value`. Only `status = available` records carry a number; for every other status `value` is null and `reason` says why, using the ADR reason codes: `outside_bounds` (north of the coverage edge or south of 60 S), `masked_in_bounds` (inside the raster but masked by the provider, for example Reykjavik and all of Iceland), `nonfinite`, `source_fill_value`, `no_valid_values` (an area where every cell was one of the above). Null is never 0, records are never dropped for being unavailable, and a value is never taken from a neighbouring cell silently. The temperature and elevation layers can be available where the solar layers are masked; each layer is its own record with its own status.
 
-Source and version (L8, L12). Each row carries `source_id`, a key into `gsa_sources.csv`, which holds the provider, dataset, layer file name, release, model version, raw archive SHA-256, licence and the attribution sentence. Nothing about the source is repeated per row except the key. The attribution sentence must travel with any value shown to a user: "Obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP)."
+Temporal interpretation (L4). Every GSA value is a long-term average, not a measurement of any year and not a series: `temporal_interpretation` is `long_term_climatology` for the yearly layers and `monthly_climatology` for PVOUT_01 to PVOUT_12 (the average July, not July of any year, `month` = 7). `period_start` and `period_end` are null because there is no dated period; `period_description` gives the provider's regional averaging window (1994, 1999, 2007, 2017 or 2019 to 2025, release 2026). A consumer must not compute trends, must not present a value as current, and converts daily to yearly with 365.25. A question about a specific year, last week, today or a forecast is answered with `status = unsupported`, `reason = temporal_not_available`, never with the average.
 
-Aggregation and completeness (L3, L10, L11). `data_basis` says how the value was produced: `centroid_cell` (the single raster cell containing the place's point) or `area_mean` (the mean of valid cells inside the place's polygon or 10 km cell). `n_cells` is the number of cells considered, `n_valid_cells` the number with a value, `completeness` their ratio in [0, 1]. For `centroid_cell` rows `n_cells` is 1. A consumer that compares places must use rows with the same `data_basis`. `elevation_m` includes sea-floor depths (negative values) and must not be used as land elevation without a land mask.
+Source and version (L8, L12). Every record carries `source_id` (`gsa`), `source_version` (`v2.2.68`), `source_product`, `dataset_version` (`gsa-v2.2.68-2026-05-06`) and `retrieved_at`. Everything else about the source, including the raw archive SHA-256 per layer, the licence and the attribution sentence, is in the metadata block keyed by `dataset_version`. The attribution sentence in the metadata block must travel with any value shown to a user. A new provider release is a new `dataset_version`, never an overwrite.
 
-Precision and uncertainty (L5, L6). `uncertainty_class` is `typical` (about +/-4 % on irradiation) or `elevated` (up to +/-8 %: latitude above 50 degrees, humid tropics, coasts, high-aerosol and mountain regions, as classified by the pipeline rule in Task 4.3). Differences between two places smaller than 5 % are not meaningful. PVOUT is the daily yield of a reference 1 kWp fixed, optimally tilted crystalline-silicon system in kWh per kWp per day; it is potential, not the output of anyone's installation.
+Aggregation and completeness (L3, L10, L11, L13). `data_basis` says how the value was produced: `cell_at_point`, `area_statistic`, `grid_cell` or `derived`. An `area_statistic` record also carries `statistic`, `aggregation_method`, `weighting`, and the counts `n_expected`, `n_valid`, `n_missing` with `coverage = n_valid / n_expected`; `completeness` summarises it as `complete`, `partial` or `unavailable`. Statistics use valid cells only; NoData cells are never counted as 0 and never imputed; zero valid cells gives `status = unavailable`, `reason = no_valid_values`. No minimum coverage is built into the record (D6): the record reports coverage and the consumer decides. Consumers compare only records with the same `data_basis` and `layer`. ELE includes sea-floor depths (negative values) and must not be used as land elevation without a land mask.
 
-Identity (L10). Places are GeoNames entities. `place_id` is stable across releases; `place_name` is the GeoNames ASCII name and may be ambiguous, so consumers show `country_iso3` (and `admin1_name` for cities) with it and never match on name alone.
+Precision and uncertainty (L5, L6). `uncertainty_class` (`typical`, about +/-4 %; `elevated`, up to +/-8 %) is null in Sprint 2 because the assigning rule is not implemented (D3); until it is, treat differences between two places smaller than about 4 % as not meaningful, and `comparison` records say so in `within_uncertainty`. PVOUT is the daily yield of a reference 1 kWp fixed, optimally tilted crystalline-silicon system in kWh/kWp/day; it is potential, not the output of anyone's installation. Units come from the dictionary and the metadata block, not from the raster (its band tags are empty).
+
+Identity. A record is identified by `record_id` within a `dataset_version`. Places are identified by coordinates (`query_lat`, `query_lon`, with `cell_lat`, `cell_lon` showing the cell actually read) or by `area_bbox`; the schema carries no place-name key, so a server that resolves names to coordinates keeps that mapping on its side and shows the coordinates it used.
 
 ## 4. Handoff
 
-The processed-data handoff for the Sprint 2 MCP server skeleton and for Sprint 3 is `docs/handoff/sprint2_processed_handoff.md`: what to load, how to verify it, the four rules above as code-level checks, the questions the data can and cannot answer, and the open items Sprint 3 inherits.
+The processed-data handoff for the Sprint 2 MCP server skeleton and for Sprint 3 is `docs/handoff/sprint2_processed_handoff.md`: what to load, how to verify it, the rules above as code-level checks on the schema fields, the questions the data can and cannot answer, and the open items Sprint 3 inherits.
 
 ## 5. Known limitations
 
-The processed tables inherit the provider's limitations. Before using any value, read `docs/limitations/gsa_pvout_limitations.md` (Task 3.3, 01A-70). In short: coverage is 60 S to 60 N (65 N only west of 40 E; Iceland absent); NoData is stored as NULL with a reason, never 0; the value is a long-term average over a regional window (1994-2025 to 2019-2025, provider release 2026), not a time series; expected model uncertainty is about +/-4 % (up to +/-8 % at high latitude, in humid tropics, coasts, high-aerosol and mountain regions); and PVOUT is the daily electricity of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system, in kWh/kWp/day.
+The processed records inherit the provider's limitations. Before using any value, read [`../limitations/gsa_pvout_limitations.md`](../limitations/gsa_pvout_limitations.md) (Task 3.3, 01A-70). In short: coverage is 60 S to 60 N (65 N only west of 40 E; Iceland absent); NoData is a null value with a status and a reason, never 0; the value is a long-term average over a regional window (1994-2025 to 2019-2025, provider release 2026), not a time series; expected model uncertainty is about +/-4 % (up to +/-8 % at high latitude, in humid tropics, coasts, high-aerosol and mountain regions); and PVOUT is the daily electricity of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system, in kWh/kWp/day.
 
 ## 6. Change control
 
-The dictionary is versioned with the pipeline. A pipeline change that adds, removes or renames a column fails the coverage test until this dictionary is updated in the same pull request. The version line at the top is bumped with each change and the change is listed here.
+The dictionary is versioned with the schema and the pipeline. A change to `FIELDS` in `src/schema/output_record.py`, or a pipeline change that writes a column not in `FIELDS`, fails the coverage check until this dictionary is updated in the same pull request. The version line at the top is bumped with each change and the change is listed here.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | September 2026 | first release with the Sprint 2 artefacts |
+| 1.0 | September 2026 | first draft, written as wide per-tier tables before the schema decision |
+| 2.0 | September 2026 | rewritten to the ADR 0002 output record; coverage check now compares with `src/schema/output_record.py`; artefact list marked pending 01A-77; limitations record linked by relative path |
