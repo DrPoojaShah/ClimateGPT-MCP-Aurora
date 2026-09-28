@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-09-24T01:21:52.076106+00:00",
+  "dataset": "NASA POWER Source Native Resolution Daily Data",
+  "parameter": "ALLSKY_SFC_SW_DWN",
+  "community": "RE",
+  "query_latitude": 64.1466,
+  "query_longitude": -21.9426,
+  "start": "2024-01-01",
+  "end": "2024-01-07",
+  "api_version": "v2.10.0",
+  "source_labels": [
+    "SYN1DEG"
+  ],
+  "returned_units": "kW-hr/m^2/day",
+  "time_standard": "LST",
+  "expected_count": 7,
+  "valid_count": 7,
+  "fill_count": 0,
+  "minimum": 0.0389,
+  "maximum": 0.0662,
+  "mean_daily_radiation": 0.05501428571428572,
+  "response_sha256": "0a09594953a5857c0251db2a82f7cc65aa4e81f1951ca7975dcf83e7b978a0b7",
+  "role": "candidate supplementary radiation; not used to replace GSA or calculate PVOUT",
+  "licence_evidence": "https://registry.opendata.aws/nasa-power/",
+  "license_listing": "CC BY 4.0",
+  "solar_grid_documentation": "https://power.larc.nasa.gov/docs/tutorials/service-data-request/api/",
+  "solar_grid_degrees": "1 x 1"
+}

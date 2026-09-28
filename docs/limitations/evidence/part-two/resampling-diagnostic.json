@@ -1,0 +1,209 @@
+[
+  {
+    "layer": "GHI",
+    "latitude": "-56.63750076293945",
+    "longitude": "-68.74583435058594",
+    "category": "other_unknown",
+    "reason": "finite_source_support_resampling_cause_unresolved",
+    "source_valid_cells": "2",
+    "base_row": "14596",
+    "base_col": "13350",
+    "source_row_start": "48653",
+    "source_row_stop": "48657",
+    "source_col_start": "44500",
+    "source_col_stop": "44504",
+    "original_chunk_replay": null,
+    "bounded_chunk_replay": null,
+    "one_cell_replay": null,
+    "native_mask": [
+      [
+        true,
+        true,
+        false,
+        false
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "native_values": [
+      [
+        null,
+        null,
+        2.2829999923706055,
+        2.2829999923706055
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "layer": "GHI",
+    "latitude": "-56.63750076293945",
+    "longitude": "-68.73750305175781",
+    "category": "other_unknown",
+    "reason": "finite_source_support_resampling_cause_unresolved",
+    "source_valid_cells": "7",
+    "base_row": "14596",
+    "base_col": "13351",
+    "source_row_start": "48653",
+    "source_row_stop": "48657",
+    "source_col_start": "44503",
+    "source_col_stop": "44507",
+    "original_chunk_replay": null,
+    "bounded_chunk_replay": null,
+    "one_cell_replay": null,
+    "native_mask": [
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "native_values": [
+      [
+        2.2829999923706055,
+        2.2829999923706055,
+        2.2829999923706055,
+        2.2829999923706055
+      ],
+      [
+        null,
+        2.2839999198913574,
+        2.2839999198913574,
+        2.2839999198913574
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ]
+    ]
+  },
+  {
+    "layer": "GHI",
+    "latitude": "-56.63750076293945",
+    "longitude": "-68.72916412353516",
+    "category": "other_unknown",
+    "reason": "finite_source_support_resampling_cause_unresolved",
+    "source_valid_cells": "5",
+    "base_row": "14596",
+    "base_col": "13352",
+    "source_row_start": "48653",
+    "source_row_stop": "48657",
+    "source_col_start": "44506",
+    "source_col_stop": "44510",
+    "original_chunk_replay": null,
+    "bounded_chunk_replay": null,
+    "one_cell_replay": null,
+    "native_mask": [
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "native_values": [
+      [
+        2.2829999923706055,
+        2.2829999923706055,
+        2.2829999923706055,
+        2.2829999923706055
+      ],
+      [
+        2.2839999198913574,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null
+      ]
+    ]
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "observed_at": "2026-09-18T21:19:58.659239+00:00",
+  "python": "3.14.7",
+  "rasterio": "1.5.1",
+  "gdal": "3.12.4",
+  "numpy": "2.5.2",
+  "raster_count": 20,
+  "pilot_count": 26,
+  "native_samples": 520,
+  "status_counts": {
+    "value": 502,
+    "masked_nodata": 18
+  },
+  "annual_monthly_metadata_agreement": {
+    "dimensions": true,
+    "bands": true,
+    "crs": true,
+    "bounds": true,
+    "transform": true,
+    "resolution": true,
+    "dtype": true,
+    "nodata": true,
+    "scales": true,
+    "offsets": true,
+    "documented_unit": true,
+    "provider_file_date": true
+  },
+  "annual_monthly_status_counts": {
+    "within_rounding": 25,
+    "not_comparable": 1
+  },
+  "monthly_weights": [
+    31,
+    28.25,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31
+  ],
+  "rounding_tolerance": 0.00101,
+  "max_absolute_pilot_residual": 0.0004930101299347456,
+  "derived": {
+    "rows": 184523769,
+    "parquet_files": 49,
+    "duckdb": "1.5.5"
+  },
+  "input_manifest_sha256": "78199be91777c8df3902be63252f877a547448b4a799bc77bf86266f18e8a1e6",
+  "input_places_sha256": "5ab21ee516c10919d11ea303414b66d9c0b2abb9867cf8ba511fe54adc4d412f",
+  "audit_script_sha256": "8327f9e2097d49be384400aa97202fbab7b9780726a9d1b91e4c010bece7ec8d",
+  "scope": "Native pilot cells and metadata; global ranges use the derived PVOUT-retained grid."
+}

@@ -1,0 +1,1262 @@
+[
+  {
+    "layer": "PVOUT",
+    "file": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "c4c2104b4a5787f48018d6ad622b2a1e3ed62e086cf02ab9b7d1ead8ec33c3a1",
+    "xml": {
+      "abstract": [
+        "Longterm average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Annual average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:18:15"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_01",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_01.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "5e759c531b71520c29c978748bfc4f3d3b0200770311b837fa1b226602550dd7",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_02",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_02.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "0420c4302a701485ee5eae652d4c1f2c1773a66c2cb971488d8289b93b4fce16",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_03",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_03.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "f2717a782ce85ed85d45c99e0a511b0b7725d575571ffafdd8ef8af12bbffe17",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_04",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_04.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "6087a4873f7905a7ee89254a3620914a9226560dffb55d7dc4f71b82fe876c52",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_05",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_05.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "3f5e9c0149808c81ed441acf635d28c384c453f13764b3505123c3266b2ba277",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_06",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_06.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "5f8bd1716ac209e48dde2aac6ef64ccaaca1c33e67dc25ce6a759512ea59030b",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_07",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_07.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "4d53f5610a168bec9682221aef7350b661ed70540f221b7bd2177f729be96f86",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_08",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_08.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "f9a8d6bfd98a6654dea63210b5d2e786ec54e6124914bf33d12b8a12ad2caf29",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_09",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_09.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "135163c171e509015589e6b617af5327973f2551dbbbdd02a5c5a5047277ea1a",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_10",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_10.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "9235bd5582d92133e21d4adbedc6a52c5eeb98f5cd802193f271680bae582bee",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_11",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_11.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "3294578e5792f58304b255e3eda7a1bb90ca99ecbb2dacf52c380bd7107131bc",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "PVOUT_12",
+    "file": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT_12.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/kWp/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_PVOUT_GISdata_LTAm_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "a05e6607e422af56493a8725adf9628da2c604091045b630614adefecdc11517",
+    "xml": {
+      "abstract": [
+        "Longterm monthly average of daily totals of potential photovoltaic electricity production (PVOUT) in kWh/kWp, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Monthly average of daily sums of PVOUT in kWh/kWp"
+      ],
+      "statement": [
+        "Potential photovoltaic electricity production is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:16:25"
+      ]
+    }
+  },
+  {
+    "layer": "GHI",
+    "file": "World_GHI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_GHI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/GHI.tif",
+    "dimensions": [
+      144000,
+      50000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.0025,
+      0.0,
+      -180.0,
+      0.0,
+      -0.0025,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.0025,
+      0.0025
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/m2/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_GHI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "9e8682183f9eda8b65132ed94e376ecbb89c443f2ad476a9e203af6cc1ea6b64",
+    "xml": {
+      "abstract": [
+        "Longterm average of daily totals of global horizontal irradiation (GHI) in kWh/m2, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Annual average of daily sums of GHI in kWh/m2"
+      ],
+      "statement": [
+        "Solar radiation data from satellite-based model developed by Solargis company"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:11:59"
+      ]
+    }
+  },
+  {
+    "layer": "DNI",
+    "file": "World_DNI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_DNI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/DNI.tif",
+    "dimensions": [
+      144000,
+      50000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.0025,
+      0.0,
+      -180.0,
+      0.0,
+      -0.0025,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.0025,
+      0.0025
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/m2/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_DNI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "75e8306f89e3744f9fa754d109da92ff20396ebdb5d0a8a962e211005a531026",
+    "xml": {
+      "abstract": [
+        "Longterm average of daily totals of direct normal irradiation (DNI) in kWh/m2, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Annual average of daily sums of DNI in kWh/m2"
+      ],
+      "statement": [
+        "Solar radiation data from satellite-based model developed by Solargis company"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:14:53"
+      ]
+    }
+  },
+  {
+    "layer": "DIF",
+    "file": "World_DIF_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_DIF_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/DIF.tif",
+    "dimensions": [
+      144000,
+      50000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.0025,
+      0.0,
+      -180.0,
+      0.0,
+      -0.0025,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.0025,
+      0.0025
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/m2/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_DIF_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "e5aabc46c9ba67fdb946b2c641cc5116cf62cea3fc5589ffd7bb1d0b15409503",
+    "xml": {
+      "abstract": [
+        "Longterm average of daily totals of diffuse horizontal irradiation (DIF) in kWh/m2, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Annual average of daily sums of DIF in kWh/m2"
+      ],
+      "statement": [
+        "Solar radiation data from satellite-based model developed by Solargis company"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:13:35"
+      ]
+    }
+  },
+  {
+    "layer": "GTI",
+    "file": "World_GTI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/World_GTI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/GTI.tif",
+    "dimensions": [
+      144000,
+      50000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.0025,
+      0.0,
+      -180.0,
+      0.0,
+      -0.0025,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.0025,
+      0.0025
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "kWh/m2/day",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_GTI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "1a95b900c5913165912b948358ab15483c2e964e5f273ef1d4acf2e9b21278e6",
+    "xml": {
+      "abstract": [
+        "Longterm average of daily totals of global irradiation at optimum tilt (GTI) in kWh/m2, covering the period from 1994/1999/2005/2007/2018/2019 (depending on the region) to 2025"
+      ],
+      "RecordType": [
+        "Annual average of daily sums of GTI in kWh/m2"
+      ],
+      "statement": [
+        "Global irradiation at optimum tilt is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T12:47:46"
+      ]
+    }
+  },
+  {
+    "layer": "OPTA",
+    "file": "World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/OPTA.tif",
+    "dimensions": [
+      10800,
+      3750
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.03333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.03333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.03333333333333333,
+      0.03333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": "nan",
+    "band_units": [
+      null
+    ],
+    "documented_unit": "degrees",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "b844d5be6d49c4ddd169e769d8ffc9cfe4e025b1d46b7b4e99da061d98651d1e",
+    "xml": {
+      "abstract": [
+        "Data layer represents Optimum angle (OPTA)"
+      ],
+      "RecordType": [
+        "Optimum angle in \u00b0"
+      ],
+      "statement": [
+        "Optimum angle is calculated by Solargis algorithms"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:18:23"
+      ]
+    }
+  },
+  {
+    "layer": "TEMP",
+    "file": "World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF/TEMP.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "float32",
+    "nodata": null,
+    "band_units": [
+      null
+    ],
+    "documented_unit": "degrees C",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2026-05-06",
+    "xml_sha256": "a1baeafb5f58cd8a66b806252336a2aaef554a48fb3b63fd5c1fa3c9f70d70b0",
+    "xml": {
+      "abstract": [
+        "Longterm yearly average of air temperature (TEMP) in \u00b0C, covering the period 1994-2025"
+      ],
+      "RecordType": [
+        "Diurnal annual average of TEMP in \u00b0C"
+      ],
+      "statement": [
+        "The air temperature data is derived from meteorological models and postprocessed by Solargis methods"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2026-04-10T13:18:23"
+      ]
+    }
+  },
+  {
+    "layer": "ELE",
+    "file": "World_ELE_GISdata_GlobalSolarAtlas-v2_GEOTIFF/World_ELE_GISdata_GlobalSolarAtlas-v2_GEOTIFF/ELE.tif",
+    "dimensions": [
+      43200,
+      15000
+    ],
+    "bands": 1,
+    "crs": "EPSG:4326",
+    "bounds": [
+      -180.0,
+      -60.0,
+      180.0,
+      65.0
+    ],
+    "transform": [
+      0.008333333333333333,
+      0.0,
+      -180.0,
+      0.0,
+      -0.008333333333333333,
+      65.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      0.008333333333333333,
+      0.008333333333333333
+    ],
+    "dtype": "int16",
+    "nodata": null,
+    "band_units": [
+      null
+    ],
+    "documented_unit": "m",
+    "scales": [
+      1.0
+    ],
+    "offsets": [
+      0.0
+    ],
+    "archive": "World_ELE_GISdata_GlobalSolarAtlas-v2_GEOTIFF.zip",
+    "provider_file_date": "2025-05-05",
+    "xml_sha256": "bf38ffd1a8269139e32dd99150de77e69bb038dfecc59473c530f7ffae5cdf06",
+    "xml": {
+      "abstract": [
+        "Data layer represents terrain elevation above sea level (ELE)"
+      ],
+      "RecordType": [
+        "Terrain elevation in m a.s.l."
+      ],
+      "statement": [
+        "Terrain elevation data from a) SRTM v4.1, b) viewfinderpanoramas.org, c) GEBCO_2014 Grid v20150318 were used and postprocessed by Solargis"
+      ],
+      "edition": [
+        "version 1"
+      ],
+      "dateStamp": [
+        "2024-05-24T22:44:54"
+      ]
+    }
+  }
+]
