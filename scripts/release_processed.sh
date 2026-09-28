@@ -7,7 +7,8 @@
 #
 # Optional: PIPELINE_CMD="python -m src.preprocessing.<entry point> --out $PROCESSED_DIR"
 # runs the Task 4.2 pipeline first. Without it the script expects the folder
-# to be filled already. Nothing here pushes; review the commit, then push.
+# to be filled already. Writes manifests and a release note; it does not commit
+# or push. Review and commit the generated manifest explicitly.
 
 set -euo pipefail
 PROCESSED_DIR="${PROCESSED_DIR:-data/processed/gsa}"
@@ -23,7 +24,7 @@ if [ ! -d "$PROCESSED_DIR" ] || [ -z "$(ls -A "$PROCESSED_DIR" 2>/dev/null)" ]; 
 fi
 
 echo "== coverage: dictionary vs src/schema/output_record.py, and every file column"
-python -m src.preprocessing.check_dictionary_coverage
+python -m src.preprocessing.check_dictionary_coverage --require-records
 
 echo "== manifest"
 python -m src.preprocessing.processed_manifest build
@@ -56,7 +57,6 @@ python -m src.preprocessing.processed_manifest build
 echo "== verify the folder against the manifest"
 python -m src.preprocessing.processed_manifest verify
 
-git add docs/provenance/processed_manifest.json docs/provenance/processed_manifest.md
-git commit -m "01A-79: Add processed artefacts manifest for the Sprint 2 release" || echo "manifest unchanged; nothing to commit"
-echo "== done. Push with: git push origin HEAD:01A-79-data-dictionary"
-echo "   then copy $PROCESSED_DIR (including README.txt) to SharePoint Data > global-solar-atlas > processed/"
+echo "== verified. Review docs/provenance/processed_manifest.json and .md before committing."
+echo "   Then copy $PROCESSED_DIR (including README.txt) to SharePoint Data > global-solar-atlas > processed/"
+echo "   Verify that separate copy against the committed manifest before closing 01A-79."

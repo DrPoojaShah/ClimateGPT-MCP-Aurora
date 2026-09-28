@@ -1,6 +1,6 @@
 # Processed-data handoff - Sprint 2 to the MCP server (Task 5.2) and Sprint 3
 
-Task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79). Written by Bhuvan Sri Sai Damarla for the server skeleton owners (Task 5.2) and for whoever builds the full server in Sprint 3. Companion to the data dictionary in `docs/data_dictionary/`. Version 2.0: rewritten to the ADR 0002 output record.
+Task [01A-79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79). Written by Bhuvan Sri Sai Damarla for the server skeleton owners (Task 5.2) and for whoever builds the full server in Sprint 3. Companion to the data dictionary in `docs/data_dictionary/`. Version 2.1: aligned definitions and release verification; rewritten to the ADR 0002 output record.
 
 ## 1. What you are being handed
 
@@ -20,7 +20,7 @@ Location: working copy on the team VM at `/srv/aurora/data/processed/gsa/`; back
 ## 2. Before you load anything
 
 1. Verify the copy: `PROCESSED_DIR=<your copy> python -m src.preprocessing.processed_manifest verify` must end with `ALL PASS`. A server must refuse to start on a folder that does not pass.
-2. Confirm the fields: `PROCESSED_DIR=<your copy> python -m src.preprocessing.check_dictionary_coverage` must say "dictionary matches the schema". It compares the dictionary with `FIELDS` in `src/schema/output_record.py` and every file's columns with both.
+2. Confirm the fields: `PROCESSED_DIR=<your copy> python -m src.preprocessing.check_dictionary_coverage --require-records` must say "dictionary matches the schema". It compares the dictionary with `FIELDS` in `src/schema/output_record.py` and every file's columns with both.
 3. Validate records as you read them with `validate_record` from `src/schema/output_record.py`.
 4. Read `docs/limitations/gsa_pvout_limitations.md` once. The rules below are the short form.
 
@@ -34,7 +34,7 @@ Definition and unit (L6). PVOUT is presented as "potential for a 1 kWp fixed, op
 
 Data basis and counts (L3, L10, L13). Return `data_basis` with every value, and for an `area_statistic` also `statistic`, `weighting`, `n_valid`, `n_expected` and `coverage`. Do not compare records with different `data_basis` or `layer`. Do not hide a `partial` completeness; show the coverage and let the user judge (D6).
 
-Uncertainty (L5). `uncertainty_class` is null in Sprint 2 (D3). Until the rule exists, say that two places within about 4 % of each other are indistinguishable; `comparison` records carry that in `within_uncertainty`. Do not build composite scores from these values.
+Uncertainty (L5). `uncertainty_class` is nullable pending its assignment rule (D3). Keep `within_uncertainty` null until an applicable comparison method is agreed and validated. Regional irradiation estimates do not establish a universal 4% or 5% PVOUT comparison threshold. A null flag means uncertainty has not been assessed, not that an ordering is significant. Do not build composite scores from these values.
 
 Attribution and version (L8, L12). Every response includes `dataset_version` and the attribution sentence from the metadata block. The server never calls the provider at query time.
 
@@ -44,14 +44,14 @@ Elevation (L11). ELE records may be negative (sea floor). Do not use them for te
 
 Answers: solar potential (yearly, and by month as a climatology) at a point or over a bounding box between 60 S and 60 N; the irradiation components, optimum tilt, temperature and elevation for the same; comparisons between records of the same layer and data basis, with the uncertainty caveat; the definition, period, source, version and licence of any value.
 
-Not supported, and the server says so with `status = unsupported`: any specific year; change over time; today's or this month's weather; a forecast; a specific rooftop or site (`site_level_not_supported`); places north of the coverage edge (Iceland, northern Scandinavia east of 40 E, northern Siberia, Antarctica) give `unavailable` / `outside_bounds`; anything requiring the raster itself.
+Not supported, and the server says so with `status = unsupported`: any specific year; change over time; today's or this month's weather; a forecast; a specific rooftop or site (`site_level_not_supported`); points outside the actual layer bounds give `unavailable` / `outside_bounds`; Reykjavik is inside the solar raster bounds and gives `unavailable` / `masked_in_bounds` for solar layers while TEMP/ELE remain available; anything requiring the raster itself.
 
 ## 5. Contract tests the server should carry (from the limitations record)
 
 - Fairfax, VA (38.85, -77.30): `PVOUT` record `status = available`, value near 4.0 kWh/kWp/day, `data_basis = cell_at_point`.
 - Reykjavik (64.13, -21.90): `PVOUT` record `status = unavailable`, `reason = masked_in_bounds`; the `TEMP` record for the same point is `available`.
 - A point at 70 N: `status = unavailable`, `reason = outside_bounds`.
-- Phoenix vs Calama: both available; a `comparison` record with `within_uncertainty` decides whether the ordering is meaningful.
+- Phoenix vs Calama: both available; `within_uncertainty` remains null until the applicable comparison method is validated.
 - Any "trend since 2010" question: `status = unsupported`, `reason = temporal_not_available`.
 
 ## 6. Open items Sprint 3 inherits
@@ -65,3 +65,9 @@ Not supported, and the server says so with `status = unsupported`: any specific 
 ## 7. Who to ask
 
 Schema: ADR 0002 owner (task 01A-76). Pipeline and record production: task 01A-77 owner. Validation: task 01A-64 owner. Dictionary, limitations, this note: Bhuvan.
+
+## 8. Completion evidence to add after 01A-77
+
+Pending: actual pipeline commit and validation results, dataset_version, release inventory and agreed storage URL/path, committed manifest link, and the result of verifying a separately copied release. No processed release is claimed by this preparation PR. Keep 01A-79 open until these exist.
+
+Solar-only scope: respond with the solar-resource evidence only. Investment, agriculture and electrification decisions require additional variables; name the missing factors instead of ranking those decisions from PVOUT alone (L14).

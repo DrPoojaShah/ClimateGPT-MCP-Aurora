@@ -6,7 +6,7 @@ verify  re-hash the files at PROCESSED_DIR and compare with the manifest;
         prints one line per file and ends with ALL PASS or FAIL
 
 Standard library only, so it runs on the VM, in Colab and on a laptop alike.
-Row counts are recorded for CSV files (line count minus header) and, when
+Row counts are recorded for CSV files (logical records excluding the header) and, when
 pyarrow is importable, for Parquet files; otherwise the count is null.
 
     python -m src.preprocessing.processed_manifest build
@@ -16,6 +16,7 @@ pyarrow is importable, for Parquet files; otherwise the count is null.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -45,8 +46,10 @@ def sha256_of(path: Path) -> str:
 
 def row_count(path: Path) -> int | None:
     if path.suffix.lower() == ".csv":
-        with path.open("rb") as fh:
-            return max(sum(1 for _ in fh) - 1, 0)
+        with path.open(newline="", encoding="utf-8") as fh:
+            rows = csv.reader(fh)
+            next(rows, None)
+            return sum(1 for row in rows if row)
     if path.suffix.lower() == ".parquet":
         try:
             import pyarrow.parquet as pq  # type: ignore
@@ -123,10 +126,21 @@ def build(directory: Path) -> dict:
 
 def verify(directory: Path) -> bool:
     manifest = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
-    ok = True
+    expected = {e["file"] for e in manifest["files"]}
+    actual = {
+        p.relative_to(directory).as_posix()
+        for p in directory.rglob("*")
+        if p.is_file() and p.name not in SKIP
+    }
+    ok = bool(expected) and directory.is_dir()
+    if not expected:
+        print("FAIL - manifest contains no files")
+    for name in sorted(actual - expected):
+        print(f"UNEXPECTED {name}")
+        ok = False
     for e in manifest["files"]:
         p = directory / e["file"]
-        if not p.exists():
+        if not p.is_file():
             print(f"MISSING  {e['file']}")
             ok = False
             continue

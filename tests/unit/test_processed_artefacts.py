@@ -6,6 +6,7 @@ as the exit criteria require. The comparison with the real schema module
 (src/schema/output_record.py, ADR 0002) runs whenever that module is present.
 """
 
+import csv
 import json
 from pathlib import Path
 
@@ -24,14 +25,14 @@ DOCUMENTED = cov.documented_fields(DICTIONARY_TEXT)
 
 # One available point value, one unavailable, in the documented field order.
 _FAIRFAX = {
-    "schema_version": "1.0",
+    "schema_version": "0.1.0",
     "record_id": "gsa:PVOUT:point_38.8500_-77.3000",
     "record_kind": "point_value",
     "source_id": "gsa",
     "source_version": "v2.2.68",
     "source_product": "Global Solar Atlas 2.0, World GIS data (GeoTIFF)",
     "dataset_version": "gsa-v2.2.68-2026-05-06",
-    "retrieved_at": "2026-09-05T00:00:00Z",
+    "retrieved_at": None,
     "layer": "PVOUT",
     "variable_name": "PV power potential",
     "value": 4.01,
@@ -78,11 +79,10 @@ def _write_processed(tmp_path: Path, extra_col: str = "") -> Path:
         ),
     ]
     header = list(DOCUMENTED) + ([extra_col] if extra_col else [])
-    lines = [",".join(header)]
-    for rec in records:
-        cells = ["" if rec.get(f) is None else str(rec.get(f)) for f in header]
-        lines.append(",".join(cells))
-    (d / "gsa_output_records.csv").write_text("\n".join(lines) + "\n")
+    with (d / "gsa_output_records.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=header)
+        writer.writeheader()
+        writer.writerows(records)
     (d / "gsa_output_records.metadata.json").write_text(
         json.dumps({"dataset_version": "gsa-v2.2.68-2026-05-06"})
     )
@@ -196,3 +196,92 @@ def test_handoff_note_exists_and_names_consumers():
 def test_layout_keeps_stages_separate(stage):
     readme = README.read_text(encoding="utf-8")
     assert f"`data/{stage}/gsa/`" in readme
+
+
+def test_dictionary_rejects_semantic_drift():
+    assert cov.check_definitions(DICTIONARY_TEXT) == []
+    for old, new, message in [
+        ("| operands | list | yes |", "| operands | str | yes |", "operands"),
+        (
+            "| retrieved_at | datetime | yes |",
+            "| retrieved_at | datetime | no |",
+            "retrieved_at",
+        ),
+        ("`0.1.0`", "`1.0`", "schema_version"),
+    ]:
+        assert old in DICTIONARY_TEXT
+        assert any(
+            message in p
+            for p in cov.check_definitions(DICTIONARY_TEXT.replace(old, new))
+        )
+
+
+def test_release_requires_records(tmp_path):
+    assert cov.check(tmp_path / "absent", DICTIONARY_TEXT, require_records=True)
+    (tmp_path / "README.txt").write_text("Release not produced yet")
+    assert cov.check(tmp_path, DICTIONARY_TEXT, require_records=True)
+    (tmp_path / "empty.csv").write_text(",".join(DOCUMENTED) + "\n")
+    assert any(
+        "no records" in p
+        for p in cov.check(tmp_path, DICTIONARY_TEXT, require_records=True)
+    )
+
+
+@pytest.mark.parametrize("bad", [{"extra": 1}, None, []])
+def test_coverage_checks_later_json_records(tmp_path, bad):
+    (tmp_path / "records.json").write_text(json.dumps({"records": [_record(), bad]}))
+    problems = cov.check(tmp_path, DICTIONARY_TEXT, require_records=True)
+    assert any("record 2" in p for p in problems)
+
+
+def test_release_checks_csv_width_and_valid_rows(tmp_path):
+    d = _write_processed(tmp_path)
+    assert cov.check(d, DICTIONARY_TEXT, require_records=True) == []
+    with (d / "gsa_output_records.csv").open("a") as stream:
+        stream.write("too,few,columns\n")
+    assert any(
+        "wrong column count" in p
+        for p in cov.check(d, DICTIONARY_TEXT, require_records=True)
+    )
+
+
+def test_release_rejects_empty_parquet(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    pq.write_table(pa.table({f: [] for f in DOCUMENTED}), tmp_path / "empty.parquet")
+    assert any(
+        "no records" in p
+        for p in cov.check(tmp_path, DICTIONARY_TEXT, require_records=True)
+    )
+
+
+def test_manifest_rejects_extra_and_missing_files(tmp_path, monkeypatch):
+    d = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "manifest.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "manifest.md")
+    pm.build(d)
+    (d / ".DS_Store").write_text("ignored consistently")
+    assert pm.verify(d)
+    extra = d / "nested" / "stale.csv"
+    extra.parent.mkdir()
+    extra.write_text("extra")
+    assert not pm.verify(d)
+    extra.unlink()
+    (d / "gsa_output_records.csv").unlink()
+    assert not pm.verify(d)
+
+
+def test_manifest_counts_csv_records_not_lines(tmp_path):
+    path = tmp_path / "records.csv"
+    with path.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["description", "value"])
+        writer.writerow(["first line\nsecond line", 1])
+    assert pm.row_count(path) == 1
+
+
+def test_manifest_rejects_empty_inventory(tmp_path, monkeypatch):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"files": []}))
+    monkeypatch.setattr(pm, "MANIFEST_JSON", manifest)
+    assert not pm.verify(tmp_path / "absent")
