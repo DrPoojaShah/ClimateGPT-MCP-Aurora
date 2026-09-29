@@ -81,3 +81,37 @@ The dictionary is versioned with the schema and the pipeline. A change to `FIELD
 This PR supplies preparation tooling and documentation. It does not deliver the final 01A-77 processed dataset or complete 01A-79 criterion 2. After the validated pipeline run, record the actual pipeline commit and dataset version, publish the release at the agreed location, commit the generated manifests, and run verification on a separate consumer copy. Record those results in the handoff before closing the issue.
 
 Release mode uses `check_dictionary_coverage --require-records`: it requires nonempty record files and checks every JSON record, CSV row width and Parquet field names. The default command supports schema-only development before the pipeline runs. Neither field coverage nor matching checksums validates scientific results; use the pipeline validation evidence and `validate_record` as well. Manifest verification rejects unexpected files. The release script writes the manifest and README but does not commit or push.
+
+
+### Producer provenance when packaging a release
+
+Set `PIPELINE_PROVENANCE` to a reviewed JSON file describing the actual producer
+run, both for `processed_manifest build` and `scripts/release_processed.sh`:
+
+```json
+{
+  "pipeline_commit": "FULL_ACTUAL_PRODUCER_COMMIT_HASH",
+  "dataset_version": "ACTUAL_DATASET_VERSION",
+  "generation_command": "ACTUAL_COMMAND_WITH_CONFIGURATION_OR_CONFIG_PATH_AND_HASH",
+  "run_evidence": "REVIEWABLE_PRODUCER_RUN_LOG_LOCATION"
+}
+```
+
+The placeholders intentionally fail the commit-hash check. Use the full 40- or
+64-character hexadecimal producer commit, never the current packaging checkout
+unless that is demonstrably the producer. Retain configuration and run logs;
+record any dirty-source changes separately and resolve their identity before
+release. These fields are declarations to review, not proof of execution.
+The manifest and release note preserve them and separately record
+`packaging_commit`. Missing/incomplete declarations stop before release writes.
+If `PIPELINE_CMD` is supplied, it must exactly equal `generation_command`; the
+script checks this before executing it. A command may invoke another checkout:
+review its actual producer identity rather than inferring identity from cwd.
+
+```sh
+PIPELINE_PROVENANCE=/path/to/reviewed-producer-run.json \
+  PROCESSED_DIR=/path/to/candidate bash scripts/release_processed.sh
+```
+
+This produces no real dataset on its own. Final 01A-77 validation, source lineage,
+cross-format agreement and independent consumer-copy verification remain required.

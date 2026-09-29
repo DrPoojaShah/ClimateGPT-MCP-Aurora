@@ -8,6 +8,10 @@ as the exit criteria require. The comparison with the real schema module
 
 import csv
 import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -90,6 +94,21 @@ def _write_processed(tmp_path: Path, extra_col: str = "") -> Path:
         json.dumps({"metadata": {}, "records": records})
     )
     return d
+
+
+@pytest.fixture(autouse=True)
+def producer_provenance(tmp_path, monkeypatch):
+    declaration = {
+        "pipeline_commit": "a" * 40,
+        "dataset_version": "synthetic-test-only",
+        "generation_command": "synthetic fixture; not a real pipeline run",
+        "run_evidence": "synthetic test; no production evidence",
+    }
+    path = tmp_path / "producer-run.json"
+    path.write_text(json.dumps(declaration))
+    monkeypatch.setenv("PIPELINE_PROVENANCE", str(path))
+    monkeypatch.delenv("PIPELINE_CMD", raising=False)
+    return declaration
 
 
 @pytest.fixture
@@ -285,3 +304,100 @@ def test_manifest_rejects_empty_inventory(tmp_path, monkeypatch):
     manifest.write_text(json.dumps({"files": []}))
     monkeypatch.setattr(pm, "MANIFEST_JSON", manifest)
     assert not pm.verify(tmp_path / "absent")
+
+
+def test_packaging_head_is_not_producer_commit(
+    tmp_path, monkeypatch, producer_provenance
+):
+    directory = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
+    monkeypatch.setattr(pm, "git_commit", lambda: "b" * 40)
+    manifest = pm.build(directory)
+    assert manifest["pipeline_commit"] == "a" * 40
+    assert manifest["packaging_commit"] == "b" * 40
+    for key, value in producer_provenance.items():
+        assert manifest[key] == value
+    assert "producer declaration" in (tmp_path / "m.md").read_text()
+
+
+def test_missing_producer_provenance_writes_nothing(tmp_path, monkeypatch):
+    directory = _write_processed(tmp_path)
+    monkeypatch.delenv("PIPELINE_PROVENANCE")
+    manifest = tmp_path / "m.json"
+    monkeypatch.setattr(pm, "MANIFEST_JSON", manifest)
+    with pytest.raises(ValueError, match="PIPELINE_PROVENANCE"):
+        pm.build(directory)
+    assert not manifest.exists()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("pipeline_commit", "HEAD"),
+        ("pipeline_commit", "abc1234"),
+        ("generation_command", ""),
+        ("dataset_version", None),
+        ("run_evidence", " "),
+    ],
+)
+def test_incomplete_producer_declarations_fail(
+    tmp_path, monkeypatch, producer_provenance, field, value
+):
+    producer_provenance[field] = value
+    path = tmp_path / "producer-run.json"
+    path.write_text(json.dumps(producer_provenance))
+    with pytest.raises(ValueError):
+        pm.load_provenance()
+
+
+def test_pipeline_command_must_match_declaration(monkeypatch):
+    monkeypatch.setenv("PIPELINE_CMD", "different command")
+    with pytest.raises(ValueError, match="differs"):
+        pm.load_provenance()
+
+
+def test_release_script_preserves_producer_identity(tmp_path, monkeypatch):
+    checkout = tmp_path / "packaging"
+    checkout.mkdir()
+    shutil.copytree(
+        ROOT / "src", checkout / "src", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    shutil.copytree(ROOT / "docs/data_dictionary", checkout / "docs/data_dictionary")
+    directory = _write_processed(tmp_path)
+    env = dict(os.environ, PROCESSED_DIR=str(directory))
+    env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/release_processed.sh")],
+        cwd=checkout,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    manifest = json.loads(
+        (checkout / "docs/provenance/processed_manifest.json").read_text()
+    )
+    note = (directory / "README.txt").read_text()
+    assert manifest["pipeline_commit"] == "a" * 40
+    assert "Declared producer pipeline commit: " + "a" * 40 in note
+    assert "Packaging checkout commit:" in note
+    assert "synthetic fixture; not a real pipeline run" in note
+    assert "ALL PASS" in result.stdout
+    assert any(e["file"] == "README.txt" for e in manifest["files"])
+
+    # Missing provenance must stop even an explicitly supplied pipeline command.
+    marker = tmp_path / "must-not-run"
+    env.pop("PIPELINE_PROVENANCE")
+    env["PIPELINE_CMD"] = f"touch {marker}"
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/release_processed.sh")],
+        cwd=checkout,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert not marker.exists()

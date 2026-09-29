@@ -3,7 +3,7 @@
 # Run on the machine that holds the processed data (normally aurora), inside
 # the repository clone, on branch 01A-79-data-dictionary:
 #
-#   PROCESSED_DIR=/srv/aurora/data/processed/gsa bash scripts/release_processed.sh
+#   PIPELINE_PROVENANCE=/path/to/reviewed-producer-run.json PROCESSED_DIR=/srv/aurora/data/processed/gsa bash scripts/release_processed.sh
 #
 # Optional: PIPELINE_CMD="python -m src.preprocessing.<entry point> --out $PROCESSED_DIR"
 # runs the Task 4.2 pipeline first. Without it the script expects the folder
@@ -13,6 +13,12 @@
 set -euo pipefail
 PROCESSED_DIR="${PROCESSED_DIR:-data/processed/gsa}"
 export PROCESSED_DIR
+
+# Check provenance before running a command or writing release files.
+python - <<'PYCODE'
+from src.preprocessing.processed_manifest import load_provenance
+load_provenance()
+PYCODE
 
 if [ -n "${PIPELINE_CMD:-}" ]; then
   echo "== running pipeline: $PIPELINE_CMD"
@@ -30,10 +36,20 @@ echo "== manifest"
 python -m src.preprocessing.processed_manifest build
 
 echo "== release note"
-COMMIT=$(git rev-parse --short HEAD)
 {
   echo "Team Aurora - Global Solar Atlas output records (ADR 0002 schema), Sprint 2 processed release"
-  echo "Generated $(date -u +'%Y-%m-%d %H:%M UTC') from pipeline commit $COMMIT (task 01A-79)."
+  python - <<'PYCODE'
+import json
+from pathlib import Path
+manifest = json.loads(Path("docs/provenance/processed_manifest.json").read_text())
+print(f"Packaged {manifest['generated_at']} (task 01A-79).")
+print(f"Declared producer pipeline commit: {manifest['pipeline_commit']}")
+print(f"Packaging checkout commit: {manifest['packaging_commit']}")
+print(f"Dataset version: {manifest['dataset_version']}")
+print(f"Generation command/configuration: {manifest['generation_command']}")
+print(f"Producer run evidence: {manifest['run_evidence']}")
+print("Producer declarations require independent review; hashes do not prove execution.")
+PYCODE
   echo "Files, sizes, row counts and SHA-256 sums: docs/provenance/processed_manifest.md in the repository."
   echo "Record schema: docs/adr/0002-generic-output-schema.md and src/schema/output_record.py."
   echo "Field definitions and reading rules: docs/data_dictionary/ in the repository."
