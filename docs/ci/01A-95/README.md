@@ -25,7 +25,7 @@ network. Tests run as an unprivileged user without host mounts or credentials.
 
 | Suite | Environment / invocation | What it establishes |
 |---|---|---|
-| Application/unit tests | QA venv; `python -m pytest tests/unit -v` | Schema and response/comparator checks once their PRs are included |
+| Application/unit tests | When `src/mcp` exists: isolated `/work/mcp-unit-venv`, project requirements plus installed reviewed MCP lock; otherwise application venv. `python -m pytest tests/unit -v` | Schema, adapter, response and comparator checks present in the archive |
 | MCP tests | Separate venv; `python -m pytest tests/mcp -v` | Actual subprocess protocol tests present in that commit |
 | Trusted CI regression | Reviewed main; `python3 -m unittest discover -s tests/ci -v`, with `CI_TEST_IMAGE` | Runner/container success, failure diagnostics, lock handling and isolation |
 
@@ -37,7 +37,14 @@ main alone must not be described as containing these suites. Test exact archives
 separately until reviewed integration occurs. Do not merge topic branches merely
 to obtain a green check.
 
-The MCP venv is separate from the application venv: adding a package only to
+The installed September 28 runner also creates a separate MCP unit-test venv
+when `src/mcp` exists. It installs application requirements offline, then the
+trusted `/opt/ci/mcp-requirements.txt` lock and runs `pip check`. Lint still uses
+the original QA environment. Integration commit `2869e7f` reconciles reviewed
+deployed patch `16d6deb`; the installed `job.py` and MCP lock hashes were checked
+against this checkout on September 29. Reconciliation does not require redeployment.
+
+The `tests/mcp` venv is separate from the application and MCP unit-test venvs: adding a package only to
 `requirements.txt` does not make it available to the server launched by the MCP
 Python interpreter. Review the actual server imports, extend the MCP lock and
 trusted offline bundle as needed, then rebuild/test through the CI runbook.
