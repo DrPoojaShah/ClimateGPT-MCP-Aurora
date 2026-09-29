@@ -25,7 +25,7 @@ class Client:
     async def call_tool(self, name, arguments):
         unknown = arguments["place"] == "not-a-pilot-location"
         temporal = len(arguments) > 1
-        error = unknown or (temporal and not self.ignore_temporal)
+        error = unknown
         nodata = arguments["place"] == "Reykjavik, Iceland"
         record = {
             "unit": "kWh/kWp/day",
@@ -42,6 +42,12 @@ class Client:
         }
         if nodata and self.wrong_nodata:
             record["value"] = 0
+        if temporal and not self.ignore_temporal:
+            record = {
+                "status": "unsupported",
+                "reason": "temporal_not_available",
+                "value": None,
+            }
         if error:
             record = (
                 None
@@ -62,8 +68,8 @@ def test_silent_temporal_success_is_a_failure():
     calls, findings = asyncio.run(_gsa_checks(Client(ignore_temporal=True)))
     assert len(calls) == 5
     assert findings == [
-        "unsupported_daily: expected is_error=True",
-        "unsupported_date: expected is_error=True",
+        "unsupported_daily: missing temporal_not_available unsupported envelope",
+        "unsupported_date: missing temporal_not_available unsupported envelope",
     ]
 
 
@@ -77,7 +83,7 @@ def test_generic_errors_do_not_certify_request_semantics():
     assert len(calls) == 5
     assert findings == [
         f"{case}: missing invalid_parameter error envelope"
-        for case in ("unknown_place", "unsupported_daily", "unsupported_date")
+        for case in ("unknown_place",)
     ]
 
 
@@ -95,7 +101,8 @@ def test_real_server_probe_retains_semantics_and_closes():
     )
     assert report["calls"][1]["response"]["structured_content"]["value"] is None
     assert report["checks"][-1] == "client_closed"
-    assert report["status"] == ("failed" if report["findings"] else "passed")
+    assert report["status"] == "passed"
+    assert report["findings"] == []
 
 
 @pytest.mark.parametrize("status,exit_code", [("failed", 1), ("passed", 0)])

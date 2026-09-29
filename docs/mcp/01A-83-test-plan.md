@@ -220,3 +220,17 @@ uncertainty policy remain team decisions; no arbitrary threshold is introduced.
 comparison/aggregation coverage, monthly scope decisions, independent teammate
 reproduction and final CI/presentation evidence. No YouTrack criteria were
 changed, and no Teams/email message, upload or teammate implementation was made.
+
+
+## September 29 — reconciliation with merged PR34
+
+PR35 now preserves main's agreed temporal contract from be122f6: valid dated or
+non-long-term requests return isError=false, unsupported/temporal_not_available
+and null value. Invalid arguments and data-access failures remain isError=true
+with their distinct reasons. The real-client tests and architecture probe now
+assert this distinction, including text/structured identity, recovery and invalid
+temporal argument types. Earlier execution records above retain their original
+contract and tested SHAs; they do not describe this later reconciliation.
+
+Local full suite: 340 passed, 12 container-only skips, 7 subtests passed. No final
+pipeline, aggregation or task-completion claim is introduced by this merge.
