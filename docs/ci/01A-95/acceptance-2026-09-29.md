@@ -1,6 +1,6 @@
 # 01A-95 acceptance evidence — September 29, 2026
 
-Scope: the six criteria read directly from live01A-95 on September29 at approximately14:46UTC, plus existing MAT133/MAT142. YouTrack remains In Progress and was not modified. Completed integration is the baseline. This record does not resume standalone PR34 assessment or change any producer code.
+Scope: the six criteria read directly from live01A-95 on September29 at approximately14:46UTC, plus existing MAT133/MAT142. Prepared for To Verify; named teammate acceptance remains pending. Completed integration is the baseline. This record does not resume standalone PR34 assessment or change any producer code.
 
 ## Criterion mapping
 
@@ -22,7 +22,7 @@ Scope: the six criteria read directly from live01A-95 on September29 at approxim
 | Parquet candidate regression/full archive |c4bf497e70ecf604be9ee9361235207dc2268410; isolated imaged83e80a3 |22regressions/0skips,180.883s;296unit+49MCP/0skips; full job14:30:51–14:32:14UTC. Independent14:32:38 timeractive/enabled,serviceidle,containersnone; later heartbeat0errors |
 | Probe follow-up |PR38 de04a8aabff36f7defe8bed0d1ffad7732f7bf81 |A95 local52MCPpassed; scheduled statusSUCCESS. This follow-up is not included in c4bf497’s49-test VM claim |
 
-Original evidence: [VM validation](vm-validation-2026-09-29.md), [result](gsa-vm-result-2026-09-29.json), [probe](gsa-vm-probe-2026-09-29.json). Candidate details and archive/wheel hashes: [candidate validation](parquet-candidate-2026-09-29.md), [candidate result](parquet-candidate-result-2026-09-29.json). Earlier September25/26 reference-only runs remain historical; they are not the actual-server proof above. PR35 code tested at9e9c137; later135fa1b includes documentation changes. PR39 headbeed17f adds evidence after testedc4bf497.
+Original evidence: [VM validation](vm-validation-2026-09-29.md), [result](gsa-vm-result-2026-09-29.json), [probe](gsa-vm-probe-2026-09-29.json). Candidate details and archive/wheel hashes: [candidate validation](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/blob/beed17f400315471d652752e34216d07d7d628a6/docs/ci/01A-95/parquet-candidate-2026-09-29.md), [candidate result](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/blob/beed17f400315471d652752e34216d07d7d628a6/docs/ci/01A-95/parquet-candidate-result-2026-09-29.json). Earlier September25/26 reference-only runs remain historical; they are not the actual-server proof above. PR35 code tested at9e9c137; later135fa1b includes documentation changes. PR39 headbeed17f adds evidence after testedc4bf497.
 
 Production image is `sha256:c3ce6d610f99a5bd1423903c550e8724c34519572b6fdd3ca637f1aac4cbd947`, release `/opt/team-aurora-ci-releases/20260928T223757Z`. Candidate is `sha256:d83e80a3820d96f537877d7f4dc902fe2cbcbae8c78bfee32bc3616675f2a092`. Candidate22/345 passing tests do not mean it is installed. The earlier candidateafe67776 full-source job failed Errno28; this remains recorded and was resolved only in the replacement candidate. No production image switch, deployment or merge occurred.
 
@@ -47,4 +47,4 @@ PR39 retained production log `/var/lib/team-aurora-ci/logs/pr39-beed17f40031-179
 - Final77 output, independent78 matched point/area validation,79 release/consumer verification and future83 capabilities remain producer acceptance inputs. Current95 evidence neither certifies them nor makes their absence a reason to repeat completed pilot runs.
 - No genuine unmet94/83 criterion requiring another VM run was supplied in this closeout. No new run or optional work queue is opened. When actual new test/code/artifact input arrives, identify its exactSHA and unmet criterion before bounded CI execution.
 
-This documentation-only closeout is kept in an isolated Matt-owned branch. Existing PR heads and all READY producer commits are preserved.
+This documentation-only closeout is published through PR #35. Candidate evidence remains separately pinned to PR #39; no candidate code or production deployment is included in this closeout.
