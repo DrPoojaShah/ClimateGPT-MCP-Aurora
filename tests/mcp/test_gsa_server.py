@@ -154,8 +154,6 @@ def test_schema_forbids_unsupported_arguments():
 @pytest.mark.parametrize(
     "arguments",
     [
-        {"place": FAIRFAX, "date": "2026-09-29"},
-        {"place": FAIRFAX, "temporal_resolution": "daily"},
         {"place": FAIRFAX, "month": 1},
         {"place": FAIRFAX, "forecast": True},
         {"place": FAIRFAX, "lat": 38.83, "lon": -77.30},
@@ -267,8 +265,43 @@ def test_valid_call_after_error_in_same_session():
             ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
         ]
     )
-    error_text(results[0])
+    assert_temporal_unsupported(results[0])
     assert_record(
         results[1].structured_content,
         next(r for r in REFERENCE if r["place"] == FAIRFAX),
     )
+
+
+def assert_temporal_unsupported(result):
+    assert result.is_error is False
+    payload = result.structured_content
+    assert payload["status"] == "unsupported"
+    assert payload["reason"] == "temporal_not_available"
+    assert payload["value"] is None
+    assert json.loads(result.content[0].text) == payload
+
+
+@pytest.mark.parametrize(
+    "temporal",
+    [
+        {"date": "2026-09-29"},
+        {"temporal_resolution": "daily"},
+        {"date": "2026-09-29", "temporal_resolution": "daily"},
+    ],
+)
+def test_valid_unsupported_temporal_is_not_a_tool_error(temporal):
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": FAIRFAX, **temporal})])
+    assert_temporal_unsupported(results[0])
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"date": 123},
+        {"temporal_resolution": None},
+        {"date": "2026-09-29", "forecast": True},
+    ],
+)
+def test_invalid_temporal_arguments_remain_errors(extra):
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": FAIRFAX, **extra})])
+    error_text(results[0])

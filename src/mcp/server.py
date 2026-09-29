@@ -93,14 +93,30 @@ server = GSAServer(
 
 
 @server.tool()
-def get_gsa_pilot_pvout(place: str) -> dict[str, Any]:
+def get_gsa_pilot_pvout(
+    place: str, date: str | None = None, temporal_resolution: str = "long_term"
+) -> CallToolResult:
     """Return annual long-term PVOUT for a prepared pilot location.
 
     Use an exact place name from list_gsa_pilot_places. The response includes
     provenance, unit, spatial resolution, and temporal interpretation metadata.
     GSA NoData is returned explicitly as unavailable with a null value.
     """
-    return get_pilot_pvout_record(place)
+    if date is not None or temporal_resolution != "long_term":
+        payload = {
+            "status": "unsupported",
+            "reason": "temporal_not_available",
+            "value": None,
+            "message": "GSA pilot PVOUT provides long-term annual climatology only; "
+            "dated or non-long-term requests are not supported.",
+        }
+    else:
+        payload = get_pilot_pvout_record(place)
+    return CallToolResult(
+        is_error=False,
+        structured_content=payload,
+        content=[TextContent(type="text", text=json.dumps(payload))],
+    )
 
 
 @server.tool()

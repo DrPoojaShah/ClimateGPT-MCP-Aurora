@@ -126,3 +126,94 @@ def test_valid_zero_is_preserved(tmp_path):
     assert record["status"] == "available"
     assert record["value"] == 0.0
     assert record["reason"] is None
+
+
+def test_mcp_tool_rejects_dated_daily_request():
+    """A dated daily request is not answered with annual climatology."""
+    result = asyncio.run(
+        server.call_tool(
+            "get_gsa_pilot_pvout",
+            {
+                "place": "Fairfax, VA (GMU)",
+                "date": "2026-09-29",
+                "temporal_resolution": "daily",
+            },
+        )
+    )
+
+    content = result.structured_content
+    assert result.is_error is False
+    assert content["status"] == "unsupported"
+    assert content["value"] is None
+    assert content["reason"] == "temporal_not_available"
+
+
+def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
+    """An unknown pilot place is distinct from a data-access failure."""
+    result = asyncio.run(
+        server.call_tool(
+            "get_gsa_pilot_pvout",
+            {"place": "Not a prepared place"},
+        )
+    )
+
+    content = result.structured_content
+    assert result.is_error is True
+    assert content["status"] == "error"
+    assert content["value"] is None
+    assert content["reason"] == "invalid_parameter"
+
+
+def test_mcp_tool_returns_data_access_failure(monkeypatch):
+    """An underlying read failure has its own structured reason."""
+    import importlib
+
+    server_module = importlib.import_module("src.mcp.server")
+
+    def fail_to_read(_place):
+        raise OSError("simulated read failure")
+
+    monkeypatch.setattr(
+        server_module,
+        "get_pilot_pvout_record",
+        fail_to_read,
+    )
+    result = asyncio.run(
+        server_module.server.call_tool(
+            "get_gsa_pilot_pvout",
+            {"place": "Fairfax, VA (GMU)"},
+        )
+    )
+
+    content = result.structured_content
+    assert result.is_error is True
+    assert content["status"] == "error"
+    assert content["value"] is None
+    assert content["reason"] == "data_access_failure"
+
+
+@pytest.mark.parametrize(
+    "extra_arguments",
+    [
+        {"date": "2026-09-29"},
+        {"temporal_resolution": "daily"},
+    ],
+)
+def test_mcp_tool_rejects_each_temporal_argument(extra_arguments):
+    """Either unsupported temporal argument is rejected independently."""
+    arguments = {
+        "place": "Fairfax, VA (GMU)",
+        **extra_arguments,
+    }
+    result = asyncio.run(
+        server.call_tool(
+            "get_gsa_pilot_pvout",
+            arguments,
+        )
+    )
+
+    content = result.structured_content
+    assert result.is_error is False
+    assert content["status"] == "unsupported"
+    assert content["value"] is None
+    assert content["reason"] == "temporal_not_available"

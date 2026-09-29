@@ -16,8 +16,11 @@ _DEFAULT_DATA_PATH = _REPO_ROOT / "data/processed/pilot_pvout_values.csv"
 _MANIFEST_PATH = _REPO_ROOT / "docs/provenance/gsa_manifest.json"
 
 
-class InvalidPilotPlace(ValueError):
+class PilotLocationError(ValueError):
     """The caller requested a location outside the prepared pilot."""
+
+
+InvalidPilotPlace = PilotLocationError
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -136,7 +139,7 @@ def get_pilot_pvout_record(
         None,
     )
     if row is None:
-        raise InvalidPilotPlace("Place is not in the prepared pilot artifact. ")
+        raise PilotLocationError("Place is not in the prepared pilot artifact. ")
 
     manifest = _load_manifest()
     provider = manifest["provider"]

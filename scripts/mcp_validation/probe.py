@@ -25,12 +25,12 @@ async def _gsa_checks(client):
         (
             "unsupported_daily",
             {"place": "Fairfax, VA (GMU)", "temporal_resolution": "daily"},
-            True,
+            False,
         ),
         (
             "unsupported_date",
             {"place": "Fairfax, VA (GMU)", "date": "2026-09-29"},
-            True,
+            False,
         ),
     ]
     calls, findings = [], []
@@ -46,6 +46,20 @@ async def _gsa_checks(client):
         )
         if bool(result.is_error) != expected_error:
             findings.append(f"{label}: expected is_error={expected_error}")
+        if label.startswith("unsupported_"):
+            record = result.structured_content
+            if not isinstance(record, dict) or any(
+                record.get(k) != v
+                for k, v in {
+                    "status": "unsupported",
+                    "reason": "temporal_not_available",
+                    "value": None,
+                }.items()
+            ):
+                findings.append(
+                    f"{label}: missing temporal_not_available unsupported envelope"
+                )
+            continue
         if expected_error and result.is_error:
             error = result.structured_content
             if not isinstance(error, dict) or any(
