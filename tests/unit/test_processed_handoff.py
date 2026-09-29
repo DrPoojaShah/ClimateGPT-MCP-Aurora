@@ -37,7 +37,7 @@ def candidate(tmp_path):
     }
     manifest = {"pipeline_commit": handoff["pipeline_commit"], "files": []}
 
-    def run(mutate=None, *, rehash=True, source_path=None):
+    def run(mutate=None, *, rehash=True, source_path=None, reference_path=None):
         data = json.dumps(records).encode()
         entry = {
             "file": "candidate.json",
@@ -57,7 +57,7 @@ def candidate(tmp_path):
             tmp_path,
             tmp_path / "manifest.json",
             tmp_path / "handoff.json",
-            ROOT / "docs/validation/01A-78/reference.json",
+            reference_path or ROOT / "docs/validation/01A-78/reference.json",
             source_path or ROOT / "docs/provenance/gsa_manifest.json",
         )
 
@@ -207,3 +207,28 @@ def test_schema_version_must_be_supported(candidate):
     report = candidate(lambda r, h, m: r[0].update(schema_version="future"))
     assert not report["passed"]
     assert any("unsupported schema_version" in e for e in report["errors"])
+
+
+def test_reference_scope_cannot_shrink_with_candidate(candidate, tmp_path):
+    evidence = json.loads(json.dumps(EVIDENCE))
+    evidence["references"].pop(0)
+    reference = tmp_path / "reference.json"
+    reference.write_text(json.dumps(evidence))
+
+    def shrink(records, handoff, manifest):
+        records.pop(0)
+        handoff["bindings"].pop(0)
+
+    report = candidate(shrink, reference_path=reference)
+    assert not report["passed"]
+    assert any("exactly 26 point references" in e for e in report["errors"])
+
+
+def test_duplicate_reference_names_are_rejected(candidate, tmp_path):
+    evidence = json.loads(json.dumps(EVIDENCE))
+    evidence["references"][1] = evidence["references"][0]
+    reference = tmp_path / "reference.json"
+    reference.write_text(json.dumps(evidence))
+    report = candidate(reference_path=reference)
+    assert not report["passed"]
+    assert any("unique reference names" in e for e in report["errors"])

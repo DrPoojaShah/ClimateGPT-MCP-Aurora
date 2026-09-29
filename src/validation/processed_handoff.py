@@ -95,8 +95,19 @@ def validate_handoff(root, manifest_path, handoff_path, reference_path, source_p
             if count > 1:
                 errors.append(f"duplicate record_id: {record_id}")
         by_id = dict(zip(ids, records))
-        refs = evidence["references"] + [evidence["area_reference"]]
-        refs = {r.get("place", r.get("name")): r for r in refs}
+        points = evidence["references"]
+        area = evidence["area_reference"]
+        if not isinstance(points, list) or len(points) != 26:
+            raise ValueError("evidence requires exactly 26 point references")
+        if any("bbox" in r for r in points) or "bbox" not in area:
+            raise ValueError("evidence requires point references and one bbox area")
+        refs = points + [area]
+        names = [r.get("place", r.get("name")) for r in refs]
+        if any(not isinstance(n, str) or not n.strip() for n in names):
+            raise ValueError("evidence requires nonempty reference names")
+        if len(set(names)) != 27:
+            raise ValueError("evidence requires 27 unique reference names")
+        refs = dict(zip(names, refs))
         bindings = handoff["bindings"]
         if not isinstance(bindings, list):
             raise ValueError("bindings must be a list")

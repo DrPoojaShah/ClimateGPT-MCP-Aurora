@@ -197,3 +197,22 @@ corrupted values/coordinates/NoData, schema omissions, version/provenance mismat
 actual byte tampering, source-manifest drift and explicit producer labels. They
 validate the gate, not production 77 output. Final 01A-78 completion still needs
 actual candidate outputs, discrepancy resolution and independent teammate review.
+
+
+## September 29 resumed gate audit
+
+The gate now also rejects a reference file with fewer than 26 points, duplicate
+reference names, or a non-bbox area. A regression first demonstrated that deleting
+the same point from the reference, candidate and bindings could incorrectly pass
+the saved gate. The explicit reference-scope check closes that gap. Reference
+bytes are hashed for review; this does not authenticate independently supplied
+reference values. Use the committed, independently executed reference evidence.
+
+Live observation on September 29 at approximately 09:32 EDT: YouTrack 01A-77
+remains In Progress, with every exit criterion unchecked and no comments;
+01A-78 remains In Progress and 01A-79 To Verify. GitHub main is `aea3366`;
+PR27 is `6f463ff`, PR33 `6abac44` and PR34 `57b4045`, all still open.
+No final candidate manifest was found in the local Capstone search; this is not
+a claim about uninspected teammate storage. The actual producer output, commit,
+command/configuration/run evidence and matched area remain external dependencies.
+The September 29 09:12 status report is still the newest dated status report.
