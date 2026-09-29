@@ -1,6 +1,8 @@
 # 01A-95 — MCP CI integration and acceptance
 
-Status: In Progress. Owner: Matt. Started September 26, 2026.
+Status: review-ready for the demonstrated pilot CI scope; final task acceptance pending.
+Owner: Matt. Started September 26, 2026.
+Current criterion-by-criterion record: [September 29 acceptance closeout](acceptance-2026-09-29.md).
 [YouTrack task](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95).
 
 ## Integration scope
@@ -88,8 +90,8 @@ CI must not invent a minimum coverage or universal scientific uncertainty cutoff
 | No production ClimateGPT required | Actual pilot server and committed offline fixtures pass in network-disabled containers | Partner connectivity is not certified |
 | Success produces passing result | Exact source archive returned success; immutable image and counts recorded | Independent teammate acceptance |
 | Failure produces visible failing result and diagnostics | Separate false Fairfax expectation returned failure with real value and case diagnostic | No intentionally failing shared PR/status was posted |
-| Dependencies/config documented | Actual stdio launch, lock, fixture hashes and isolated environments verified | PyArrow serialization gap remains MAT-130 until separately reviewed image delivery |
-| Evidence committed and independently reviewed | PR35 includes pass/failure/probe JSON; A94 read-only CI review found no blocking scoped code defects | Named teammate/task acceptance and review of final pipeline/release evidence remain |
+| Dependencies/config documented | Actual stdio launch, lock, fixture hashes and isolated environments verified | MAT-130 candidate passes all mandatory serialization tests; production bundle remains unchanged and requires separately authorized rollout |
+| Evidence committed and independently reviewed | PR35 includes pass/failure/probe JSON; A94 read-only CI review found no blocking scoped code defects | A94 independent scoped review is recorded; named task acceptance remains. Final pipeline/release validation is a separate future input boundary |
 
 Do not turn missing implementation into a skipped “passing” acceptance test.
 Keep missing inputs explicit in the matrix. An intentional failure belongs in a
