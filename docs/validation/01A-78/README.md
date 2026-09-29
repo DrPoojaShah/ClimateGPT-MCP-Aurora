@@ -134,7 +134,8 @@ unpaired records fail. It runs the merged record-schema validator and the
 reference comparator on each pair, including null/NoData, coordinates, units,
 resolution, temporal interpretation, source hashes and area coverage. The
 record dataset version must match the handoff and provenance. The handoff's
-pipeline commit must match the selected manifest's pipeline commit.
+pipeline commit, dataset version and generation command must match the selected
+manifest's declarations. Matching declarations and hashes do not prove execution.
 
 Prepare a **reviewed handoff JSON** with these keys (values here describe the
 contract; they are not producer output):
