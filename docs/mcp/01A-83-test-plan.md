@@ -137,3 +137,34 @@ fix: **3 passed, 16 failed in 6.24s**. All 26 point responses/full metadata,
 case normalization and corruption controls pass; the 16 failures are strict
 unsupported-input/discovery/error-envelope requirements. No cases are skipped or
 marked expected-failure. This is failure evidence, not a green integration claim.
+
+
+## September 29 — corrected integration validation
+
+A83 reviewed the preserved server patch and implemented strict advertised and
+runtime input validation with distinct safe errors. The complete local command
+`.venv/bin/python -m pytest tests/unit tests/mcp -q -rs` passed **270 tests**;
+**3 optional PyArrow tests skipped** (schema roundtrip and two release tests).
+Python 3.12.11, official MCP 2.2.0 from the hash lock. These are local results;
+A95 owns the independent combined VM/CI run and publication.
+
+The real GSA subprocess suite contains 36 passing cases: all 26 independent
+point references, full metadata/text agreement, true NoData, invalid and temporal
+requests, scalar place types, missing/malformed/wrong-shaped manifests, and 11
+CSV faults. CSV faults are checked through lookup, listing and an unknown-place
+lookup to ensure source corruption cannot masquerade as invalid input or NoData.
+The full suite also passes timeout/process-reaping tests. A valid lookup after a
+rejected request works in the same client session. Direct registered-tool tests
+reject scalar argument containers before SDK coercion and preserve valid zero.
+
+The original **3 passed / 16 failed** result above is retained as pre-fix evidence.
+Original PR #34 remains unchanged; fixes require the reviewed integration branch.
+Source failures use a compact transport-error envelope, not an invented complete
+point record. Invalid requests use `invalid_parameter`; readable genuine source
+NoData alone returns `unavailable/null/masked_in_bounds`.
+
+Presentation wording: “The actual GSA stdio server now reproduces all 26
+independent annual pilot references and preserves NoData. Strict request and
+source-failure tests pass locally. Final pipeline release reconciliation,
+supported comparison/aggregation, CI evidence and independent team acceptance
+remain separate completion gates.”

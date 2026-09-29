@@ -1,6 +1,8 @@
 """Tests for the initial real-data GSA MCP implementation."""
 
 import asyncio
+import csv
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +11,7 @@ from src.mcp.gsa_pilot_data import (
     list_pilot_places,
 )
 from src.mcp.server import server
+from src.mcp import gsa_pilot_data
 
 
 def test_prepared_places_include_valid_and_nodata_cases():
@@ -71,3 +74,55 @@ def test_mcp_tool_returns_structured_real_data():
     assert result.is_error is False
     assert content["status"] == "available"
     assert content["value"] == pytest.approx(4.010000228881836)
+
+
+@pytest.mark.parametrize("source_status", ["outside_bounds", "unexpected", ""])
+def test_unrecognized_source_status_is_a_data_error(tmp_path, source_status):
+    row = gsa_pilot_data.load_pilot_rows()[0]
+    row["status"] = source_status
+    path = tmp_path / "bad.csv"
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=row)
+        writer.writeheader()
+        writer.writerow(row)
+    with pytest.raises(ValueError, match="Unrecognized pilot source status"):
+        get_pilot_pvout_record(row["place"], path)
+
+
+def test_invalid_request_and_broken_manifest_have_distinct_safe_reasons(monkeypatch):
+    bad_request = asyncio.run(server.call_tool("get_gsa_pilot_pvout", {"place": "?"}))
+    assert bad_request.is_error
+    assert bad_request.structured_content["reason"] == "invalid_parameter"
+
+    monkeypatch.setattr(
+        gsa_pilot_data,
+        "_MANIFEST_PATH",
+        Path("/private/missing-manifest"),
+    )
+    bad_data = asyncio.run(
+        server.call_tool("get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"})
+    )
+    assert bad_data.is_error
+    assert bad_data.structured_content["reason"] == "data_access_failure"
+    assert "/private" not in bad_data.model_dump_json()
+
+
+@pytest.mark.parametrize("arguments", [None, 1, True, "Fairfax", []])
+def test_scalar_arguments_are_rejected_before_sdk_coercion(arguments):
+    result = asyncio.run(server.call_tool("get_gsa_pilot_pvout", arguments))
+    assert result.is_error
+    assert result.structured_content["reason"] == "invalid_parameter"
+
+
+def test_valid_zero_is_preserved(tmp_path):
+    row = gsa_pilot_data.load_pilot_rows()[0]
+    row["pvout_annual"] = "0"
+    path = tmp_path / "zero.csv"
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=row)
+        writer.writeheader()
+        writer.writerow(row)
+    record = get_pilot_pvout_record(row["place"], path)
+    assert record["status"] == "available"
+    assert record["value"] == 0.0
+    assert record["reason"] is None

@@ -75,13 +75,22 @@ or an estimated value.
 From the repository root:
 
 ```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install "mcp==2.2.0"
+python -m pip install --require-hashes -r requirements-mcp.txt
 python -m src.mcp.server
 
 ```
 
 ## Verification commands
+
+The following quick checks exercise registered tools **in-process**, without a
+stdio client. For real transport verification, install pytest and run:
+
+```bash
+python -m pip install pytest
+python -m pytest tests/mcp/test_gsa_server.py -q
+```
 
 Check registered tools:
 
@@ -135,3 +144,34 @@ These results came through the registered MCP tool layer.
 - Obtain independent teammate reproduction using these instructions.
 - Record PR, CI, and teammate-verification evidence before marking Task
   01A-81 complete.
+
+
+## Strict request and source-failure behavior (integration correction)
+
+Both tools advertise `additionalProperties: false`, enforced before SDK argument
+coercion. The lookup accepts only a string `place`; the listing accepts no filters.
+Date, daily, monthly, current, forecast and coordinate parameters are rejected.
+Unknown tools/places and malformed arguments return `isError: true` with matching
+JSON text and structured content:
+
+```json
+{"status": "error", "reason": "invalid_parameter", "value": null, "message": "Safe request explanation."}
+```
+
+Missing/corrupt source files return the same envelope with
+`reason: data_access_failure` and a fixed safe message. This transport error
+is not an ADR-0002 point record. Valid point responses retain the complete ADR
+record; genuine `masked_nodata` remains unavailable/null/masked_in_bounds.
+
+CSV headers, widths, nonempty unique names, required coordinates, annual finite
+values, expected units and explicit source statuses are validated before lookup
+or listing. An empty/corrupt catalogue cannot masquerade as an unknown location;
+a numeric masked value or unrecognized status cannot become legitimate NoData.
+Manifest shape and required metadata are checked before building the response.
+Internal paths and exception text are never copied into error payloads. The SDK
+may log diagnostic exceptions to local stderr; those are operator logs, not tool
+response content. Unexpected non-data SDK failures retain the SDK's safe failure
+handling rather than being caught as arbitrary data-access failures.
+
+These corrections are on the A83 integration branch; original PR #34 at
+`57b404591e4929aed6341dc7ce204bb82e0640f1` is unchanged.

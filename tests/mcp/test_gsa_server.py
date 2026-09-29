@@ -1,7 +1,7 @@
 """Real stdio integration; expected values come from the independent raw probe.
 
 No mocks replace the server or SDK. The fault fixture only redirects its manifest
-path inside a disposable child; the checked-in artifact is never changed.
+and CSV paths inside a disposable child; the checked-in artifact is never changed.
 """
 
 import asyncio
@@ -162,6 +162,9 @@ def test_schema_forbids_unsupported_arguments():
         {},
         {"place": None},
         {"place": 123},
+        {"place": True},
+        {"place": []},
+        {"place": {}},
     ],
 )
 def test_unsupported_or_invalid_arguments_are_errors(arguments):
@@ -182,7 +185,7 @@ def test_invalid_place_is_distinguishable_from_data_failure(place):
     assert "data_access_failure" not in text
 
 
-@pytest.mark.parametrize("fault", ["missing", "malformed"])
+@pytest.mark.parametrize("fault", ["missing", "malformed", "shape", "metadata"])
 def test_manifest_failure_is_explicit_and_sanitized(fault):
     _, results = exchange([("get_gsa_pilot_pvout", {"place": FAIRFAX})], fault=fault)
     text = error_text(results[0], "data_access_failure")
@@ -223,3 +226,49 @@ def test_reference_assertions_reject_wrong_values_metadata_and_imputed_nodata():
     imputed.update(value=0.0, status="available", reason=None)
     with pytest.raises(AssertionError):
         assert_record(imputed, references[1])
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "csv-missing",
+        "csv-empty",
+        "csv-header",
+        "csv-truncated",
+        "csv-quoting",
+        "csv-status",
+        "csv-nonfinite",
+        "csv-masked-value",
+        "csv-coordinate",
+        "csv-duplicate",
+        "csv-unit",
+    ],
+)
+def test_corrupt_csv_is_a_data_failure_for_both_tools(fault):
+    _, results = exchange(
+        [
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
+            ("list_gsa_pilot_places", {}),
+            ("get_gsa_pilot_pvout", {"place": "Atlantis"}),
+        ],
+        fault=fault,
+    )
+    for result in results:
+        text = error_text(result, "data_access_failure")
+        assert str(ROOT) not in text
+        assert "private-source" not in text
+        assert "Traceback" not in text
+
+
+def test_valid_call_after_error_in_same_session():
+    _, results = exchange(
+        [
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX, "date": "2026-09-29"}),
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
+        ]
+    )
+    error_text(results[0])
+    assert_record(
+        results[1].structured_content,
+        next(r for r in REFERENCE if r["place"] == FAIRFAX),
+    )
