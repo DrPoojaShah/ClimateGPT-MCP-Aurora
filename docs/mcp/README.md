@@ -41,7 +41,24 @@ Optional machine-readable evidence (also written on failure, exit code 1):
 .venv/bin/python -m scripts.mcp_validation.probe --output logs/mcp-local.json
 ```
 
-## Validate the team server when ready
+## Validate the real pilot server
+
+PR34 provides the initial committed-pilot server. Invoke its tool checks explicitly:
+
+```sh
+.venv/bin/python -m scripts.mcp_validation.probe --gsa-checks --output logs/gsa-unique-timestamp.json -- .venv/bin/python -m src.mcp.server
+```
+
+This retains Fairfax, Reykjavik NoData, unknown-place and unsupported daily/date
+responses, and requires safe `invalid_parameter` envelopes for rejected inputs.
+Semantic findings produce exit 1 and preserve the complete response report.
+Use a new evidence path each time. The report includes launch command/cwd,
+Python/platform, SDK/protocol and deadline. See the [current architecture
+assessment](architecture-validation.md) for actual failed/passed runs and limits.
+These selected pilot checks are not final 77 pipeline acceptance or full schema
+validation. A83 owns complete response/fault tests; A95 owns VM execution.
+
+## Custom connection-only checks
 
 Supply its actual executable and argument list after `--`, for example:
 

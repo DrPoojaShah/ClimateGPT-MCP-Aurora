@@ -1,7 +1,114 @@
-# 01A-94 — Local architecture validation
+# 01A-94 — Architecture validation
 
-Updated September 26, 2026 EDT. Status: local reference implementation validated;
-independent teammate reproduction and actual team-server validation pending.
+Updated September 29, 2026. Initial real GSA pilot tested locally; semantic defects
+retained below. Final pipeline, independent review, fresh VM and partner evidence
+remain separate acceptance boundaries. Historical reference-only results follow
+the current assessment and must not be read as current implementation gaps.
+
+## Current implemented path
+
+```text
+Independent validation client ⇄ MCP stdio ⇄ src.mcp.server
+                                               ↓
+                                      gsa_pilot_data adapter
+                                               ↓
+                            committed pilot CSV + provenance manifest
+```
+
+The client launches and closes the server subprocess; no persistent HTTP endpoint,
+LLM or ClimateGPT host participates. Testing sits outside the production request
+path. The committed 01A-64 pilot is real data, but is not final 01A-77 output.
+
+| Component / category | Verified implementation | Remaining gap and next action |
+|---|---|---|
+| Client/transport — technical | Python 3.12.14 / MCP SDK 2.2.0; protocol 2026-07-28; bounded stdio discovery and five tool calls | A95 runs the exact reviewed composition on Aurora; partner transport remains untested |
+| Server/tools — technical | PR34 57b4045 exposes list_gsa_pilot_places and get_gsa_pilot_pvout | No global coordinate, comparison or aggregation capability; obtain a supported contract from 81/82 rather than inventing calls |
+| Failure behavior — technical | Startup failure, timeout child reaping, legacy reference and stale-evidence replacement regressions | Current pre-fix server silently drops daily/date extras and masks unknown-place reason; A83 owns strict validation/safe envelope fix |
+| Pilot adapter — data | Fairfax 4.010000228881836; Reykjavik unavailable/null/masked_in_bounds | Final77 candidates and 78 independent comparisons pending; continue raw-reference/handoff work without certifying the pipeline |
+| Response — metadata | kWh/kWp/day, 30 arcseconds, long_term_climatology, long_term, null period bounds | This probe checks selected fields; A83 owns full schema/provenance and missing/corrupt-artifact negative controls |
+| Release lineage — data | Committed pilot CSV and manifest pinned by hashes below | 79 final release awaits 77/78; do not replace provider product identity with an invented mapping |
+| CI/host — integration | Historical reference CI evidence retained below | A95 exclusively supplies fresh VM pass/fail logs, image, SHA and bounded probe evidence; no fresh VM execution claimed here yet |
+| Host/LLM — integration | No host agent/LLM in this tested path | Partner supplies runtime, authentication/transport and test environment; local calls do not certify ClimateGPT |
+| Review — acceptance | Reviewable committed records and reproducible commands | Independent review remains required for 94 EC6; neither a green unit suite nor Done elsewhere supplies approval |
+
+## September 29 local probe evidence
+
+The opt-in `--gsa-checks` path now invokes the actual `src.mcp.server` subprocess
+through the official SDK. Default execution still checks the empty reference;
+`--mode legacy` retains its initialization/ping behavior. Discovery alone never
+claims data access. All calls share the existing 15-second deadline (configurable
+up to 120 seconds) and SDK-managed process cleanup.
+
+[Local PR34 evidence](evidence/gsa-local-pr34-20260929.json) was captured on macOS
+against integration base `2869e7f`, containing PR34 `57b4045`, before fixes.
+Fairfax returns 4.010000228881836 kWh/kWp/day; Reykjavik returns unavailable/null.
+Units, 30-arcsecond resolution and long-term temporal semantics are checked.
+Unknown place returns an MCP error; its generic content still does not identify
+invalid parameters versus data access. Daily and dated requests incorrectly
+return success. Consequently the retained report and CLI exit status are failed,
+while retaining all five call arguments/results and successful client closure.
+These are committed-pilot expectations, not independent raw-raster/pipeline 78
+verification. No missing-manifest fault is injected by this probe; 83 covers
+that isolated negative control.
+
+For coordinator execution from a reviewed checkout on Aurora with its dedicated
+Python 3.12 environment (replace `.venv/bin/python` with that environment's path):
+
+```sh
+.venv/bin/python -m scripts.mcp_validation.probe --timeout 30 --gsa-checks --output docs/mcp/evidence/gsa-vm-YYYYMMDD-HHMMSS.json -- .venv/bin/python -m src.mcp.server
+.venv/bin/python -m pytest -q tests/mcp
+```
+
+Retain a new dated report after adapter changes; do not overwrite pre-fix evidence.
+This executes client and server together on the VM. It does not create a remote
+endpoint or establish ClimateGPT compatibility. Final 77/78/79 artefact handoff,
+comparison/aggregation tool support, teammate reproduction and partner integration
+remain open. The task cannot be marked fully complete based on this pilot.
+
+The host/client/server separation follows the project's designated conceptual
+reference, [Venkata, MCP Client Agent: Architecture & Implementation](https://dev.to/nagarakesh4/mcp-client-agent-architecture-implementation-integration-with-llms-57l6).
+The implemented path contains an independent validation client, stdio server and
+committed artifact reader; it contains no LLM/host agent, and validation is outside
+the production request path. Runtime behavior above is verified by code and SDK
+calls rather than inferred from that conceptual article.
+
+### Strict pre-fix audit
+
+`evidence/gsa-local-pr34-strict-20260929.json` retains a fresh run at
+2026-09-29T13:37:38Z on base ab4778a with the probe changes in this follow-up.
+CLI exit 1; all five results retained; client_closed recorded. Findings are the
+missing invalid_parameter envelope for unknown place and the two silently
+successful temporal requests. The older pre-fix JSON remains unchanged.
+Thirteen local MCP tests passed, including legacy negotiation and POSIX timeout
+child reaping, generic-error rejection, and CLI preservation of semantic reports.
+One expected legacy ping deprecation warning. Probe tests deliberately assert
+honest reporting of failing server semantics; they do not assert that PR34 is fixed.
+
+Exact command: `.venv/bin/python -m scripts.mcp_validation.probe --gsa-checks --output docs/mcp/evidence/gsa-local-pr34-strict-20260929.json -- .venv/bin/python -m src.mcp.server`.
+The report records command, cwd, Python, platform, SDK and timeout. Secrets are
+not included. The deadline covers handshake/discovery/calls; SDK cleanup may add
+2–4 seconds. A missing-manifest failure is isolated in A83 response tests, not
+injected into the shared pilot files by this probe.
+
+A95 evidence handoff: execute the commands above from the combined reviewed
+checkout using the dedicated MCP interpreter. Retain UTC time, exact combined
+SHA and producer SHAs, clean/dirty state, interpreter/cwd/argv, image identity,
+CSV/manifest/lock SHA256, full sanitized JSON, exit code and relevant tests/log.
+A passing strict probe must have no findings and client_closed; preserve a
+failing diagnostic run separately. Do not overwrite either historical JSON.
+
+### Pinned input identities (SHA256)
+
+| File | SHA256 |
+|---|---|
+| `data/processed/pilot_pvout_values.csv` | `c7c34e767b0134f7063fa9616b6e16ae28be20efa33332eb677f9fa85deffc7d` |
+| `docs/provenance/gsa_manifest.json` | `78199be91777c8df3902be63252f877a547448b4a799bc77bf86266f18e8a1e6` |
+| `requirements-mcp.txt` | `e21978fc1365ab34dc68996438e71bc2e5c28e18e75ecabac9e602db3b551ac6` |
+
+## Historical reference-only assessment (September 26)
+
+The following records earlier evidence and the dependencies as understood then;
+the current table supersedes statements that the initial server is unavailable.
 
 ## Implemented path
 
@@ -136,44 +243,3 @@ external, untested consumer. Testing is not a production request intermediary.
 These are evidence-preserving fallbacks, not substitutes for the missing exit
 criteria. Record the implemented component, limitation, owner and next check;
 keep 94 In Progress until the real implementation and independent review exist.
-
-## September 29 — real pilot server integration
-
-The opt-in `--gsa-checks` path now invokes the actual `src.mcp.server` subprocess
-through the official SDK. Default execution still checks the empty reference;
-`--mode legacy` retains its initialization/ping behavior. Discovery alone never
-claims data access. All calls share the existing 15-second deadline (configurable
-up to 120 seconds) and SDK-managed process cleanup.
-
-[Local PR34 evidence](evidence/gsa-local-pr34-20260929.json) was captured on macOS
-against integration base `2869e7f`, containing PR34 `57b4045`, before fixes.
-Fairfax returns 4.010000228881836 kWh/kWp/day; Reykjavik returns unavailable/null.
-Units, 30-arcsecond resolution and long-term temporal semantics are checked.
-Unknown place returns an MCP error; its generic content still does not identify
-invalid parameters versus data access. Daily and dated requests incorrectly
-return success. Consequently the retained report and CLI exit status are failed,
-while retaining all five call arguments/results and successful client closure.
-These are committed-pilot expectations, not independent raw-raster/pipeline 78
-verification. No missing-manifest fault is injected by this probe; 83 covers
-that isolated negative control.
-
-For coordinator execution from a reviewed checkout on Aurora with its dedicated
-Python 3.12 environment (replace `.venv/bin/python` with that environment's path):
-
-```sh
-.venv/bin/python -m scripts.mcp_validation.probe --timeout 30 --gsa-checks --output docs/mcp/evidence/gsa-vm-YYYYMMDD-HHMMSS.json -- .venv/bin/python -m src.mcp.server
-.venv/bin/python -m pytest -q tests/mcp
-```
-
-Retain a new dated report after adapter changes; do not overwrite pre-fix evidence.
-This executes client and server together on the VM. It does not create a remote
-endpoint or establish ClimateGPT compatibility. Final 77/78/79 artefact handoff,
-comparison/aggregation tool support, teammate reproduction and partner integration
-remain open. The task cannot be marked fully complete based on this pilot.
-
-The host/client/server separation follows the project's designated conceptual
-reference, [Venkata, MCP Client Agent: Architecture & Implementation](https://dev.to/nagarakesh4/mcp-client-agent-architecture-implementation-integration-with-llms-57l6).
-The implemented path contains an independent validation client, stdio server and
-committed artifact reader; it contains no LLM/host agent, and validation is outside
-the production request path. Runtime behavior above is verified by code and SDK
-calls rather than inferred from that conceptual article.

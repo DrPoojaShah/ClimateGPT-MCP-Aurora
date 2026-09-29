@@ -5,6 +5,7 @@ import asyncio
 from datetime import datetime, timezone
 from importlib.metadata import version
 import json
+import platform
 from pathlib import Path
 import sys
 
@@ -45,6 +46,18 @@ async def _gsa_checks(client):
         )
         if bool(result.is_error) != expected_error:
             findings.append(f"{label}: expected is_error={expected_error}")
+        if expected_error and result.is_error:
+            error = result.structured_content
+            if not isinstance(error, dict) or any(
+                key not in error or error[key] != value
+                for key, value in {
+                    "status": "error",
+                    "reason": "invalid_parameter",
+                    "value": None,
+                }.items()
+            ):
+                findings.append(f"{label}: missing invalid_parameter error envelope")
+            continue
         if expected_error or result.is_error:
             continue
         record = result.structured_content
@@ -81,6 +94,11 @@ async def probe(
     report = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "sdk_version": version("mcp"),
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "command": list(command),
+        "cwd": str(ROOT),
+        "timeout_seconds": timeout,
         "transport": "stdio",
         "mode": mode,
         "checks": [],
