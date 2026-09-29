@@ -59,7 +59,7 @@ def test_weighted_climatology_missingness_and_discrepancy():
     months[1] = 3.0
     expected = (365.25 + 2 * 28.25) / 365.25
     assert sum(DAYS) == 365.25
-    assert monthly_check(expected, months)["weighted_daily"] == expected
+    assert monthly_check(expected, months)["weighted_daily"] == pytest.approx(expected)
     assert monthly_check(expected, months)["status"] == "within_rounding"
     assert monthly_check(expected + 0.1, months)["status"] == "review"
     assert monthly_check(None, months)["status"] == "not_comparable"
