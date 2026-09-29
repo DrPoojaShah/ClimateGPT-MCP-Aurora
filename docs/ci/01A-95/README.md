@@ -3,16 +3,18 @@
 Status: In Progress. Owner: Matt. Started September 26, 2026.
 [YouTrack task](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95).
 
-## Work in progress
+## Integration scope
 
-- Configure real MCP tests to run in the isolated VM CI environment.
-- Prepare the server dependency and configuration handoff.
-- Map the exit criteria to existing evidence and the remaining pass/fail tests.
+This review branch combines preparation from PR20/21/27/32/33/34 with strict
+server request/error handling, real stdio response tests, a bounded real-tool
+probe, complete candidate-handoff checks and explicit producer provenance for
+release packaging. The six original PRs remain open; main is unchanged.
 
-The reference-MCP CI implementation already reached main through PR #28; PR #22
-is superseded. This task extends its acceptance to Pranavi's actual GSA server and
-data-access tests. The reference server has no GSA tools. Passing its suite is
-foundation evidence, not completion of this task.
+The reference-MCP runner already reached main through PR28. The current tests
+exercise the real pilot CSV from 01A-64 through the actual server; that CSV is
+not final77 output. No production ClimateGPT, global lookup, area aggregation,
+comparison or persistent remote MCP service is certified. Independent review
+and the final pipeline/release handoff remain required.
 
 ## Existing execution configuration
 
@@ -65,9 +67,11 @@ Record these concrete fields before enabling the actual data-access acceptance:
 | Expected results | Independent 01A-78 evidence; do not generate expectations with the function under test |
 | Cases | Supported point/comparison/area operations actually implemented, NoData and invalid/unsupported requests |
 
-Use stdio only if the delivered server supports it. The PR20 probe discovers tools
-without calling them. Its child inherits the SDK's minimal environment and uses
-the checkout as cwd; arbitrary shell environment is not implicitly passed through.
+The current pilot server uses stdio: the MCP interpreter launches
+`-m src.mcp.server` with the checkout as cwd. The integrated bounded probe
+uses `--gsa-checks` to discover tools and exercise Fairfax, Reykjavik, unknown
+place and unsupported daily/date arguments. Its child inherits the SDK's minimal
+environment; arbitrary shell environment is not implicitly passed through.
 Agree and implement any required explicit configuration adapter before claiming
 real-server compatibility. HTTP would require a separately reviewed client path.
 
@@ -112,3 +116,7 @@ Historical source: [September 25 VM validation](../../../scripts/ci/VM-EVIDENCE.
 New execution evidence: [September 26 authenticated VM validation](vm-validation-2026-09-26.md).
 All 20 CI regressions and exact archives for PR20/21/27/32 passed; see the record
 for inherited Parquet skips and remaining real-tool acceptance.
+
+Current integration evidence: [September 29 validation](vm-validation-2026-09-29.md).
+Infrastructure reconciliation and the separate PyArrow gap:
+[September 29 closeout](infrastructure-closeout-2026-09-29.md).
