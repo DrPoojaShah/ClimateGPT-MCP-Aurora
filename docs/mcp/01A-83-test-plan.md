@@ -1,6 +1,8 @@
-# 01A-83 — Catalogue and response-test preparation
+# 01A-83 — Catalogue and real-server response tests
 
-Updated September 26, 2026. In Progress; synthetic assertion tests only.
+Updated September 29, 2026. In Progress; synthetic catalogue assertions plus
+real stdio pilot integration. Final pipeline and supported-operation verification
+remain pending.
 
 ## Verified inputs
 
@@ -79,3 +81,59 @@ tool calls and comparison with 01A-78 processed-output evidence remain pending.�
 Validation on this iteration: 89 passed, 1 skipped (`tests/unit`); the skip is the
 optional Parquet roundtrip because pyarrow is absent in this local environment.
 This does not demonstrate real-tool behavior or replace the independent verifier.
+
+## September 29 — real stdio pilot integration
+
+The new `tests/mcp/test_gsa_server.py` starts `python -m src.mcp.server` using
+its own Python interpreter and the official MCP SDK client. Each session has a
+20-second outer deadline and a 5-second request deadline. Client context exit
+closes and reaps the stdio subprocess; the pre-existing connection suite separately
+tests an unresponsive process and cleanup. No network service or API key is needed.
+
+Run with the dedicated locked MCP environment:
+
+```sh
+python -m pytest tests/mcp/test_gsa_server.py -q
+```
+
+The integration cases cover:
+
+- Both discovered tools and the exact 26-place set (no advertised aggregation or
+  comparison support is inferred).
+- All 26 annual point values, status/reason, query/cell coordinates, unit,
+  resolution and temporal interpretation against
+  `docs/validation/01A-78/reference.json`, the independent September 25 raw-raster
+  probe. Values tolerate only `1e-6` absolute serialization error, coordinates
+  `1e-9`; these are comparison tolerances, not scientific uncertainty estimates.
+- Every ADR-0002 field is present, schema-valid, and checked, including nullable
+  metadata. The reference's `global_solar_atlas`/`PVOUT_LTAy` names are explicitly
+  mapped to ADR-0002's `gsa`/archive filename. Manifest version and product date
+  remain pinned pilot expectations. Text and structured payloads must agree.
+- Reykjavik remains unavailable/null. Comparator negative controls reject
+  substituted zero, changed units/version/resolution/location/temporal metadata,
+  and imputed NoData.
+- Case-insensitive/trimmed names; invalid names, absent/null/non-string place,
+  unknown tool, and unsupported date/daily/month/forecast/coordinate arguments.
+  Place-list filters must not be silently ignored either.
+- Missing and malformed manifest faults inside a disposable subprocess. The
+  fixture redirects only the child's manifest path; committed files are untouched.
+
+The desired error envelope is `isError: true` with matching JSON text and
+structured content, `status: error`, `value: null`, and ADR-0002 reasons
+`invalid_parameter` for bad requests versus `data_access_failure` for source
+failures. Error text must not leak the repository path or a traceback. These are
+strict assertions, not xfails or skips: the unchanged PR #34 implementation fails
+unsupported-input and error-distinction checks. This suite therefore requires the
+coordinated server contract fix in the integration branch.
+
+This is real pilot evidence, not final 01A-77 pipeline validation. Final 01A-78
+point and area comparisons, delivered 01A-79 provenance, monthly profiles,
+comparison/aggregation tools, open D1/D2 policies and independent teammate
+verification remain completion gates for 01A-83. The synthetic catalogue tests
+still cover only their documented synthetic scope.
+
+Validation against integration baseline `2869e7f` before the coordinated server
+fix: **3 passed, 16 failed in 6.24s**. All 26 point responses/full metadata,
+case normalization and corruption controls pass; the 16 failures are strict
+unsupported-input/discovery/error-envelope requirements. No cases are skipped or
+marked expected-failure. This is failure evidence, not a green integration claim.
