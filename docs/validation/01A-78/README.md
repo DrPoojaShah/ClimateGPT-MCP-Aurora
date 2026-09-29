@@ -92,7 +92,7 @@ The provenance argument supplies source_archive_sha256, source_raster_sha256,
 source_version, crs and dataset_version; areas also require bbox and selection.
 The record dataset_version must match the declared handoff. Artifact hash and
 generation command must still be reconciled with the delivered manifest separately.
-This checks declared handoff hashes; artifact hash/dataset linkage is not implemented.
+That September 25 iteration checks declared handoff hashes only; artifact hash/dataset linkage was not implemented until the September 29 gate below.
 A caller can copy declarations, so passing is not proof of processed-output lineage.
 Validate candidate output from 77 before finalizing the 79 artifact/dictionary
 handoff; do not create a circular dependency by waiting for final 79 first.
@@ -118,3 +118,82 @@ serialization tolerance, not a 5% scientific uncertainty rule. Spatial and other
 float metadata retain 1e-9 tolerance; count integers are exact. Coarsely rounded
 outputs still fail. Raw notebook/legacy checks retain their original 1e-9 policy
 and original execution evidence; the notebook was not rerun in this iteration.
+
+## September 29: candidate handoff gate
+
+`src.validation.processed_handoff` now connects the comparator to actual candidate
+JSON bytes and the 01A-79 manifest format. It verifies SHA256 and byte count for
+**the selected JSON artifact**, hashes all input evidence into its report, and
+requires the source manifest bytes to match the independently executed reference.
+It does not verify every other file in the release: run 01A-79 manifest verification
+against the full release and separate consumer copy as well.
+
+The gate requires a one-to-one explicit pairing of all 26 point references plus
+the Virginia bbox reference to record IDs. Missing, duplicate, unknown and
+unpaired records fail. It runs the merged record-schema validator and the
+reference comparator on each pair, including null/NoData, coordinates, units,
+resolution, temporal interpretation, source hashes and area coverage. The
+record dataset version must match the handoff and provenance. The handoff's
+pipeline commit must match the selected manifest's pipeline commit.
+
+Prepare a **reviewed handoff JSON** with these keys (values here describe the
+contract; they are not producer output):
+
+```json
+{
+  "artifact": "gsa_output_records.json",
+  "dataset_version": "COPY_ACTUAL_DATASET_VERSION",
+  "pipeline_commit": "COPY_ACTUAL_PRODUCER_COMMIT_AS_IN_MANIFEST",
+  "generation_command": "COPY_ACTUAL_REPRODUCIBLE_COMMAND_AND_CONFIGURATION",
+  "bindings": [
+    {
+      "record_id": "COPY_ACTUAL_RECORD_ID",
+      "reference": "Richmond, VA",
+      "provenance": {
+        "dataset_version": "COPY_ACTUAL_DATASET_VERSION",
+        "source_archive_sha256": "COPY_ACTUAL_SOURCE_ARCHIVE_SHA256",
+        "source_raster_sha256": "COPY_ACTUAL_SOURCE_RASTER_SHA256",
+        "source_version": "v2.2.68 (May 2026 release; period ending 2025)",
+        "crs": "EPSG:4326"
+      }
+    }
+  ]
+}
+```
+
+Supply all 27 bindings; the one-entry illustration intentionally cannot pass.
+Reference names come from `place` and the area `name` in `reference.json`. Area
+provenance additionally needs `bbox` and `selection` exactly as independently
+measured. Do not generate provenance by copying the reference and calling it a
+producer handoff. Preserve the producer's command/configuration and run logs.
+The validator records declarations; it cannot prove that a declared command ran
+or that an artifact was scientifically generated from the stated source bytes.
+
+Optional `labels` within a binding can explicitly declare the producer spelling
+of `source_product` and/or `variable_name`. The exact declared spelling must be
+present in that record; comparison then uses the reference's canonical label.
+Mappings must be agreed during review, not guessed from fuzzy labels. No other
+fields may be mapped. Numeric/temporal/spatial semantics cannot be waived through
+this mechanism. Input records and evidence are never rewritten.
+
+```sh
+python -m src.validation.processed_handoff \
+  --root /path/to/candidate \
+  --manifest /path/to/processed_manifest.json \
+  --handoff /path/to/reviewed-handoff.json \
+  --reference docs/validation/01A-78/reference.json \
+  --source docs/provenance/gsa_manifest.json > /path/to/validation-report.json
+```
+
+Exit code 0 means the selected candidate passed this scoped comparison; 1 means
+failure with discrepancies in `errors`. The candidate must be a JSON record list
+or an object with a `records` list. CSV/Parquet conversion is deliberately not
+implicit: ask 77 for the JSON serialization, retain its manifest, then verify
+cross-format consistency separately. A release with more than the 27 reference
+records needs an explicitly reviewed scope extension; this gate rejects extras.
+
+Synthetic file tests cover complete pairing, removal/duplication, wrong IDs,
+corrupted values/coordinates/NoData, schema omissions, version/provenance mismatch,
+actual byte tampering, source-manifest drift and explicit producer labels. They
+validate the gate, not production 77 output. Final 01A-78 completion still needs
+actual candidate outputs, discrepancy resolution and independent teammate review.
