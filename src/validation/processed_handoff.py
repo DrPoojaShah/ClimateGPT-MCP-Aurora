@@ -62,8 +62,9 @@ def validate_handoff(root, manifest_path, handoff_path, reference_path, source_p
         for field in ("dataset_version", "pipeline_commit", "generation_command"):
             if not isinstance(handoff.get(field), str) or not handoff[field].strip():
                 errors.append(f"handoff.{field}: nonempty declaration required")
-        if handoff.get("pipeline_commit") != manifest.get("pipeline_commit"):
-            errors.append("pipeline_commit differs between handoff and manifest")
+        for field in ("pipeline_commit", "dataset_version", "generation_command"):
+            if handoff.get(field) != manifest.get(field):
+                errors.append(f"{field} differs between handoff and manifest")
         name = handoff["artifact"]
         root = Path(root).resolve()
         path = (root / name).resolve()

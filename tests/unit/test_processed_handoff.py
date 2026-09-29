@@ -35,7 +35,11 @@ def candidate(tmp_path):
         "generation_command": "synthetic fixture; not a pipeline run",
         "bindings": bindings,
     }
-    manifest = {"pipeline_commit": handoff["pipeline_commit"], "files": []}
+    manifest = {
+        key: handoff[key]
+        for key in ("pipeline_commit", "dataset_version", "generation_command")
+    }
+    manifest["files"] = []
 
     def run(mutate=None, *, rehash=True, source_path=None, reference_path=None):
         data = json.dumps(records).encode()
@@ -232,3 +236,28 @@ def test_duplicate_reference_names_are_rejected(candidate, tmp_path):
     report = candidate(reference_path=reference)
     assert not report["passed"]
     assert any("unique reference names" in e for e in report["errors"])
+
+
+@pytest.mark.parametrize("field", ["dataset_version", "generation_command"])
+def test_handoff_rejects_conflicting_manifest_declarations(candidate, field):
+    report = candidate(
+        lambda r, h, m: m.update({field: "different producer declaration"})
+    )
+    assert not report["passed"]
+    assert any(field in e and "differs" in e for e in report["errors"])
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda r, h: r[-1].update(area_name="Virginia state polygon"),
+        lambda r, h: r[-1].update(weighting="area_weighted"),
+        lambda r, h: r[-1].update(area_bbox="0,0,1,1"),
+        lambda r, h: h["bindings"][-1]["provenance"].update(
+            selection="all intersecting cells"
+        ),
+    ],
+)
+def test_full_gate_rejects_unmatched_area_claims(candidate, mutation):
+    report = candidate(lambda r, h, m: mutation(r, h))
+    assert not report["passed"]

@@ -401,3 +401,188 @@ def test_release_script_preserves_producer_identity(tmp_path, monkeypatch):
     )
     assert result.returncode != 0
     assert not marker.exists()
+
+
+def test_manifest_verify_rejects_duplicate_entries(tmp_path, monkeypatch):
+    directory = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
+    manifest = pm.build(directory)
+    manifest["files"].append(manifest["files"][0])
+    pm.MANIFEST_JSON.write_text(json.dumps(manifest))
+    assert not pm.verify(directory)
+
+
+def test_manifest_build_failure_preserves_previous_json(tmp_path, monkeypatch):
+    directory = _write_processed(tmp_path)
+    manifest = tmp_path / "m.json"
+    manifest.write_text("previous accepted manifest")
+    markdown = tmp_path / "m.md"
+    markdown.mkdir()  # Reproducible failure after JSON write in original build.
+    monkeypatch.setattr(pm, "MANIFEST_JSON", manifest)
+    monkeypatch.setattr(pm, "MANIFEST_MD", markdown)
+    with pytest.raises(OSError):
+        pm.build(directory)
+    assert manifest.read_text() == "previous accepted manifest"
+
+
+def test_release_note_failure_preserves_existing_manifest(tmp_path):
+    checkout = tmp_path / "packaging"
+    checkout.mkdir()
+    shutil.copytree(
+        ROOT / "src", checkout / "src", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    shutil.copytree(ROOT / "docs/data_dictionary", checkout / "docs/data_dictionary")
+    directory = _write_processed(tmp_path)
+    (directory / "README.txt").mkdir()
+    manifest = checkout / "docs/provenance/processed_manifest.json"
+    manifest.parent.mkdir()
+    manifest.write_text("previous accepted manifest")
+    env = dict(os.environ, PROCESSED_DIR=str(directory))
+    env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/release_processed.sh")],
+        cwd=checkout,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert manifest.read_text() == "previous accepted manifest"
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda m: m.update(files=None),
+        lambda m: m.update(files=[None]),
+        lambda m: m["files"][0].update(file="../outside.csv"),
+        lambda m: m["files"][0].update(file="/absolute.csv"),
+        lambda m: m["files"][0].update(file="nested/../alias.csv"),
+        lambda m: m["files"][0].update(bytes=True),
+        lambda m: m["files"][0].update(sha256="not-a-hash"),
+        lambda m: m["files"][0].update(rows=True),
+        lambda m: m.update(total_bytes=0),
+    ],
+)
+def test_malformed_manifest_fails_closed(tmp_path, monkeypatch, mutation):
+    directory = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
+    manifest = pm.build(directory)
+    mutation(manifest)
+    pm.MANIFEST_JSON.write_text(json.dumps(manifest))
+    assert pm.verify(directory) is False
+
+
+def test_duplicate_json_keys_fail_closed(tmp_path, monkeypatch):
+    path = tmp_path / "manifest.json"
+    path.write_text('{"files": [], "files": []}')
+    monkeypatch.setattr(pm, "MANIFEST_JSON", path)
+    assert not pm.verify(tmp_path)
+    monkeypatch.setenv("PIPELINE_PROVENANCE", str(path))
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        pm.load_provenance()
+
+
+def test_manifest_rejects_symlink_to_external_bytes(tmp_path, monkeypatch):
+    directory = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
+    pm.build(directory)
+    file = directory / "gsa_output_records.csv"
+    outside = tmp_path / "outside.csv"
+    file.replace(outside)
+    file.symlink_to(outside)
+    assert not pm.verify(directory)
+    with pytest.raises(ValueError):
+        pm.build(directory)
+
+
+def test_release_publish_failure_rolls_back_note_and_manifests(tmp_path, monkeypatch):
+    directory = _write_processed(tmp_path)
+    note = directory / "README.txt"
+    note.write_text("previous note")
+    manifest, markdown = tmp_path / "m.json", tmp_path / "m.md"
+    manifest.write_text("previous manifest")
+    markdown.write_text("previous markdown")
+    monkeypatch.setattr(pm, "MANIFEST_JSON", manifest)
+    monkeypatch.setattr(pm, "MANIFEST_MD", markdown)
+    original_replace = pm.os.replace
+    failed = False
+
+    def fail_once(source, target):
+        nonlocal failed
+        if Path(target) == markdown and not failed:
+            failed = True
+            raise OSError("injected final publication failure")
+        original_replace(source, target)
+
+    monkeypatch.setattr(pm.os, "replace", fail_once)
+    with pytest.raises(OSError, match="injected"):
+        pm.release(directory)
+    assert note.read_text() == "previous note"
+    assert manifest.read_text() == "previous manifest"
+    assert markdown.read_text() == "previous markdown"
+    assert not list(tmp_path.rglob(".release-*"))
+
+
+def test_pipeline_refuses_populated_output_before_execution(
+    tmp_path, producer_provenance
+):
+    directory = _write_processed(tmp_path)
+    marker = tmp_path / "must-not-run"
+    command = f"touch {marker}"
+    producer_provenance["generation_command"] = command
+    (tmp_path / "producer-run.json").write_text(json.dumps(producer_provenance))
+    before = {p.name: p.read_bytes() for p in directory.iterdir()}
+    env = dict(os.environ, PROCESSED_DIR=str(directory), PIPELINE_CMD=command)
+    env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/release_processed.sh")],
+        cwd=ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert "populated destination" in result.stdout
+    assert not marker.exists()
+    assert before == {p.name: p.read_bytes() for p in directory.iterdir()}
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["pipeline_commit", "dataset_version", "generation_command", "run_evidence"],
+)
+def test_verify_requires_complete_provenance_shape(tmp_path, monkeypatch, field):
+    directory = _write_processed(tmp_path)
+    monkeypatch.setattr(pm, "MANIFEST_JSON", tmp_path / "m.json")
+    monkeypatch.setattr(pm, "MANIFEST_MD", tmp_path / "m.md")
+    manifest = pm.build(directory)
+    manifest.pop(field)
+    pm.MANIFEST_JSON.write_text(json.dumps(manifest))
+    assert not pm.verify(directory)
+
+
+def test_publication_retains_backup_if_rollback_storage_fails(tmp_path, monkeypatch):
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.write_bytes(b"previous first")
+    second.write_bytes(b"previous second")
+    replace = pm.os.replace
+    calls = 0
+
+    def fail_after_first(source, target):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            raise OSError("storage unavailable")
+        replace(source, target)
+
+    monkeypatch.setattr(pm.os, "replace", fail_after_first)
+    with pytest.raises(OSError) as failure:
+        pm._publish({first: b"new first", second: b"new second"})
+    assert "retained backup" in str(failure.value.__notes__)
+    assert b"previous first" in [p.read_bytes() for p in tmp_path.glob(".release-*")]
