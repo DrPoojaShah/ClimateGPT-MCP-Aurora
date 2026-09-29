@@ -169,10 +169,6 @@ is separate and is not claimed complete by this PR.
 
 ## Reproduce and independently review
 
-For rerun behavior and the September 29 optional hardening verification, see
-[the audit reproduction notes](01A-68-audit-reproduction.md). The measured
-evidence and historical run counts below are retained unchanged.
-
 Raw data location: **Team site > Files > Data > global-solar-atlas > raw**.
 Derived input: the sibling **gsa_1km_parquet** folder; legacy pilot CSV: sibling
 **extracts/gsa_pilot_places_all_layers.csv**. Copy the nine original ZIPs into a

@@ -7,14 +7,12 @@ import json
 import platform
 import xml.etree.ElementTree as ET
 from collections import Counter
-from contextlib import ExitStack, closing
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import rasterio
-
-ROOT = Path(__file__).resolve().parents[2]
 
 LAYERS = (
     ["PVOUT"]
@@ -36,9 +34,7 @@ def sha256(path):
 
 
 def write_csv(path, rows):
-    if not rows:
-        raise ValueError(f"Cannot write empty CSV without field names: {path}")
-    with path.open("w", newline="", encoding="utf-8") as stream:
+    with path.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
@@ -55,33 +51,14 @@ def discover(raw):
     return found
 
 
-def read_csv_rows(path, required):
-    """Read a well-shaped UTF-8 table and close it before validation continues."""
-    with path.open(newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream, strict=True)
-        fields = reader.fieldnames or []
-        if not required.issubset(fields) or len(fields) != len(set(fields)):
-            raise ValueError(f"CSV requires unique columns {sorted(required)}: {path}")
-        rows = list(reader)
-    for index, row in enumerate(rows, 2):
-        if None in row or any(value is None for value in row.values()):
-            raise ValueError(f"Malformed CSV row {index}: {path}")
-    return rows
-
-
 def load_places(path):
-    places = read_csv_rows(path, {"place", "query_lat", "query_lon"})
+    places = list(csv.DictReader(path.open()))
     names = [r["place"] for r in places]
-    if not places or any(not name or not name.strip() for name in names):
-        raise ValueError("Expected a nonempty roster with nonempty pilot names")
-    if len(set(names)) != len(places):
-        raise ValueError("Expected unique pilot names")
+    if len(places) != 26 or len(set(names)) != 26:
+        raise ValueError("Expected 26 unique pilot names")
     for row in places:
-        try:
-            row["query_lat"] = float(row["query_lat"])
-            row["query_lon"] = float(row["query_lon"])
-        except (TypeError, ValueError) as exc:
-            raise ValueError(f"Invalid coordinate: {row['place']}") from exc
+        row["query_lat"] = float(row["query_lat"])
+        row["query_lon"] = float(row["query_lon"])
         if not (-90 <= row["query_lat"] <= 90 and -180 <= row["query_lon"] <= 180):
             raise ValueError(f"Invalid coordinate: {row['place']}")
     return places
@@ -146,13 +123,7 @@ def column(layer):
 
 def derived_checks(parquet, output, datasets):
     # Optional dependency: only needed for the full derived-table audit.
-    try:
-        import duckdb
-    except ImportError as exc:
-        raise ValueError(
-            "The derived-table audit needs DuckDB; install project requirements "
-            "or omit --parquet-dir for a native-only audit"
-        ) from exc
+    import duckdb
 
     paths = sorted(parquet.glob("*.parquet"))
     if not paths:
@@ -161,61 +132,60 @@ def derived_checks(parquet, output, datasets):
         output / "derived-inputs.csv",
         [dict(file=p.name, bytes=p.stat().st_size, sha256=sha256(p)) for p in paths],
     )
-    with closing(duckdb.connect()) as con:
-        con.execute("SET threads=4")
-        con.execute("SET memory_limit='2GB'")
-        con.read_parquet([str(p) for p in paths]).create_view("gsa")
-        expressions = ["count(*) AS rows"]
-        for layer in LAYERS:
-            name = column(layer)
-            expressions += [
-                f"count({name})",
-                f"count(*) filter(where {name} is not null and not isfinite({name}))",
-                f"min({name}) filter(where isfinite({name}))",
-                f"max({name}) filter(where isfinite({name}))",
-                f"count(*) filter(where isfinite({name}) and {name}<0)",
-            ]
-        values = con.execute("select " + ",".join(expressions) + " from gsa").fetchone()
-        if not values[0]:
-            raise ValueError("Derived Parquet dataset contains no rows")
-        rows = []
-        for i, layer in enumerate(LAYERS):
-            start, end = 1 + 5 * i, 6 + 5 * i
-            count, nonfinite, low, high, negative = values[start:end]
-            rows.append(
-                dict(
-                    layer=layer,
-                    population="derived_1km_PVOUT_retained_grid",
-                    total_rows=values[0],
-                    nonnull=count,
-                    nulls=values[0] - count,
-                    nonfinite=nonfinite,
-                    minimum=low,
-                    maximum=high,
-                    negative=negative,
-                )
+    con = duckdb.connect()
+    con.execute("SET threads=4")
+    con.execute("SET memory_limit='2GB'")
+    con.read_parquet([str(p) for p in paths]).create_view("gsa")
+    expressions = ["count(*) AS rows"]
+    for layer in LAYERS:
+        name = column(layer)
+        expressions += [
+            f"count({name})",
+            f"count(*) filter(where {name} is not null and not isfinite({name}))",
+            f"min({name}) filter(where isfinite({name}))",
+            f"max({name}) filter(where isfinite({name}))",
+            f"count(*) filter(where isfinite({name}) and {name}<0)",
+        ]
+    values = con.execute("select " + ",".join(expressions) + " from gsa").fetchone()
+    rows = []
+    for i, layer in enumerate(LAYERS):
+        start, end = 1 + 5 * i, 6 + 5 * i
+        count, nonfinite, low, high, negative = values[start:end]
+        rows.append(
+            dict(
+                layer=layer,
+                population="derived_1km_PVOUT_retained_grid",
+                total_rows=values[0],
+                nonnull=count,
+                nulls=values[0] - count,
+                nonfinite=nonfinite,
+                minimum=low,
+                maximum=high,
+                negative=negative,
             )
-        write_csv(output / "derived-ranges.csv", rows)
-        extreme = con.execute(
-            "select lat,lon,pvout,ele from gsa order by ele,lat,lon limit 10"
-        ).fetchall()
-        investigated = []
-        for lat, lon, pvout, ele in extreme:
-            native = sample(datasets["ELE"], lat, lon)
-            solar = sample(datasets["PVOUT"], lat, lon)
-            investigated.append(
-                dict(
-                    lat=lat,
-                    lon=lon,
-                    derived_ele=ele,
-                    native_ele=native["value"],
-                    native_status=native["status"],
-                    derived_pvout=pvout,
-                    native_pvout=solar["value"],
-                    ele_matches=ele == native["value"],
-                )
+        )
+    write_csv(output / "derived-ranges.csv", rows)
+    extreme = con.execute(
+        "select lat,lon,pvout,ele from gsa order by ele,lat,lon limit 10"
+    ).fetchall()
+    investigated = []
+    for lat, lon, pvout, ele in extreme:
+        native = sample(datasets["ELE"], lat, lon)
+        solar = sample(datasets["PVOUT"], lat, lon)
+        investigated.append(
+            dict(
+                lat=lat,
+                lon=lon,
+                derived_ele=ele,
+                native_ele=native["value"],
+                native_status=native["status"],
+                derived_pvout=pvout,
+                native_pvout=solar["value"],
+                ele_matches=ele == native["value"],
             )
-        write_csv(output / "elevation-investigation.csv", investigated)
+        )
+    write_csv(output / "elevation-investigation.csv", investigated)
+    con.close()
     return dict(rows=values[0], parquet_files=len(paths), duckdb=duckdb.__version__)
 
 
@@ -319,7 +289,7 @@ def run(args):
             coverage.append(
                 dict(
                     place,
-                    available_layers=len(LAYERS) - len(missing),
+                    available_layers=20 - len(missing),
                     missing_layers=";".join(missing),
                     result="covered" if not missing else "partial_exception",
                 )
@@ -334,7 +304,7 @@ def run(args):
                     ),
                 )
             )
-        # Extra controls are explicitly outside the supplied pilot denominator.
+        # Extra controls are explicitly outside the 26-place denominator.
         for name, lat, lon in [
             ("north_outside", 66, 0),
             ("east_edge", 0, 180),
@@ -349,7 +319,7 @@ def run(args):
                     **sample(datasets["PVOUT"], lat, lon),
                 )
             )
-        print(f"Sampled all {len(places)} places and boundary controls", flush=True)
+        print("Sampled all 26 places and boundary controls", flush=True)
         derived = (
             derived_checks(args.parquet_dir, args.output, datasets)
             if args.parquet_dir
@@ -364,7 +334,7 @@ def run(args):
     ]:
         write_csv(args.output / name, records)
     if args.pilot_extract:
-        legacy = read_csv_rows(args.pilot_extract, {"place"})
+        legacy = list(csv.DictReader(args.pilot_extract.open()))
         actual = [r["place"] for r in legacy]
         expected = {r["place"] for r in places}
         extract_audit = dict(
@@ -416,7 +386,7 @@ def run(args):
     print(json.dumps(summary, indent=2))
 
 
-def main(argv=None):
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", type=Path, required=True)
     parser.add_argument("--parquet-dir", type=Path)
@@ -424,17 +394,14 @@ def main(argv=None):
     parser.add_argument(
         "--places",
         type=Path,
-        default=ROOT / "docs/limitations/evidence/pilot-places.csv",
+        default=Path("docs/limitations/evidence/pilot-places.csv"),
     )
     parser.add_argument(
-        "--manifest", type=Path, default=ROOT / "docs/provenance/gsa_manifest.json"
+        "--manifest", type=Path, default=Path("docs/provenance/gsa_manifest.json")
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verify-archives", action="store_true")
-    try:
-        run(parser.parse_args(argv))
-    except (OSError, ValueError, ET.ParseError, csv.Error) as exc:
-        parser.exit(1, f"Audit failed: {exc}\n")
+    run(parser.parse_args())
 
 
 if __name__ == "__main__":

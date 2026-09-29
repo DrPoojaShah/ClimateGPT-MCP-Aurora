@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import json
-import math
 import re
 from pathlib import Path
 from typing import Any
@@ -17,10 +16,7 @@ _MANIFEST_PATH = _REPO_ROOT / "docs/provenance/gsa_manifest.json"
 
 
 class PilotLocationError(ValueError):
-    """The caller requested a location outside the prepared pilot."""
-
-
-InvalidPilotPlace = PilotLocationError
+    """Raised when a requested place is not in the prepared pilot artifact."""
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -38,83 +34,19 @@ def _slug(value: str) -> str:
 def _load_manifest() -> dict[str, Any]:
     """Load the committed GSA provenance manifest."""
     with _MANIFEST_PATH.open(encoding="utf-8") as handle:
-        manifest = json.load(handle)
-    if not isinstance(manifest, dict):
-        raise ValueError("Invalid pilot manifest")
-    provider = manifest.get("provider")
-    layers = manifest.get("layers")
-    product = layers.get("PVOUT_LTAy") if isinstance(layers, dict) else None
-    for section, fields in (
-        (provider, ("model_version", "refresh_note")),
-        (product, ("provider_file_date", "filename", "unit")),
-    ):
-        if not isinstance(section, dict) or any(
-            not isinstance(section.get(field), str) or not section[field].strip()
-            for field in fields
-        ):
-            raise ValueError("Invalid pilot manifest metadata")
-    if product["unit"] != "kWh/kWp/day":
-        raise ValueError("Invalid pilot manifest unit")
-    return manifest
+        return json.load(handle)
 
 
 def load_pilot_rows(
-    data_path: Path | None = None,
+    data_path: Path = _DEFAULT_DATA_PATH,
 ) -> list[dict[str, str]]:
     """Load the committed real-data pilot PVOUT extract."""
-    path = _DEFAULT_DATA_PATH if data_path is None else data_path
-    required = {
-        "place",
-        "status",
-        "pvout_annual",
-        "unit",
-        "query_lat",
-        "query_lon",
-        "cell_lat",
-        "cell_lon",
-    }
-    with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle, strict=True)
-        fields = reader.fieldnames or []
-        if not required.issubset(fields) or len(fields) != len(set(fields)):
-            raise ValueError("Invalid pilot CSV header")
-        rows = list(reader)
-    if not rows:
-        raise ValueError("Empty pilot CSV")
-    names = set()
-    for row in rows:
-        if None in row or any(value is None for value in row.values()):
-            raise ValueError("Invalid pilot CSV row width")
-        name = row["place"].strip().casefold()
-        if not name or name in names:
-            raise ValueError("Missing or duplicate pilot place")
-        names.add(name)
-        if row["unit"] != "kWh/kWp/day":
-            raise ValueError("Invalid pilot unit")
-        for field in ("query_lat", "query_lon", "cell_lat", "cell_lon"):
-            coordinate = _optional_float(row[field])
-            limit = 90 if field.endswith("lat") else 180
-            if (
-                coordinate is None
-                or not math.isfinite(coordinate)
-                or abs(coordinate) > limit
-            ):
-                raise ValueError("Invalid pilot coordinate")
-        status = row["status"].strip()
-        value = _optional_float(row["pvout_annual"])
-        if status == "value":
-            if value is None or not math.isfinite(value):
-                raise ValueError("Invalid pilot annual value")
-        elif status == "masked_nodata":
-            if value is not None:
-                raise ValueError("Masked pilot value must be empty")
-        else:
-            raise ValueError("Unrecognized pilot source status")
-    return rows
+    with data_path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
 
 
 def list_pilot_places(
-    data_path: Path | None = None,
+    data_path: Path = _DEFAULT_DATA_PATH,
 ) -> list[str]:
     """Return the locations currently available in the pilot artifact."""
     return [row["place"] for row in load_pilot_rows(data_path)]
@@ -122,7 +54,7 @@ def list_pilot_places(
 
 def get_pilot_pvout_record(
     place: str,
-    data_path: Path | None = None,
+    data_path: Path = _DEFAULT_DATA_PATH,
 ) -> dict[str, Any]:
     """Return one validated ADR-0002 annual PVOUT point-value record.
 
@@ -139,7 +71,11 @@ def get_pilot_pvout_record(
         None,
     )
     if row is None:
-        raise PilotLocationError("Place is not in the prepared pilot artifact. ")
+        available = ", ".join(list_pilot_places(data_path))
+        raise PilotLocationError(
+            "Place is not in the prepared pilot artifact. "
+            f"Available places: {available}"
+        )
 
     manifest = _load_manifest()
     provider = manifest["provider"]
@@ -157,7 +93,9 @@ def get_pilot_pvout_record(
         value = None
         reason = "masked_in_bounds"
     else:
-        raise ValueError("Unrecognized pilot source status")
+        status = "unavailable"
+        value = None
+        reason = "nonfinite"
 
     record: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
