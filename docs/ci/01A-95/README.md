@@ -82,14 +82,14 @@ CI must not invent a minimum coverage or universal scientific uncertainty cutoff
 
 ## Acceptance matrix
 
-| Board exit criterion | Foundation available | Remaining completion evidence |
+| Board exit criterion | Demonstrated September 29 | Remaining completion boundary |
 |---|---|---|
-| Server/data-access tests execute in CI | Runner executes `tests/mcp` when present; PR20 tests reference protocol | Actual 81 server/tool plus data-backed cases executed on an exact PR SHA |
-| No production ClimateGPT required | Offline isolated reference suite | Same proof for real GSA tests and local fixtures |
-| Success produces passing result | Existing runner pass regression; exact PR20 status | Real-tool successful run with suite count and immutable image ID |
-| Failure produces visible failing result and diagnostics | Intentional MCP assertion-failure regression | Controlled mutation of a real-tool expectation; nonzero result and useful case diagnostic |
-| Dependencies/config documented | This handoff and CI runbook | Actual launch/config/lock/fixture details validated after delivery |
-| Evidence committed and independently reviewed | This PR and linked historical VM evidence | Independent teammate reproduction/sign-off |
+| Server/data-access tests execute in CI | Installed Aurora runner: 266 unit passed / 3 PyArrow skips, 49 MCP passed on exact `9e9c137` | Final77 pipeline/area output integration remains separate |
+| No production ClimateGPT required | Actual pilot server and committed offline fixtures pass in network-disabled containers | Partner connectivity is not certified |
+| Success produces passing result | Exact source archive returned success; immutable image and counts recorded | Independent teammate acceptance |
+| Failure produces visible failing result and diagnostics | Separate false Fairfax expectation returned failure with real value and case diagnostic | No intentionally failing shared PR/status was posted |
+| Dependencies/config documented | Actual stdio launch, lock, fixture hashes and isolated environments verified | PyArrow serialization gap remains MAT-130 until separately reviewed image delivery |
+| Evidence committed and independently reviewed | PR35 includes pass/failure/probe JSON; A94 read-only CI review found no blocking scoped code defects | Named teammate/task acceptance and review of final pipeline/release evidence remain |
 
 Do not turn missing implementation into a skipped “passing” acceptance test.
 Keep missing inputs explicit in the matrix. An intentional failure belongs in a
