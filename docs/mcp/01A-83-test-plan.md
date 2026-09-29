@@ -168,3 +168,55 @@ independent annual pilot references and preserves NoData. Strict request and
 source-failure tests pass locally. Final pipeline release reconciliation,
 supported comparison/aggregation, CI evidence and independent team acceptance
 remain separate completion gates.”
+
+## September 29 closeout — owner handoff and coordination draft
+
+Live YouTrack/GitHub read September 29, approximately 13:32–14:04 UTC. This is a
+local coordination draft for the team, not a sent message or reassignment.
+MAT-137 now distinguishes corrections at integration commit
+`cd0a39f827a27bb67e089fb7ed39be26ac759542` from unchanged original PR #34
+`57b404591e4929aed6341dc7ce204bb82e0640f1`. MAT-140/MAT-143 are In Review.
+
+| Dependency / current owner | Required next handoff | 83 acceptance boundary |
+|---|---|---|
+| [77](https://daencapstone.myjetbrains.com/youtrack/issue/01A-77), Santhoshini (`sbatchu3`), In Progress | Pipeline commit; regenerate command/config; actual candidate paths and checksums; source archive/raster/manifest identities; dataset version; 26 points and area output | Re-run transport comparisons against the accepted final artifact. The current committed legacy pilot CSV is not final 77 output. |
+| [78](https://daencapstone.myjetbrains.com/youtrack/issue/01A-78), Matt (`jkope`), In Progress; A78 owns current validation work | Run independent point and area comparator on 77 candidate, explain discrepancies, retain provenance and verifier evidence | Current 26-point raw-reference agreement is established; final processed-output and area acceptance remain pending. |
+| [79](https://daencapstone.myjetbrains.com/youtrack/issue/01A-79), Bhuvan (`bdamarla`), To Verify; A78 owns current review follow-up | Package validated output, accepted dictionary, release inventory/manifest and consumer-copy checksum verification | Do not certify final source/dataset provenance from preparation or packaging commit alone. |
+| [81](https://daencapstone.myjetbrains.com/youtrack/issue/01A-81), Pranavi (`ppotnuru`), In Progress | Independently review/reproduce integration correction; agree real comparison/aggregation/monthly signatures and output semantics before expanding tools | Current two tools expose annual point lookup/listing only. Synthetic comparison/aggregation tests do not satisfy the supported-operation criterion. |
+| [82](https://daencapstone.myjetbrains.com/youtrack/issue/01A-82), Wafaa (`wabdelma`), Open | Tool description aligned with exact schemas, dictionary, annual climatology and safe error envelope; US3 limitations review | Describe `invalid_parameter` for unsupported extra inputs, `data_access_failure` for broken sources, and unavailable/null only for genuine NoData. Do not advertise unimplemented operations. |
+| [94](https://daencapstone.myjetbrains.com/youtrack/issue/01A-94), Matt; A94 | Probe the exact READY correction and record implemented/missing components | Stdio evidence does not establish a persistent endpoint or ClimateGPT integration. |
+| [95](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95), Matt; A95 exclusively | Combined VM success/failure evidence, exact SHA and environment, reviewed integration publication | Local passing results remain local until independently reproduced in CI. |
+
+For area work, agree the geographic selection and weighting first. The current
+independent reference is an **unweighted Virginia bounding box**, not a state
+polygon: mean 3.927481541279844 kWh/kWp/day, 346,101 valid / 355,563 selected,
+9,462 missing, count coverage 0.973388682174467. A polygon or weighted result
+needs a matching independent reference. D1/D2 decisions and any sufficiency or
+uncertainty policy remain team decisions; no arbitrary threshold is introduced.
+
+### Proposed ownership clarification for 93 / 98 / 99 / 82
+
+- [93](https://daencapstone.myjetbrains.com/youtrack/issue/01A-93), Bhuvan, Open,
+  and [98](https://daencapstone.myjetbrains.com/youtrack/issue/01A-98), Santhoshini,
+  Open, substantially overlap: detecting changed GSA releases, checksums,
+  no-change behavior, controlled validation/preprocessing/versioned publication,
+  and preserving the last validated release. Proposed split for their approval:
+  98 owns retrieval/change detection and the validation/preprocessing trigger;
+  93 owns version identity, provenance/retention and downstream publication
+  contract. Share one manifest/interface and one end-to-end no-change/failure
+  evidence set instead of implementing two update engines. This split is a draft,
+  not an agreed reassignment.
+- [99](https://daencapstone.myjetbrains.com/youtrack/issue/01A-99), Pooja
+  (`pshah33`), In Progress, owns NASA POWER Daily API date-watermark/incremental
+  updates, duplicate prevention, retrieval metadata and failed-update rollback.
+  Reuse agreed provenance/status conventions, while preserving dated observations
+  as distinct from GSA climatology. NASA POWER implementation is not required to
+  validate the present annual GSA pilot server.
+- 82 documents the exposed tool semantics after agreement with 81 and 79; it
+  should not promise 93/98/99 update capabilities or an aggregation tool before
+  their implementations and acceptance evidence exist.
+
+01A-83 remains incomplete pending the actual final release, supported real
+comparison/aggregation coverage, monthly scope decisions, independent teammate
+reproduction and final CI/presentation evidence. No YouTrack criteria were
+changed, and no Teams/email message, upload or teammate implementation was made.
