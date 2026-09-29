@@ -15,8 +15,69 @@ from mcp.client.stdio import StdioServerParameters
 ROOT = Path(__file__).resolve().parents[2]
 
 
-async def probe(command, *, timeout=15, mode="auto", expect_empty=False):
+async def _gsa_checks(client):
+    """Exercise the committed pilot contract, retaining responses even on failure."""
+    cases = [
+        ("fairfax", {"place": "Fairfax, VA (GMU)"}, False),
+        ("nodata", {"place": "Reykjavik, Iceland"}, False),
+        ("unknown_place", {"place": "not-a-pilot-location"}, True),
+        (
+            "unsupported_daily",
+            {"place": "Fairfax, VA (GMU)", "temporal_resolution": "daily"},
+            True,
+        ),
+        (
+            "unsupported_date",
+            {"place": "Fairfax, VA (GMU)", "date": "2026-09-29"},
+            True,
+        ),
+    ]
+    calls, findings = [], []
+    for label, arguments, expected_error in cases:
+        result = await client.call_tool("get_gsa_pilot_pvout", arguments)
+        calls.append(
+            {
+                "case": label,
+                "tool": "get_gsa_pilot_pvout",
+                "arguments": arguments,
+                "response": result.model_dump(mode="json"),
+            }
+        )
+        if bool(result.is_error) != expected_error:
+            findings.append(f"{label}: expected is_error={expected_error}")
+        if expected_error or result.is_error:
+            continue
+        record = result.structured_content
+        if not isinstance(record, dict):
+            findings.append(f"{label}: missing structured record")
+            continue
+        expected = {
+            "unit": "kWh/kWp/day",
+            "resolution_arcsec": 30.0,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": None,
+            "period_end": None,
+            "source_id": "gsa",
+            "layer": "PVOUT",
+        }
+        expected.update(
+            {"status": "available", "value": 4.010000228881836, "reason": None}
+            if label == "fairfax"
+            else {"status": "unavailable", "value": None, "reason": "masked_in_bounds"}
+        )
+        for key, value in expected.items():
+            if key not in record or record[key] != value:
+                findings.append(f"{label}: unexpected {key}")
+    return calls, findings
+
+
+async def probe(
+    command, *, timeout=15, mode="auto", expect_empty=False, gsa_checks=False
+):
     """Launch a trusted local command; SDK owns subprocess startup and cleanup."""
+    if expect_empty and gsa_checks:
+        raise ValueError("GSA checks cannot expect an empty reference server")
     report = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "sdk_version": version("mcp"),
@@ -59,8 +120,11 @@ async def probe(command, *, timeout=15, mode="auto", expect_empty=False):
                 if names:
                     raise ValueError("Expected reference server to expose no tools")
                 report["checks"].append("no_data_tools_exposed")
+            if gsa_checks:
+                report["calls"], report["findings"] = await _gsa_checks(client)
+                report["checks"].append("gsa_calls_completed")
     report["checks"].append("client_closed")
-    report["status"] = "passed"
+    report["status"] = "failed" if report.get("findings") else "passed"
     return report
 
 
@@ -70,6 +134,11 @@ def main():
     parser.add_argument("--mode", choices=["auto", "legacy"], default="auto")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--expect-empty", action="store_true")
+    parser.add_argument(
+        "--gsa-checks",
+        action="store_true",
+        help="Call real pilot tools and check data/error semantics",
+    )
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if not 0 < args.timeout <= 120:
@@ -78,6 +147,10 @@ def main():
     if command[:1] == ["--"]:
         command = command[1:]
     default = not command
+    if args.gsa_checks and (default or args.expect_empty):
+        parser.error(
+            "--gsa-checks requires an explicit server command and no --expect-empty"
+        )
     command = command or [
         sys.executable,
         "-m",
@@ -90,6 +163,7 @@ def main():
                 timeout=args.timeout,
                 mode=args.mode,
                 expect_empty=args.expect_empty or default,
+                gsa_checks=args.gsa_checks,
             )
         )
     except Exception as exc:
