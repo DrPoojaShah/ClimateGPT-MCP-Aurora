@@ -1,0 +1,367 @@
+{
+  "observed_at": "2026-09-29T13:37:38.296921+00:00",
+  "sdk_version": "2.2.0",
+  "python_version": "3.12.14",
+  "platform": "macOS-15.7.4-arm64-arm-64bit",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "src.mcp.server"
+  ],
+  "cwd": "/Users/matt/Desktop/Capstone/team-aurora-94-integration",
+  "timeout_seconds": 15,
+  "transport": "stdio",
+  "mode": "auto",
+  "checks": [
+    "connection_negotiated",
+    "tools_discovered",
+    "gsa_calls_completed",
+    "client_closed"
+  ],
+  "status": "failed",
+  "protocol_version": "2026-07-28",
+  "server": {
+    "name": "Team Aurora GSA MCP Server",
+    "title": null,
+    "version": "0.1.0",
+    "description": null,
+    "website_url": null,
+    "icons": null
+  },
+  "capabilities": {
+    "experimental": null,
+    "logging": null,
+    "prompts": {
+      "list_changed": true
+    },
+    "resources": {
+      "subscribe": true,
+      "list_changed": true
+    },
+    "tools": {
+      "list_changed": true
+    },
+    "completions": null,
+    "extensions": null,
+    "tasks": null
+  },
+  "tools": [
+    "get_gsa_pilot_pvout",
+    "list_gsa_pilot_places"
+  ],
+  "calls": [
+    {
+      "case": "fairfax",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"schema_version\": \"0.1.0\",\n  \"record_id\": \"gsa:PVOUT:fairfax-va-gmu:annual\",\n  \"record_kind\": \"point_value\",\n  \"source_id\": \"gsa\",\n  \"source_version\": \"v2.2.68\",\n  \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip\",\n  \"dataset_version\": \"gsa-v2.2.68-2026-05-06\",\n  \"retrieved_at\": null,\n  \"layer\": \"PVOUT\",\n  \"variable_name\": \"PV power potential, long-term yearly average\",\n  \"value\": 4.010000228881836,\n  \"unit\": \"kWh/kWp/day\",\n  \"source_unit\": \"kWh/kWp/day\",\n  \"status\": \"available\",\n  \"reason\": null,\n  \"geometry_type\": \"point\",\n  \"query_lat\": 38.8304,\n  \"query_lon\": -77.3078,\n  \"cell_lat\": 38.829166666666666,\n  \"cell_lon\": -77.30416666666667,\n  \"area_name\": null,\n  \"area_bbox\": null,\n  \"data_basis\": \"cell_at_point\",\n  \"resolution_arcsec\": 30.0,\n  \"uncertainty_class\": null,\n  \"temporal_interpretation\": \"long_term_climatology\",\n  \"temporal_resolution\": \"long_term\",\n  \"period_start\": null,\n  \"period_end\": null,\n  \"period_description\": \"All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.\",\n  \"month\": null,\n  \"time_standard\": null,\n  \"provisional\": false,\n  \"statistic\": null,\n  \"aggregation_method\": null,\n  \"weighting\": null,\n  \"n_expected\": null,\n  \"n_valid\": null,\n  \"n_missing\": null,\n  \"coverage\": null,\n  \"completeness\": null,\n  \"operands\": null,\n  \"within_uncertainty\": null\n}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:fairfax-va-gmu:annual",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential, long-term yearly average",
+          "value": 4.010000228881836,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "available",
+          "reason": null,
+          "geometry_type": "point",
+          "query_lat": 38.8304,
+          "query_lon": -77.3078,
+          "cell_lat": 38.829166666666666,
+          "cell_lon": -77.30416666666667,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      }
+    },
+    {
+      "case": "nodata",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Reykjavik, Iceland"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"schema_version\": \"0.1.0\",\n  \"record_id\": \"gsa:PVOUT:reykjavik-iceland:annual\",\n  \"record_kind\": \"point_value\",\n  \"source_id\": \"gsa\",\n  \"source_version\": \"v2.2.68\",\n  \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip\",\n  \"dataset_version\": \"gsa-v2.2.68-2026-05-06\",\n  \"retrieved_at\": null,\n  \"layer\": \"PVOUT\",\n  \"variable_name\": \"PV power potential, long-term yearly average\",\n  \"value\": null,\n  \"unit\": \"kWh/kWp/day\",\n  \"source_unit\": \"kWh/kWp/day\",\n  \"status\": \"unavailable\",\n  \"reason\": \"masked_in_bounds\",\n  \"geometry_type\": \"point\",\n  \"query_lat\": 64.1466,\n  \"query_lon\": -21.9426,\n  \"cell_lat\": 64.14583333333333,\n  \"cell_lon\": -21.94583333333333,\n  \"area_name\": null,\n  \"area_bbox\": null,\n  \"data_basis\": \"cell_at_point\",\n  \"resolution_arcsec\": 30.0,\n  \"uncertainty_class\": null,\n  \"temporal_interpretation\": \"long_term_climatology\",\n  \"temporal_resolution\": \"long_term\",\n  \"period_start\": null,\n  \"period_end\": null,\n  \"period_description\": \"All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.\",\n  \"month\": null,\n  \"time_standard\": null,\n  \"provisional\": false,\n  \"statistic\": null,\n  \"aggregation_method\": null,\n  \"weighting\": null,\n  \"n_expected\": null,\n  \"n_valid\": null,\n  \"n_missing\": null,\n  \"coverage\": null,\n  \"completeness\": null,\n  \"operands\": null,\n  \"within_uncertainty\": null\n}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:reykjavik-iceland:annual",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential, long-term yearly average",
+          "value": null,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "unavailable",
+          "reason": "masked_in_bounds",
+          "geometry_type": "point",
+          "query_lat": 64.1466,
+          "query_lon": -21.9426,
+          "cell_lat": 64.14583333333333,
+          "cell_lon": -21.94583333333333,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      }
+    },
+    {
+      "case": "unknown_place",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "not-a-pilot-location"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Error executing tool get_gsa_pilot_pvout",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": null,
+        "is_error": true,
+        "result_type": "complete"
+      }
+    },
+    {
+      "case": "unsupported_daily",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "temporal_resolution": "daily"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"schema_version\": \"0.1.0\",\n  \"record_id\": \"gsa:PVOUT:fairfax-va-gmu:annual\",\n  \"record_kind\": \"point_value\",\n  \"source_id\": \"gsa\",\n  \"source_version\": \"v2.2.68\",\n  \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip\",\n  \"dataset_version\": \"gsa-v2.2.68-2026-05-06\",\n  \"retrieved_at\": null,\n  \"layer\": \"PVOUT\",\n  \"variable_name\": \"PV power potential, long-term yearly average\",\n  \"value\": 4.010000228881836,\n  \"unit\": \"kWh/kWp/day\",\n  \"source_unit\": \"kWh/kWp/day\",\n  \"status\": \"available\",\n  \"reason\": null,\n  \"geometry_type\": \"point\",\n  \"query_lat\": 38.8304,\n  \"query_lon\": -77.3078,\n  \"cell_lat\": 38.829166666666666,\n  \"cell_lon\": -77.30416666666667,\n  \"area_name\": null,\n  \"area_bbox\": null,\n  \"data_basis\": \"cell_at_point\",\n  \"resolution_arcsec\": 30.0,\n  \"uncertainty_class\": null,\n  \"temporal_interpretation\": \"long_term_climatology\",\n  \"temporal_resolution\": \"long_term\",\n  \"period_start\": null,\n  \"period_end\": null,\n  \"period_description\": \"All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.\",\n  \"month\": null,\n  \"time_standard\": null,\n  \"provisional\": false,\n  \"statistic\": null,\n  \"aggregation_method\": null,\n  \"weighting\": null,\n  \"n_expected\": null,\n  \"n_valid\": null,\n  \"n_missing\": null,\n  \"coverage\": null,\n  \"completeness\": null,\n  \"operands\": null,\n  \"within_uncertainty\": null\n}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:fairfax-va-gmu:annual",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential, long-term yearly average",
+          "value": 4.010000228881836,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "available",
+          "reason": null,
+          "geometry_type": "point",
+          "query_lat": 38.8304,
+          "query_lon": -77.3078,
+          "cell_lat": 38.829166666666666,
+          "cell_lon": -77.30416666666667,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      }
+    },
+    {
+      "case": "unsupported_date",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "date": "2026-09-29"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"schema_version\": \"0.1.0\",\n  \"record_id\": \"gsa:PVOUT:fairfax-va-gmu:annual\",\n  \"record_kind\": \"point_value\",\n  \"source_id\": \"gsa\",\n  \"source_version\": \"v2.2.68\",\n  \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip\",\n  \"dataset_version\": \"gsa-v2.2.68-2026-05-06\",\n  \"retrieved_at\": null,\n  \"layer\": \"PVOUT\",\n  \"variable_name\": \"PV power potential, long-term yearly average\",\n  \"value\": 4.010000228881836,\n  \"unit\": \"kWh/kWp/day\",\n  \"source_unit\": \"kWh/kWp/day\",\n  \"status\": \"available\",\n  \"reason\": null,\n  \"geometry_type\": \"point\",\n  \"query_lat\": 38.8304,\n  \"query_lon\": -77.3078,\n  \"cell_lat\": 38.829166666666666,\n  \"cell_lon\": -77.30416666666667,\n  \"area_name\": null,\n  \"area_bbox\": null,\n  \"data_basis\": \"cell_at_point\",\n  \"resolution_arcsec\": 30.0,\n  \"uncertainty_class\": null,\n  \"temporal_interpretation\": \"long_term_climatology\",\n  \"temporal_resolution\": \"long_term\",\n  \"period_start\": null,\n  \"period_end\": null,\n  \"period_description\": \"All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.\",\n  \"month\": null,\n  \"time_standard\": null,\n  \"provisional\": false,\n  \"statistic\": null,\n  \"aggregation_method\": null,\n  \"weighting\": null,\n  \"n_expected\": null,\n  \"n_valid\": null,\n  \"n_missing\": null,\n  \"coverage\": null,\n  \"completeness\": null,\n  \"operands\": null,\n  \"within_uncertainty\": null\n}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:fairfax-va-gmu:annual",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential, long-term yearly average",
+          "value": 4.010000228881836,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "available",
+          "reason": null,
+          "geometry_type": "point",
+          "query_lat": 38.8304,
+          "query_lon": -77.3078,
+          "cell_lat": 38.829166666666666,
+          "cell_lon": -77.30416666666667,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "All values are long-term averages; there is no time series and no update schedule. The provider republishes the whole set when the model changes (current release v2.2.68, files dated 2026-05-06; ELE dated 2025-05-05). Re-pull only when the download manifest shows newer file dates.",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      }
+    }
+  ],
+  "findings": [
+    "unknown_place: missing invalid_parameter error envelope",
+    "unsupported_daily: expected is_error=True",
+    "unsupported_date: expected is_error=True"
+  ]
+}

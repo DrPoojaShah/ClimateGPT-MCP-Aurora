@@ -1,5 +1,17 @@
 # CI operations
 
+## MCP unit-test dependencies — September 28, 2026
+
+CI runs on aurora (`jkope@10.192.127.86`). PR #34 imports the MCP SDK
+from `tests/unit`, outside the existing `tests/mcp` environment. When `src/mcp`
+is present, the runner now creates a separate unit-test environment, installs
+the PR's regular requirements from the reviewed offline wheels, then installs
+the image's hash-locked MCP 2.2.0 bundle and checks dependency consistency.
+All `tests/unit` tests run there; Black/Flake8 keep their original QA environment.
+The existing `tests/mcp` lock requirement and isolated environment are unchanged.
+No host Python packages or PR application files are changed.
+
+
 The active host is now the school VM **aurora** (September 25, 2026). The PC timer is disabled; its installation is retained for rollback. See [VM migration](VM-MIGRATION.md) and [deployment evidence](VM-EVIDENCE.md). GitHub status context remains `team-aurora/local-ci`. Polling runs independently of the Mac and its VPN connection; VPN/campus access is needed for SSH administration.
 
 New hosts must explicitly provision root-owned mode-0600 `/etc/team-aurora-ci/env` before installation. The installer no longer reads a PC user's home directory.

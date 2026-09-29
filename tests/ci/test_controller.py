@@ -329,6 +329,45 @@ def test_mcp_connection():
             self.assertIn("/work/mcp-venv/bin/python -m pytest tests/mcp", log)
             self.assertIn("test_mcp_connection", log)
 
+    def test_mcp_unit_tools_and_project_dependencies(self):
+        for assertion, expected in (("True", "success"), ("False", "failure")):
+            source = """import asyncio
+
+import numpy as np
+from src.mcp.server import server
+
+
+def test_unit_mcp_tool():
+    result = asyncio.run(server.call_tool("sample", {}))
+    assert result.is_error is False
+    assert result.structured_content == {"value": 4.0}
+    assert np.mean([2.0, 6.0]) == 4.0
+    assert ASSERTION
+""".replace("ASSERTION", assertion)
+            archive = self.fixture(source, "numpy==2.2.6\n")
+            files = {
+                "src/mcp/__init__.py": "",
+                "src/mcp/server.py": """from mcp.server import MCPServer
+
+server = MCPServer("Unit fixture")
+
+
+@server.tool()
+def sample() -> dict[str, float]:
+    return {"value": 4.0}
+""",
+            }
+            with tarfile.open(archive, "a") as target:
+                for name, content in files.items():
+                    payload = content.encode()
+                    entry = tarfile.TarInfo(name)
+                    entry.size = len(payload)
+                    target.addfile(entry, io.BytesIO(payload))
+            result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+            self.assertEqual(result, expected, log)
+            self.assertIn("/work/mcp-unit-venv/bin/python -m pytest tests/unit", log)
+            self.assertIn("test_unit_mcp_tool", log)
+
     def test_mcp_tests_without_lock_are_setup_error(self):
         result, _, log = ci.run_job(
             self.mcp_fixture(include_lock=False), os.environ["CI_TEST_IMAGE"]

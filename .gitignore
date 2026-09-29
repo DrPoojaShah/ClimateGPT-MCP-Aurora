@@ -240,3 +240,8 @@ notebooks/fig/
 notebooks/fig2/
 notebooks/*.csv
 notebooks/*.geojson
+# data never enters git; .gitkeep files mark the layout
+data/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep

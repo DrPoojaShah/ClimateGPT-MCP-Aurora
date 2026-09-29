@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-09-24T02:08:50.757193+00:00",
+  "sdk_version": "2.2.0",
+  "transport": "stdio",
+  "mode": "legacy",
+  "checks": [
+    "connection_negotiated",
+    "legacy_ping",
+    "tools_discovered",
+    "no_data_tools_exposed",
+    "client_closed"
+  ],
+  "status": "passed",
+  "protocol_version": "2025-11-25",
+  "server": {
+    "name": "Aurora connection reference",
+    "title": null,
+    "version": "0.1.0",
+    "description": null,
+    "website_url": null,
+    "icons": null
+  },
+  "capabilities": {
+    "experimental": {},
+    "logging": null,
+    "prompts": {
+      "list_changed": false
+    },
+    "resources": {
+      "subscribe": false,
+      "list_changed": false
+    },
+    "tools": {
+      "list_changed": false
+    },
+    "completions": null,
+    "extensions": null,
+    "tasks": null
+  },
+  "tools": []
+}
