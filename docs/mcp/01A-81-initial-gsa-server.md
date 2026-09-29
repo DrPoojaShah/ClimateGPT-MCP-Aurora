@@ -50,6 +50,20 @@ Returns the location names available in the prepared pilot artifact.
 Accepts a case-insensitive exact pilot place name and returns the annual
 long-term GSA PVOUT record.
 
+Optional `date` and `temporal_resolution` arguments are accepted so unsupported
+temporal requests can be rejected explicitly. The only supported temporal
+resolution is `long_term`. Supplying a date or another resolution such as
+`daily` returns:
+
+- `status: unsupported`
+- `value: null`
+- `reason: temporal_not_available`
+
+An unknown pilot location returns `status: error` with
+`reason: invalid_parameter`. A failure to read the prepared data or provenance
+metadata returns `status: error` with `reason: data_access_failure`. These
+conditions are therefore distinguishable to MCP clients.
+
 Successful available records include:
 
 - PVOUT value and unit

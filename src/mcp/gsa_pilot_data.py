@@ -15,6 +15,10 @@ _DEFAULT_DATA_PATH = _REPO_ROOT / "data/processed/pilot_pvout_values.csv"
 _MANIFEST_PATH = _REPO_ROOT / "docs/provenance/gsa_manifest.json"
 
 
+class PilotLocationError(ValueError):
+    """Raised when a requested place is not in the prepared pilot artifact."""
+
+
 def _optional_float(value: str | None) -> float | None:
     """Convert a CSV value to float while preserving empty values as null."""
     if value is None or value.strip() == "":
@@ -68,7 +72,7 @@ def get_pilot_pvout_record(
     )
     if row is None:
         available = ", ".join(list_pilot_places(data_path))
-        raise ValueError(
+        raise PilotLocationError(
             "Place is not in the prepared pilot artifact. "
             f"Available places: {available}"
         )

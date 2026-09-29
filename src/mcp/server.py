@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import csv
 from typing import Any
 
 from mcp.server import MCPServer
 
 from src.mcp.gsa_pilot_data import (
+    PilotLocationError,
     get_pilot_pvout_record,
     list_pilot_places,
 )
@@ -22,15 +24,56 @@ server = MCPServer(
 )
 
 
+def _status_response(
+    status: str,
+    reason: str,
+    message: str,
+) -> dict[str, Any]:
+    """Return an explicit non-numeric MCP status response."""
+    return {
+        "status": status,
+        "value": None,
+        "reason": reason,
+        "message": message,
+    }
+
+
 @server.tool()
-def get_gsa_pilot_pvout(place: str) -> dict[str, Any]:
+def get_gsa_pilot_pvout(
+    place: str,
+    date: str | None = None,
+    temporal_resolution: str = "long_term",
+) -> dict[str, Any]:
     """Return annual long-term PVOUT for a prepared pilot location.
 
-    Use an exact place name from list_gsa_pilot_places. The response includes
-    provenance, unit, spatial resolution, and temporal interpretation metadata.
-    GSA NoData is returned explicitly as unavailable with a null value.
+    The tool supports long-term climatology only. Dated and daily requests are
+    explicitly unsupported rather than being answered with annual climatology.
+    GSA NoData remains unavailable with a null value.
     """
-    return get_pilot_pvout_record(place)
+    if date is not None or temporal_resolution != "long_term":
+        return _status_response(
+            "unsupported",
+            "temporal_not_available",
+            (
+                "GSA pilot PVOUT provides long-term annual climatology only; "
+                "dated or non-long-term requests are not supported."
+            ),
+        )
+
+    try:
+        return get_pilot_pvout_record(place)
+    except PilotLocationError as exc:
+        return _status_response(
+            "error",
+            "invalid_parameter",
+            str(exc),
+        )
+    except (OSError, RuntimeError, KeyError, ValueError, csv.Error):
+        return _status_response(
+            "error",
+            "data_access_failure",
+            "The prepared GSA data or provenance metadata could not be read.",
+        )
 
 
 @server.tool()
