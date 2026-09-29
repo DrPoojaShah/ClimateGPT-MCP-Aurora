@@ -103,7 +103,7 @@ def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
     )
 
     content = result.structured_content
-    assert result.is_error is False
+    assert result.is_error is True
     assert content["status"] == "error"
     assert content["value"] is None
     assert content["reason"] == "invalid_parameter"
@@ -131,7 +131,7 @@ def test_mcp_tool_returns_data_access_failure(monkeypatch):
     )
 
     content = result.structured_content
-    assert result.is_error is False
+    assert result.is_error is True
     assert content["status"] == "error"
     assert content["value"] is None
     assert content["reason"] == "data_access_failure"

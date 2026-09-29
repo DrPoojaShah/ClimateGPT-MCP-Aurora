@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import csv
-from typing import Any
-
+import json
 from mcp.server import MCPServer
+from mcp.types import CallToolResult, TextContent
+
+from typing import Any
 
 from src.mcp.gsa_pilot_data import (
     PilotLocationError,
@@ -38,12 +40,46 @@ def _status_response(
     }
 
 
+def _error_response(
+    reason: str,
+    message: str,
+) -> CallToolResult:
+    """Return a structured MCP tool error with isError set to true."""
+    payload = _status_response("error", reason, message)
+    return CallToolResult(
+        content=[
+            TextContent(
+                type="text",
+                text=json.dumps(payload),
+            )
+        ],
+        structuredContent=payload,
+        isError=True,
+    )
+
+
+def _success_response(
+    payload: dict[str, Any],
+) -> CallToolResult:
+    """Return a structured MCP result with isError set to false."""
+    return CallToolResult(
+        content=[
+            TextContent(
+                type="text",
+                text=json.dumps(payload),
+            )
+        ],
+        structuredContent=payload,
+        isError=False,
+    )
+
+
 @server.tool()
 def get_gsa_pilot_pvout(
     place: str,
     date: str | None = None,
     temporal_resolution: str = "long_term",
-) -> dict[str, Any]:
+) -> CallToolResult:
     """Return annual long-term PVOUT for a prepared pilot location.
 
     The tool supports long-term climatology only. Dated and daily requests are
@@ -51,26 +87,27 @@ def get_gsa_pilot_pvout(
     GSA NoData remains unavailable with a null value.
     """
     if date is not None or temporal_resolution != "long_term":
-        return _status_response(
-            "unsupported",
-            "temporal_not_available",
-            (
-                "GSA pilot PVOUT provides long-term annual climatology only; "
-                "dated or non-long-term requests are not supported."
-            ),
+        return _success_response(
+            _status_response(
+                "unsupported",
+                "temporal_not_available",
+                (
+                    "GSA pilot PVOUT provides long-term annual "
+                    "climatology only; "
+                    "dated or non-long-term requests are not supported."
+                ),
+            )
         )
 
     try:
-        return get_pilot_pvout_record(place)
+        return _success_response(get_pilot_pvout_record(place))
     except PilotLocationError as exc:
-        return _status_response(
-            "error",
+        return _error_response(
             "invalid_parameter",
             str(exc),
         )
     except (OSError, RuntimeError, KeyError, ValueError, csv.Error):
-        return _status_response(
-            "error",
+        return _error_response(
             "data_access_failure",
             "The prepared GSA data or provenance metadata could not be read.",
         )

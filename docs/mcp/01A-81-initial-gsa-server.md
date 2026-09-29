@@ -62,7 +62,9 @@ resolution is `long_term`. Supplying a date or another resolution such as
 An unknown pilot location returns `status: error` with
 `reason: invalid_parameter`. A failure to read the prepared data or provenance
 metadata returns `status: error` with `reason: data_access_failure`. These
-conditions are therefore distinguishable to MCP clients.
+conditions are therefore distinguishable to MCP clients. Invalid parameters
+and data-access failures set MCP `isError: true`; valid-but-unsupported temporal
+requests retain `isError: false`.
 
 Successful available records include:
 
