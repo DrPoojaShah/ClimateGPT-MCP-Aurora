@@ -1,7 +1,7 @@
 # 01A-94 — Architecture validation
 
-Updated September 29, 2026. Initial real GSA pilot tested locally; semantic defects
-retained below. Final pipeline, independent review, fresh VM and partner evidence
+Updated September 29, 2026. Initial real GSA pilot passes the strict local probe after
+A83 integration fixes; pre-fix semantic failures are retained below. Final pipeline, independent review, fresh VM and partner evidence
 remain separate acceptance boundaries. Historical reference-only results follow
 the current assessment and must not be read as current implementation gaps.
 
@@ -23,9 +23,9 @@ path. The committed 01A-64 pilot is real data, but is not final 01A-77 output.
 |---|---|---|
 | Client/transport — technical | Python 3.12.14 / MCP SDK 2.2.0; protocol 2026-07-28; bounded stdio discovery and five tool calls | A95 runs the exact reviewed composition on Aurora; partner transport remains untested |
 | Server/tools — technical | PR34 57b4045 exposes list_gsa_pilot_places and get_gsa_pilot_pvout | No global coordinate, comparison or aggregation capability; obtain a supported contract from 81/82 rather than inventing calls |
-| Failure behavior — technical | Startup failure, timeout child reaping, legacy reference and stale-evidence replacement regressions | Current pre-fix server silently drops daily/date extras and masks unknown-place reason; A83 owns strict validation/safe envelope fix |
+| Failure behavior — technical | Startup failure, timeout child reaping, legacy reference and stale-evidence replacement regressions | A83 cd0a39f fix passes strict invalid_parameter and data_access_failure tests locally; original PR34 remains unfixed until integration delivery |
 | Pilot adapter — data | Fairfax 4.010000228881836; Reykjavik unavailable/null/masked_in_bounds | Final77 candidates and 78 independent comparisons pending; continue raw-reference/handoff work without certifying the pipeline |
-| Response — metadata | kWh/kWp/day, 30 arcseconds, long_term_climatology, long_term, null period bounds | This probe checks selected fields; A83 owns full schema/provenance and missing/corrupt-artifact negative controls |
+| Response — metadata | kWh/kWp/day, 30 arcseconds, long_term_climatology, long_term, null period bounds | This probe checks selected fields; 36 A83 real-client cases also pass locally, including all26 raw-reference points and isolated corrupt/missing-artifact errors; final77 still absent |
 | Release lineage — data | Committed pilot CSV and manifest pinned by hashes below | 79 final release awaits 77/78; do not replace provider product identity with an invented mapping |
 | CI/host — integration | Historical reference CI evidence retained below | A95 exclusively supplies fresh VM pass/fail logs, image, SHA and bounded probe evidence; no fresh VM execution claimed here yet |
 | Host/LLM — integration | No host agent/LLM in this tested path | Partner supplies runtime, authentication/transport and test environment; local calls do not certify ClimateGPT |
@@ -97,6 +97,31 @@ CSV/manifest/lock SHA256, full sanitized JSON, exit code and relevant tests/log.
 A passing strict probe must have no findings and client_closed; preserve a
 failing diagnostic run separately. Do not overwrite either historical JSON.
 
+### Successful local integration run
+
+[Fixed local report](evidence/gsa-local-fixed-20260929.json), observed
+2026-09-29T14:07:14.824068+00:00, is **passed**, CLI exit0, findings empty and
+client_closed recorded. Tested clean source checkout
+`e5c8742b3fe2fb43aa57ea711439305dc1ef7d91`: A94 `63c8870` plus A83
+`7cedad1` and `cd0a39f827a27bb67e089fb7ed39be26ac759542`, cherry-picked
+as `a0b628b` / `e5c8742`. Only the newly generated JSON was untracked.
+The pilot CSV/manifest/lock identities below are unchanged.
+
+Fairfax and real Reykjavik NoData retain their prior values/metadata. Unknown
+place, daily and date now return is_error=true and the stable invalid_parameter
+envelope. The safe text and structured result carry the same error. In the
+combined MCP suite, all **49 tests passed**, one expected legacy ping warning,
+16.94 seconds: original connection/reaping tests, strict probe regressions and
+36 real GSA transport cases. The latter exercise all26 independent raw-reference
+points, malformed/missing CSV/manifest, unsupported requests and recovery.
+These are newly executed local results, not A83's reported unit-suite count or
+VM results. No full unit-suite run is claimed by A94.
+
+Command: `.venv/bin/python -m scripts.mcp_validation.probe --timeout 30 --gsa-checks --output docs/mcp/evidence/gsa-local-fixed-20260929.json -- .venv/bin/python -m src.mcp.server`.
+Tests: `.venv/bin/python -m pytest -q tests/mcp`.
+The independent source comparison is still against the initial committed pilot;
+no final77 output, area aggregation or partner host was introduced by this fix.
+
 ### Pinned input identities (SHA256)
 
 | File | SHA256 |
@@ -110,7 +135,7 @@ failing diagnostic run separately. Do not overwrite either historical JSON.
 The following records earlier evidence and the dependencies as understood then;
 the current table supersedes statements that the initial server is unavailable.
 
-## Implemented path
+### Implemented path
 
 ```text
 Independent Python client <-- MCP over stdio --> reference server subprocess
@@ -121,7 +146,7 @@ The reference is not ClimateGPT and not the production GSA server. The same prob
 can run against the team server's executable once available. The official SDK
 handles protocol messages; no custom MCP wire protocol is implemented.
 
-## Evidence and limits
+### Evidence and limits
 
 | Component | Evidence/status | Remaining issue and next step |
 |---|---|---|
@@ -137,14 +162,14 @@ handles protocol messages; no custom MCP wire protocol is implemented.
 | Remote machine and HTTP access | Reference harness tested by VM CI; remote HTTP not tested | Probe actual team server when delivered |
 | CI | VM historical run: six unit and six MCP tests at 6756f19; [VM validation](../../scripts/ci/VM-EVIDENCE.md) | Keep the reviewed wheel bundle synchronized with lock changes; production data tools remain untested |
 
-## Proposed local-first decision
+### Proposed local-first decision
 
 Use Python 3.12, pinned official MCP SDK 2.2.0, and stdio for the first local
 validation. This requires no listening network port and lets the client manage
 the reference server lifecycle. It does not decide the team's eventual transport,
 authentication, hosting, or data schema. Those decisions need team/partner review.
 
-## Later machine handoff
+### Later machine handoff
 
 1. Copy/check out the reviewed branch on the team VM and create a fresh Python
    3.12 virtual environment using the hash-locked requirements.
@@ -161,7 +186,7 @@ No VM capacity, remote connectivity, production uptime or partner compatibility
 is asserted by the local tests. NASA POWER would require a separately scoped
 source adapter and dated-data contract; it is not needed to establish MCP.
 
-## YouTrack scope reconciliation — draft only
+### YouTrack scope reconciliation — draft only
 
 Current 01A-81 includes a real GSA-backed tool; 01A-83 includes six catalogue
 questions, pipeline comparisons and data semantics; 01A-94 requires implemented
@@ -172,7 +197,7 @@ Current scope: retain real GSA access and data-semantic tests in Sprint 2.
 Confirm the executable, transport and data contract with Pranavi. The earlier
 next-sprint suggestion is superseded by current task criteria. No board edits made.
 
-## September 25 update and handoff to Pranavi
+### September 25 update and handoff to Pranavi
 
 The earlier local-first/next-sprint wording records the September 23 discussion;
 it does not override current 01A-81/83/94 exit criteria. Initial real GSA access
@@ -214,7 +239,7 @@ Foundation evidence is reviewable now. The full architecture task remains In
 Progress until the actual implementation has been evaluated and independently
 reviewed; failed/incomplete components remain explicit findings.
 
-## Architecture source and component mapping
+### Architecture source and component mapping
 
 This is a validation view of the proposed path in [01A-81 (server/tool)](https://daencapstone.myjetbrains.com/youtrack/issue/01A-81),
 [01A-83 (response validation)](https://daencapstone.myjetbrains.com/youtrack/issue/01A-83)
@@ -231,7 +256,7 @@ Offline path: versioned raw GSA → 77 preprocessing → validated processed art
 client/stdio/server boundary with an empty tool list. ClimateGPT remains an
 external, untested consumer. Testing is not a production request intermediary.
 
-## Contingency if dependencies slip (01A-94 EC5)
+### Contingency if dependencies slip (01A-94 EC5)
 
 | Gap | Action available in Sprint 2 | What it cannot certify |
 |---|---|---|
