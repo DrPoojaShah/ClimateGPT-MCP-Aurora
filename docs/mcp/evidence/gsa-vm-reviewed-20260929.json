@@ -1,0 +1,104 @@
+{
+  "source_evidence_commit": "ed5123867f8f49b8f6df77972c501947e488de12",
+  "tested_source_commit": "9e9c1379af33105f3244544616044c9e670b4178",
+  "evidence_attribution": "A95 executed on Aurora; A94 reviewed committed sanitized artifacts, not a second VM run",
+  "source_hashes": {
+    "docs/ci/01A-95/gsa-vm-probe-2026-09-29.json": "4d23fbadb318defffee53ed9e49cf6fb873a0ad9ccf1688f1d3c4701c9d7f648",
+    "docs/ci/01A-95/gsa-vm-result-2026-09-29.json": "e8a00192ebbc97b7f2839496e0dda8dc0274801c1ae8ffae3891110a3d76c0f7"
+  },
+  "image": "sha256:c3ce6d610f99a5bd1423903c550e8724c34519572b6fdd3ca637f1aac4cbd947",
+  "started_at": "2026-09-29T14:07:08.306756+00:00",
+  "finished_at": "2026-09-29T14:10:14.026301+00:00",
+  "source_inventory_files": 173,
+  "runner_result": {
+    "state": "success",
+    "description": "flake8, black, pytest passed"
+  },
+  "intentional_failure": {
+    "state": "failure",
+    "description": "checks failed; see CI host logs",
+    "diagnostic_present": true,
+    "actual_value_present": true
+  },
+  "suite_summaries": {
+    "pass": [
+      "================= 266 passed, 3 skipped, 44 warnings in 3.19s ==================",
+      "======================== 49 passed, 1 warning in 48.47s ========================"
+    ],
+    "intentional-failure": [
+      "================= 266 passed, 3 skipped, 44 warnings in 3.29s ==================",
+      "=================== 1 failed, 49 passed, 1 warning in 49.34s ==================="
+    ]
+  },
+  "probe": {
+    "observed_at": "2026-09-29T14:10:11.094838+00:00",
+    "sdk_version": "2.2.0",
+    "python_version": "3.12.14",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "command": [
+      "/work/mcp-venv/bin/python",
+      "-m",
+      "src.mcp.server"
+    ],
+    "cwd": "/work/src",
+    "timeout_seconds": 30.0,
+    "transport": "stdio",
+    "mode": "auto",
+    "checks": [
+      "connection_negotiated",
+      "tools_discovered",
+      "gsa_calls_completed",
+      "client_closed"
+    ],
+    "status": "passed",
+    "protocol_version": "2026-07-28",
+    "tools": [
+      "get_gsa_pilot_pvout",
+      "list_gsa_pilot_places"
+    ],
+    "findings": []
+  },
+  "cases": [
+    {
+      "case": "fairfax",
+      "is_error": false,
+      "status": "available",
+      "reason": null,
+      "value": 4.010000228881836
+    },
+    {
+      "case": "nodata",
+      "is_error": false,
+      "status": "unavailable",
+      "reason": "masked_in_bounds",
+      "value": null
+    },
+    {
+      "case": "unknown_place",
+      "is_error": true,
+      "status": "error",
+      "reason": "invalid_parameter",
+      "value": null
+    },
+    {
+      "case": "unsupported_daily",
+      "is_error": true,
+      "status": "error",
+      "reason": "invalid_parameter",
+      "value": null
+    },
+    {
+      "case": "unsupported_date",
+      "is_error": true,
+      "status": "error",
+      "reason": "invalid_parameter",
+      "value": null
+    }
+  ],
+  "limits": [
+    "Initial01A-64 pilot only; final77 output absent",
+    "No partner host or persistent remote endpoint",
+    "Three optional PyArrow skips in tested image; separate MAT130 follow-up",
+    "No fabricated human teammate approval"
+  ]
+}

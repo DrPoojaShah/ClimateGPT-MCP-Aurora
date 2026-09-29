@@ -1,8 +1,8 @@
 # 01A-94 — Architecture validation
 
 Updated September 29, 2026. Initial real GSA pilot passes the strict local probe after
-A83 integration fixes; pre-fix semantic failures are retained below. Final pipeline, independent review, fresh VM and partner evidence
-remain separate acceptance boundaries. Historical reference-only results follow
+A83 integration fixes; pre-fix semantic failures are retained below. Fresh Aurora pilot pass/fail/probe evidence is now reviewed below. Final pipeline,
+independent teammate acceptance and partner evidence remain separate boundaries. Historical reference-only results follow
 the current assessment and must not be read as current implementation gaps.
 
 ## Current implemented path
@@ -21,15 +21,91 @@ path. The committed 01A-64 pilot is real data, but is not final 01A-77 output.
 
 | Component / category | Verified implementation | Remaining gap and next action |
 |---|---|---|
-| Client/transport — technical | Python 3.12.14 / MCP SDK 2.2.0; protocol 2026-07-28; bounded stdio discovery and five tool calls | A95 runs the exact reviewed composition on Aurora; partner transport remains untested |
+| Client/transport — technical | Python 3.12.14 / MCP SDK 2.2.0; protocol 2026-07-28; bounded stdio discovery and five tool calls | A95 executed exact9e9c137 on Aurora, reviewed below; partner transport remains untested |
 | Server/tools — technical | PR34 57b4045 exposes list_gsa_pilot_places and get_gsa_pilot_pvout | No global coordinate, comparison or aggregation capability; obtain a supported contract from 81/82 rather than inventing calls |
 | Failure behavior — technical | Startup failure, timeout child reaping, legacy reference and stale-evidence replacement regressions | A83 cd0a39f fix passes strict invalid_parameter and data_access_failure tests locally; original PR34 remains unfixed until integration delivery |
 | Pilot adapter — data | Fairfax 4.010000228881836; Reykjavik unavailable/null/masked_in_bounds | Final77 candidates and 78 independent comparisons pending; continue raw-reference/handoff work without certifying the pipeline |
-| Response — metadata | kWh/kWp/day, 30 arcseconds, long_term_climatology, long_term, null period bounds | This probe checks selected fields; 36 A83 real-client cases also pass locally, including all26 raw-reference points and isolated corrupt/missing-artifact errors; final77 still absent |
+| Response — metadata | kWh/kWp/day, 30 arcseconds, long_term_climatology, long_term, null period bounds | This probe checks selected fields; 36 A83 real-client cases also pass locally, including all26 raw-reference points and isolated corrupt/missing-artifact errors; final 77 still absent |
 | Release lineage — data | Committed pilot CSV and manifest pinned by hashes below | 79 final release awaits 77/78; do not replace provider product identity with an invented mapping |
-| CI/host — integration | Historical reference CI evidence retained below | A95 exclusively supplies fresh VM pass/fail logs, image, SHA and bounded probe evidence; no fresh VM execution claimed here yet |
+| CI/host — integration | Fresh A95 VM execution:266 unit passed/3 PyArrow skips, 49 MCP passed; intentional mismatch fails; strict probe passes | A94 reviewed committed evidence, did not operate VM; final pipeline/peer acceptance remain separate |
 | Host/LLM — integration | No host agent/LLM in this tested path | Partner supplies runtime, authentication/transport and test environment; local calls do not certify ClimateGPT |
 | Review — acceptance | Reviewable committed records and reproducible commands | Independent review remains required for 94 EC6; neither a green unit suite nor Done elsewhere supplies approval |
+
+## September 29 Aurora evidence and independent CI review
+
+A95 executed the real pilot on Aurora at **14:07:08–14:10:14 UTC** using
+source `9e9c1379af33105f3244544616044c9e670b4178`. A94 reviewed the sanitized
+artifacts committed in [PR35 at ed51238](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/tree/ed5123867f8f49b8f6df77972c501947e488de12/docs/ci/01A-95).
+This is an independent source/evidence review, not a second VM execution or
+human teammate signoff. A94's earlier probe authorship is explicit; this is not
+represented as non-author approval of A94's own architecture changes.
+
+[Concise reviewed evidence](evidence/gsa-vm-reviewed-20260929.json) pins the
+source artifact SHA256 hashes, runtime, command/cwd, results and five response
+summaries. The full [VM record](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/blob/ed5123867f8f49b8f6df77972c501947e488de12/docs/ci/01A-95/vm-validation-2026-09-29.md)
+retains execution provenance. No raw tracker snapshot or private log is included.
+
+| Operation | Actual result and meaning |
+|---|---|
+| Installed runner, exact source | Fatal Flake8/Black pass; 266 unit passed,3 optional PyArrow skips; 49 MCP passed. Initial real GSA tests execute offline without ClimateGPT. |
+| Isolated intentional-failure archive | Added one Fairfax stdio test expecting -999.0 after asserting tool success;266 unit pass/3 skips, 49 MCP pass/1 fail. Diagnostic contains actual 4.010000228881836. Controller returns failure; orchestration exit0 means the expected failure was verified, not that this archive passed. |
+| Separate bounded probe | Python 3.12.14 / SDK 2.2.0, protocol 2026-07-28, cwd /work/src, 30-second deadline; five calls, empty findings, client_closed. Fairfax/NoData unchanged; unknown/daily/date invalid_parameter. |
+| Trusted regressions | A95's earlier 13:46:16–13:49:23 run: 21 controller/container/credential tests passed, no skips, 187.158s. Covers credential/network/filesystem isolation,missing/bad-hash locks,failure propagation,timeouts/container cleanup and recovery. |
+| Final operations observation | A95's14:11:39 check:timer active/enabled,service inactive,no containers,heartbeat zero infrastructure errors. No deployment or persistent MCP service created. |
+
+Immutable image:
+`sha256:c3ce6d610f99a5bd1423903c550e8724c34519572b6fdd3ca637f1aac4cbd947`;
+installed release `20260928T223757Z`. The complete 173-file source inventory was
+verified by A95 before execution. The pilot/manifest/lock hashes match the local
+identities below. Later changes through ed51238 are documentation/evidence only,
+verified by git diff; the tests are attributed to 9e9c137, not an untested later SHA.
+
+### CI review scope and verdict
+
+**No blocking code defect found in the reviewed CI delta.** A94 inspected deployed
+fix `16d6deb8e89917a196b1aa912a6e38540c2c9a37` (reconciled as 2869e7f),
+`eeac46025f3186d4f1ebb4bda83f228c1de20f69`, PR32 `db0566f`, and the combined
+source at `14bb21428ad15a857bd993252408613aacb6efc9`; ed51238 adds only evidence/docs.
+This verdict excludes any later MAT130 dependency/image changes.
+
+- The host fetch verifies the exact SHA in a fresh bare repository, disables hooks,
+  and exports an archive. It invokes the installed controller/job entrypoint, never
+  a PR-supplied controller. Child environment excludes the token. The container is
+  unprivileged,offline,read-only outside bounded tmpfs,without host mounts or socket.
+- `src/mcp` activates a fresh unit venv; project wheels install offline, then the
+  installed reviewed MCP hash lock and pip check. Lint stays in the QA environment.
+  The separate tests/mcp venv uses the archive's hash lock and reviewed wheel bundle.
+  Current project and installed-source locks match. Missing wheels/hash mismatches
+  fail setup; no network fallback. Application dependencies are wheel-bundle-pinned,
+  not falsely described as a fully hash-locked application environment.
+- Nonzero tests propagate failure; setup/runtime timeouts propagate error. Commands
+  have 180-second limits, outer job 600 seconds and 1 MiB output bound; controller
+  process-group cleanup and container removal bound descendants. Per-command limits
+  alone are not process-tree cleanup; the outer container boundary supplies that.
+- A94's own local `python3 -m unittest discover -s tests/ci -v` at 14bb214:
+  **9 passed, 12 container tests skipped**, 0.331s. No local Docker image was supplied.
+  Only A95's committed Aurora record supports the 21/21 container-inclusive result.
+
+Nonblocking documentation follow-up reported to A95: the CI README acceptance
+matrix at ed51238 still lists real-tool execution/pass/failure as remaining even
+though the linked September29 record demonstrates it. The earlier discovery-only
+probe wording was already corrected in ed51238 and is no longer a finding.
+No CI source/tests/dependency file was edited by A94.
+
+### Review criteria and remaining acceptance
+
+| Linear scope | Evidence assessment | Disposition |
+|---|---|---|
+| MAT122 local foundation | Real reference negotiation/discovery/failure/cleanup and architecture record delivered; later real pilot exceeds initial foundation scope | Evidence updated; retain InReview pending independent acceptance of owned deliverables |
+| MAT123 connection harness | Current/legacy reference,unknown tool,startup/timeout/reaping and reporting tests executed locally and within VM suite | No missing server blocker for initial pilot; no human signoff invented |
+| MAT124 architecture/VM handoff | Initial implementation mapped; runnable real-pilot evidence,failed/incomplete components,technical/data/metadata/integration limits and next actions documented | 94 EC1–5 supported for initial implementation; EC6 independent non-author review of final record remains |
+| MAT126 review follow-ups | Formatting/CI execution and historical attribution fixes supported; real GSA CI now evidenced | Existing optional hardening remains distinct; original PR20 still open and final non-author acceptance not fabricated |
+
+The final 77/78/79 pipeline,area semantics and partner runtime are documented gaps,
+not prerequisites for honestly evaluating the initial architecture. A94 does not
+change the official YouTrack state or certify those missing capabilities. The
+intentional test failure above demonstrates CI behavior; the earlier genuine
+pre-fix semantic failures remain preserved as separate evidence below.
 
 ## September 29 local probe evidence
 
@@ -120,7 +196,7 @@ VM results. No full unit-suite run is claimed by A94.
 Command: `.venv/bin/python -m scripts.mcp_validation.probe --timeout 30 --gsa-checks --output docs/mcp/evidence/gsa-local-fixed-20260929.json -- .venv/bin/python -m src.mcp.server`.
 Tests: `.venv/bin/python -m pytest -q tests/mcp`.
 The independent source comparison is still against the initial committed pilot;
-no final77 output, area aggregation or partner host was introduced by this fix.
+no final 77 output, area aggregation or partner host was introduced by this fix.
 
 ### Pinned input identities (SHA256)
 
