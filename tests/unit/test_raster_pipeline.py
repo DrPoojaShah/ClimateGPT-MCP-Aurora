@@ -1,101 +1,153 @@
-"""Unit tests for the 01A-77 GSA raster-to-tabular pipeline."""
+"""Offline unit coverage using a tiny real GeoTIFF, not the provider archive."""
 
+import csv
+import json
+
+import numpy as np
 import pytest
+import rasterio
+from rasterio.transform import from_origin
 
-from src.preprocessing.raster_pipeline import (
-    VIRGINIA_BBOX,
-    aggregate_bbox,
-    build_area_record,
-    build_point_record,
-    extract_point,
-    open_yearly_pvout,
-)
+from src.preprocessing import raster_pipeline as pipeline
 from src.schema.output_record import validate_record
 
 
-@pytest.fixture(scope="module")
-def pvout_dataset():
-    dataset = open_yearly_pvout()
-    yield dataset
-    dataset.close()
+@pytest.fixture
+def pvout_dataset(tmp_path):
+    path = tmp_path / "pvout.tif"
+    # Four 30-arcsecond cells: valid zero, two positive values, source NoData.
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        width=2,
+        height=2,
+        count=1,
+        dtype="float32",
+        crs="EPSG:4326",
+        transform=from_origin(-78, 39, 1 / 120, 1 / 120),
+        nodata=np.nan,
+    ) as dataset:
+        dataset.write(np.array([[0, 2], [4, np.nan]], dtype="float32"), 1)
+    with rasterio.open(path) as dataset:
+        yield dataset
 
 
-def test_fairfax_point_extraction(pvout_dataset):
-    result = extract_point(
-        pvout_dataset,
-        38.8304,
-        -77.3078,
+def point(dataset, row, col):
+    lon, lat = dataset.xy(row, col)
+    return lat, lon
+
+
+def test_point_extraction_preserves_zero_and_cell(pvout_dataset):
+    lat, lon = point(pvout_dataset, 0, 0)
+    result = pipeline.extract_point(pvout_dataset, lat, lon)
+    assert result == dict(
+        status="available",
+        reason=None,
+        value=0.0,
+        row=0,
+        col=0,
+        cell_lat=lat,
+        cell_lon=lon,
     )
 
-    assert result["status"] == "available"
-    assert result["reason"] is None
-    assert result["value"] == pytest.approx(4.0100002, abs=1e-5)
-    assert result["row"] == 3140
-    assert result["col"] == 12323
 
-
-def test_reykjavik_preserves_nodata(pvout_dataset):
-    result = extract_point(
-        pvout_dataset,
-        64.1466,
-        -21.9426,
-    )
-
+def test_source_nodata_is_unavailable(pvout_dataset):
+    result = pipeline.extract_point(pvout_dataset, *point(pvout_dataset, 1, 1))
+    assert result["value"] is None
     assert result["status"] == "unavailable"
     assert result["reason"] == "masked_in_bounds"
+
+
+def test_area_mean_counts_and_coverage(pvout_dataset):
+    result = pipeline.aggregate_bbox(pvout_dataset, tuple(pvout_dataset.bounds))
+    assert result["value"] == pytest.approx(2)
+    assert (result["n_expected"], result["n_valid"], result["n_missing"]) == (4, 3, 1)
+    assert result["coverage"] == pytest.approx(0.75)
+    assert result["completeness"] == "partial"
+    assert result["statistic"] == "mean"
+
+
+def test_all_missing_area(pvout_dataset):
+    bbox = rasterio.windows.bounds(
+        rasterio.windows.Window(1, 1, 1, 1), pvout_dataset.transform
+    )
+    result = pipeline.aggregate_bbox(pvout_dataset, bbox)
+    assert result["status"] == "unavailable"
+    assert result["value"] is None
+    assert result["n_valid"] == 0
+    assert result["n_missing"] == 1
+    assert result["coverage"] == 0
+
+
+@pytest.mark.parametrize("row,col", [(0, 0), (1, 1)])
+def test_point_record_schema_and_metadata(pvout_dataset, row, col):
+    record = pipeline.build_point_record(
+        pvout_dataset, "fixture-point", *point(pvout_dataset, row, col)
+    )
+    assert validate_record(record) == []
+    assert record["resolution_arcsec"] == 30
+    assert record["temporal_interpretation"] == "long_term_climatology"
+    assert record["unit"] == "kWh/kWp/day"
+    assert record["value"] == (0.0 if row == 0 else None)
+
+
+def test_area_record_schema_and_metadata(pvout_dataset):
+    record = pipeline.build_area_record(
+        pvout_dataset, "fixture-area", "Test bounds", tuple(pvout_dataset.bounds)
+    )
+    assert validate_record(record) == []
+    assert record["n_valid"] == 3
+    assert record["n_missing"] == 1
+    assert record["resolution_arcsec"] == 30
+    assert record["temporal_interpretation"] == "long_term_climatology"
+
+
+def test_outside_bounds(pvout_dataset):
+    result = pipeline.extract_point(pvout_dataset, 0, 0)
+    assert result["status"] == "unavailable"
+    assert result["reason"] == "outside_bounds"
     assert result["value"] is None
 
 
-def test_virginia_bbox_aggregation(pvout_dataset):
-    result = aggregate_bbox(
-        pvout_dataset,
-        VIRGINIA_BBOX,
+def test_invalid_coordinates(pvout_dataset):
+    with pytest.raises(ValueError, match="Invalid latitude"):
+        pipeline.extract_point(pvout_dataset, 91, 0)
+
+
+def test_missing_archive_has_clear_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "GSA_YEARLY_ZIP", tmp_path / "absent.zip")
+    with pytest.raises(FileNotFoundError, match="source archive not found"):
+        pipeline.open_yearly_pvout()
+
+
+def test_regenerate_json_csv(tmp_path, monkeypatch, pvout_dataset):
+    pilot = tmp_path / "places.csv"
+    lat, lon = point(pvout_dataset, 0, 0)
+    pilot.write_text(f"place,query_lat,query_lon\nFixture,{lat},{lon}\n")
+    original_points = pipeline.build_pilot_records
+    original_area = pipeline.build_area_record
+    monkeypatch.setattr(
+        pipeline, "build_pilot_records", lambda ds: original_points(ds, pilot)
     )
-
-    assert result["status"] == "available"
-    assert result["value"] == pytest.approx(3.9276065, abs=1e-5)
-    assert result["n_expected"] == 355212
-    assert result["n_valid"] == 345750
-    assert result["n_missing"] == 9462
-    assert result["coverage"] == pytest.approx(
-        345750 / 355212,
-        abs=1e-6,
+    monkeypatch.setattr(
+        pipeline,
+        "build_area_record",
+        lambda ds, rid, name: original_area(ds, rid, name, tuple(ds.bounds)),
     )
-    assert result["completeness"] == "partial"
-
-
-def test_point_record_passes_schema(pvout_dataset):
-    record = build_point_record(
-        pvout_dataset,
-        "gsa:PVOUT:fairfax-va",
-        38.8304,
-        -77.3078,
+    monkeypatch.setattr(
+        pipeline, "open_yearly_pvout", lambda: rasterio.open(pvout_dataset.name)
     )
-
-    assert validate_record(record) == []
-
-
-def test_nodata_record_passes_schema(pvout_dataset):
-    record = build_point_record(
-        pvout_dataset,
-        "gsa:PVOUT:reykjavik",
-        64.1466,
-        -21.9426,
-    )
-
-    assert record["value"] is None
-    assert record["status"] == "unavailable"
-    assert record["reason"] == "masked_in_bounds"
-    assert validate_record(record) == []
-
-
-def test_area_record_passes_schema(pvout_dataset):
-    record = build_area_record(
-        pvout_dataset,
-        "gsa:PVOUT:virginia-bbox:mean",
-        "Virginia bounding box",
-    )
-
-    assert record["n_valid"] == 345750
-    assert record["n_missing"] == 9462
-    assert validate_record(record) == []
+    monkeypatch.setattr(pipeline, "PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(pipeline, "PIPELINE_JSON", tmp_path / "out.json")
+    monkeypatch.setattr(pipeline, "PIPELINE_CSV", tmp_path / "out.csv")
+    records = pipeline.regenerate_outputs()
+    payload = json.loads(pipeline.PIPELINE_JSON.read_text())
+    assert payload["records"] == records
+    assert len(records) == 2
+    assert all(validate_record(record) == [] for record in records)
+    with pipeline.PIPELINE_CSV.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2
+    assert float(rows[0]["value"]) == 0
+    assert int(rows[1]["n_missing"]) == 1
