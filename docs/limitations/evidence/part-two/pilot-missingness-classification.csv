@@ -1,0 +1,19 @@
+place,layer,category,reason,count,note
+"Reykjavik, Iceland",PVOUT,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_01,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_02,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_03,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_04,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_05,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_06,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_07,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_08,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_09,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_10,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_11,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",PVOUT_12,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",GHI,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",DNI,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",DIF,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",GTI,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred
+"Reykjavik, Iceland",OPTA,source_layer_missingness,masked_nodata,1,Mask observed; physical cause not inferred

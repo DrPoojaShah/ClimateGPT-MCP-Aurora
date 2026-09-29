@@ -1,5 +1,8 @@
 # Team Aurora — ClimateGPT MCP Data Integration
 
+[Global Solar Atlas data-quality assessment (01A-68)](docs/limitations/01A-68-data-quality.md)
+records pilot coverage, range checks, metadata comparisons and reproducible evidence.
+
 ## Project Overview
 
 Team Aurora is working with Erasmus.ai on a George Mason University DAEN 690 Capstone project focused on expanding ClimateGPT through Model Context Protocol (MCP) data integrations.
