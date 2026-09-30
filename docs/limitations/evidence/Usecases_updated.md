@@ -1,0 +1,3 @@
+# Usecases_updated.csv — repository copy of the 01A-73 test-question catalogue
+
+`Usecases_updated.csv` in this folder is the repository copy of the test-question catalogue built in task 01A-73 (owner: Santhoshini; master spreadsheet on SharePoint, linked from the 01A-73 YouTrack card). It was added by task 01A-71 to record the cross-dataset case Q27 with its verified support classification and evidence. Rows other than Q27 keep an empty `verified_support_classification`; they are classified by their own tasks. When the spreadsheet changes, update this file in the same pull request so the two do not drift.

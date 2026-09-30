@@ -1,0 +1,29 @@
+{
+  "source": "NASA POWER Monthly Point API",
+  "request_url": "https://power.larc.nasa.gov/api/temporal/monthly/point",
+  "parameter": "ALLSKY_SFC_SW_DWN",
+  "community": "RE",
+  "start_year": 2000,
+  "end_year": 2025,
+  "unit": "kWh/m^2/day",
+  "missing_value_in_source": -999,
+  "retrieved_at_utc": "2026-09-30T22:11:39+00:00",
+  "api_header_last_response": {
+    "title": "NASA/POWER Source Native Resolution Monthly and Annual",
+    "api": {
+      "version": "v2.10.0",
+      "name": "POWER Monthly and Annual API"
+    },
+    "sources": [
+      "SYN1DEG",
+      "SRB"
+    ],
+    "fill_value": -999.0,
+    "time_standard": "LST",
+    "start": "20000101",
+    "end": "20251231"
+  },
+  "locations": 26,
+  "rows": 8112,
+  "pilot_places_file": "docs/limitations/evidence/pilot-places.csv"
+}
