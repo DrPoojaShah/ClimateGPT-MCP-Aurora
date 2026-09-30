@@ -39,29 +39,31 @@ Response header of the first point request: `{"api": {"version": "v2.10.0", "nam
 
 The parameter dictionary retrieved from the API (`tables/nasa_power_parameter_dictionary.csv`) lists 1660 distinct parameters across the RE, AG and SB communities. From those, 21 candidates were chosen for the six use-case families and validated one by one at each temporal level (`tables/candidate_parameter_validation.csv`):
 
-| parameter | category | community | longname | units_daily_or_first | available_temporal | use_cases |
-|---|---|---|---|---|---|---|
-| ALLSKY_SFC_SW_DWN | solar | RE | All Sky Surface Shortwave Downward Irradiance | Wh/m^2 | hourly,daily,monthly,climatology | solar/PV; comparable to GSA GHI |
-| CLRSKY_SFC_SW_DWN | solar | RE | Clear Sky Surface Shortwave Downward Irradiance | Wh/m^2 | hourly,daily,monthly,climatology | clear-sky reference; cloud impact |
-| ALLSKY_SFC_SW_DNI | solar | RE | All Sky Surface Shortwave Downward Direct Normal Irradiance | Wh/m^2 | hourly,daily,monthly,climatology | concentrating and tracking PV; comparable to GSA DNI |
-| ALLSKY_SFC_SW_DIFF | solar | RE | All Sky Surface Shortwave Diffuse Irradiance | Wh/m^2 | hourly,daily,monthly,climatology | diffuse fraction; comparable to GSA DIF |
-| ALLSKY_KT | solar | RE | All Sky Insolation Clearness Index | dimensionless | hourly,daily,monthly,climatology | clearness index; cloudiness proxy |
-| ALLSKY_SFC_LW_DWN | solar | RE | All Sky Surface Longwave Downward Irradiance | Wh/m^2 | hourly,daily,monthly,climatology | longwave; building energy balance |
-| ALLSKY_SFC_PAR_TOT | solar | AG | All Sky Surface Total PAR | MJ/m^2/day | daily,monthly,climatology | photosynthetically active radiation; agriculture |
-| T2M | temperature | RE | Temperature at 2 Meters | C | hourly,daily,monthly,climatology | PV efficiency; climate; comparable to GSA TEMP |
-| T2M_MAX | temperature | RE | Temperature at 2 Meters Maximum | C | daily,monthly,climatology | heat extremes; agriculture |
-| T2M_MIN | temperature | RE | Temperature at 2 Meters Minimum | C | daily,monthly,climatology | frost risk; agriculture |
-| T2MDEW | temperature | RE | Dew/Frost Point at 2 Meters | C | hourly,daily,monthly,climatology | humidity; comfort |
-| TS | temperature | RE | Earth Skin Temperature | C | hourly,daily,monthly,climatology | surface temperature |
-| RH2M | meteorology | RE | Relative Humidity at 2 Meters | % | hourly,daily,monthly,climatology | humidity; module soiling and comfort |
-| PRECTOTCORR | meteorology | RE | Precipitation Corrected | mm/hour | hourly,daily,monthly,climatology | precipitation; agriculture; soiling |
-| WS10M | meteorology | RE | Wind Speed at 10 Meters | m/s | hourly,daily,monthly,climatology | wind at 10 m; cooling of modules |
-| WS50M | meteorology | RE | Wind Speed at 50 Meters | m/s | hourly,daily,monthly,climatology | wind at 50 m; wind energy |
-| PS | meteorology | RE | Surface Pressure | kPa | hourly,daily,monthly,climatology | surface pressure |
-| CLOUD_AMT | meteorology | RE | Cloud Amount | % | daily,monthly,climatology | cloud amount; explains all-sky vs clear-sky |
-| GWETTOP | agriculture | AG | Surface Soil Wetness | 1 | daily,monthly,climatology | top-soil wetness; agriculture |
-| GWETROOT | agriculture | AG | Root Zone Soil Wetness | 1 | daily,monthly,climatology | root-zone soil wetness; agriculture |
-| SI_EF_TILTED_SURFACE | solar | RE | Solar Irradiance Optimal | kW-hr/m^2/day | climatology | returns the tilted-surface set incl. SI_TILTED_AVG_OPTIMAL (comparable to GSA GTI) and SI_TILTED_AVG_OPTIMAL_ANG (comparable to GSA OPTA) |
+| parameter | category | community | longname | units_daily | units_hourly | available_temporal | use_cases |
+|---|---|---|---|---|---|---|---|
+| ALLSKY_SFC_SW_DWN | solar | RE | All Sky Surface Shortwave Downward Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | solar/PV; comparable to GSA GHI |
+| CLRSKY_SFC_SW_DWN | solar | RE | Clear Sky Surface Shortwave Downward Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | clear-sky reference; cloud impact |
+| ALLSKY_SFC_SW_DNI | solar | RE | All Sky Surface Shortwave Downward Direct Normal Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | concentrating and tracking PV; comparable to GSA DNI |
+| ALLSKY_SFC_SW_DIFF | solar | RE | All Sky Surface Shortwave Diffuse Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | diffuse fraction; comparable to GSA DIF |
+| ALLSKY_KT | solar | RE | All Sky Insolation Clearness Index | dimensionless | dimensionless | hourly,daily,monthly,climatology | clearness index; cloudiness proxy |
+| ALLSKY_SFC_LW_DWN | solar | RE | All Sky Surface Longwave Downward Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | longwave; building energy balance |
+| ALLSKY_SFC_PAR_TOT | solar | AG | All Sky Surface Total PAR | MJ/m^2/day |  | daily,monthly,climatology | photosynthetically active radiation; agriculture |
+| T2M | temperature | RE | Temperature at 2 Meters | C | C | hourly,daily,monthly,climatology | PV efficiency; climate; comparable to GSA TEMP |
+| T2M_MAX | temperature | RE | Temperature at 2 Meters Maximum | C |  | daily,monthly,climatology | heat extremes; agriculture |
+| T2M_MIN | temperature | RE | Temperature at 2 Meters Minimum | C |  | daily,monthly,climatology | frost risk; agriculture |
+| T2MDEW | temperature | RE | Dew/Frost Point at 2 Meters | C | C | hourly,daily,monthly,climatology | humidity; comfort |
+| TS | temperature | RE | Earth Skin Temperature | C | C | hourly,daily,monthly,climatology | surface temperature |
+| RH2M | meteorology | RE | Relative Humidity at 2 Meters | % | % | hourly,daily,monthly,climatology | humidity; module soiling and comfort |
+| PRECTOTCORR | meteorology | RE | Precipitation Corrected | mm/day | mm/hour | hourly,daily,monthly,climatology | precipitation; agriculture; soiling |
+| WS10M | meteorology | RE | Wind Speed at 10 Meters | m/s | m/s | hourly,daily,monthly,climatology | wind at 10 m; cooling of modules |
+| WS50M | meteorology | RE | Wind Speed at 50 Meters | m/s | m/s | hourly,daily,monthly,climatology | wind at 50 m; wind energy |
+| PS | meteorology | RE | Surface Pressure | kPa | kPa | hourly,daily,monthly,climatology | surface pressure |
+| CLOUD_AMT | meteorology | RE | Cloud Amount | % |  | daily,monthly,climatology | cloud amount; explains all-sky vs clear-sky |
+| GWETTOP | agriculture | AG | Surface Soil Wetness | 1 |  | daily,monthly,climatology | top-soil wetness; agriculture |
+| GWETROOT | agriculture | AG | Root Zone Soil Wetness | 1 |  | daily,monthly,climatology | root-zone soil wetness; agriculture |
+| SI_EF_TILTED_SURFACE | solar | RE | Solar Irradiance Optimal | kW-hr/m^2/day |  | climatology | returns the tilted-surface set incl. SI_TILTED_AVG_OPTIMAL (comparable to GSA GTI) and SI_TILTED_AVG_OPTIMAL_ANG (comparable to GSA OPTA) |
+
+Units in the tables are the daily-level units used throughout the analysis (solar in kW-hr/m2/day); hourly solar values come in W/m2 and are listed alongside.
 
 ## 4. Retrieval (exit criterion 5)
 
@@ -69,7 +71,7 @@ The parameter dictionary retrieved from the API (`tables/nasa_power_parameter_di
 
 ## 5. Data quality (exit criterion 6)
 
-Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12785 unavailable values. Per-parameter counts in `tables/data_quality_daily.csv`:
+Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12785 unavailable values. All 12,785 hourly unavailable values belong to `ALLSKY_KT` (12,785); they fall at night (unavailable share 100% between 21 h and 4 h, 0% between 9 h and 15 h): the clearness index is undefined without sunlight, so this is a definitional gap, not missing data, and a consumer treats it as `status = unavailable`, `reason = source_fill_value` with that explanation. Per-parameter counts in `tables/data_quality_daily.csv`:
 
 | parameter | values | valid | unavailable | unavailable_pct | outside_physical_bounds |
 |---|---|---|---|---|---|
@@ -163,29 +165,29 @@ Classification: comparable - GHI/ALLSKY_SFC_SW_DWN, DNI/ALLSKY_SFC_SW_DNI, DIF/A
 
 ## 14. Final candidate parameters (exit criterion 16)
 
-| parameter | category | community | units | available_temporal | daily_valid_pct | decision | justification |
-|---|---|---|---|---|---|---|---|
-| ALLSKY_SFC_SW_DWN | solar | RE | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | core solar resource; comparable to GSA GHI; hourly to climatology |
-| CLRSKY_SFC_SW_DWN | solar | RE | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | clear-sky reference: with all-sky it quantifies cloud losses |
-| ALLSKY_SFC_SW_DNI | solar | RE | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | direct component; comparable to GSA DNI |
-| ALLSKY_SFC_SW_DIFF | solar | RE | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | diffuse component; comparable to GSA DIF |
-| ALLSKY_KT | solar | RE | dimensionless | hourly,daily,monthly,climatology | 100.0 | include | clearness index: a unit-free cloudiness measure for seasonal and location comparison |
-| ALLSKY_SFC_LW_DWN | solar | RE | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | exclude | longwave radiation serves building energy balance; no partner use case in scope |
-| ALLSKY_SFC_PAR_TOT | solar | AG | MJ/m^2/day | daily,monthly,climatology | 100.0 | include | photosynthetically active radiation; agriculture (AG community) |
-| T2M | temperature | RE | C | hourly,daily,monthly,climatology | 100.0 | include | temperature for PV efficiency, climate and seasonal questions; comparable to GSA TEMP |
-| T2M_MAX | temperature | RE | C | daily,monthly,climatology | 100.0 | include | heat extremes; agriculture and comfort |
-| T2M_MIN | temperature | RE | C | daily,monthly,climatology | 100.0 | include | frost risk; agriculture |
-| T2MDEW | temperature | RE | C | hourly,daily,monthly,climatology | 100.0 | exclude | dew point; redundant given T2M and RH2M |
-| TS | temperature | RE | C | hourly,daily,monthly,climatology | 100.0 | exclude | surface skin temperature; redundant with T2M for the use cases (see correlation) |
-| RH2M | meteorology | RE | % | hourly,daily,monthly,climatology | 100.0 | include | humidity; soiling, comfort, agriculture |
-| PRECTOTCORR | meteorology | RE | mm/hour | hourly,daily,monthly,climatology | 100.0 | include | precipitation; agriculture, soiling, seasonal questions |
-| WS10M | meteorology | RE | m/s | hourly,daily,monthly,climatology | 100.0 | include | near-surface wind; module cooling, weather questions |
-| WS50M | meteorology | RE | m/s | hourly,daily,monthly,climatology | 100.0 | exclude | hub-height wind serves wind energy, out of scope |
-| PS | meteorology | RE | kPa | hourly,daily,monthly,climatology | 100.0 | exclude | surface pressure; no use case |
-| CLOUD_AMT | meteorology | RE | % | daily,monthly,climatology | 100.0 | include | cloud amount: explains the gap between all-sky and clear-sky irradiance |
-| GWETTOP | agriculture | AG | 1 | daily,monthly,climatology | 100.0 | include | top-soil wetness; the one agriculture-specific moisture indicator (AG community) |
-| GWETROOT | agriculture | AG | 1 | daily,monthly,climatology | 100.0 | include | root-zone wetness; agriculture (AG community) |
-| SI_EF_TILTED_SURFACE | solar | RE | kW-hr/m^2/day | climatology |  | exclude | climatology only; its SI_TILTED_AVG_OPTIMAL and SI_TILTED_AVG_OPTIMAL_ANG are kept as references for the GSA GTI and OPTA comparison, not as pipeline parameters |
+| parameter | category | community | units | units_hourly | available_temporal | daily_valid_pct | decision | justification |
+|---|---|---|---|---|---|---|---|---|
+| ALLSKY_SFC_SW_DWN | solar | RE | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | core solar resource; comparable to GSA GHI; hourly to climatology |
+| CLRSKY_SFC_SW_DWN | solar | RE | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | clear-sky reference: with all-sky it quantifies cloud losses |
+| ALLSKY_SFC_SW_DNI | solar | RE | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | direct component; comparable to GSA DNI |
+| ALLSKY_SFC_SW_DIFF | solar | RE | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | include | diffuse component; comparable to GSA DIF |
+| ALLSKY_KT | solar | RE | dimensionless | dimensionless | hourly,daily,monthly,climatology | 100.0 | include | clearness index: a unit-free cloudiness measure for seasonal and location comparison |
+| ALLSKY_SFC_LW_DWN | solar | RE | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | 100.0 | exclude | longwave radiation serves building energy balance; no partner use case in scope |
+| ALLSKY_SFC_PAR_TOT | solar | AG | MJ/m^2/day |  | daily,monthly,climatology | 100.0 | include | photosynthetically active radiation; agriculture (AG community) |
+| T2M | temperature | RE | C | C | hourly,daily,monthly,climatology | 100.0 | include | temperature for PV efficiency, climate and seasonal questions; comparable to GSA TEMP |
+| T2M_MAX | temperature | RE | C |  | daily,monthly,climatology | 100.0 | include | heat extremes; agriculture and comfort |
+| T2M_MIN | temperature | RE | C |  | daily,monthly,climatology | 100.0 | include | frost risk; agriculture |
+| T2MDEW | temperature | RE | C | C | hourly,daily,monthly,climatology | 100.0 | exclude | dew point; redundant given T2M and RH2M |
+| TS | temperature | RE | C | C | hourly,daily,monthly,climatology | 100.0 | exclude | surface skin temperature; redundant with T2M for the use cases (see correlation) |
+| RH2M | meteorology | RE | % | % | hourly,daily,monthly,climatology | 100.0 | include | humidity; soiling, comfort, agriculture |
+| PRECTOTCORR | meteorology | RE | mm/day | mm/hour | hourly,daily,monthly,climatology | 100.0 | include | precipitation; agriculture, soiling, seasonal questions |
+| WS10M | meteorology | RE | m/s | m/s | hourly,daily,monthly,climatology | 100.0 | include | near-surface wind; module cooling, weather questions |
+| WS50M | meteorology | RE | m/s | m/s | hourly,daily,monthly,climatology | 100.0 | exclude | hub-height wind serves wind energy, out of scope |
+| PS | meteorology | RE | kPa | kPa | hourly,daily,monthly,climatology | 100.0 | exclude | surface pressure; no use case |
+| CLOUD_AMT | meteorology | RE | % |  | daily,monthly,climatology | 100.0 | include | cloud amount: explains the gap between all-sky and clear-sky irradiance |
+| GWETTOP | agriculture | AG | 1 |  | daily,monthly,climatology | 100.0 | include | top-soil wetness; the one agriculture-specific moisture indicator (AG community) |
+| GWETROOT | agriculture | AG | 1 |  | daily,monthly,climatology | 100.0 | include | root-zone wetness; agriculture (AG community) |
+| SI_EF_TILTED_SURFACE | solar | RE | kW-hr/m^2/day |  | climatology |  | exclude | climatology only; its SI_TILTED_AVG_OPTIMAL and SI_TILTED_AVG_OPTIMAL_ANG are kept as references for the GSA GTI and OPTA comparison, not as pipeline parameters |
 
 15 parameters proceed to the pipeline, the schema and the server; 6 are excluded or kept only as comparison references. In ADR 0002 terms: `source_id = nasa_power`, `dataset_version = nasa_power-<api version>-<retrieval date>`, `temporal_interpretation` historical_dated for daily and monthly values, higher_frequency_dated for hourly, recent_provisional for the provisional window, long_term_climatology for the 2001-2020 climatology; `resolution_arcsec` 1800 for MERRA-2 parameters (0.5 degree latitude spacing; longitude spacing 2250) and 3600 for CERES solar parameters; `time_standard` LST (the response header reports local solar time for daily and hourly data).
 
