@@ -1,22 +1,22 @@
-parameter,category,community,expected_temporal,use_cases,available_temporal,longname,units_daily,units_hourly
-ALLSKY_SFC_SW_DWN,solar,RE,"hourly,daily,monthly,climatology",solar/PV; comparable to GSA GHI,"hourly,daily,monthly,climatology",All Sky Surface Shortwave Downward Irradiance,kW-hr/m^2/day,Wh/m^2
-CLRSKY_SFC_SW_DWN,solar,RE,"hourly,daily,monthly,climatology",clear-sky reference; cloud impact,"hourly,daily,monthly,climatology",Clear Sky Surface Shortwave Downward Irradiance,kW-hr/m^2/day,Wh/m^2
-ALLSKY_SFC_SW_DNI,solar,RE,"hourly,daily,monthly,climatology",concentrating and tracking PV; comparable to GSA DNI,"hourly,daily,monthly,climatology",All Sky Surface Shortwave Downward Direct Normal Irradiance,kW-hr/m^2/day,Wh/m^2
-ALLSKY_SFC_SW_DIFF,solar,RE,"hourly,daily,monthly,climatology",diffuse fraction; comparable to GSA DIF,"hourly,daily,monthly,climatology",All Sky Surface Shortwave Diffuse Irradiance,kW-hr/m^2/day,Wh/m^2
-ALLSKY_KT,solar,RE,"hourly,daily,monthly,climatology",clearness index; cloudiness proxy,"hourly,daily,monthly,climatology",All Sky Insolation Clearness Index,dimensionless,dimensionless
-ALLSKY_SFC_LW_DWN,solar,RE,"hourly,daily,monthly,climatology",longwave; building energy balance,"hourly,daily,monthly,climatology",All Sky Surface Longwave Downward Irradiance,kW-hr/m^2/day,Wh/m^2
-ALLSKY_SFC_PAR_TOT,solar,AG,"daily,monthly,climatology",photosynthetically active radiation; agriculture,"daily,monthly,climatology",All Sky Surface Total PAR,MJ/m^2/day,
-T2M,temperature,RE,"hourly,daily,monthly,climatology",PV efficiency; climate; comparable to GSA TEMP,"hourly,daily,monthly,climatology",Temperature at 2 Meters,C,C
-T2M_MAX,temperature,RE,"daily,monthly,climatology",heat extremes; agriculture,"daily,monthly,climatology",Temperature at 2 Meters Maximum,C,
-T2M_MIN,temperature,RE,"daily,monthly,climatology",frost risk; agriculture,"daily,monthly,climatology",Temperature at 2 Meters Minimum,C,
-T2MDEW,temperature,RE,"hourly,daily,monthly,climatology",humidity; comfort,"hourly,daily,monthly,climatology",Dew/Frost Point at 2 Meters,C,C
-TS,temperature,RE,"hourly,daily,monthly,climatology",surface temperature,"hourly,daily,monthly,climatology",Earth Skin Temperature,C,C
-RH2M,meteorology,RE,"hourly,daily,monthly,climatology",humidity; module soiling and comfort,"hourly,daily,monthly,climatology",Relative Humidity at 2 Meters,%,%
-PRECTOTCORR,meteorology,RE,"hourly,daily,monthly,climatology",precipitation; agriculture; soiling,"hourly,daily,monthly,climatology",Precipitation Corrected,mm/day,mm/hour
-WS10M,meteorology,RE,"hourly,daily,monthly,climatology",wind at 10 m; cooling of modules,"hourly,daily,monthly,climatology",Wind Speed at 10 Meters,m/s,m/s
-WS50M,meteorology,RE,"hourly,daily,monthly,climatology",wind at 50 m; wind energy,"hourly,daily,monthly,climatology",Wind Speed at 50 Meters,m/s,m/s
-PS,meteorology,RE,"hourly,daily,monthly,climatology",surface pressure,"hourly,daily,monthly,climatology",Surface Pressure,kPa,kPa
-CLOUD_AMT,meteorology,RE,"daily,monthly,climatology",cloud amount; explains all-sky vs clear-sky,"daily,monthly,climatology",Cloud Amount,%,
-GWETTOP,agriculture,AG,"daily,monthly,climatology",top-soil wetness; agriculture,"daily,monthly,climatology",Surface Soil Wetness,1,
-GWETROOT,agriculture,AG,"daily,monthly,climatology",root-zone soil wetness; agriculture,"daily,monthly,climatology",Root Zone Soil Wetness,1,
-SI_EF_TILTED_SURFACE,solar,RE,climatology,returns the tilted-surface set incl. SI_TILTED_AVG_OPTIMAL (comparable to GSA GTI) and SI_TILTED_AVG_OPTIMAL_ANG (comparable to GSA OPTA),climatology,Solar Irradiance Optimal,kW-hr/m^2/day,
+parameter,category,community,expected_temporal,use_cases,available_temporal,units,units_hourly,longname
+ALLSKY_SFC_SW_DWN,solar,RE,"hourly,daily,monthly,climatology",solar/PV; comparable to GSA GHI,"hourly,daily,monthly,climatology",kW-hr/m^2/day,Wh/m^2,All Sky Surface Shortwave Downward Irradiance
+CLRSKY_SFC_SW_DWN,solar,RE,"hourly,daily,monthly,climatology",clear-sky reference; cloud impact,"hourly,daily,monthly,climatology",kW-hr/m^2/day,Wh/m^2,Clear Sky Surface Shortwave Downward Irradiance
+ALLSKY_SFC_SW_DNI,solar,RE,"hourly,daily,monthly,climatology",concentrating and tracking PV; comparable to GSA DNI,"hourly,daily,monthly,climatology",kW-hr/m^2/day,Wh/m^2,All Sky Surface Shortwave Downward Direct Normal Irradiance
+ALLSKY_SFC_SW_DIFF,solar,RE,"hourly,daily,monthly,climatology",diffuse fraction; comparable to GSA DIF,"hourly,daily,monthly,climatology",kW-hr/m^2/day,Wh/m^2,All Sky Surface Shortwave Diffuse Irradiance
+ALLSKY_KT,solar,RE,"hourly,daily,monthly,climatology",clearness index; cloudiness proxy,"hourly,daily,monthly,climatology",dimensionless,dimensionless,All Sky Insolation Clearness Index
+ALLSKY_SFC_LW_DWN,solar,RE,"hourly,daily,monthly,climatology",longwave; building energy balance,"hourly,daily,monthly,climatology",kW-hr/m^2/day,Wh/m^2,All Sky Surface Longwave Downward Irradiance
+ALLSKY_SFC_PAR_TOT,solar,AG,"daily,monthly,climatology",photosynthetically active radiation; agriculture,"daily,monthly,climatology",MJ/m^2/day,,All Sky Surface Total PAR
+T2M,temperature,RE,"hourly,daily,monthly,climatology",PV efficiency; climate; comparable to GSA TEMP,"hourly,daily,monthly,climatology",C,C,Temperature at 2 Meters
+T2M_MAX,temperature,RE,"daily,monthly,climatology",heat extremes; agriculture,"daily,monthly,climatology",C,,Temperature at 2 Meters Maximum
+T2M_MIN,temperature,RE,"daily,monthly,climatology",frost risk; agriculture,"daily,monthly,climatology",C,,Temperature at 2 Meters Minimum
+T2MDEW,temperature,RE,"hourly,daily,monthly,climatology",humidity; comfort,"hourly,daily,monthly,climatology",C,C,Dew/Frost Point at 2 Meters
+TS,temperature,RE,"hourly,daily,monthly,climatology",surface temperature,"hourly,daily,monthly,climatology",C,C,Earth Skin Temperature
+RH2M,meteorology,RE,"hourly,daily,monthly,climatology",humidity; module soiling and comfort,"hourly,daily,monthly,climatology",%,%,Relative Humidity at 2 Meters
+PRECTOTCORR,meteorology,RE,"hourly,daily,monthly,climatology",precipitation; agriculture; soiling,"hourly,daily,monthly,climatology",mm/day,mm/hour,Precipitation Corrected
+WS10M,meteorology,RE,"hourly,daily,monthly,climatology",wind at 10 m; cooling of modules,"hourly,daily,monthly,climatology",m/s,m/s,Wind Speed at 10 Meters
+WS50M,meteorology,RE,"hourly,daily,monthly,climatology",wind at 50 m; wind energy,"hourly,daily,monthly,climatology",m/s,m/s,Wind Speed at 50 Meters
+PS,meteorology,RE,"hourly,daily,monthly,climatology",surface pressure,"hourly,daily,monthly,climatology",kPa,kPa,Surface Pressure
+CLOUD_AMT,meteorology,RE,"daily,monthly,climatology",cloud amount; explains all-sky vs clear-sky,"daily,monthly,climatology",%,,Cloud Amount
+GWETTOP,agriculture,AG,"daily,monthly,climatology",top-soil wetness; agriculture,"daily,monthly,climatology",1,,Surface Soil Wetness
+GWETROOT,agriculture,AG,"daily,monthly,climatology",root-zone soil wetness; agriculture,"daily,monthly,climatology",1,,Root Zone Soil Wetness
+SI_EF_TILTED_SURFACE,solar,RE,climatology,returns the tilted-surface set incl. SI_TILTED_AVG_OPTIMAL (comparable to GSA GTI) and SI_TILTED_AVG_OPTIMAL_ANG (comparable to GSA OPTA),climatology,kW-hr/m^2/day,,Solar Irradiance Optimal

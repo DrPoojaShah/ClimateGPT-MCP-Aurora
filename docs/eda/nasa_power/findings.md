@@ -2,7 +2,7 @@
 
 Task [01A-100](https://daencapstone.myjetbrains.com/youtrack/issue/01A-100). Owner: Bhuvan Sri Sai Damarla. Version 1.0, 30 September 2026. Reviewer: ______ (independent review required by the last exit criterion).
 
-Everything in this document was produced by `notebooks/01A-100_nasa_power_eda.ipynb` in one run; the tables it cites are in `tables/`, the figures in `figures/`, the retrieved samples in `samples/` and every API call in `request_log.csv`. Re-running the notebook reproduces all of it.
+Everything in this document was produced by `notebooks/01A_100_nasa_power_eda.ipynb` in one run (analysis only, no token needed; `notebooks/01A_100_publish.ipynb` executes it inside a clone and commits the results); the tables it cites are in `tables/`, the figures in `figures/`, the retrieved samples in `samples/` and every API call in `request_log.csv`. Re-running the notebook reproduces all of it.
 
 ## 1. Sources and purpose
 
@@ -39,7 +39,7 @@ Response header of the first point request: `{"api": {"version": "v2.10.0", "nam
 
 The parameter dictionary retrieved from the API (`tables/nasa_power_parameter_dictionary.csv`) lists 1660 distinct parameters across the RE, AG and SB communities. From those, 21 candidates were chosen for the six use-case families and validated one by one at each temporal level (`tables/candidate_parameter_validation.csv`):
 
-| parameter | category | community | longname | units_daily | units_hourly | available_temporal | use_cases |
+| parameter | category | community | longname | units | units_hourly | available_temporal | use_cases |
 |---|---|---|---|---|---|---|---|
 | ALLSKY_SFC_SW_DWN | solar | RE | All Sky Surface Shortwave Downward Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | solar/PV; comparable to GSA GHI |
 | CLRSKY_SFC_SW_DWN | solar | RE | Clear Sky Surface Shortwave Downward Irradiance | kW-hr/m^2/day | Wh/m^2 | hourly,daily,monthly,climatology | clear-sky reference; cloud impact |
@@ -63,7 +63,7 @@ The parameter dictionary retrieved from the API (`tables/nasa_power_parameter_di
 | GWETROOT | agriculture | AG | Root Zone Soil Wetness | 1 |  | daily,monthly,climatology | root-zone soil wetness; agriculture |
 | SI_EF_TILTED_SURFACE | solar | RE | Solar Irradiance Optimal | kW-hr/m^2/day |  | climatology | returns the tilted-surface set incl. SI_TILTED_AVG_OPTIMAL (comparable to GSA GTI) and SI_TILTED_AVG_OPTIMAL_ANG (comparable to GSA OPTA) |
 
-Units in the tables are the daily-level units used throughout the analysis (solar in kW-hr/m2/day); hourly solar values come in W/m2 and are listed alongside.
+Units are the daily-level units used throughout the analysis (solar in kW-hr/m2/day); the hourly solar values come in Wh/m^2 and are listed alongside.
 
 ## 4. Retrieval (exit criterion 5)
 
@@ -71,7 +71,7 @@ Units in the tables are the daily-level units used throughout the analysis (sola
 
 ## 5. Data quality (exit criterion 6)
 
-Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12785 unavailable values. All 12,785 hourly unavailable values belong to `ALLSKY_KT` (12,785); they fall at night (unavailable share 100% between 21 h and 4 h, 0% between 9 h and 15 h): the clearness index is undefined without sunlight, so this is a definitional gap, not missing data, and a consumer treats it as `status = unavailable`, `reason = source_fill_value` with that explanation. Per-parameter counts in `tables/data_quality_daily.csv`:
+Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12,785 unavailable values (explained in Section 11). Per-parameter counts in `tables/data_quality_daily.csv`:
 
 | parameter | values | valid | unavailable | unavailable_pct | outside_physical_bounds |
 |---|---|---|---|---|---|
@@ -129,7 +129,7 @@ Figure 1 (`figures/fig01_daily_histograms.png`) shows every daily parameter; Fig
 
 ## 8. Temporal patterns (exit criterion 9)
 
-Seasonal cycle (Figure 4, `tables/seasonal_cycle_monthly_means_by_place.csv`): the amplitude of the monthly-mean irradiance cycle ranges from 1.01 kWh/m2/day (Jakarta, Indonesia) to 6.84 kWh/m2/day (Santiago, Chile); it grows with latitude, as expected. Year-to-year change 2015-2024 (Figure 5 uses the 2001-2024 monthly endpoint; `tables/annual_slopes_2015_2024_by_place.csv`): 8 of 52 place-parameter slopes for irradiance and temperature have p < 0.05 over ten years; over 2001-2024, 27 of 52 (`tables/annual_slopes_2001_2024_monthly_endpoint.csv`). These slopes describe the sample and support "change over time" questions with dated evidence; they are not climate-trend claims. Diurnal cycle (Figure 6): the hourly sample shows the expected bell-shaped irradiance curve in local solar time, higher and longer in June than in December at the northern places.
+Seasonal cycle (Figure 4, `tables/seasonal_cycle_monthly_means_by_place.csv`): the amplitude of the monthly-mean irradiance cycle ranges from 1.01 kWh/m2/day (Jakarta, Indonesia) to 6.84 kWh/m2/day (Santiago, Chile); it grows with latitude, as expected. Year-to-year change 2015-2024 (Figure 5 uses the 2001-2024 monthly endpoint; `tables/annual_slopes_2015_2024_by_place.csv`): 8 of 52 place-parameter slopes for irradiance and temperature have p < 0.05 over ten years; over 2001-2024, 27 of 52 (`tables/annual_slopes_2001_2024_monthly_endpoint.csv`). These slopes describe the sample and support "change over time" questions with dated evidence; they are not climate-trend claims. Diurnal cycle (Figure 6, hourly irradiance in Wh/m^2): the hourly sample shows the expected bell-shaped irradiance curve in local solar time, higher and longer in June than in December at the northern places.
 
 ## 9. Geographic comparison (exit criterion 10)
 
@@ -141,13 +141,22 @@ Pearson correlations on the pooled daily data (`tables/correlation_pearson_poole
 
 ## 11. Missing-data patterns and handling (exit criterion 12)
 
-0 daily values carry the fill value; by parameter and year in `tables/missing_daily_by_parameter_year.csv`, by parameter and place in `..._place.csv` (Figure 10), longest consecutive runs in `tables/missing_daily_longest_runs.csv`. Handling, consistent with the limitations record (L1, L13) and ADR 0002: a fill value becomes `status = unavailable`, `reason = source_fill_value`; it is never 0 and never imputed. A statistic over a period uses valid values only and reports `n_expected`, `n_valid`, `n_missing` and `coverage`; if no valid value exists the result is `unavailable`, `no_valid_values`. Provisional recent months (FLASHFlux) are labelled `provisional = true` with `temporal_interpretation = recent_provisional`, and a consumer is told that the value may change when NASA reprocesses it.
+0 daily values carry the fill value; by parameter and year in `tables/missing_daily_by_parameter_year.csv`, by parameter and place in `..._place.csv`, longest consecutive runs in `tables/missing_daily_longest_runs.csv`. Figure 10 (`figures/fig10_missing_values.png`) shows hourly ALLSKY_KT unavailable share by hour of day (the daily sample has no unavailable values). All 12,785 hourly unavailable values belong to `ALLSKY_KT`; they fall at night (unavailable share 100% between 21 h and 4 h, 0% between 9 h and 15 h): the clearness index is undefined without sunlight, so this is a definitional gap, not missing data, and a consumer treats it as `status = unavailable`, `reason = source_fill_value` with that explanation. Handling, consistent with the limitations record (L1, L13) and ADR 0002: a fill value becomes `status = unavailable`, `reason = source_fill_value`; it is never 0 and never imputed. A statistic over a period uses valid values only and reports `n_expected`, `n_valid`, `n_missing` and `coverage`; if no valid value exists the result is `unavailable`, `no_valid_values`. Provisional recent months (FLASHFlux) are labelled `provisional = true` with `temporal_interpretation = recent_provisional`, and a consumer is told that the value may change when NASA reprocesses it.
 
 ## 12. NASA POWER against GSA (exit criteria 13-14)
 
-Comparability by scientific meaning, units, resolution and temporal interpretation is in the notebook's Section 12 table (repeated in `README.md` of this folder). Numerical comparison at the pilot places, NASA POWER climatology (2001-2020 annual mean) against the GSA long-term values validated in task 01A-64 (`tables/gsa_vs_power_climatology_comparison.csv`, Figure 11):
+Comparability by scientific meaning, units, resolution and temporal interpretation is in the notebook's Section 12 table (repeated in `README.md` of this folder). Numerical comparison at the pilot places, NASA POWER climatology (2001-2020 annual mean) against the GSA native pilot samples from the 01A-68 evidence (`docs/limitations/evidence/native-pilot-samples.csv`; results in `tables/gsa_vs_power_climatology_comparison.csv` and `..._by_place.csv`, Figure 11 `figures/fig11_gsa_vs_power.png`):
 
-No GSA layer other than PVOUT was available in the pilot file, so only the PVOUT relationship below could be computed.
+| gsa_layer | power_parameter | places | mean_gsa | mean_power | mean_bias_power_minus_gsa | relative_bias_pct | mae | pearson_r |
+|---|---|---|---|---|---|---|---|---|
+| GHI | ALLSKY_SFC_SW_DWN | 25 | 4.647 | 4.647 | -0.0 | -0.0 | 0.118 | 0.986 |
+| DNI | ALLSKY_SFC_SW_DNI | 25 | 4.58 | 4.523 | -0.057 | -1.2 | 0.232 | 0.983 |
+| DIF | ALLSKY_SFC_SW_DIFF | 25 | 1.841 | 1.805 | -0.037 | -2.0 | 0.088 | 0.967 |
+| GTI | SI_TILTED_AVG_OPTIMAL | 25 | 5.224 | 4.933 | -0.291 | -5.6 | 0.308 | 0.989 |
+| OPTA | SI_TILTED_AVG_OPTIMAL_ANG | 25 | 28.96 | 25.7 | -3.26 | -11.3 | 3.26 | 0.992 |
+| TEMP | T2M | 26 | 16.147 | 15.865 | -0.281 | -1.7 | 0.652 | 0.993 |
+
+Reading the table: mean bias is NASA minus GSA; a negative relative bias on irradiance means the 1 degree CERES cell averages lower than the 250 m to 1 km GSA cell at these mostly urban points; the Pearson r across the 26 places says how well the two providers rank the places, which is what a location-comparison question needs.
 PVOUT against the POWER irradiance (`tables/gsa_pvout_vs_power_ghi.csv`, Figure 12): Pearson r 0.89 over 25 places; PVOUT / GHI ratio mean 0.92 (range 0.73 to 1.03). The ratio is the PV system's conversion, which GSA models and POWER does not: the two are complementary, not comparable.
 
 Classification: comparable - GHI/ALLSKY_SFC_SW_DWN, DNI/ALLSKY_SFC_SW_DNI, DIF/ALLSKY_SFC_SW_DIFF, TEMP/T2M, and at climatology level OPTA/SI_TILTED_AVG_OPTIMAL_ANG and GTI/SI_TILTED_AVG_OPTIMAL; complementary - PVOUT with the POWER resource and temperature series, and every dated meteorological parameter; not directly comparable - PVOUT as a value, ELE. Differences between the two providers at the same place come from resolution (a 1 km cell against a 50-110 km cell), period (1994/1999-2025 against 2001-2020) and model (Solargis against CERES/MERRA-2), so a consumer is shown both values with their `data_basis`, `resolution_arcsec` and `period_description`, never a blended number.
@@ -211,5 +220,5 @@ Classification: comparable - GHI/ALLSKY_SFC_SW_DWN, DNI/ALLSKY_SFC_SW_DNI, DIF/A
 | Comparable / complementary / not comparable | Section 12 |
 | Use cases | Section 13 |
 | Final candidates with justification | Section 14 |
-| Code, tables, figures, findings in the repository | this folder and `notebooks/01A-100_nasa_power_eda.ipynb` |
+| Code, tables, figures, findings in the repository | this folder, `notebooks/01A_100_nasa_power_eda.ipynb` (analysis) and `notebooks/01A_100_publish.ipynb` (commit and push) |
 | Independent review | reviewer named at the top after the review; review comment on the pull request |
