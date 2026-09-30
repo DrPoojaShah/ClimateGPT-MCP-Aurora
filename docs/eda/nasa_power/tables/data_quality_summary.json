@@ -1,0 +1,14 @@
+{
+ "daily_rows": 94978,
+ "daily_places": 26,
+ "daily_parameters": 20,
+ "duplicate_records": 0,
+ "days_absent_total": 0,
+ "daily_values": 1899560,
+ "daily_unavailable": 0,
+ "daily_unavailable_pct": 0.0,
+ "outside_physical_bounds": 0,
+ "monthly_rows": 8112,
+ "hourly_rows": 26352,
+ "hourly_unavailable": 12785
+}
