@@ -1,0 +1,53 @@
+place,parameter,years,slope_per_decade,p_value
+"Arlington, VA",ALLSKY_SFC_SW_DWN,24,0.026,0.496
+"Beijing, China",ALLSKY_SFC_SW_DWN,24,0.073,0.052
+"Berlin, Germany",ALLSKY_SFC_SW_DWN,24,0.099,0.008
+"Blacksburg, VA",ALLSKY_SFC_SW_DWN,24,0.064,0.087
+"Bristol, VA",ALLSKY_SFC_SW_DWN,24,0.063,0.084
+"Cairo, Egypt",ALLSKY_SFC_SW_DWN,24,0.009,0.618
+"Calama, Chile (Atacama)",ALLSKY_SFC_SW_DWN,24,-0.037,0.226
+"Charlottesville, VA",ALLSKY_SFC_SW_DWN,24,0.04,0.28
+"Fairfax, VA (GMU)",ALLSKY_SFC_SW_DWN,24,0.026,0.496
+"Harrisonburg, VA",ALLSKY_SFC_SW_DWN,24,0.04,0.28
+"Jakarta, Indonesia",ALLSKY_SFC_SW_DWN,24,-0.101,0.04
+"Lagos, Nigeria",ALLSKY_SFC_SW_DWN,24,0.008,0.64
+"Madrid, Spain",ALLSKY_SFC_SW_DWN,24,0.029,0.392
+"Nairobi, Kenya",ALLSKY_SFC_SW_DWN,24,-0.037,0.275
+"New Delhi, India",ALLSKY_SFC_SW_DWN,24,-0.157,0.0
+"Norfolk, VA",ALLSKY_SFC_SW_DWN,24,0.025,0.489
+"Phoenix, US",ALLSKY_SFC_SW_DWN,24,-0.013,0.473
+"Reykjavik, Iceland",ALLSKY_SFC_SW_DWN,24,-0.011,0.637
+"Richmond, VA",ALLSKY_SFC_SW_DWN,24,0.028,0.463
+"Riyadh, Saudi Arabia",ALLSKY_SFC_SW_DWN,24,-0.12,0.0
+"Roanoke, VA",ALLSKY_SFC_SW_DWN,24,0.058,0.121
+"Santiago, Chile",ALLSKY_SFC_SW_DWN,24,0.17,0.004
+"Seattle, US",ALLSKY_SFC_SW_DWN,24,0.053,0.136
+"Sydney, Australia",ALLSKY_SFC_SW_DWN,24,0.005,0.911
+"Virginia Beach, VA",ALLSKY_SFC_SW_DWN,24,0.056,0.095
+"Washington, DC",ALLSKY_SFC_SW_DWN,24,0.026,0.496
+"Arlington, VA",T2M,24,0.566,0.007
+"Beijing, China",T2M,24,0.306,0.086
+"Berlin, Germany",T2M,24,0.818,0.001
+"Blacksburg, VA",T2M,24,0.529,0.004
+"Bristol, VA",T2M,24,0.466,0.016
+"Cairo, Egypt",T2M,24,0.248,0.062
+"Calama, Chile (Atacama)",T2M,24,0.497,0.001
+"Charlottesville, VA",T2M,24,0.566,0.003
+"Fairfax, VA (GMU)",T2M,24,0.551,0.01
+"Harrisonburg, VA",T2M,24,0.585,0.004
+"Jakarta, Indonesia",T2M,24,0.223,0.001
+"Lagos, Nigeria",T2M,24,0.2,0.004
+"Madrid, Spain",T2M,24,0.596,0.001
+"Nairobi, Kenya",T2M,24,0.289,0.003
+"New Delhi, India",T2M,24,-0.388,0.026
+"Norfolk, VA",T2M,24,0.522,0.001
+"Phoenix, US",T2M,24,0.475,0.003
+"Reykjavik, Iceland",T2M,24,-0.248,0.026
+"Richmond, VA",T2M,24,0.513,0.005
+"Riyadh, Saudi Arabia",T2M,24,0.336,0.003
+"Roanoke, VA",T2M,24,0.539,0.003
+"Santiago, Chile",T2M,24,0.532,0.001
+"Seattle, US",T2M,24,0.153,0.371
+"Sydney, Australia",T2M,24,0.181,0.118
+"Virginia Beach, VA",T2M,24,0.522,0.001
+"Washington, DC",T2M,24,0.566,0.007
