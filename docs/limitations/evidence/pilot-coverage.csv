@@ -1,0 +1,27 @@
+place,preset,query_lat,query_lon,available_layers,missing_layers,result
+"Richmond, VA",virginia-cities,37.5407,-77.436,20,,covered
+"Virginia Beach, VA",virginia-cities,36.8529,-75.978,20,,covered
+"Norfolk, VA",virginia-cities,36.8508,-76.2859,20,,covered
+"Arlington, VA",virginia-cities,38.8816,-77.091,20,,covered
+"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078,20,,covered
+"Charlottesville, VA",virginia-cities,38.0293,-78.4767,20,,covered
+"Roanoke, VA",virginia-cities,37.271,-79.9414,20,,covered
+"Blacksburg, VA",virginia-cities,37.2296,-80.4139,20,,covered
+"Harrisonburg, VA",virginia-cities,38.4496,-78.8689,20,,covered
+"Bristol, VA",virginia-cities,36.5951,-82.1887,20,,covered
+"Washington, DC",use-case-cities,38.9072,-77.0369,20,,covered
+"Phoenix, US",use-case-cities,33.4484,-112.074,20,,covered
+"Seattle, US",use-case-cities,47.6062,-122.3321,20,,covered
+"Nairobi, Kenya",use-case-cities,-1.2921,36.8219,20,,covered
+"Lagos, Nigeria",use-case-cities,6.5244,3.3792,20,,covered
+"Cairo, Egypt",use-case-cities,30.0444,31.2357,20,,covered
+"Berlin, Germany",use-case-cities,52.52,13.405,20,,covered
+"Madrid, Spain",use-case-cities,40.4168,-3.7038,20,,covered
+"New Delhi, India",use-case-cities,28.6139,77.209,20,,covered
+"Beijing, China",use-case-cities,39.9042,116.4074,20,,covered
+"Santiago, Chile",use-case-cities,-33.4489,-70.6693,20,,covered
+"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929,20,,covered
+"Sydney, Australia",use-case-cities,-33.8688,151.2093,20,,covered
+"Reykjavik, Iceland",use-case-cities,64.1466,-21.9426,2,PVOUT;PVOUT_01;PVOUT_02;PVOUT_03;PVOUT_04;PVOUT_05;PVOUT_06;PVOUT_07;PVOUT_08;PVOUT_09;PVOUT_10;PVOUT_11;PVOUT_12;GHI;DNI;DIF;GTI;OPTA,partial_exception
+"Riyadh, Saudi Arabia",use-case-cities,24.7136,46.6753,20,,covered
+"Jakarta, Indonesia",use-case-cities,-6.2088,106.8456,20,,covered

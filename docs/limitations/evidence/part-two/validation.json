@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-09-24T01:28:05.702967+00:00",
+  "tests_command": "python -m pytest tests/unit -q",
+  "tests_passed": 25,
+  "rasterio_pending_deprecation_warnings": 26,
+  "black_check": "passed: 17 files unchanged",
+  "fatal_flake8": "passed: E9,F63,F7,F82",
+  "informational_style": "one E203 in Black-formatted slice; nonblocking in repository CI",
+  "git_diff_check": "passed",
+  "prior_derived_fingerprints_match": 49,
+  "all_layer_counts_reconcile": true,
+  "all_classification_counts_reconcile": true,
+  "executed_script_hash_matches": true
+}
