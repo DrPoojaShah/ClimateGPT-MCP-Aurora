@@ -121,14 +121,21 @@ def test_missing_archive_has_clear_error(tmp_path, monkeypatch):
         pipeline.open_yearly_pvout()
 
 
-def test_regenerate_json_csv(tmp_path, monkeypatch, pvout_dataset):
+def test_regenerate_agreed_outputs(tmp_path, monkeypatch, pvout_dataset):
     pilot = tmp_path / "places.csv"
     lat, lon = point(pvout_dataset, 0, 0)
-    pilot.write_text(f"place,query_lat,query_lon\nFixture,{lat},{lon}\n")
+    pilot.write_text(
+        f"place,query_lat,query_lon\nFixture,{lat},{lon}\n",
+        encoding="utf-8",
+    )
+
     original_points = pipeline.build_pilot_records
     original_area = pipeline.build_area_record
+
     monkeypatch.setattr(
-        pipeline, "build_pilot_records", lambda ds: original_points(ds, pilot)
+        pipeline,
+        "build_pilot_records",
+        lambda ds: original_points(ds, pilot),
     )
     monkeypatch.setattr(
         pipeline,
@@ -136,18 +143,81 @@ def test_regenerate_json_csv(tmp_path, monkeypatch, pvout_dataset):
         lambda ds, rid, name: original_area(ds, rid, name, tuple(ds.bounds)),
     )
     monkeypatch.setattr(
-        pipeline, "open_yearly_pvout", lambda: rasterio.open(pvout_dataset.name)
+        pipeline,
+        "open_yearly_pvout",
+        lambda: rasterio.open(pvout_dataset.name),
     )
+
+    # Use a tiny fake archive whose checksum becomes the expected checksum.
+    fake_archive = tmp_path / "source.zip"
+    fake_archive.write_bytes(b"fixture-gsa-archive")
+    monkeypatch.setattr(pipeline, "GSA_YEARLY_ZIP", fake_archive)
+    monkeypatch.setattr(
+        pipeline,
+        "GSA_SOURCE_SHA256",
+        pipeline._sha256(fake_archive),
+    )
+
     monkeypatch.setattr(pipeline, "PROCESSED_DIR", tmp_path)
     monkeypatch.setattr(pipeline, "PIPELINE_JSON", tmp_path / "out.json")
     monkeypatch.setattr(pipeline, "PIPELINE_CSV", tmp_path / "out.csv")
+    monkeypatch.setattr(
+        pipeline,
+        "PIPELINE_METADATA",
+        tmp_path / "out.metadata.json",
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "PIPELINE_GEOJSON",
+        tmp_path / "out.geojson",
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "PIPELINE_RUN",
+        tmp_path / "out.run.json",
+    )
+
     records = pipeline.regenerate_outputs()
-    payload = json.loads(pipeline.PIPELINE_JSON.read_text())
+
+    # JSON envelope.
+    payload = json.loads(pipeline.PIPELINE_JSON.read_text(encoding="utf-8"))
     assert payload["records"] == records
+    assert payload["metadata"]["schema_version"] == pipeline.SCHEMA_VERSION
+    assert payload["response_examples"] == []
     assert len(records) == 2
     assert all(validate_record(record) == [] for record in records)
-    with pipeline.PIPELINE_CSV.open(newline="") as handle:
+
+    # CSV serialization.
+    with pipeline.PIPELINE_CSV.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == 2
     assert float(rows[0]["value"]) == 0
     assert int(rows[1]["n_missing"]) == 1
+    assert rows[0]["provisional"] == "false"
+
+    # CSV metadata sidecar.
+    metadata = json.loads(pipeline.PIPELINE_METADATA.read_text(encoding="utf-8"))
+    assert metadata == payload["metadata"]
+
+    # GeoJSON map representation.
+    geojson = json.loads(pipeline.PIPELINE_GEOJSON.read_text(encoding="utf-8"))
+    assert geojson["type"] == "FeatureCollection"
+    assert len(geojson["features"]) == 2
+    assert geojson["features"][0]["geometry"]["type"] == "Point"
+    assert geojson["features"][1]["geometry"]["type"] == "Polygon"
+
+    # Processing provenance.
+    run = json.loads(pipeline.PIPELINE_RUN.read_text(encoding="utf-8"))
+    assert run["record_count"] == 2
+    assert run["source_sha256_expected"] == pipeline.GSA_SOURCE_SHA256
+    assert run["source_sha256_verified"] == pipeline.GSA_SOURCE_SHA256
+    assert run["pipeline_script_sha256"]
+    assert run["inputs"]["source_archive"]["sha256"] == pipeline.GSA_SOURCE_SHA256
+    assert run["inputs"]["source_manifest"]["sha256"]
+    assert run["inputs"]["pilot_places"]["sha256"]
+    assert set(run["artifacts"]) == {
+        pipeline.PIPELINE_JSON.name,
+        pipeline.PIPELINE_CSV.name,
+        pipeline.PIPELINE_METADATA.name,
+        pipeline.PIPELINE_GEOJSON.name,
+    }
