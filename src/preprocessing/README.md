@@ -26,6 +26,26 @@ From the repository root with the project virtual environment activated:
 python -m src.preprocessing.raster_pipeline
 ```
 
+### Generated artifacts
+
+A successful regeneration writes the following files under `data/processed/`:
+
+- `gsa_pvout_records.json` — ADR-0002 JSON envelope containing metadata, records, and response examples.
+- `gsa_pvout_records.csv` — flat tabular records using ADR-0002 CSV serialization rules.
+- `gsa_pvout_records.metadata.json` — dataset-level metadata sidecar required to interpret the CSV.
+- `gsa_pvout_records.geojson` — RFC 7946 FeatureCollection for map consumers, using point geometry for pilot locations and bounding-box polygon geometry for area statistics.
+- `gsa_pvout_records.run.json` — processing-run provenance containing the verified source checksum, source/version information, pipeline-script checksum, record count, and generated-artifact checksums.
+
+Before processing begins, the regeneration command calculates the SHA-256 of
+the installed GSA source archive and compares it with the expected checksum for
+the recorded source release. A mismatch stops regeneration rather than
+producing outputs from an unverified input.
+
+Source NoData remains unavailable throughout preprocessing and is not
+automatically imputed. Area aggregations report valid and missing cell counts,
+coverage, resolution, and temporal interpretation.
+
+
 ## Tests
 
 Run the self-contained unit suite (also run by isolated CI):
