@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "crs": "EPSG:4326",
+  "adr": "docs/adr/0002-generic-output-schema.md",
+  "datasets": {
+    "gsa-v2.2.68-2026-05-06": {
+      "source": "Global Solar Atlas 2.0 (Solargis for World Bank/ESMAP)",
+      "model_version": "v2.2.68",
+      "release": "2026-05",
+      "source_file_date": "2026-05-06",
+      "licence": "CC BY 4.0 with the Global Solar Atlas terms of use",
+      "definition": "PVOUT: PV power potential of a reference 1 kWp fixed, optimally tilted crystalline-silicon system (long-term daily average).",
+      "coverage": "60S-65N with regional northern-limit variation; ocean and out-of-coverage cells are NoData",
+      "manifest": "docs/provenance/gsa_manifest.json"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-09-30T18:38:32.000485+00:00",
+  "schema_version": "0.1.0",
+  "dataset_version": "gsa-v2.2.68-2026-05-06",
+  "source_version": "v2.2.68",
+  "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+  "source_manifest": "docs/provenance/gsa_manifest.json",
+  "source_archive": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+  "source_sha256_expected": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb",
+  "source_sha256_verified": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb",
+  "inputs": {
+    "source_archive": {
+      "path": "/Users/matt/Desktop/Capstone/team-aurora-task78-final/data/raw/gsa/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+      "sha256": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb"
+    },
+    "source_manifest": {
+      "path": "docs/provenance/gsa_manifest.json",
+      "sha256": "78199be91777c8df3902be63252f877a547448b4a799bc77bf86266f18e8a1e6"
+    },
+    "pilot_places": {
+      "path": "docs/limitations/evidence/pilot-places.csv",
+      "sha256": "5ab21ee516c10919d11ea303414b66d9c0b2abb9867cf8ba511fe54adc4d412f"
+    }
+  },
+  "pipeline_script": "src/preprocessing/raster_pipeline.py",
+  "pipeline_script_sha256": "29fba1014270d217a980df7a1f0005701a73e6f2fab57f7feacbfeaf2984156a",
+  "record_count": 27,
+  "artifacts": {
+    "gsa_pvout_records.json": "6c5c2593fdce552da69cca278063da73bce906f64a093a40ff156a673976f03b",
+    "gsa_pvout_records.csv": "c0450b1859e960d936cc93b25cf5be196f23c3506d140382a0277dc8354674d9",
+    "gsa_pvout_records.metadata.json": "7139b68f5ddc4f56cdeb77578fe20560b75f6357481b6f060ab681b6c6351aa3",
+    "gsa_pvout_records.geojson": "de8cef385746246a2b1956eb5d34889167533020bbf360d25dcdcb285812e107"
+  }
+}
