@@ -61,7 +61,8 @@ def test_csv_round_trips_to_the_same_records():
 
 
 def test_parquet_has_typed_nulls_and_same_records():
-    pq = pytest.importorskip("pyarrow.parquet")
+    import pyarrow.parquet as pq
+
     table = pq.read_table(SAMPLES / "output_records.parquet")
     assert table.column_names == list(FIELDS)
     assert str(table.schema.field("value").type) == "double"

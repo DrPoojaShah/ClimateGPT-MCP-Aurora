@@ -1,5 +1,16 @@
 # CI operations
 
+## MCP unit-test dependencies — September 28, 2026
+
+CI runs on aurora (`jkope@10.192.127.86`). PR #34 imports the MCP SDK
+from `tests/unit`, outside the existing `tests/mcp` environment. When `src/mcp`
+is present, the runner creates a separate unit-test environment, installs
+the PR's regular requirements from the reviewed offline wheels, then installs
+the image's hash-locked MCP 2.2.0 bundle and checks dependency consistency.
+All `tests/unit` tests run there; Black/Flake8 keep their original QA environment.
+The existing `tests/mcp` lock requirement and isolated environment are unchanged.
+No host Python packages or PR application files are changed.
+
 The active host is now the school VM **aurora** (September 25, 2026). The PC timer is disabled; its installation is retained for rollback. See [VM migration](VM-MIGRATION.md) and [deployment evidence](VM-EVIDENCE.md). GitHub status context remains `team-aurora/local-ci`. Polling runs independently of the Mac and its VPN connection; VPN/campus access is needed for SSH administration.
 
 New hosts must explicitly provision root-owned mode-0600 `/etc/team-aurora-ci/env` before installation. The installer no longer reads a PC user's home directory.
@@ -103,3 +114,28 @@ The heartbeat is a local health record, not an external alert. Monitoring while 
 Rollback: stop the timer, wait for the controller to finish, and atomically select a previously validated isolated release plus its immutable image ID in the root-only env file. Never roll back to the old host-executed runner with inherited credentials. If no safe previous release exists, keep CI paused and report the outage.
 
 Windows startup is managed separately from this repository. A passwordless startup task and an interactive-login fallback are installed. Validate unattended restart recovery during coordinated maintenance; a running task alone is not proof of successful startup without login. No Windows password or auto-logon configuration belongs in this repository.
+
+## Required Parquet coverage (deployed September 29, 2026)
+
+`requirements.txt` and the reviewed offline `dependencies.txt` pin PyArrow
+21.0.0. Parquet is used by the schema samples and the processed-artifact reader;
+their serialization tests require the import instead of skipping when the
+package is absent. Install application requirements before running unit tests.
+The runner installs those requirements once: in the ordinary application venv
+for projects without `src/mcp`, or in the isolated MCP unit venv otherwise.
+Lint retains its trusted QA venv without a redundant application installation.
+Each command prepends its interpreter directory to PATH so Python children use
+the same dependency environment. This keeps the bounded 768 MiB workspace from
+overflowing when PyArrow is included. The separate stdio MCP lock/environment is
+unchanged; PyArrow does not replace its SDK/test dependency pins.
+
+This is the code that is deployed: release `20260929T173302Z` on aurora uses
+the immutable image `sha256:d83e80a3820d96f537877d7f4dc902fe2cbcbae8c78bfee32bc3616675f2a092`
+(candidate validation in `docs/ci/01A-95/parquet-candidate-2026-09-29.md`;
+rollout recorded in docs/ci/01A-95/parquet-candidate-2026-09-29.md). `scripts/ci/job.py` in this repository
+matches the deployed candidate `job.py` byte-for-byte (SHA-256
+`9ac6d623d020ea3a1980470652e67f42faaeb42ad4e1b1a851754d2fe2b18fa5`). The
+ordinary-unit Parquet roundtrip regression and the extended MCP-unit regression
+in `tests/ci/test_controller.py` verify offline native loading, null
+preservation, and compatibility with NumPy and the SDK. A later change to
+`job.py` again requires a reviewed candidate image before deployment.

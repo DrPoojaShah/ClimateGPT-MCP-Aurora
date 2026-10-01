@@ -1,0 +1,54 @@
+{
+  "observed_at": "2026-10-01T17:42:11.253695+00:00",
+  "host": "aurora",
+  "image": "sha256:d83e80a3820d96f537877d7f4dc902fe2cbcbae8c78bfee32bc3616675f2a092",
+  "controller_sha256": "f1dffc2d96f633a4167e4ef8d4e4af2cd704c2d9b68e9bb7d679ba4f242aaccb",
+  "archive_sha256": "6fe277319550e8f95cc91d24671695627dc769ee4722377335345241732ab605",
+  "regression_summary": [
+    "----------------------------------------------------------------------",
+    "Ran 25 tests in 184.414s",
+    "",
+    "OK"
+  ],
+  "formatter_regression_summary": [
+    "----------------------------------------------------------------------",
+    "Ran 25 tests in 0.297s",
+    "",
+    "OK (skipped=13)"
+  ],
+  "failure_excerpt": [
+    "  +-+---------------- 1 ----------------",
+    "    | Exception Group Traceback (most recent call last):",
+    "    |   File \"/work/mcp-venv/lib/python3.12/site-packages/mcp/client/stdio.py\", line 204, in stdio_client",
+    "    |     yield read_stream, write_stream",
+    "    |   File \"/usr/local/lib/python3.12/contextlib.py\", line 737, in __aexit__",
+    "    |     cb_suppress = await cb(*exc_details)",
+    "    |                   ^^^^^^^^^^^^^^^^^^^^^^",
+    "    |   File \"/work/mcp-venv/lib/python3.12/site-packages/mcp/client/session.py\", line 514, in __aexit__",
+    "    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)",
+    "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    |   File \"/work/mcp-venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py\", line 847, in __aexit__",
+    "    |     raise BaseExceptionGroup(",
+    "    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+    "    +-+---------------- 1 ----------------",
+    "      | Traceback (most recent call last):",
+    "      |   File \"/work/src/tests/mcp/test_diagnostic.py\", line 16, in check",
+    "      |     assert result.structured_content[\"value\"] == -999",
+    "      | AssertionError: assert 4.010000228881836 == -999",
+    "      +------------------------------------",
+    "=========================== short test summary info ============================",
+    "FAILED tests/mcp/test_diagnostic.py::test_gsa_intentional_wrong_value - Asser...",
+    "============================== 1 failed in 1.90s ===============================",
+    "",
+    "failure: checks failed; see CI host logs"
+  ],
+  "status_api_payload": {
+    "state": "failure",
+    "context": "team-aurora/local-ci",
+    "description": "[isolated-v2] FAIL test_gsa_intentional_wrong_value: AssertionError: assert 4.010000228881836 == -999"
+  },
+  "status_sent_to_github": false,
+  "production_controller_changed": false,
+  "formatter_validation": "Final formatter validated locally against retained real VM failure excerpt; 12 controller/credential regressions passed, 13 container cases not rerun.",
+  "container_regression_controller_sha256": "60e6a9b63fb445593b221174268d0da44be982372f5061e1eef09f097cf02751"
+}

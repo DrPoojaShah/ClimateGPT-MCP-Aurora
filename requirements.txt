@@ -6,3 +6,5 @@ duckdb>=1.0
 flask
 flask-cors
 python-dotenv
+# Required for schema and processed-artifact Parquet serialization.
+pyarrow==21.0.0
