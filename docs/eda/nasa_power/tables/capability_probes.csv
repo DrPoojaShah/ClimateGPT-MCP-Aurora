@@ -3,7 +3,7 @@ probe,result
 "daily solar, day before documented start (1983-12-31), ALLSKY_SFC_SW_DWN","request failed (422): {""header"": ""The POWER Daily API failed to complete your request; please review the errors below and the POWER Docs (http"
 "daily solar, documented start (1984-01-01), ALLSKY_SFC_SW_DWN",3 time steps 19840101..19840103; fill values 0; last non-fill step 19840103
 "hourly, first documented day (2001-01-01), T2M and ALLSKY_SFC_SW_DWN",24 time steps 2001010100..2001010123; fill values 0; last non-fill step 2001010123
-"daily, most recent 30 days (latency check), T2M and ALLSKY_SFC_SW_DWN",31 time steps 20260831..20260930; fill values 9; last non-fill step 20260927
+"daily, most recent 30 days (latency check), T2M and ALLSKY_SFC_SW_DWN",31 time steps 20260901..20261001; fill values 9; last non-fill step 20260928
 "monthly, 2001-2002, T2M",26 time steps 200101..200213; fill values 0; last non-fill step 200213
 "climatology, T2M and ALLSKY_SFC_SW_DWN",13 time steps ANN..SEP; fill values 0; last non-fill step SEP
 "regional daily, 2 x 2 degree box around the first place, T2M",regional response with 12 grid cells

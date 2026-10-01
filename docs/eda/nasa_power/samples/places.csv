@@ -1,27 +1,27 @@
-place,lat,lon
-"Richmond, VA",37.5407,-77.436
-"Virginia Beach, VA",36.8529,-75.978
-"Norfolk, VA",36.8508,-76.2859
-"Arlington, VA",38.8816,-77.091
-"Fairfax, VA (GMU)",38.8304,-77.3078
-"Charlottesville, VA",38.0293,-78.4767
-"Roanoke, VA",37.271,-79.9414
-"Blacksburg, VA",37.2296,-80.4139
-"Harrisonburg, VA",38.4496,-78.8689
-"Bristol, VA",36.5951,-82.1887
-"Washington, DC",38.9072,-77.0369
-"Phoenix, US",33.4484,-112.074
-"Seattle, US",47.6062,-122.3321
-"Nairobi, Kenya",-1.2921,36.8219
-"Lagos, Nigeria",6.5244,3.3792
-"Cairo, Egypt",30.0444,31.2357
-"Berlin, Germany",52.52,13.405
-"Madrid, Spain",40.4168,-3.7038
-"New Delhi, India",28.6139,77.209
-"Beijing, China",39.9042,116.4074
-"Santiago, Chile",-33.4489,-70.6693
-"Calama, Chile (Atacama)",-22.456,-68.929
-"Sydney, Australia",-33.8688,151.2093
-"Reykjavik, Iceland",64.1466,-21.9426
-"Riyadh, Saudi Arabia",24.7136,46.6753
-"Jakarta, Indonesia",-6.2088,106.8456
+place,lat,lon,group
+"Richmond, VA",37.5407,-77.436,virginia-cities
+"Virginia Beach, VA",36.8529,-75.978,virginia-cities
+"Norfolk, VA",36.8508,-76.2859,virginia-cities
+"Arlington, VA",38.8816,-77.091,virginia-cities
+"Fairfax, VA (GMU)",38.8304,-77.3078,virginia-cities
+"Charlottesville, VA",38.0293,-78.4767,virginia-cities
+"Roanoke, VA",37.271,-79.9414,virginia-cities
+"Blacksburg, VA",37.2296,-80.4139,virginia-cities
+"Harrisonburg, VA",38.4496,-78.8689,virginia-cities
+"Bristol, VA",36.5951,-82.1887,virginia-cities
+"Washington, DC",38.9072,-77.0369,use-case-cities
+"Phoenix, US",33.4484,-112.074,use-case-cities
+"Seattle, US",47.6062,-122.3321,use-case-cities
+"Nairobi, Kenya",-1.2921,36.8219,use-case-cities
+"Lagos, Nigeria",6.5244,3.3792,use-case-cities
+"Cairo, Egypt",30.0444,31.2357,use-case-cities
+"Berlin, Germany",52.52,13.405,use-case-cities
+"Madrid, Spain",40.4168,-3.7038,use-case-cities
+"New Delhi, India",28.6139,77.209,use-case-cities
+"Beijing, China",39.9042,116.4074,use-case-cities
+"Santiago, Chile",-33.4489,-70.6693,use-case-cities
+"Calama, Chile (Atacama)",-22.456,-68.929,use-case-cities
+"Sydney, Australia",-33.8688,151.2093,use-case-cities
+"Reykjavik, Iceland",64.1466,-21.9426,use-case-cities
+"Riyadh, Saudi Arabia",24.7136,46.6753,use-case-cities
+"Jakarta, Indonesia",-6.2088,106.8456,use-case-cities

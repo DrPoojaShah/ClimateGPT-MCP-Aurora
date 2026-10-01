@@ -1,6 +1,6 @@
 # NASA POWER: exploration, profiling and statistical assessment for ClimateGPT integration
 
-Task [01A-100](https://daencapstone.myjetbrains.com/youtrack/issue/01A-100). Owner: Bhuvan Sri Sai Damarla. Version 1.0, 30 September 2026. Reviewer: ______ (independent review required by the last exit criterion).
+Task [01A-100](https://daencapstone.myjetbrains.com/youtrack/issue/01A-100). Owner: Bhuvan Sri Sai Damarla. Version 1.0, 01 October 2026. Reviewer: ______ (independent review required by the last exit criterion).
 
 Everything in this document was produced by `notebooks/01A_100_nasa_power_eda.ipynb` in one run (analysis only, no token needed; `notebooks/01A_100_publish.ipynb` executes it inside a clone and commits the results); the tables it cites are in `tables/`, the figures in `figures/`, the retrieved samples in `samples/` and every API call in `request_log.csv`. Re-running the notebook reproduces all of it.
 
@@ -28,7 +28,7 @@ Capability probes (`tables/capability_probes.csv`):
 | daily solar, day before documented start (1983-12-31), ALLSKY_SFC_SW_DWN | request failed (422): {"header": "The POWER Daily API failed to complete your request; please review the errors below and the POWER Docs (http |
 | daily solar, documented start (1984-01-01), ALLSKY_SFC_SW_DWN | 3 time steps 19840101..19840103; fill values 0; last non-fill step 19840103 |
 | hourly, first documented day (2001-01-01), T2M and ALLSKY_SFC_SW_DWN | 24 time steps 2001010100..2001010123; fill values 0; last non-fill step 2001010123 |
-| daily, most recent 30 days (latency check), T2M and ALLSKY_SFC_SW_DWN | 31 time steps 20260831..20260930; fill values 9; last non-fill step 20260927 |
+| daily, most recent 30 days (latency check), T2M and ALLSKY_SFC_SW_DWN | 31 time steps 20260901..20261001; fill values 9; last non-fill step 20260928 |
 | monthly, 2001-2002, T2M | 26 time steps 200101..200213; fill values 0; last non-fill step 200213 |
 | climatology, T2M and ALLSKY_SFC_SW_DWN | 13 time steps ANN..SEP; fill values 0; last non-fill step SEP |
 | regional daily, 2 x 2 degree box around the first place, T2M | regional response with 12 grid cells |
@@ -71,7 +71,7 @@ Units are the daily-level units used throughout the analysis (solar in kW-hr/m2/
 
 ## 5. Data quality (exit criterion 6)
 
-Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12,785 unavailable values (explained in Section 11). Per-parameter counts in `tables/data_quality_daily.csv`:
+Daily sample: 1,899,560 values, 0 unavailable (-999, 0.0 %), 0 duplicate records, 0 absent days on the time axis across all places (every requested day was returned), 0 values outside physical bounds. Hourly sample: 12,630 unavailable values (explained in Section 11). Per-parameter counts in `tables/data_quality_daily.csv`:
 
 | parameter | values | valid | unavailable | unavailable_pct | outside_physical_bounds |
 |---|---|---|---|---|---|
@@ -129,7 +129,7 @@ Figure 1 (`figures/fig01_daily_histograms.png`) shows every daily parameter; Fig
 
 ## 8. Temporal patterns (exit criterion 9)
 
-Seasonal cycle (Figure 4, `tables/seasonal_cycle_monthly_means_by_place.csv`): the amplitude of the monthly-mean irradiance cycle ranges from 1.01 kWh/m2/day (Jakarta, Indonesia) to 6.84 kWh/m2/day (Santiago, Chile); it grows with latitude, as expected. Year-to-year change 2015-2024 (Figure 5 uses the 2001-2024 monthly endpoint; `tables/annual_slopes_2015_2024_by_place.csv`): 8 of 52 place-parameter slopes for irradiance and temperature have p < 0.05 over ten years; over 2001-2024, 27 of 52 (`tables/annual_slopes_2001_2024_monthly_endpoint.csv`). These slopes describe the sample and support "change over time" questions with dated evidence; they are not climate-trend claims. Diurnal cycle (Figure 6, hourly irradiance in Wh/m^2): the hourly sample shows the expected bell-shaped irradiance curve in local solar time, higher and longer in June than in December at the northern places.
+Seasonal cycle (Figure 4, `tables/seasonal_cycle_monthly_means_by_place.csv`): the amplitude of the monthly-mean irradiance cycle ranges from 1.01 kWh/m2/day (Jakarta, Indonesia) to 6.84 kWh/m2/day (Santiago, Chile); it grows with latitude, as expected. Year-to-year change 2015-2024 (Figure 5 uses the 2001-2024 monthly endpoint; `tables/annual_slopes_2015_2024_by_place.csv`): 8 of 52 place-parameter slopes for irradiance and temperature have p < 0.05 over ten years; over 2001-2024, 27 of 52 (`tables/annual_slopes_2001_2024_monthly_endpoint.csv`). These slopes describe the sample and support "change over time" questions with dated evidence; they are not climate-trend claims. Diurnal cycle (Figure 6, hourly irradiance in Wh/m^2): the hourly sample covers Fairfax, Nairobi, Sydney, chosen to contrast the northern hemisphere, the equator and the southern hemisphere; it shows the expected bell-shaped irradiance curve in local solar time, higher and longer in June than in December in the north, the reverse in the south, and little seasonal change near the equator. Figures 4-5 use the same idea with six contrasting places (Fairfax, Reykjavik, Phoenix, Nairobi, Sydney, Calama), because the first rows of the pilot list are all Virginia cities with nearly identical curves.
 
 ## 9. Geographic comparison (exit criterion 10)
 
@@ -141,7 +141,7 @@ Pearson correlations on the pooled daily data (`tables/correlation_pearson_poole
 
 ## 11. Missing-data patterns and handling (exit criterion 12)
 
-0 daily values carry the fill value; by parameter and year in `tables/missing_daily_by_parameter_year.csv`, by parameter and place in `..._place.csv`, longest consecutive runs in `tables/missing_daily_longest_runs.csv`. Figure 10 (`figures/fig10_missing_values.png`) shows hourly ALLSKY_KT unavailable share by hour of day (the daily sample has no unavailable values). All 12,785 hourly unavailable values belong to `ALLSKY_KT`; they fall at night (unavailable share 100% between 21 h and 4 h, 0% between 9 h and 15 h): the clearness index is undefined without sunlight, so this is a definitional gap, not missing data, and a consumer treats it as `status = unavailable`, `reason = source_fill_value` with that explanation. Handling, consistent with the limitations record (L1, L13) and ADR 0002: a fill value becomes `status = unavailable`, `reason = source_fill_value`; it is never 0 and never imputed. A statistic over a period uses valid values only and reports `n_expected`, `n_valid`, `n_missing` and `coverage`; if no valid value exists the result is `unavailable`, `no_valid_values`. Provisional recent months (FLASHFlux) are labelled `provisional = true` with `temporal_interpretation = recent_provisional`, and a consumer is told that the value may change when NASA reprocesses it.
+0 daily values carry the fill value; by parameter and year in `tables/missing_daily_by_parameter_year.csv`, by parameter and place in `..._place.csv`, longest consecutive runs in `tables/missing_daily_longest_runs.csv`. Figure 10 (`figures/fig10_missing_values.png`) shows hourly ALLSKY_KT unavailable share by hour of day (the daily sample has no unavailable values). All 12,630 hourly unavailable values belong to `ALLSKY_KT`; they fall at night (unavailable share 100% between 21 h and 4 h, 0% between 9 h and 15 h): the clearness index is undefined without sunlight, so this is a definitional gap, not missing data, and a consumer treats it as `status = unavailable`, `reason = source_fill_value` with that explanation. Handling, consistent with the limitations record (L1, L13) and ADR 0002: a fill value becomes `status = unavailable`, `reason = source_fill_value`; it is never 0 and never imputed. A statistic over a period uses valid values only and reports `n_expected`, `n_valid`, `n_missing` and `coverage`; if no valid value exists the result is `unavailable`, `no_valid_values`. Provisional recent months (FLASHFlux) are labelled `provisional = true` with `temporal_interpretation = recent_provisional`, and a consumer is told that the value may change when NASA reprocesses it.
 
 ## 12. NASA POWER against GSA (exit criteria 13-14)
 
