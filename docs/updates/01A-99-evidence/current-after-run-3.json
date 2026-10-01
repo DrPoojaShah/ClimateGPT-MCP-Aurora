@@ -1,0 +1,26 @@
+{
+  "dataset_version": "nasa-power-daily-20260927-r20261001T003104976058Z",
+  "data_path": "versions/nasa-power-daily-20260927-r20261001T003104976058Z/nasa_power_daily.csv",
+  "sha256": "aab6c8cf9a37f623b62116b7dbb36982d14c2a5e7890d9c9f1f7023c85eac79c",
+  "rows": 6916,
+  "latest_validated_date": {
+    "ALLSKY_SFC_SW_DWN": "2026-09-25",
+    "CLRSKY_SFC_SW_DWN": "2026-09-25",
+    "ALLSKY_SFC_SW_DNI": null,
+    "ALLSKY_SFC_SW_DIFF": null,
+    "ALLSKY_KT": null,
+    "ALLSKY_SFC_PAR_TOT": null,
+    "T2M": "2026-09-27",
+    "T2M_MAX": "2026-09-27",
+    "T2M_MIN": "2026-09-27",
+    "RH2M": "2026-09-27",
+    "PRECTOTCORR": "2026-09-27",
+    "WS10M": "2026-09-27",
+    "CLOUD_AMT": null,
+    "GWETTOP": "2026-09-27",
+    "GWETROOT": "2026-09-27"
+  },
+  "request_floor": "2026-09-01",
+  "published_at": "2026-10-01T00:32:21Z",
+  "run_id": "r20261001T003104976058Z"
+}

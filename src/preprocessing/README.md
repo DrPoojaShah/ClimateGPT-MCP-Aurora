@@ -69,3 +69,18 @@ GSA_RUN_REAL_DATA_TESTS=1 python -m pytest tests/integration/test_raster_pipelin
 Without that opt-in the provider checks are skipped. With it enabled, a missing
 archive fails explicitly. Keep the real-data run and artifact validation as
 required evidence for Task77/78; passing offline unit tests does not replace it.
+
+## NASA POWER daily updates (01A-99)
+
+`nasa_power_update.py` keeps the local NASA POWER daily dataset up to date
+through the NASA POWER Daily API. It requests only new days, validates every
+response, prevents duplicates and publishes a new version only when validation
+succeeds; a failed run leaves the last validated dataset untouched.
+
+```bash
+python -m src.preprocessing.nasa_power_update --initial-start 20260101  # first run
+python -m src.preprocessing.nasa_power_update                           # later runs
+```
+
+Workflow, options, evidence and limits:
+[`docs/updates/01A-99-nasa-power-data-update-workflow.md`](../../docs/updates/01A-99-nasa-power-data-update-workflow.md).
