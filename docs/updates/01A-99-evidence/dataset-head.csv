@@ -1,0 +1,7 @@
+place,query_lat,query_lon,grid_lat,grid_lon,parameter,date,value,status,reason,unit,source_unit,community,api_version,sources,time_standard,provisional,retrieved_at
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,ALLSKY_SFC_SW_DWN,2026-09-01,5.5164,available,,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,ALLSKY_SFC_SW_DWN,2026-09-02,4.0457,available,,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,ALLSKY_SFC_SW_DWN,2026-09-03,4.1942,available,,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,ALLSKY_SFC_SW_DWN,2026-09-07,,unavailable,source_fill_value,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,CLRSKY_SFC_SW_DWN,2026-09-01,,unavailable,source_fill_value,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
+"Arlington, VA",38.8816,-77.091,38.882,-77.091,CLRSKY_SFC_SW_DWN,2026-09-02,,unavailable,source_fill_value,kWh/m2/day,kW-hr/m^2/day,RE,v2.10.0,FLASHFLUX;GEOSIT;POWER,LST,true,2026-10-01T00:31:15Z
