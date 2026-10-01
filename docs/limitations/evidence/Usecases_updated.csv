@@ -1,4 +1,4 @@
-﻿question_id,category,persona_use_case,question,required_data,spatial_requirement,temporal_requirement,expected_output_type,initial_support_expectation,verified_support_classification,evidence
+question_id,category,persona_use_case,question,required_data,spatial_requirement,temporal_requirement,expected_output_type,initial_support_expectation,verified_support_classification,evidence
 Q01,Direct solar,Homeowner / rooftop screening,"What is the typical solar PV potential at my location in Fairfax, Virginia?",GSA PVOUT; coordinates; unit,Point/location,Long-term annual average,PVOUT value + unit + location,Supported by GSA,,
 Q02,Direct solar,Solar analyst / known-site lookup,What is the typical PVOUT at George Mason University's Fairfax location?,GSA PVOUT; coordinates; raster-cell metadata; unit,Point/location,Long-term annual average,Value + location + unit + cell context,Supported by GSA,,
 Q03,Direct solar,Resident / monthly solar profile,What are the typical monthly PVOUT values for Fairfax?,GSA monthly PVOUT (12 months); coordinates; unit,Point/location,Monthly climatology,12 monthly values,Supported by GSA,,
