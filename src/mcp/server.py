@@ -1,29 +1,31 @@
-"""Initial Team Aurora MCP server for prepared Global Solar Atlas data."""
+"""Team Aurora MCP server for the processed Global Solar Atlas PVOUT records.
+
+Argument policy: every tool advertises ``additionalProperties: false`` and the
+server validates call arguments against the advertised schema before the tool
+runs. Unknown, missing or wrongly typed arguments return an explicit
+``invalid_parameter`` error envelope instead of being dropped silently.
+"""
 
 from __future__ import annotations
 
 import csv
 import json
+from typing import Any
+
+from jsonschema import ValidationError, validate
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
 
-from typing import Any
-
 from src.mcp.gsa_pilot_data import (
     PilotLocationError,
+    RecordsSourceError,
+    get_area_statistic_record,
     get_pilot_pvout_record,
+    list_area_names,
     list_pilot_places,
 )
 
-server = MCPServer(
-    "Team Aurora GSA MCP Server",
-    version="0.1.0",
-    instructions=(
-        "Provides long-term Global Solar Atlas PVOUT climatology from the "
-        "committed Team Aurora pilot artifact. It does not provide historical "
-        "observations, current generation, or forecasts."
-    ),
-)
+_DATA_ERRORS = (RecordsSourceError, OSError, RuntimeError, KeyError, ValueError)
 
 
 def _status_response(
@@ -74,6 +76,44 @@ def _success_response(
     )
 
 
+class GSAServer(MCPServer):
+    """MCPServer that enforces the advertised argument contract."""
+
+    async def list_tools(self):
+        tools = await super().list_tools()
+        for tool in tools:
+            tool.input_schema = {**tool.input_schema, "additionalProperties": False}
+        return tools
+
+    async def call_tool(self, name, arguments, *args, **kwargs):
+        tool = next(
+            (tool for tool in await self.list_tools() if tool.name == name), None
+        )
+        if tool is None:
+            return _error_response("invalid_parameter", "Unknown GSA tool.")
+        try:
+            validate(arguments or {}, tool.input_schema)
+        except ValidationError as exc:
+            return _error_response(
+                "invalid_parameter",
+                "Arguments must match the advertised tool schema "
+                f"({exc.message}). Unknown arguments are not ignored.",
+            )
+        return await super().call_tool(name, arguments, *args, **kwargs)
+
+
+server = GSAServer(
+    "Team Aurora GSA MCP Server",
+    version="0.2.0",
+    instructions=(
+        "Provides long-term Global Solar Atlas PVOUT climatology from the "
+        "Team Aurora processed records (task 01A-77): annual point values for "
+        "the pilot locations and one area statistic. It does not provide "
+        "historical observations, current generation, or forecasts."
+    ),
+)
+
+
 @server.tool()
 def get_gsa_pilot_pvout(
     place: str,
@@ -84,7 +124,8 @@ def get_gsa_pilot_pvout(
 
     The tool supports long-term climatology only. Dated and daily requests are
     explicitly unsupported rather than being answered with annual climatology.
-    GSA NoData remains unavailable with a null value.
+    GSA NoData remains unavailable with a null value. Records are served
+    unchanged from the processed 01A-77 artifact.
     """
     if date is not None or temporal_resolution != "long_term":
         return _success_response(
@@ -106,7 +147,7 @@ def get_gsa_pilot_pvout(
             "invalid_parameter",
             str(exc),
         )
-    except (OSError, RuntimeError, KeyError, ValueError, csv.Error):
+    except (*_DATA_ERRORS, csv.Error):
         return _error_response(
             "data_access_failure",
             "The prepared GSA data or provenance metadata could not be read.",
@@ -114,9 +155,36 @@ def get_gsa_pilot_pvout(
 
 
 @server.tool()
+def get_gsa_area_statistic(
+    area_name: str = "Virginia bounding box",
+) -> CallToolResult:
+    """Return the area statistic record for a prepared area, unchanged.
+
+    The record carries the statistic, aggregation method, weighting, the
+    expected/valid/missing cell counts, cell-count coverage and completeness,
+    so a partial aggregate is never presented as a complete one.
+    """
+    try:
+        return _success_response(get_area_statistic_record(area_name))
+    except PilotLocationError as exc:
+        return _error_response("invalid_parameter", str(exc))
+    except _DATA_ERRORS:
+        return _error_response(
+            "data_access_failure",
+            "The prepared GSA processed records could not be read.",
+        )
+
+
+@server.tool()
 def list_gsa_pilot_places() -> list[str]:
-    """List the locations available in the prepared pilot GSA artifact."""
+    """List the pilot places available in the prepared GSA records."""
     return list_pilot_places()
+
+
+@server.tool()
+def list_gsa_areas() -> list[str]:
+    """List the named areas that have an area statistic record."""
+    return list_area_names()
 
 
 if __name__ == "__main__":

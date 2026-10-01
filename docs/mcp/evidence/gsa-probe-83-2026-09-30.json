@@ -1,0 +1,331 @@
+{
+  "observed_at": "2026-09-30T23:41:49.747211+00:00",
+  "sdk_version": "2.2.0",
+  "python_version": "3.12.14",
+  "platform": "macOS-15.7.4-arm64-arm-64bit",
+  "command": [
+    "/private/tmp/claude-501/-Users-matt/4bd1e99c-e68e-4bf7-bb12-9d789100c673/scratchpad/venv78/bin/python",
+    "-m",
+    "src.mcp.server"
+  ],
+  "server_commit": "b455827da6cf192e4fec900f3e61bace635913ca",
+  "cwd": "/private/tmp/claude-501/-Users-matt/4bd1e99c-e68e-4bf7-bb12-9d789100c673/scratchpad/wt83b",
+  "timeout_seconds": 60.0,
+  "transport": "stdio",
+  "mode": "auto",
+  "checks": [
+    "connection_negotiated",
+    "tools_discovered",
+    "gsa_calls_completed",
+    "client_closed"
+  ],
+  "status": "passed",
+  "protocol_version": "2026-07-28",
+  "server": {
+    "name": "Team Aurora GSA MCP Server",
+    "title": null,
+    "version": "0.2.0",
+    "description": null,
+    "website_url": null,
+    "icons": null
+  },
+  "capabilities": {
+    "experimental": null,
+    "logging": null,
+    "prompts": {
+      "list_changed": true
+    },
+    "resources": {
+      "subscribe": true,
+      "list_changed": true
+    },
+    "tools": {
+      "list_changed": true
+    },
+    "completions": null,
+    "extensions": null,
+    "tasks": null
+  },
+  "tools": [
+    "get_gsa_pilot_pvout",
+    "get_gsa_area_statistic",
+    "list_gsa_pilot_places",
+    "list_gsa_areas"
+  ],
+  "calls": [
+    {
+      "case": "fairfax",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"schema_version\": \"0.1.0\", \"record_id\": \"gsa:PVOUT:fairfax-va-gmu\", \"record_kind\": \"point_value\", \"source_id\": \"gsa\", \"source_version\": \"v2.2.68\", \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\", \"dataset_version\": \"gsa-v2.2.68-2026-05-06\", \"retrieved_at\": null, \"layer\": \"PVOUT\", \"variable_name\": \"PV power potential\", \"value\": 4.010000228881836, \"unit\": \"kWh/kWp/day\", \"source_unit\": \"kWh/kWp/day\", \"status\": \"available\", \"reason\": null, \"geometry_type\": \"point\", \"query_lat\": 38.8304, \"query_lon\": -77.3078, \"cell_lat\": 38.829166666666666, \"cell_lon\": -77.30416666666667, \"area_name\": null, \"area_bbox\": null, \"data_basis\": \"cell_at_point\", \"resolution_arcsec\": 30.0, \"uncertainty_class\": null, \"temporal_interpretation\": \"long_term_climatology\", \"temporal_resolution\": \"long_term\", \"period_start\": null, \"period_end\": null, \"period_description\": \"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\", \"month\": null, \"time_standard\": null, \"provisional\": false, \"statistic\": null, \"aggregation_method\": null, \"weighting\": null, \"n_expected\": null, \"n_valid\": null, \"n_missing\": null, \"coverage\": null, \"completeness\": null, \"operands\": null, \"within_uncertainty\": null}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:fairfax-va-gmu",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential",
+          "value": 4.010000228881836,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "available",
+          "reason": null,
+          "geometry_type": "point",
+          "query_lat": 38.8304,
+          "query_lon": -77.3078,
+          "cell_lat": 38.829166666666666,
+          "cell_lon": -77.30416666666667,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    },
+    {
+      "case": "nodata",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Reykjavik, Iceland"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"schema_version\": \"0.1.0\", \"record_id\": \"gsa:PVOUT:reykjavik-iceland\", \"record_kind\": \"point_value\", \"source_id\": \"gsa\", \"source_version\": \"v2.2.68\", \"source_product\": \"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\", \"dataset_version\": \"gsa-v2.2.68-2026-05-06\", \"retrieved_at\": null, \"layer\": \"PVOUT\", \"variable_name\": \"PV power potential\", \"value\": null, \"unit\": \"kWh/kWp/day\", \"source_unit\": \"kWh/kWp/day\", \"status\": \"unavailable\", \"reason\": \"masked_in_bounds\", \"geometry_type\": \"point\", \"query_lat\": 64.1466, \"query_lon\": -21.9426, \"cell_lat\": 64.14583333333333, \"cell_lon\": -21.945833333333326, \"area_name\": null, \"area_bbox\": null, \"data_basis\": \"cell_at_point\", \"resolution_arcsec\": 30.0, \"uncertainty_class\": null, \"temporal_interpretation\": \"long_term_climatology\", \"temporal_resolution\": \"long_term\", \"period_start\": null, \"period_end\": null, \"period_description\": \"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\", \"month\": null, \"time_standard\": null, \"provisional\": false, \"statistic\": null, \"aggregation_method\": null, \"weighting\": null, \"n_expected\": null, \"n_valid\": null, \"n_missing\": null, \"coverage\": null, \"completeness\": null, \"operands\": null, \"within_uncertainty\": null}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "schema_version": "0.1.0",
+          "record_id": "gsa:PVOUT:reykjavik-iceland",
+          "record_kind": "point_value",
+          "source_id": "gsa",
+          "source_version": "v2.2.68",
+          "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+          "dataset_version": "gsa-v2.2.68-2026-05-06",
+          "retrieved_at": null,
+          "layer": "PVOUT",
+          "variable_name": "PV power potential",
+          "value": null,
+          "unit": "kWh/kWp/day",
+          "source_unit": "kWh/kWp/day",
+          "status": "unavailable",
+          "reason": "masked_in_bounds",
+          "geometry_type": "point",
+          "query_lat": 64.1466,
+          "query_lon": -21.9426,
+          "cell_lat": 64.14583333333333,
+          "cell_lon": -21.945833333333326,
+          "area_name": null,
+          "area_bbox": null,
+          "data_basis": "cell_at_point",
+          "resolution_arcsec": 30.0,
+          "uncertainty_class": null,
+          "temporal_interpretation": "long_term_climatology",
+          "temporal_resolution": "long_term",
+          "period_start": null,
+          "period_end": null,
+          "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+          "month": null,
+          "time_standard": null,
+          "provisional": false,
+          "statistic": null,
+          "aggregation_method": null,
+          "weighting": null,
+          "n_expected": null,
+          "n_valid": null,
+          "n_missing": null,
+          "coverage": null,
+          "completeness": null,
+          "operands": null,
+          "within_uncertainty": null
+        },
+        "is_error": false,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    },
+    {
+      "case": "unknown_place",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "not-a-pilot-location"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Place is not in the prepared pilot artifact. Available places: Richmond, VA, Virginia Beach, VA, Norfolk, VA, Arlington, VA, Fairfax, VA (GMU), Charlottesville, VA, Roanoke, VA, Blacksburg, VA, Harrisonburg, VA, Bristol, VA, Washington, DC, Phoenix, US, Seattle, US, Nairobi, Kenya, Lagos, Nigeria, Cairo, Egypt, Berlin, Germany, Madrid, Spain, New Delhi, India, Beijing, China, Santiago, Chile, Calama, Chile (Atacama), Sydney, Australia, Reykjavik, Iceland, Riyadh, Saudi Arabia, Jakarta, Indonesia\"}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "status": "error",
+          "value": null,
+          "reason": "invalid_parameter",
+          "message": "Place is not in the prepared pilot artifact. Available places: Richmond, VA, Virginia Beach, VA, Norfolk, VA, Arlington, VA, Fairfax, VA (GMU), Charlottesville, VA, Roanoke, VA, Blacksburg, VA, Harrisonburg, VA, Bristol, VA, Washington, DC, Phoenix, US, Seattle, US, Nairobi, Kenya, Lagos, Nigeria, Cairo, Egypt, Berlin, Germany, Madrid, Spain, New Delhi, India, Beijing, China, Santiago, Chile, Calama, Chile (Atacama), Sydney, Australia, Reykjavik, Iceland, Riyadh, Saudi Arabia, Jakarta, Indonesia"
+        },
+        "is_error": true,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    },
+    {
+      "case": "unsupported_daily",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "temporal_resolution": "daily"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\": \"unsupported\", \"value\": null, \"reason\": \"temporal_not_available\", \"message\": \"GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.\"}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "status": "unsupported",
+          "value": null,
+          "reason": "temporal_not_available",
+          "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported."
+        },
+        "is_error": false,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    },
+    {
+      "case": "unsupported_date",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "date": "2026-09-29"
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\": \"unsupported\", \"value\": null, \"reason\": \"temporal_not_available\", \"message\": \"GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.\"}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "status": "unsupported",
+          "value": null,
+          "reason": "temporal_not_available",
+          "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported."
+        },
+        "is_error": false,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    },
+    {
+      "case": "extra_parameter",
+      "tool": "get_gsa_pilot_pvout",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "month": 7
+      },
+      "response": {
+        "meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "Team Aurora GSA MCP Server",
+            "version": "0.2.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema (Additional properties are not allowed ('month' was unexpected)). Unknown arguments are not ignored.\"}",
+            "annotations": null,
+            "meta": null
+          }
+        ],
+        "structured_content": {
+          "status": "error",
+          "value": null,
+          "reason": "invalid_parameter",
+          "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('month' was unexpected)). Unknown arguments are not ignored."
+        },
+        "is_error": true,
+        "result_type": "complete"
+      },
+      "text_matches_structured": true
+    }
+  ],
+  "findings": []
+}

@@ -5,11 +5,21 @@
 This implementation provides an initial local stdio MCP server for Team
 Aurora's prepared Global Solar Atlas (GSA) pilot PVOUT artifact.
 
-The initial server reads committed real-data records from:
+Since the 01A-83 rewiring (2026-09-30) the server serves the processed
+records produced by the 01A-77 pipeline **unchanged**. Data-source resolution
+order, first match wins:
 
-`data/processed/pilot_pvout_values.csv`
+1. `GSA_RECORDS_PATH` environment variable (an ADR-0002 records JSON; a missing
+   override is reported as `data_access_failure`, never silently replaced)
+2. `data/processed/gsa_pvout_records.json` (01A-77 output; git-ignored)
+3. `tests/fixtures/mcp/gsa_pvout_records_snapshot.json` (hash-pinned copy of
+   the 01A-78 validated release, used offline and in CI)
+4. `data/processed/pilot_pvout_values.csv` (legacy 01A-64 extract, rebuilt into
+   records as the initial server did; fallback only)
 
-It does not use stub or synthetic values.
+Place names are resolved through `docs/limitations/evidence/pilot-places.csv`
+because the generic schema carries coordinates, not names. It does not use
+stub or synthetic values.
 
 ## Current scope
 
@@ -44,6 +54,26 @@ also completed in the project virtual environment.
 ### `list_gsa_pilot_places`
 
 Returns the location names available in the prepared pilot artifact.
+
+### `get_gsa_area_statistic`
+
+Accepts an optional `area_name` (default `Virginia bounding box`) and returns
+the `area_statistic` record unchanged: `statistic`, `aggregation_method`,
+`weighting`, `n_expected`, `n_valid`, `n_missing`, cell-count `coverage` and
+`completeness`, so a partial aggregate is never presented as complete. Unknown
+areas return an `invalid_parameter` error.
+
+### `list_gsa_areas`
+
+Returns the area names that have an area statistic record.
+
+### Argument policy
+
+Every tool advertises `additionalProperties: false`. The server validates call
+arguments against the advertised schema before running the tool; unknown,
+missing or wrongly typed arguments (for example `month=7`, `place=123`) return
+`isError: true` with `status: error`, `reason: invalid_parameter`. Unknown
+tool names return the same envelope. Unknown arguments are never ignored.
 
 ### `get_gsa_pilot_pvout`
 
@@ -109,7 +139,9 @@ Expected tool names:
 
 ```text
 get_gsa_pilot_pvout
+get_gsa_area_statistic
 list_gsa_pilot_places
+list_gsa_areas
 ```
 
 Verify a valid prepared location:
@@ -151,3 +183,16 @@ These results came through the registered MCP tool layer.
 - Obtain independent teammate reproduction using these instructions.
 - Record PR, CI, and teammate-verification evidence before marking Task
   01A-81 complete.
+
+## 2026-09-30 update (task 01A-83)
+
+Changed under 01A-83 with the 01A-81 owner's agreement: the server now reads
+the 01A-77 processed records directly (see the data-source order above), so
+`record_id`, `source_product`, `variable_name` and `period_description` equal
+the pipeline records; unknown arguments are rejected; two area tools were added.
+Server version 0.2.0. Evidence: `docs/mcp/evidence/gsa-probe-83-2026-09-30.json`
+(six stdio calls, all with one JSON text block identical to the structured
+content; the extra-parameter case now returns `invalid_parameter`). Tests:
+`tests/unit/test_gsa_pilot_data.py`, `tests/unit/test_gsa_server_vs_pipeline.py`
+(every served record identical to the snapshot), `tests/mcp/test_gsa_server.py`
+(real stdio transport, no skips).
