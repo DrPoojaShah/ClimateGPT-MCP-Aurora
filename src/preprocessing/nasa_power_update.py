@@ -53,7 +53,11 @@ COORDINATE_TOLERANCE = 0.0015  # the API echoes the point rounded to 3 decimals
 # The 15 parameters selected in task 01A-100 (docs/eda/nasa_power/findings.md,
 # section 14). source_unit is what the API returns for that community and is
 # checked on every response; unit is the ADR-0002 canonical spelling (a rename,
-# never a numeric conversion). bounds are physical plausibility limits.
+# never a numeric conversion). resolution_arcsec is the coarser axis of the
+# source grid, as a single scalar like the GSA records: 3600 for the 1 degree
+# CERES/SYN1deg solar grid; 2250 for the MERRA-2 grid, which is 0.5 degree in
+# latitude (1800 arcsec) by 0.625 degree in longitude (2250 arcsec).
+# bounds are physical plausibility limits.
 PARAMETERS = {
     "ALLSKY_SFC_SW_DWN": ("RE", "kW-hr/m^2/day", "kWh/m2/day", 3600.0, (0, 20)),
     "CLRSKY_SFC_SW_DWN": ("RE", "kW-hr/m^2/day", "kWh/m2/day", 3600.0, (0, 20)),
@@ -61,15 +65,15 @@ PARAMETERS = {
     "ALLSKY_SFC_SW_DIFF": ("RE", "kW-hr/m^2/day", "kWh/m2/day", 3600.0, (0, 20)),
     "ALLSKY_KT": ("RE", "dimensionless", "1", 3600.0, (0, 1.5)),
     "ALLSKY_SFC_PAR_TOT": ("AG", "MJ/m^2/day", "MJ/m2/day", 3600.0, (0, 40)),
-    "T2M": ("RE", "C", "degC", 1800.0, (-90, 60)),
-    "T2M_MAX": ("RE", "C", "degC", 1800.0, (-90, 65)),
-    "T2M_MIN": ("RE", "C", "degC", 1800.0, (-95, 60)),
-    "RH2M": ("RE", "%", "%", 1800.0, (0, 100)),
-    "PRECTOTCORR": ("RE", "mm/day", "mm/day", 1800.0, (0, 2000)),
-    "WS10M": ("RE", "m/s", "m/s", 1800.0, (0, 120)),
+    "T2M": ("RE", "C", "degC", 2250.0, (-90, 60)),
+    "T2M_MAX": ("RE", "C", "degC", 2250.0, (-90, 65)),
+    "T2M_MIN": ("RE", "C", "degC", 2250.0, (-95, 60)),
+    "RH2M": ("RE", "%", "%", 2250.0, (0, 100)),
+    "PRECTOTCORR": ("RE", "mm/day", "mm/day", 2250.0, (0, 2000)),
+    "WS10M": ("RE", "m/s", "m/s", 2250.0, (0, 120)),
     "CLOUD_AMT": ("RE", "%", "%", 3600.0, (0, 100)),
-    "GWETTOP": ("AG", "1", "1", 1800.0, (0, 1)),
-    "GWETROOT": ("AG", "1", "1", 1800.0, (0, 1)),
+    "GWETTOP": ("AG", "1", "1", 2250.0, (0, 1)),
+    "GWETROOT": ("AG", "1", "1", 2250.0, (0, 1)),
 }
 
 COLUMNS = (
@@ -360,7 +364,9 @@ def merge(existing, incoming, parameters, refresh_days=0):
       not published them yet, so they are requested again on the next run.
     - Days at or before the stored watermark are already validated and are
       left alone, unless they fall inside the refresh window, where a changed
-      value replaces the stored one and is counted as a revision.
+      value replaces the stored one and is counted as a revision. A changed
+      value outside the window is kept as stored and counted as
+      ``revision_ignored`` (first 50 keys listed), never silently dropped.
     """
     merged = {key_of(row): row for row in existing}
     if len(merged) != len(existing):
@@ -383,6 +389,8 @@ def merge(existing, incoming, parameters, refresh_days=0):
         "revised": 0,
         "not_yet_published": 0,
         "unavailable_stored": 0,
+        "revision_ignored": 0,
+        "revision_ignored_keys": [],
     }
     for row in incoming:
         name = row["parameter"]
@@ -402,8 +410,12 @@ def merge(existing, incoming, parameters, refresh_days=0):
             counts["revised"] += 1
             merged[key] = row
         else:
-            # validated earlier and outside the refresh window: keep as stored
-            counts["duplicates_skipped"] += 1
+            # validated earlier and outside the refresh window: keep as stored,
+            # but record that the provider now reports something different so
+            # an operator can decide to run with --refresh-days.
+            counts["revision_ignored"] += 1
+            if len(counts["revision_ignored_keys"]) < 50:
+                counts["revision_ignored_keys"].append(list(key))
     rows = sorted(merged.values(), key=key_of)
     return rows, counts
 
@@ -450,7 +462,9 @@ def publish(store, rows, parameters, run_id, request_floor):
 
 
 def plan_range(marks, floor, end, refresh_days):
-    """Days to request: from the day after the oldest parameter watermark.
+    """Days to request: from the day after the oldest watermark in ``marks``.
+
+    Called once per community group with that group's parameters only.
 
     A parameter with no validated value yet (NASA publishes some parameters
     months later than others) is requested from the floor, the first day the
@@ -526,19 +540,36 @@ def run_update(
             raise UpdateError("first run: pass --initial-start YYYYMMDD")
         else:
             floor = initial_start
-        window = plan_range(marks, floor, end, refresh_days)
-        if window is None:
-            record.update(outcome="no_update", reason="already up to date")
-            return record
-        record["requested_range"] = {"start": ymd(window[0]), "end": ymd(window[1])}
-
         groups = {}
         for name in parameters:
             groups.setdefault(PARAMETERS[name][0], []).append(name)
+        # Each community group (one request each) asks only for the days its
+        # own parameters lack, so a group that is current is not re-fetched
+        # while another group's parameters are still months behind.
+        windows = {}
+        for community, names in sorted(groups.items()):
+            window = plan_range(
+                {name: marks[name] for name in names}, floor, end, refresh_days
+            )
+            if window is not None:
+                windows[community] = window
+        if not windows:
+            record.update(outcome="no_update", reason="already up to date")
+            return record
+        record["requested_range"] = {
+            "start": ymd(min(w[0] for w in windows.values())),
+            "end": ymd(max(w[1] for w in windows.values())),
+        }
+        record["requested_range_by_community"] = {
+            c: {"start": ymd(w[0]), "end": ymd(w[1])} for c, w in windows.items()
+        }
+
         incoming, failures = [], 0
         for place in places:
             for community, names in sorted(groups.items()):
-                for start, stop in year_chunks(*window):
+                if community not in windows:
+                    continue
+                for start, stop in year_chunks(*windows[community]):
                     url = build_url(place, names, community, start, stop, api_url)
                     retrieved_at = utc_now()
                     status, body = fetch(url)
@@ -626,7 +657,12 @@ def run_update(
 
 
 def to_output_record(row, dataset_version):
-    """One stored row as an ADR-0002 record (docs/adr/0002-generic-output-schema.md)."""
+    """One stored row as an ADR-0002 record (docs/adr/0002-generic-output-schema.md).
+
+    resolution_arcsec is the coarser axis of the source grid (see PARAMETERS):
+    3600 for the solar parameters, 2250 for the MERRA-2 meteorology and soil
+    parameters whose cells are 0.5 by 0.625 degrees.
+    """
     from src.schema.output_record import FIELDS, SCHEMA_VERSION
 
     slug = "".join(c if c.isalnum() else "-" for c in row["place"]).strip("-").lower()

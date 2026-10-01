@@ -90,9 +90,9 @@ flowchart TD
 
 ### 4.2 Which days are requested
 
-- **Start:** the day after the *oldest* parameter's latest validated date. A parameter with `null` is requested from the `request_floor`, the `--initial-start` date of the first run, stored in `current.json`.
+- The window is computed **per community group** (`RE`, `AG`), because each group is one request. **Start:** the day after the *oldest* latest validated date among that group's parameters. A parameter with `null` is requested from the `request_floor`, the `--initial-start` date of the first run, stored in `current.json`.
 - **End:** yesterday (UTC), or `--end`.
-- If the start is after the end, nothing is requested and the outcome is `no_update`.
+- A group whose start is after the end is not requested at all. If no group has anything to request, the outcome is `no_update`. The run record keeps the overall `requested_range` and a `requested_range_by_community` breakdown.
 
 Requests are split by calendar year, so each response's `sources` describe one year only.
 
@@ -131,6 +131,8 @@ A fill value on or before that date is a real gap in the provider's data and is 
 
 By default, values that were validated earlier are never changed. `--refresh-days N` re-requests the last N days before each parameter's watermark. Inside that window a changed value (including a gap NASA has since filled) replaces the stored one and is counted as `revised`. The replacement goes into a **new version**; the earlier version is kept.
 
+A value that differs from the stored one **outside** the refresh window is kept as stored, but it is not hidden: it is counted as `revision_ignored` and the first 50 keys are listed in the run record, so an operator can decide to run with `--refresh-days`.
+
 ### 4.7 Publishing
 
 1. The full dataset (existing + new rows) is written to `staging/<version>/`.
@@ -167,7 +169,7 @@ update.lock                       present only while a run is active
 
 **Dataset columns:** `place`, `query_lat`, `query_lon`, `grid_lat`, `grid_lon`, `parameter`, `date`, `value`, `status`, `reason`, `unit`, `source_unit`, `community`, `api_version`, `sources`, `time_standard`, `provisional`, `retrieved_at`.
 
-`to_output_record()` turns a stored row into an ADR-0002 record (`source_id = nasa_power`, `temporal_interpretation = recent_provisional` or `historical_dated`, `resolution_arcsec` 3600 for CERES solar parameters and 1800 for MERRA-2 parameters). The tests validate every converted row with `validate_record`.
+`to_output_record()` turns a stored row into an ADR-0002 record (`source_id = nasa_power`, `temporal_interpretation = recent_provisional` or `historical_dated`, `resolution_arcsec` as the coarser axis of the source grid: 3600 for the 1° CERES solar parameters and 2250 for the MERRA-2 parameters, whose cells are 0.5° in latitude by 0.625° in longitude). The tests validate every converted row with `validate_record`.
 
 **Run record (retrieval metadata):**
 
@@ -175,10 +177,10 @@ update.lock                       present only while a run is active
 |---|---|
 | `source` | NASA POWER Daily API, endpoint, format, time standard |
 | `parameters` | each parameter and its community |
-| `requested_range` | first and last day requested |
+| `requested_range` | first and last day requested overall; `requested_range_by_community` gives the window of each group |
 | `requests[]` | per request: place, full URL (all API parameters), start, end, `retrieved_at` (UTC), HTTP status, bytes, SHA-256 of the response, API version, sources, `validation` (passed/failed), problems |
 | `validation_status` | `passed`, `failed` or `not_run` |
-| `counts` | fetched, new, duplicates_skipped, revised, not_yet_published, unavailable_stored |
+| `counts` | fetched, new, duplicates_skipped, revised, not_yet_published, unavailable_stored, revision_ignored (+ `revision_ignored_keys`, first 50) |
 | `outcome` | `published`, `no_update` or `failed`, with `reason` |
 | versions | `previous_version`, `new_version`, `current_version`, dataset SHA-256 and row count |
 | `latest_validated_date_before` / `_after` | per parameter |
@@ -248,7 +250,7 @@ Latest validated dates after run 1: 27 Sep 2026 for the eight meteorology and so
 
 ### 7.2 Automated tests (no network)
 
-24 tests in `tests/unit/test_nasa_power_update.py` use a fake Daily API:
+30 tests in `tests/unit/test_nasa_power_update.py` use a fake Daily API (the three `http_fetch` tests use a fake `urlopen`):
 
 | Scenario | Test |
 |---|---|
@@ -256,6 +258,9 @@ Latest validated dates after run 1: 27 Sep 2026 for the eight meteorology and so
 | Successful incremental update; old version kept | `test_update_requests_only_the_new_range_and_appends` |
 | No update: nothing new published | `test_no_update_when_nothing_new_is_published` |
 | No update: already current, no requests made | `test_no_requests_when_already_up_to_date` |
+| Per-group window: a current group is not re-requested while another lags | `test_current_group_is_not_re_requested_while_another_lags` |
+| Provider revisions outside the refresh window are counted, not hidden | `test_revisions_outside_the_refresh_window_are_counted_not_hidden` |
+| HTTP retries: transient errors then success; bounded 5xx retries; no retry on 4xx | `test_http_fetch_retries_connection_errors_then_succeeds`, `test_http_fetch_returns_503_after_bounded_retries`, `test_http_fetch_does_not_retry_client_errors` |
 | Duplicates skipped / rejected | `test_duplicates_are_skipped_not_appended`, `test_duplicate_observations_in_a_batch_are_rejected` |
 | HTTP failure leaves the dataset untouched | `test_http_failure_leaves_the_validated_dataset_untouched` |
 | Incomplete retrieval publishes nothing | `test_incomplete_retrieval_publishes_nothing` |
@@ -285,7 +290,7 @@ Latest validated dates after run 1: 27 Sep 2026 for the eight meteorology and so
 
 ## 9. Limits and follow-ups
 
-- **Start date and slow parameters.** If the store starts later than about four months ago, the five slow parameters stay `null` and every run re-requests from the start date until NASA publishes them. Initialising from an earlier date (e.g. 1 January) avoids this.
+- **Start date and slow parameters.** If the store starts later than about four months ago, the five slow parameters stay `null` and every run re-requests their group from the start date until NASA publishes them. Because windows are per community group, the `AG` group (PAR and soil wetness) is re-requested while `RE` is current; `RE` still re-requests its own lagging solar components (DNI, diffuse, clearness, cloud) together with the current meteorology, since they share one request. Initialising from an earlier date (e.g. 1 January) avoids the repeated catch-up.
 - **Provisional values.** `provisional` is set per response, from its `sources`, not per value. A scheduled `--refresh-days` run is needed to pick up NASA's later corrections; the default run never changes validated values.
 - **Whole-dataset copy per version.** Each version holds the full table. That is simple and safe at the current size (about 142,000 rows per year for 26 places); partitioning by year is the next step if the history grows.
 - **Old versions are not pruned.** A retention rule (e.g. keep the last 10) is not implemented.

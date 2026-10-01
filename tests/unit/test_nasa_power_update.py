@@ -6,8 +6,11 @@ been "published" through, or to misbehave in a specific way.
 """
 
 import hashlib
+import io
 import json
+import urllib.error
 import urllib.parse
+import urllib.request
 from datetime import date, timedelta
 
 import pytest
@@ -31,7 +34,12 @@ class FakePower:
         self.offset = 0.0  # added to every value, to simulate a revision
 
     def value(self, name, day, lat):
-        base = {"T2M": 15.0, "ALLSKY_SFC_SW_DWN": 4.0, "ALLSKY_SFC_SW_DNI": 5.0}
+        base = {
+            "T2M": 15.0,
+            "ALLSKY_SFC_SW_DWN": 4.0,
+            "ALLSKY_SFC_SW_DNI": 5.0,
+            "GWETTOP": 0.5,
+        }
         return round(base[name] + day.day / 100 + lat / 1000 + self.offset, 4)
 
     def __call__(self, url):
@@ -422,3 +430,112 @@ def test_requests_are_split_by_calendar_year():
         (date(2025, 12, 30), date(2025, 12, 31)),
         (date(2026, 1, 1), date(2026, 1, 2)),
     ]
+
+
+def test_current_group_is_not_re_requested_while_another_lags(tmp_path, places):
+    """RE is current, AG is months behind: only the AG request is repeated."""
+    api = FakePower({"T2M": date(2026, 9, 30), "GWETTOP": date(2026, 6, 29)})
+    params = ["T2M", "GWETTOP"]
+    first = npu.run_update(
+        store=tmp_path / "store",
+        places_file=places,
+        parameters=params,
+        end=date(2026, 9, 30),
+        initial_start=START,
+        fetch=api,
+        pause=0,
+    )
+    assert first["outcome"] == "published"
+    assert first["requested_range_by_community"].keys() == {"AG", "RE"}
+    api.calls.clear()
+
+    again = npu.run_update(
+        store=tmp_path / "store",
+        places_file=places,
+        parameters=params,
+        end=date(2026, 9, 30),
+        fetch=api,
+        pause=0,
+    )
+
+    assert again["outcome"] == "no_update"
+    assert list(again["requested_range_by_community"]) == ["AG"]
+    assert again["requested_range"] == {"start": "20260901", "end": "20260930"}
+    assert len(api.calls) == 2  # one AG request per place, no RE request
+    assert all("community=AG" in url for url in api.calls)
+
+
+def test_revisions_outside_the_refresh_window_are_counted_not_hidden(
+    tmp_path, places, api
+):
+    first_load(tmp_path, places, api)
+    store = tmp_path / "store"
+    before = data_digest(store)
+    api.offset = 0.5  # the provider now reports different values for old days
+
+    record = update(tmp_path, places, api, date(2026, 9, 30))
+
+    assert record["outcome"] == "no_update"
+    assert record["counts"]["duplicates_skipped"] == 0
+    assert record["counts"]["revision_ignored"] == 2 * (27 + 25)
+    keys = record["counts"]["revision_ignored_keys"]
+    assert len(keys) == 50 and keys[0][1] in PARAMS
+    assert data_digest(store) == before
+
+
+class _Response(io.BytesIO):
+    status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def _http_error(code):
+    return urllib.error.HTTPError("http://x", code, "err", {}, io.BytesIO(b"busy"))
+
+
+def test_http_fetch_retries_connection_errors_then_succeeds(monkeypatch):
+    attempts = []
+
+    def urlopen(url, timeout):
+        attempts.append(url)
+        if len(attempts) < 3:
+            raise urllib.error.URLError("connection reset")
+        return _Response(b"ok")
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(npu.time, "sleep", lambda seconds: None)
+
+    assert npu.http_fetch("http://x") == (200, b"ok")
+    assert len(attempts) == 3
+
+
+def test_http_fetch_returns_503_after_bounded_retries(monkeypatch):
+    attempts = []
+
+    def urlopen(url, timeout):
+        attempts.append(url)
+        raise _http_error(503)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(npu.time, "sleep", lambda seconds: None)
+
+    assert npu.http_fetch("http://x") == (503, b"busy")
+    assert len(attempts) == 3  # retried, then reported rather than raised
+
+
+def test_http_fetch_does_not_retry_client_errors(monkeypatch):
+    attempts = []
+
+    def urlopen(url, timeout):
+        attempts.append(url)
+        raise _http_error(404)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(npu.time, "sleep", lambda seconds: None)
+
+    assert npu.http_fetch("http://x") == (404, b"busy")
+    assert len(attempts) == 1
