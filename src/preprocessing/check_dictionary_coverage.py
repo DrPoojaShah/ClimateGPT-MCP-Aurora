@@ -5,15 +5,24 @@ Checks:
 1. Schema: the field names in docs/data_dictionary/gsa_pvout_processed.md
    and their logical types/nullability must match FIELDS of src/schema/output_record.py
    (ADR 0002). A field in one and not the other is a problem.
-2. Files: when a processed folder exists (data/processed/gsa or
-   PROCESSED_DIR), every column of every CSV, Parquet and JSON file in it
-   must be a schema field, and every schema field must be present.
+2. Files: when a release folder exists (data/processed/gsa or PROCESSED_DIR),
+   every record in every CSV, Parquet, JSON and GeoJSON file in it must carry
+   exactly the schema fields.
+
+The 01A-77 pipeline writes its output flat to data/processed/
+(gsa_pvout_records.json, .csv, .metadata.json, .geojson and .run.json).
+scripts/release_processed.sh copies those five files into the release folder
+data/processed/gsa/, so the 01A-64 pilot files that also live in
+data/processed/ are not mistaken for release records.
+
+The metadata sidecar (*.metadata.json) and the pipeline run manifest
+(*.run.json) describe the records; they are not record files and are skipped.
 
     python -m src.preprocessing.check_dictionary_coverage
 
 Exit status 1 on any problem. The files check is skipped, with a note, when
-the processed folder does not exist yet (the 01A-77 pipeline has not run).
-Use --require-records for release acceptance: missing/empty record files fail.
+the release folder does not exist yet. Use --require-records for release
+acceptance: missing or empty record files fail.
 """
 
 from __future__ import annotations
@@ -29,7 +38,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DICTIONARY = ROOT / "docs" / "data_dictionary" / "gsa_pvout_processed.md"
 DEFAULT_DIR = ROOT / "data" / "processed" / "gsa"
-RECORD_SUFFIXES = {".csv", ".parquet", ".json"}
+RECORD_SUFFIXES = {".csv", ".parquet", ".json", ".geojson"}
+# Companion files that describe the records but hold none of their own.
+NOT_RECORD_FILES = (".metadata.json", ".run.json")
 
 
 def schema_field_names() -> list[str]:
@@ -64,8 +75,28 @@ def documented_fields(text: str) -> list[str]:
     return names
 
 
+def is_record_file(path: Path) -> bool:
+    """True for files that hold records (not sidecars or run manifests)."""
+    return (
+        path.is_file()
+        and path.suffix.lower() in RECORD_SUFFIXES
+        and not path.name.endswith(NOT_RECORD_FILES)
+    )
+
+
+def json_records(path: Path) -> object:
+    """The records held by a JSON or GeoJSON file (GeoJSON: feature properties)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if path.suffix.lower() == ".geojson":
+        features = data.get("features") if isinstance(data, dict) else None
+        if not isinstance(features, list):
+            return None
+        return [f.get("properties") if isinstance(f, dict) else None for f in features]
+    return data.get("records") if isinstance(data, dict) else data
+
+
 def file_columns(path: Path) -> list[str]:
-    """Column names of a CSV, Parquet or JSON records file."""
+    """Column names of a CSV, Parquet, JSON or GeoJSON records file."""
     suffix = path.suffix.lower()
     if suffix == ".csv":
         with path.open(newline="", encoding="utf-8") as fh:
@@ -76,10 +107,11 @@ def file_columns(path: Path) -> list[str]:
         # Arrow schema: a list column such as operands keeps its name (the
         # low-level Parquet schema would flatten it to 'element').
         return pq.read_schema(path).names
-    if suffix == ".json":
-        data = json.loads(path.read_text(encoding="utf-8"))
-        records = data.get("records", []) if isinstance(data, dict) else data
-        return list(records[0].keys()) if records else []
+    if suffix in {".json", ".geojson"}:
+        records = json_records(path)
+        if isinstance(records, list) and records and isinstance(records[0], dict):
+            return list(records[0].keys())
+        return []
     return []
 
 
@@ -102,21 +134,14 @@ def check_schema(dictionary_text: str, schema: list[str]) -> list[str]:
 def check_files(directory: Path, schema: list[str], require_records=False) -> list[str]:
     """Check every record's keys; release mode also requires nonempty records."""
     problems: list[str] = []
-    paths = [
-        p
-        for p in sorted(directory.rglob("*"))
-        if p.is_file()
-        and p.suffix.lower() in RECORD_SUFFIXES
-        and not p.name.endswith(".metadata.json")
-    ]
+    paths = [p for p in sorted(directory.rglob("*")) if is_record_file(p)]
     if require_records and not paths:
         problems.append(f"{directory}: no record files")
     for path in paths:
         label = path.relative_to(directory).as_posix()
         try:
-            if path.suffix.lower() == ".json":
-                data = json.loads(path.read_text(encoding="utf-8"))
-                records = data.get("records") if isinstance(data, dict) else data
+            if path.suffix.lower() in {".json", ".geojson"}:
+                records = json_records(path)
                 if not isinstance(records, list) or not records:
                     problems.append(f"{label}: expected a nonempty records list")
                     continue
@@ -210,7 +235,7 @@ def main() -> None:
     args = parser.parse_args()
     directory = Path(os.environ.get("PROCESSED_DIR", DEFAULT_DIR))
     if not directory.exists():
-        print(f"note: no processed folder at {directory} (01A-77 not run yet)")
+        print(f"note: no release folder at {directory} (release not built yet)")
     text = DICTIONARY.read_text(encoding="utf-8")
     problems = check(directory, text, require_records=args.require_records)
     for p in problems:

@@ -1,17 +1,33 @@
 #!/usr/bin/env bash
-# 01A-79 - build the Sprint 2 processed release and its checksum manifest.
-# Run on the machine that holds the processed data (normally aurora), inside
-# the repository clone, on branch 01A-79-data-dictionary:
+# 01A-79 - package the Sprint 2 processed release and its checksum manifest.
+# Run inside the repository clone, after the 01A-77 pipeline has run:
 #
-#   PROCESSED_DIR=/srv/aurora/data/processed/gsa bash scripts/release_processed.sh
+#   python -m src.preprocessing.raster_pipeline
+#   bash scripts/release_processed.sh
 #
-# Optional: PIPELINE_CMD="python -m src.preprocessing.<entry point> --out $PROCESSED_DIR"
-# runs the Task 4.2 pipeline first. Without it the script expects the folder
-# to be filled already. Writes manifests and a release note; it does not commit
-# or push. Review and commit the generated manifest explicitly.
+# The pipeline writes flat to data/processed/ (gsa_pvout_records.json, .csv,
+# .metadata.json, .geojson, .run.json). data/processed/ also holds the 01A-64
+# pilot files, so the script copies the five pipeline files into a separate
+# release folder, PROCESSED_DIR (default data/processed/gsa), and checks and
+# hashes that folder only.
+#
+# Optional:
+#   PIPELINE_CMD="python -m src.preprocessing.raster_pipeline"  run the pipeline first
+#   PIPELINE_OUTPUT_DIR=<dir>   where the pipeline wrote its files (default data/processed)
+#   PRODUCER_COMMIT=<sha>       commit of the pipeline that produced the records
+#
+# Writes the manifest and a release note; it does not commit or push.
 
 set -euo pipefail
+PIPELINE_OUTPUT_DIR="${PIPELINE_OUTPUT_DIR:-data/processed}"
 PROCESSED_DIR="${PROCESSED_DIR:-data/processed/gsa}"
+RELEASE_FILES=(
+  gsa_pvout_records.json
+  gsa_pvout_records.csv
+  gsa_pvout_records.metadata.json
+  gsa_pvout_records.geojson
+  gsa_pvout_records.run.json
+)
 export PROCESSED_DIR
 
 if [ -n "${PIPELINE_CMD:-}" ]; then
@@ -19,11 +35,22 @@ if [ -n "${PIPELINE_CMD:-}" ]; then
   bash -c "$PIPELINE_CMD"
 fi
 
-if [ ! -d "$PROCESSED_DIR" ] || [ -z "$(ls -A "$PROCESSED_DIR" 2>/dev/null)" ]; then
-  echo "no processed files in $PROCESSED_DIR - run the pipeline first"; exit 1
+echo "== staging the release in $PROCESSED_DIR"
+for f in "${RELEASE_FILES[@]}"; do
+  if [ ! -f "$PIPELINE_OUTPUT_DIR/$f" ]; then
+    echo "missing $PIPELINE_OUTPUT_DIR/$f - run the pipeline first"; exit 1
+  fi
+done
+if [ "$(cd "$PIPELINE_OUTPUT_DIR" && pwd)" != "$(mkdir -p "$PROCESSED_DIR" && cd "$PROCESSED_DIR" && pwd)" ]; then
+  # a release folder holds one release: remove the previous one first
+  find "$PROCESSED_DIR" -mindepth 1 -maxdepth 1 -type f ! -name .gitkeep -delete
+  for f in "${RELEASE_FILES[@]}"; do
+    cp -p "$PIPELINE_OUTPUT_DIR/$f" "$PROCESSED_DIR/"
+  done
 fi
+ls -l "$PROCESSED_DIR"
 
-echo "== coverage: dictionary vs src/schema/output_record.py, and every file column"
+echo "== coverage: dictionary vs src/schema/output_record.py, and every record"
 python -m src.preprocessing.check_dictionary_coverage --require-records
 
 echo "== manifest"
@@ -33,7 +60,17 @@ echo "== release note"
 COMMIT=$(git rev-parse --short HEAD)
 {
   echo "Team Aurora - Global Solar Atlas output records (ADR 0002 schema), Sprint 2 processed release"
-  echo "Generated $(date -u +'%Y-%m-%d %H:%M UTC') from pipeline commit $COMMIT (task 01A-79)."
+  echo "Packaged $(date -u +'%Y-%m-%d %H:%M UTC') from repository commit $COMMIT (task 01A-79)."
+  python - <<'PY'
+import json
+m = json.load(open("docs/provenance/processed_manifest.json"))
+p = m.get("producer") or {}
+if p:
+    print(f"Produced by {p.get('pipeline_script')} (sha256 {p.get('pipeline_script_sha256')})"
+          + (f", commit {p['producer_commit']}" if p.get("producer_commit") else "")
+          + f", run {p.get('generated_at')}; {p.get('record_count')} records; "
+          + f"dataset_version {p.get('dataset_version')}.")
+PY
   echo "Files, sizes, row counts and SHA-256 sums: docs/provenance/processed_manifest.md in the repository."
   echo "Record schema: docs/adr/0002-generic-output-schema.md and src/schema/output_record.py."
   echo "Field definitions and reading rules: docs/data_dictionary/ in the repository."
@@ -58,5 +95,6 @@ echo "== verify the folder against the manifest"
 python -m src.preprocessing.processed_manifest verify
 
 echo "== verified. Review docs/provenance/processed_manifest.json and .md before committing."
-echo "   Then copy $PROCESSED_DIR (including README.txt) to SharePoint Data > global-solar-atlas > processed/"
-echo "   Verify that separate copy against the committed manifest before closing 01A-79."
+echo "   Then copy $PROCESSED_DIR (all six files) to SharePoint Data > global-solar-atlas > processed/"
+echo "   and verify that separate copy against the committed manifest:"
+echo "   PROCESSED_DIR=<copy> python -m src.preprocessing.processed_manifest verify"
