@@ -25,6 +25,80 @@ SPEC.loader.exec_module(ci)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_failure_status_contains_case_and_assertion_without_host_access(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            (work / "logs").mkdir()
+            controller = ci.Controller(work, "image", "fixture-secret")
+            controller.pulls = lambda: iter([{"number": 1, "head": {"sha": "1" * 40}}])
+            calls = []
+            controller.api = lambda method, path, body: calls.append(body)
+            log = "FAILED tests/mcp/test_gsa.py::test_value - AssertionError: assert 4 == 5\n"
+            with patch.object(ci, "archive_commit"), patch.object(
+                ci, "run_job", return_value=("failure", "checks failed", log)
+            ):
+                controller.poll()
+                controller.poll()
+            self.assertEqual(len(calls), 2)  # Completed failures are not rerun.
+            self.assertEqual(calls[-1]["state"], "failure")
+            self.assertIn("test_value", calls[-1]["description"])
+            self.assertIn("assert 4 == 5", calls[-1]["description"])
+
+    def test_failure_summary_redacts_and_bounds_untrusted_output(self):
+        log = "\x1b[31mFAILED tests/test_x.py::test_case - fixture-secret " + "x" * 300
+        summary = ci.failure_summary(log, "failed", "fixture-secret")
+        self.assertIn("test_case", summary)
+        self.assertNotIn("fixture-secret", summary)
+        self.assertNotIn("\x1b", summary)
+        self.assertLessEqual(len(f"[{ci.VERSION}] {summary}"), 140)
+        self.assertEqual(ci.failure_summary("", "failed"), "failed")
+        self.assertIn(
+            "assert 4.01 == -999",
+            ci.failure_summary(
+                "E       assert 4.01 == -999\nFAILED tests/mcp/test_x.py::test_value - Asser...",
+                "failed",
+            ),
+        )
+        self.assertIn(
+            "AssertionError: assert 4.01 == -999",
+            ci.failure_summary(
+                "      | AssertionError: assert 4.01 == -999\n"
+                "FAILED tests/mcp/test_x.py::test_value - Asser...",
+                "failed",
+            ),
+        )
+        self.assertIn(
+            "Dependency setup failed",
+            ci.failure_summary(
+                "install chatter\nDependency setup failed: missing lock", "error"
+            ),
+        )
+
+    def test_moved_head_retries_new_head_and_exposes_fetch_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            (work / "logs").mkdir()
+            controller = ci.Controller(work, "image", "fixture-secret")
+            prs = [{"number": 1, "head": {"sha": "1" * 40}}]
+            controller.pulls = lambda: iter(prs)
+            calls = []
+            controller.status = lambda *args: calls.append(args)
+            with patch.object(
+                ci,
+                "archive_commit",
+                side_effect=ci.InfrastructureError(
+                    "PR moved during fetch; SHA mismatch; retry next poll"
+                ),
+            ):
+                controller.poll()
+            self.assertIn("SHA mismatch", calls[-1][2])
+            prs[0]["head"]["sha"] = "2" * 40
+            with patch.object(ci, "archive_commit"), patch.object(
+                ci, "run_job", return_value=("success", "passed", "passed")
+            ):
+                controller.poll()
+            self.assertEqual(calls[-1], ("2" * 40, "success", "passed"))
+
     def test_interrupted_status_is_closed_on_recovery(self):
         with tempfile.TemporaryDirectory() as d:
             work = Path(d)
@@ -328,6 +402,77 @@ def test_mcp_connection():
             self.assertEqual(result, expected, log)
             self.assertIn("/work/mcp-venv/bin/python -m pytest tests/mcp", log)
             self.assertIn("test_mcp_connection", log)
+
+    def test_parquet_serialization_dependency_is_available_offline(self):
+        source = """import pyarrow as pa
+import pyarrow.parquet as pq
+
+
+def test_parquet_roundtrip(tmp_path):
+    table = pa.table({"value": pa.array([4.0, None], type=pa.float64())})
+    path = tmp_path / "records.parquet"
+    pq.write_table(table, path)
+    restored = pq.read_table(path)
+    assert restored.equals(table)
+    assert restored.to_pylist() == [{"value": 4.0}, {"value": None}]
+"""
+        result, _, log = ci.run_job(
+            self.fixture(source, "pyarrow==21.0.0\n"), os.environ["CI_TEST_IMAGE"]
+        )
+        self.assertEqual(result, "success", log)
+        self.assertIn("test_parquet_roundtrip", log)
+        self.assertNotIn("skipped", log)
+
+    def test_mcp_unit_tools_and_project_dependencies(self):
+        for assertion, expected in (("True", "success"), ("False", "failure")):
+            source = """import asyncio
+import subprocess
+import sys
+
+import numpy as np
+import pyarrow as pa
+from src.mcp.server import server
+
+
+def test_unit_mcp_tool():
+    result = asyncio.run(server.call_tool("sample", {}))
+    assert result.is_error is False
+    assert result.structured_content == {"value": 4.0}
+    assert np.mean([2.0, 6.0]) == 4.0
+    child = subprocess.check_output(
+        ["python", "-c", "import sys, mcp, numpy, pyarrow; print(sys.executable)"],
+        text=True,
+    )
+    assert child.strip() == sys.executable
+    assert pa.table({"value": [4.0, None]}).to_pylist() == [
+        {"value": 4.0},
+        {"value": None},
+    ]
+    assert ASSERTION
+""".replace("ASSERTION", assertion)
+            archive = self.fixture(source, "numpy==2.2.6\npyarrow==21.0.0\n")
+            files = {
+                "src/mcp/__init__.py": "",
+                "src/mcp/server.py": """from mcp.server import MCPServer
+
+server = MCPServer("Unit fixture")
+
+
+@server.tool()
+def sample() -> dict[str, float]:
+    return {"value": 4.0}
+""",
+            }
+            with tarfile.open(archive, "a") as target:
+                for name, content in files.items():
+                    payload = content.encode()
+                    entry = tarfile.TarInfo(name)
+                    entry.size = len(payload)
+                    target.addfile(entry, io.BytesIO(payload))
+            result, _, log = ci.run_job(archive, os.environ["CI_TEST_IMAGE"])
+            self.assertEqual(result, expected, log)
+            self.assertIn("/work/mcp-unit-venv/bin/python -m pytest tests/unit", log)
+            self.assertIn("test_unit_mcp_tool", log)
 
     def test_mcp_tests_without_lock_are_setup_error(self):
         result, _, log = ci.run_job(

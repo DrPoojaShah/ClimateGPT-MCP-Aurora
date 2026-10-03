@@ -39,6 +39,40 @@ def redact(text, token):
     return re.sub(r"https://[^\s/@]+:[^\s/@]+@", "https://[REDACTED]@", text)
 
 
+def failure_summary(log, fallback, token=""):
+    """Put the failing case and a bounded diagnostic directly in GitHub status.
+
+    Prefer pytest's summary over installation chatter. Status descriptions have
+    a 140-character limit, including our runner prefix. Logs remain private.
+    """
+    clean = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", redact(log, token))
+    lines = [" ".join(line.split()) for line in clean.splitlines() if line.strip()]
+    for line in lines:
+        match = re.match(r"(?:FAILED|ERROR) (\S+)(?: - (.*))?", line)
+        if match:
+            case = match[1].split("::", 1)[-1]
+            detail = match[2] or "see failing test"
+            if detail.endswith("...") or not match[2]:
+                detail = next(
+                    (
+                        re.sub(r"^(?:E |.*\|\s*)", "", line)
+                        for line in reversed(lines)
+                        if line.startswith("E ")
+                        or re.search(r"\|\s+(?:\w*Error|\w*Exception):", line)
+                    ),
+                    detail,
+                )
+            return f"FAIL {case}: {detail}"[: 140 - len(f"[{VERSION}] ")]
+    for line in reversed(lines):
+        if re.search(
+            r"error|failed|exception|would reformat|timed out|output limit|SHA mismatch",
+            line,
+            re.IGNORECASE,
+        ):
+            return line[: 140 - len(f"[{VERSION}] ")]
+    return (lines[-1] if lines else fallback)[: 140 - len(f"[{VERSION}] ")]
+
+
 def command(args, timeout=60, env=None, stdin=None, output_limit=MAX_OUTPUT):
     """Bound runtime and output. Never inherit credentials or use a shell."""
     p = subprocess.Popen(
@@ -269,12 +303,14 @@ class Controller:
                     )
                     result, summary, log = run_job(archive, self.image)
             except Exception as exc:
-                result, summary = "error", "infrastructure error; will retry"
+                result, summary = "error", "infrastructure error; retry current head"
                 log = redact(str(exc), self.token)
             logfile = (
                 self.workdir / "logs" / f"pr{number}-{sha[:12]}-{int(time.time())}.log"
             )
             logfile.write_text(redact(log, self.token))
+            if result in ("failure", "error"):
+                summary = failure_summary(log, summary, self.token)
             try:
                 self.status(sha, result, summary)
                 (self.workdir / f"inflight-{sha}.json").unlink(missing_ok=True)

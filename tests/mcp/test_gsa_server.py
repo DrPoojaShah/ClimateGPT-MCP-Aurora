@@ -1,0 +1,262 @@
+"""Real stdio integration tests for the GSA MCP tools (task 01A-83).
+
+No mocks replace the server or the SDK: each test starts ``python -m
+src.mcp.server`` as a subprocess and talks to it through the official client.
+Expected values come from the 01A-77 records validated under 01A-78
+(``tests/fixtures/mcp/gsa_pvout_records_snapshot.json``). The fault fixture
+only points the child at a disposable records file; committed data is never
+touched. No test skips.
+"""
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+from src.schema.output_record import FIELDS, validate_record
+
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = json.loads(
+    (ROOT / "tests/fixtures/mcp/gsa_pvout_records_snapshot.json").read_text()
+)["records"]
+ROSTER = {
+    (r["query_lat"], r["query_lon"]): r
+    for r in SNAPSHOT
+    if r["record_kind"] == "point_value"
+}
+AREA = next(r for r in SNAPSHOT if r["record_kind"] == "area_statistic")
+FAIRFAX = "Fairfax, VA (GMU)"
+TOOLS = {
+    "get_gsa_pilot_pvout",
+    "get_gsa_area_statistic",
+    "list_gsa_pilot_places",
+    "list_gsa_areas",
+}
+
+
+def exchange(requests=(), *, fault=None):
+    """Bound initialization + all calls + cleanup, with per-request deadlines."""
+
+    async def run():
+        async with asyncio.timeout(30):
+            args = ["-m", "src.mcp.server"]
+            if fault:
+                args = [str(ROOT / "tests/fixtures/mcp/gsa_fault_server.py"), fault]
+            params = StdioServerParameters(
+                command=sys.executable, args=args, cwd=str(ROOT)
+            )
+            async with Client(params, read_timeout_seconds=10) as client:
+                discovery = await client.list_tools()
+                results = [
+                    await client.call_tool(name, arguments)
+                    for name, arguments in requests
+                ]
+                return discovery, results
+
+    return asyncio.run(run())
+
+
+def text_equals_structured(result):
+    assert len(result.content) == 1 and result.content[0].type == "text"
+    assert json.loads(result.content[0].text) == result.structured_content
+
+
+def assert_error(result, reason="invalid_parameter"):
+    assert result.is_error is True
+    payload = result.structured_content
+    assert payload["status"] == "error"
+    assert payload["value"] is None
+    assert payload["reason"] == reason
+    text_equals_structured(result)
+    return payload["message"]
+
+
+def assert_temporal_unsupported(result):
+    assert result.is_error is False
+    payload = result.structured_content
+    assert payload["status"] == "unsupported"
+    assert payload["reason"] == "temporal_not_available"
+    assert payload["value"] is None
+    text_equals_structured(result)
+
+
+# --------------------------------------------------------------------------- #
+# Discovery and the full pilot set
+# --------------------------------------------------------------------------- #
+
+
+def test_discovery_advertises_closed_schemas():
+    discovery, _ = exchange()
+    assert {tool.name for tool in discovery.tools} == TOOLS
+    for tool in discovery.tools:
+        assert tool.input_schema["additionalProperties"] is False
+    get = next(t for t in discovery.tools if t.name == "get_gsa_pilot_pvout")
+    assert get.input_schema["required"] == ["place"]
+    assert get.input_schema["properties"]["place"]["type"] == "string"
+
+
+def test_all_26_points_are_served_unchanged_from_the_validated_release():
+    _, results = exchange([("list_gsa_pilot_places", {})])
+    listing = results[0]
+    assert not listing.is_error
+    places = listing.structured_content["result"]
+    assert len(places) == 26
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": p}) for p in places])
+    served = 0
+    for place, result in zip(places, results, strict=True):
+        assert not result.is_error, place
+        record = result.structured_content
+        assert set(record) == set(FIELDS)
+        assert validate_record(record) == []
+        expected = ROSTER[(record["query_lat"], record["query_lon"])]
+        assert record == expected, place
+        text_equals_structured(result)
+        served += 1
+    assert served == 26
+
+
+def test_valid_location_returns_value_and_required_metadata():
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": "  fairfax, VA (gmu) "})])
+    record = results[0].structured_content
+    assert results[0].is_error is False
+    assert record["status"] == "available" and record["reason"] is None
+    assert record["value"] == pytest.approx(4.010000228881836, rel=0, abs=1e-9)
+    assert record["unit"] == "kWh/kWp/day"
+    assert record["source_id"] == "gsa"
+    assert record["source_version"] == "v2.2.68"
+    assert record["dataset_version"] == "gsa-v2.2.68-2026-05-06"
+    assert record["resolution_arcsec"] == 30.0
+    assert record["temporal_interpretation"] == "long_term_climatology"
+    assert record["temporal_resolution"] == "long_term"
+    assert record["record_id"] == "gsa:PVOUT:fairfax-va-gmu"
+    assert record["variable_name"] == "PV power potential"
+
+
+def test_nodata_is_null_unavailable_with_reason_not_zero():
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": "Reykjavik, Iceland"})])
+    record = results[0].structured_content
+    assert results[0].is_error is False
+    assert record["status"] == "unavailable"
+    assert record["reason"] == "masked_in_bounds"
+    assert record["value"] is None
+    assert record["unit"] == "kWh/kWp/day"
+    text_equals_structured(results[0])
+
+
+# --------------------------------------------------------------------------- #
+# Aggregation
+# --------------------------------------------------------------------------- #
+
+
+def test_area_statistic_reports_counts_and_coverage():
+    _, results = exchange([("list_gsa_areas", {}), ("get_gsa_area_statistic", {})])
+    assert results[0].structured_content["result"] == ["Virginia bounding box"]
+    record = results[1].structured_content
+    assert results[1].is_error is False
+    assert record == AREA
+    assert record["statistic"] == "mean"
+    assert record["aggregation_method"] == "mean of valid cells; NoData excluded"
+    assert record["weighting"] == "unweighted"
+    assert record["n_expected"] == 355212
+    assert record["n_valid"] == 345750
+    assert record["n_missing"] == 9462
+    assert record["coverage"] == pytest.approx(345750 / 355212)
+    assert record["completeness"] == "partial"
+    assert record["value"] == pytest.approx(3.927606536281169, rel=0, abs=1e-9)
+    text_equals_structured(results[1])
+
+
+def test_unknown_area_is_invalid_parameter():
+    _, results = exchange([("get_gsa_area_statistic", {"area_name": "Atlantis"})])
+    assert "Available areas" in assert_error(results[0])
+
+
+# --------------------------------------------------------------------------- #
+# Unsupported and invalid requests
+# --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(
+    "temporal",
+    [
+        {"date": "2026-09-29"},
+        {"temporal_resolution": "daily"},
+        {"date": "2026-09-29", "temporal_resolution": "daily"},
+    ],
+)
+def test_temporal_requests_are_unsupported_not_annual_values(temporal):
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": FAIRFAX, **temporal})])
+    assert_temporal_unsupported(results[0])
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"place": FAIRFAX, "month": 7},
+        {"place": FAIRFAX, "forecast": True},
+        {"place": FAIRFAX, "lat": 38.83, "lon": -77.30},
+        {},
+        {"place": None},
+        {"place": 123},
+        {"place": []},
+        {"place": FAIRFAX, "date": 123},
+        {"place": FAIRFAX, "temporal_resolution": None},
+    ],
+)
+def test_unknown_or_invalid_arguments_are_explicit_errors(arguments):
+    _, results = exchange([("get_gsa_pilot_pvout", arguments)])
+    message = assert_error(results[0])
+    assert "schema" in message
+
+
+def test_list_tool_does_not_ignore_filters():
+    _, results = exchange([("list_gsa_pilot_places", {"country": "US"})])
+    assert_error(results[0])
+
+
+@pytest.mark.parametrize("place", ["Atlantis", "", "Fairfax"])
+def test_unknown_place_is_distinguishable_from_data_failure(place):
+    _, results = exchange([("get_gsa_pilot_pvout", {"place": place})])
+    message = assert_error(results[0])
+    assert "Available places" in message
+    assert "data_access_failure" not in message
+
+
+def test_unknown_tool_is_error():
+    _, results = exchange([("not_a_real_gsa_tool", {})])
+    assert_error(results[0])
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "malformed", "shape", "empty", "not-object", "invalid-record"]
+)
+def test_broken_records_source_is_data_access_failure_and_sanitized(fault):
+    _, results = exchange(
+        [
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
+            ("get_gsa_area_statistic", {}),
+        ],
+        fault=fault,
+    )
+    for result in results:
+        message = assert_error(result, "data_access_failure")
+        assert str(ROOT) not in message
+        assert "private-source" not in message
+        assert "Traceback" not in message
+
+
+def test_valid_call_after_errors_in_same_session():
+    _, results = exchange(
+        [
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX, "month": 7}),
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX, "date": "2026-09-29"}),
+            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
+        ]
+    )
+    assert_error(results[0])
+    assert_temporal_unsupported(results[1])
+    assert results[2].structured_content["value"] == pytest.approx(4.010000228881836)

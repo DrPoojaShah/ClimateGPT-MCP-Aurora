@@ -1,91 +1,196 @@
-"""Tests for the initial real-data GSA MCP implementation."""
+"""Tests for the GSA MCP data access layer and in-process tool behaviour.
+
+The tools serve the processed 01A-77 records. In the repository checkout the
+resolved source is the hash-pinned snapshot under tests/fixtures/mcp (or the
+real data/processed file when present); records are served unchanged.
+"""
 
 import asyncio
+import json
+from pathlib import Path
 
 import pytest
 
+from src.mcp import gsa_pilot_data
 from src.mcp.gsa_pilot_data import (
+    PilotLocationError,
+    RecordsSourceError,
+    data_source,
+    get_area_statistic_record,
     get_pilot_pvout_record,
+    list_area_names,
     list_pilot_places,
+    load_records,
+    resolve_records_path,
 )
 from src.mcp.server import server
 
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = ROOT / "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+
+
+def _call(name, arguments):
+    return asyncio.run(server.call_tool(name, arguments))
+
+
+# --------------------------------------------------------------------------- #
+# Source resolution
+# --------------------------------------------------------------------------- #
+
+
+def test_records_source_is_the_processed_artifact_or_its_snapshot(monkeypatch):
+    monkeypatch.delenv("GSA_RECORDS_PATH", raising=False)
+    path = resolve_records_path()
+    assert path is not None
+    assert path.name in {"gsa_pvout_records.json", "gsa_pvout_records_snapshot.json"}
+    assert data_source()["kind"] in {"processed_records", "validated_snapshot"}
+
+
+def test_env_override_wins_and_missing_override_is_a_source_error(
+    monkeypatch, tmp_path
+):
+    missing = tmp_path / "absent.json"
+    monkeypatch.setenv("GSA_RECORDS_PATH", str(missing))
+    assert resolve_records_path() == missing
+    assert data_source()["kind"] == "override"
+    with pytest.raises(RecordsSourceError):
+        load_records()
+    with pytest.raises(RecordsSourceError):
+        get_pilot_pvout_record("Fairfax, VA (GMU)")
+
+
+def test_fallback_order_processed_then_snapshot_then_legacy(monkeypatch, tmp_path):
+    monkeypatch.delenv("GSA_RECORDS_PATH", raising=False)
+    monkeypatch.setattr(
+        gsa_pilot_data, "_PROCESSED_RECORDS_PATH", tmp_path / "none.json"
+    )
+    assert resolve_records_path() == gsa_pilot_data._SNAPSHOT_RECORDS_PATH
+    monkeypatch.setattr(gsa_pilot_data, "_SNAPSHOT_RECORDS_PATH", tmp_path / "no")
+    assert resolve_records_path() is None
+    assert data_source()["kind"] == "legacy_pilot_csv"
+    # Legacy path still works (initial 01A-81 behaviour) but is labelled as such.
+    legacy = get_pilot_pvout_record("Fairfax, VA (GMU)")
+    assert legacy["record_id"] == "gsa:PVOUT:fairfax-va-gmu:annual"
+    assert list_area_names() == []
+    with pytest.raises(PilotLocationError):
+        get_area_statistic_record("Virginia bounding box")
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "{not json",
+        "[]",
+        json.dumps({"metadata": {}, "records": []}),
+        json.dumps({"metadata": {}, "records": [1]}),
+        json.dumps({"metadata": {}, "records": [{"value": 0}]}),
+    ],
+)
+def test_malformed_records_are_source_errors_not_records(
+    monkeypatch, tmp_path, contents
+):
+    path = tmp_path / "bad.json"
+    path.write_text(contents)
+    monkeypatch.setenv("GSA_RECORDS_PATH", str(path))
+    with pytest.raises(RecordsSourceError):
+        load_records()
+
+
+# --------------------------------------------------------------------------- #
+# Records are served unchanged
+# --------------------------------------------------------------------------- #
+
 
 def test_prepared_places_include_valid_and_nodata_cases():
-    """The committed pilot artifact exposes both test locations."""
     places = list_pilot_places()
-
+    assert len(places) == 26
     assert "Fairfax, VA (GMU)" in places
     assert "Reykjavik, Iceland" in places
 
 
-def test_valid_fairfax_record_has_value_and_required_metadata():
-    """A valid real-data row becomes an available ADR-0002 record."""
-    record = get_pilot_pvout_record("Fairfax, VA (GMU)")
-
-    assert record["status"] == "available"
-    assert record["value"] == pytest.approx(4.010000228881836)
-    assert record["unit"] == "kWh/kWp/day"
-    assert record["source_id"] == "gsa"
-    assert record["source_version"] == "v2.2.68"
-    assert record["resolution_arcsec"] == 30.0
-    assert record["temporal_interpretation"] == "long_term_climatology"
+def test_point_record_is_the_pipeline_record_byte_for_byte():
+    snapshot = json.loads(SNAPSHOT.read_text())["records"]
+    expected = next(r for r in snapshot if r["record_id"] == "gsa:PVOUT:fairfax-va-gmu")
+    served = get_pilot_pvout_record("  fairfax, va (gmu) ")
+    assert served == expected
+    assert served["value"] == pytest.approx(4.010000228881836)
+    assert served["unit"] == "kWh/kWp/day"
+    assert served["source_version"] == "v2.2.68"
+    assert served["resolution_arcsec"] == 30.0
+    assert served["temporal_interpretation"] == "long_term_climatology"
+    assert served["variable_name"] == "PV power potential"
 
 
 def test_reykjavik_nodata_is_null_and_not_fabricated():
-    """A masked source cell remains explicitly unavailable."""
     record = get_pilot_pvout_record("Reykjavik, Iceland")
-
     assert record["status"] == "unavailable"
     assert record["value"] is None
     assert record["reason"] == "masked_in_bounds"
 
 
 def test_unknown_place_is_not_silently_substituted():
-    """A location outside the pilot artifact raises an explicit error."""
-    with pytest.raises(ValueError, match="not in the prepared pilot artifact"):
+    with pytest.raises(PilotLocationError, match="not in the prepared pilot artifact"):
         get_pilot_pvout_record("Not a prepared place")
 
 
-def test_mcp_server_registers_initial_gsa_tools():
-    """The MCP server advertises both initial tools."""
-    tools = asyncio.run(server.list_tools())
-    names = {tool.name for tool in tools}
+def test_area_statistic_is_served_with_counts_and_coverage():
+    assert list_area_names() == ["Virginia bounding box"]
+    area = get_area_statistic_record("virginia BOUNDING box")
+    assert area["record_kind"] == "area_statistic"
+    assert area["statistic"] == "mean"
+    assert area["weighting"] == "unweighted"
+    assert area["n_expected"] == 355212
+    assert area["n_valid"] == 345750
+    assert area["n_missing"] == 9462
+    assert area["coverage"] == pytest.approx(345750 / 355212)
+    assert area["completeness"] == "partial"
+    assert area["value"] == pytest.approx(3.927606536281169)
+    with pytest.raises(PilotLocationError):
+        get_area_statistic_record("Nowhere")
 
-    assert names == {
+
+# --------------------------------------------------------------------------- #
+# In-process tool behaviour
+# --------------------------------------------------------------------------- #
+
+
+def test_mcp_server_registers_gsa_tools_with_closed_schemas():
+    tools = asyncio.run(server.list_tools())
+    assert {tool.name for tool in tools} == {
         "get_gsa_pilot_pvout",
+        "get_gsa_area_statistic",
         "list_gsa_pilot_places",
+        "list_gsa_areas",
     }
+    for tool in tools:
+        assert tool.input_schema["additionalProperties"] is False
 
 
 def test_mcp_tool_returns_structured_real_data():
-    """The registered MCP tool returns the real Fairfax record."""
-    result = asyncio.run(
-        server.call_tool(
-            "get_gsa_pilot_pvout",
-            {"place": "Fairfax, VA (GMU)"},
-        )
-    )
-
+    result = _call("get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"})
     content = result.structured_content
     assert result.is_error is False
     assert content["status"] == "available"
     assert content["value"] == pytest.approx(4.010000228881836)
+    assert content["record_id"] == "gsa:PVOUT:fairfax-va-gmu"
+
+
+def test_mcp_area_tool_returns_the_area_record():
+    result = _call("get_gsa_area_statistic", {})
+    assert result.is_error is False
+    assert result.structured_content["record_id"] == "gsa:PVOUT:virginia-bbox:mean"
+    assert result.structured_content["n_missing"] == 9462
 
 
 def test_mcp_tool_rejects_dated_daily_request():
-    """A dated daily request is not answered with annual climatology."""
-    result = asyncio.run(
-        server.call_tool(
-            "get_gsa_pilot_pvout",
-            {
-                "place": "Fairfax, VA (GMU)",
-                "date": "2026-09-29",
-                "temporal_resolution": "daily",
-            },
-        )
+    result = _call(
+        "get_gsa_pilot_pvout",
+        {
+            "place": "Fairfax, VA (GMU)",
+            "date": "2026-09-29",
+            "temporal_resolution": "daily",
+        },
     )
-
     content = result.structured_content
     assert result.is_error is False
     assert content["status"] == "unsupported"
@@ -93,15 +198,22 @@ def test_mcp_tool_rejects_dated_daily_request():
     assert content["reason"] == "temporal_not_available"
 
 
-def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
-    """An unknown pilot place is distinct from a data-access failure."""
-    result = asyncio.run(
-        server.call_tool(
-            "get_gsa_pilot_pvout",
-            {"place": "Not a prepared place"},
-        )
+@pytest.mark.parametrize(
+    "extra_arguments",
+    [{"date": "2026-09-29"}, {"temporal_resolution": "daily"}],
+)
+def test_mcp_tool_rejects_each_temporal_argument(extra_arguments):
+    result = _call(
+        "get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)", **extra_arguments}
     )
+    content = result.structured_content
+    assert result.is_error is False
+    assert content["status"] == "unsupported"
+    assert content["reason"] == "temporal_not_available"
 
+
+def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
+    result = _call("get_gsa_pilot_pvout", {"place": "Not a prepared place"})
     content = result.structured_content
     assert result.is_error is True
     assert content["status"] == "error"
@@ -109,8 +221,31 @@ def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
     assert content["reason"] == "invalid_parameter"
 
 
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"place": "Fairfax, VA (GMU)", "month": 7},
+        {"place": "Fairfax, VA (GMU)", "forecast": True},
+        {"place": 123},
+        {},
+        {"place": "Fairfax, VA (GMU)", "date": 123},
+    ],
+)
+def test_mcp_tool_rejects_unknown_or_invalid_arguments(arguments):
+    result = _call("get_gsa_pilot_pvout", arguments)
+    assert result.is_error is True
+    assert result.structured_content["reason"] == "invalid_parameter"
+    assert json.loads(result.content[0].text) == result.structured_content
+
+
+def test_mcp_list_tool_rejects_unknown_filter_and_unknown_tool_is_error():
+    assert _call("list_gsa_pilot_places", {"country": "US"}).is_error is True
+    result = _call("not_a_real_gsa_tool", {})
+    assert result.is_error is True
+    assert result.structured_content["reason"] == "invalid_parameter"
+
+
 def test_mcp_tool_returns_data_access_failure(monkeypatch):
-    """An underlying read failure has its own structured reason."""
     import importlib
 
     server_module = importlib.import_module("src.mcp.server")
@@ -118,47 +253,25 @@ def test_mcp_tool_returns_data_access_failure(monkeypatch):
     def fail_to_read(_place):
         raise OSError("simulated read failure")
 
-    monkeypatch.setattr(
-        server_module,
-        "get_pilot_pvout_record",
-        fail_to_read,
-    )
+    monkeypatch.setattr(server_module, "get_pilot_pvout_record", fail_to_read)
     result = asyncio.run(
         server_module.server.call_tool(
-            "get_gsa_pilot_pvout",
-            {"place": "Fairfax, VA (GMU)"},
+            "get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"}
         )
     )
-
     content = result.structured_content
     assert result.is_error is True
     assert content["status"] == "error"
-    assert content["value"] is None
     assert content["reason"] == "data_access_failure"
 
 
-@pytest.mark.parametrize(
-    "extra_arguments",
-    [
-        {"date": "2026-09-29"},
-        {"temporal_resolution": "daily"},
-    ],
-)
-def test_mcp_tool_rejects_each_temporal_argument(extra_arguments):
-    """Either unsupported temporal argument is rejected independently."""
-    arguments = {
-        "place": "Fairfax, VA (GMU)",
-        **extra_arguments,
-    }
-    result = asyncio.run(
-        server.call_tool(
-            "get_gsa_pilot_pvout",
-            arguments,
-        )
-    )
-
-    content = result.structured_content
-    assert result.is_error is False
-    assert content["status"] == "unsupported"
-    assert content["value"] is None
-    assert content["reason"] == "temporal_not_available"
+def test_mcp_tool_reports_missing_records_source_as_data_access_failure(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setenv("GSA_RECORDS_PATH", str(tmp_path / "absent.json"))
+    result = _call("get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"})
+    assert result.is_error is True
+    assert result.structured_content["reason"] == "data_access_failure"
+    result = _call("get_gsa_area_statistic", {})
+    assert result.is_error is True
+    assert result.structured_content["reason"] == "data_access_failure"

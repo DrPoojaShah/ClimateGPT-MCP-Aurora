@@ -1,9 +1,27 @@
-"""Read the committed pilot GSA PVOUT artifact and build ADR-0002 records."""
+"""Serve the processed GSA PVOUT records (01A-77) to the MCP tools.
+
+Data-source resolution order (first that exists wins):
+
+1. ``GSA_RECORDS_PATH`` environment variable (an ADR-0002 records JSON).
+2. ``data/processed/gsa_pvout_records.json`` written by the 01A-77 pipeline.
+3. ``tests/fixtures/mcp/gsa_pvout_records_snapshot.json`` — a hash-pinned copy
+   of the validated 01A-78 release, used offline and in CI where the raw raster
+   and ``data/processed`` are absent.
+4. The legacy 01A-64 pilot CSV, rebuilt into records as the initial 01A-81
+   server did. Kept only so the server still starts if no records JSON exists.
+
+Records from a JSON source are returned unchanged: no relabelling, no
+recomputation. Place names are resolved through the pilot roster
+(``docs/limitations/evidence/pilot-places.csv``) because the generic schema
+carries coordinates, not names.
+"""
 
 from __future__ import annotations
 
+import copy
 import csv
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -13,10 +31,172 @@ from src.schema.output_record import SCHEMA_VERSION, validate_record
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_DATA_PATH = _REPO_ROOT / "data/processed/pilot_pvout_values.csv"
 _MANIFEST_PATH = _REPO_ROOT / "docs/provenance/gsa_manifest.json"
+_PILOT_PLACES_PATH = _REPO_ROOT / "docs/limitations/evidence/pilot-places.csv"
+_PROCESSED_RECORDS_PATH = _REPO_ROOT / "data/processed/gsa_pvout_records.json"
+_SNAPSHOT_RECORDS_PATH = (
+    _REPO_ROOT / "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+)
+RECORDS_PATH_ENV = "GSA_RECORDS_PATH"
 
 
 class PilotLocationError(ValueError):
-    """Raised when a requested place is not in the prepared pilot artifact."""
+    """Raised when a requested place or area is not in the prepared data."""
+
+
+class RecordsSourceError(RuntimeError):
+    """Raised when the processed records source is missing, malformed or invalid."""
+
+
+# --------------------------------------------------------------------------- #
+# Source resolution
+# --------------------------------------------------------------------------- #
+
+
+def resolve_records_path() -> Path | None:
+    """Return the records JSON to serve, or None when only the legacy CSV exists."""
+    override = os.environ.get(RECORDS_PATH_ENV)
+    if override:
+        # An explicit override must be honoured even if it does not exist, so a
+        # misconfiguration surfaces as data_access_failure, not a silent fallback.
+        return Path(override)
+    for candidate in (_PROCESSED_RECORDS_PATH, _SNAPSHOT_RECORDS_PATH):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def data_source() -> dict[str, Any]:
+    """Describe which artifact the tools are serving (for docs and evidence)."""
+    path = resolve_records_path()
+    if path is None:
+        return {"kind": "legacy_pilot_csv", "path": str(_DEFAULT_DATA_PATH)}
+    kind = "processed_records"
+    if path == _SNAPSHOT_RECORDS_PATH:
+        kind = "validated_snapshot"
+    elif os.environ.get(RECORDS_PATH_ENV):
+        kind = "override"
+    return {"kind": kind, "path": str(path)}
+
+
+def load_records(path: Path | None = None) -> list[dict[str, Any]]:
+    """Load and validate an ADR-0002 records JSON without altering any record."""
+    path = resolve_records_path() if path is None else path
+    if path is None:
+        raise RecordsSourceError("No processed records JSON is available.")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise RecordsSourceError("Processed records could not be read.") from exc
+    except ValueError as exc:
+        raise RecordsSourceError("Processed records are not valid JSON.") from exc
+    records = payload.get("records") if isinstance(payload, dict) else None
+    if not isinstance(records, list) or not records:
+        raise RecordsSourceError("Processed records JSON has no records list.")
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            raise RecordsSourceError(f"Record {index} is not an object.")
+        problems = validate_record(record)
+        if problems:
+            raise RecordsSourceError(
+                f"Record {index} failed ADR-0002 validation: " + "; ".join(problems)
+            )
+    return records
+
+
+def _pilot_places() -> list[tuple[str, float, float]]:
+    """Roster of (place, query_lat, query_lon) used to resolve names."""
+    with _PILOT_PLACES_PATH.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    roster = []
+    for row in rows:
+        try:
+            roster.append(
+                (row["place"], float(row["query_lat"]), float(row["query_lon"]))
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RecordsSourceError("Pilot roster is malformed.") from exc
+    return roster
+
+
+def _point_records(records: list[dict[str, Any]]) -> dict[tuple[float, float], dict]:
+    points: dict[tuple[float, float], dict[str, Any]] = {}
+    for record in records:
+        if record.get("record_kind") != "point_value":
+            continue
+        key = (record["query_lat"], record["query_lon"])
+        if key in points:
+            raise RecordsSourceError("Duplicate point record at the same coordinates.")
+        points[key] = record
+    return points
+
+
+# --------------------------------------------------------------------------- #
+# Public lookups
+# --------------------------------------------------------------------------- #
+
+
+def list_pilot_places(data_path: Path = _DEFAULT_DATA_PATH) -> list[str]:
+    """Return the place names the tools can serve, in roster order."""
+    if resolve_records_path() is None:
+        return [row["place"] for row in load_pilot_rows(data_path)]
+    points = _point_records(load_records())
+    return [place for place, lat, lon in _pilot_places() if (lat, lon) in points]
+
+
+def get_pilot_pvout_record(
+    place: str,
+    data_path: Path = _DEFAULT_DATA_PATH,
+) -> dict[str, Any]:
+    """Return the annual PVOUT point record for a pilot place, unchanged.
+
+    Matching is case-insensitive and ignores surrounding whitespace but is
+    otherwise exact. Unknown places raise PilotLocationError; source problems
+    raise RecordsSourceError (or OSError/csv.Error for the legacy CSV).
+    """
+    if resolve_records_path() is None:
+        return _legacy_pilot_record(place, data_path)
+    normalized = place.strip().casefold()
+    points = _point_records(load_records())
+    for name, lat, lon in _pilot_places():
+        if name.strip().casefold() == normalized and (lat, lon) in points:
+            return copy.deepcopy(points[(lat, lon)])
+    available = ", ".join(list_pilot_places())
+    raise PilotLocationError(
+        "Place is not in the prepared pilot artifact. " f"Available places: {available}"
+    )
+
+
+def list_area_names() -> list[str]:
+    """Return the area names for which an area statistic record exists."""
+    if resolve_records_path() is None:
+        return []
+    return [
+        record["area_name"]
+        for record in load_records()
+        if record.get("record_kind") == "area_statistic" and record.get("area_name")
+    ]
+
+
+def get_area_statistic_record(area_name: str) -> dict[str, Any]:
+    """Return the area_statistic record for a named area, unchanged."""
+    normalized = area_name.strip().casefold()
+    if resolve_records_path() is not None:
+        for record in load_records():
+            if record.get("record_kind") != "area_statistic":
+                continue
+            name = record.get("area_name") or ""
+            if name.strip().casefold() == normalized:
+                return copy.deepcopy(record)
+    available = ", ".join(list_area_names()) or "none"
+    raise PilotLocationError(
+        "Area is not in the prepared processed artifact. "
+        f"Available areas: {available}"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Legacy 01A-64 pilot CSV path (fallback only)
+# --------------------------------------------------------------------------- #
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -40,27 +220,13 @@ def _load_manifest() -> dict[str, Any]:
 def load_pilot_rows(
     data_path: Path = _DEFAULT_DATA_PATH,
 ) -> list[dict[str, str]]:
-    """Load the committed real-data pilot PVOUT extract."""
+    """Load the committed real-data pilot PVOUT extract (legacy source)."""
     with data_path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
-def list_pilot_places(
-    data_path: Path = _DEFAULT_DATA_PATH,
-) -> list[str]:
-    """Return the locations currently available in the pilot artifact."""
-    return [row["place"] for row in load_pilot_rows(data_path)]
-
-
-def get_pilot_pvout_record(
-    place: str,
-    data_path: Path = _DEFAULT_DATA_PATH,
-) -> dict[str, Any]:
-    """Return one validated ADR-0002 annual PVOUT point-value record.
-
-    Matching is case-insensitive but otherwise exact. The initial tool is
-    intentionally limited to locations in the committed pilot artifact.
-    """
+def _legacy_pilot_record(place: str, data_path: Path) -> dict[str, Any]:
+    """Rebuild one ADR-0002 record from the 01A-64 CSV (initial 01A-81 logic)."""
     normalized = place.strip().casefold()
     row = next(
         (
@@ -71,7 +237,7 @@ def get_pilot_pvout_record(
         None,
     )
     if row is None:
-        available = ", ".join(list_pilot_places(data_path))
+        available = ", ".join(r["place"] for r in load_pilot_rows(data_path))
         raise PilotLocationError(
             "Place is not in the prepared pilot artifact. "
             f"Available places: {available}"

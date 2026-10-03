@@ -1,0 +1,1516 @@
+{
+  "run_id": "r20261001T003104976058Z",
+  "task": "01A-99",
+  "started_at": "2026-10-01T00:31:04Z",
+  "source": {
+    "name": "NASA POWER Daily API",
+    "endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+    "time_standard": "LST",
+    "format": "JSON"
+  },
+  "parameters": {
+    "ALLSKY_SFC_SW_DWN": "RE",
+    "CLRSKY_SFC_SW_DWN": "RE",
+    "ALLSKY_SFC_SW_DNI": "RE",
+    "ALLSKY_SFC_SW_DIFF": "RE",
+    "ALLSKY_KT": "RE",
+    "ALLSKY_SFC_PAR_TOT": "AG",
+    "T2M": "RE",
+    "T2M_MAX": "RE",
+    "T2M_MIN": "RE",
+    "RH2M": "RE",
+    "PRECTOTCORR": "RE",
+    "WS10M": "RE",
+    "CLOUD_AMT": "RE",
+    "GWETTOP": "AG",
+    "GWETROOT": "AG"
+  },
+  "refresh_days": 0,
+  "previous_version": null,
+  "requests": [
+    {
+      "place": "Richmond, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-77.436&latitude=37.5407&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:04Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "da17917c95928e2bf05f7286625ffa6b1b4c1856636943a377b7e624252e8135",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Richmond, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-77.436&latitude=37.5407&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:06Z",
+      "http_status": 200,
+      "bytes": 7815,
+      "sha256": "d6174a1b35deeabd201f66d95394f4a65c55c7f1128b6ca7dc7e8e45ca2caf79",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Virginia Beach, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-75.978&latitude=36.8529&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:08Z",
+      "http_status": 200,
+      "bytes": 2151,
+      "sha256": "a793845563112ad99d18a1944c5b231f3da0634ebfa0deadf1b22786174b2456",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Virginia Beach, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-75.978&latitude=36.8529&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:09Z",
+      "http_status": 200,
+      "bytes": 7803,
+      "sha256": "2a4b8942cad37dc770f65f9c890114959056961df2a118fa4c24d5cc8f42599e",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Norfolk, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-76.2859&latitude=36.8508&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:11Z",
+      "http_status": 200,
+      "bytes": 2151,
+      "sha256": "43c4754c6476ebae0a56174b199ff26b6082c64190c44c399fc0db0b79c295b1",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Norfolk, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-76.2859&latitude=36.8508&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:12Z",
+      "http_status": 200,
+      "bytes": 7802,
+      "sha256": "f5915b73ee79783d0088208bdeb6d206b3c2032b3dddabb179cfb23c10bc946a",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Arlington, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-77.091&latitude=38.8816&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:14Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "08b29c432f0404fe8abbcfe69061c87e6d27788f57b9c61f1d22fdae6d25cfad",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Arlington, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-77.091&latitude=38.8816&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:15Z",
+      "http_status": 200,
+      "bytes": 7805,
+      "sha256": "2d5c84b0b88e8dc2734fee4df56ffeff59bdb0caf1a72c7c2909809f2511a30c",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-77.3078&latitude=38.8304&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:16Z",
+      "http_status": 200,
+      "bytes": 2150,
+      "sha256": "25c742c52ac7166b39e9e98c4881f50730a0f8c14a1707a3cd311ed6cb7df5c4",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-77.3078&latitude=38.8304&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:18Z",
+      "http_status": 200,
+      "bytes": 7804,
+      "sha256": "7b9e2f6b5cf12c793ac414e09532f14bdec2dc71a878c517f5af22e4c766d919",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Charlottesville, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-78.4767&latitude=38.0293&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:19Z",
+      "http_status": 200,
+      "bytes": 2156,
+      "sha256": "96357d450594164c7808da2e5c4211740494adb0a9bad8d2f7e6defef46be839",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Charlottesville, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-78.4767&latitude=38.0293&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:21Z",
+      "http_status": 200,
+      "bytes": 7812,
+      "sha256": "e458bda7b2603594c2267d91345af18689ae82a61df9e907751585ad16d13347",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Roanoke, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-79.9414&latitude=37.271&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:22Z",
+      "http_status": 200,
+      "bytes": 2158,
+      "sha256": "15520ff95173ed4a6f5dccf9e8b925b1ea4c0779d73ccb5f0e6062ce5e3de133",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Roanoke, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-79.9414&latitude=37.271&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:24Z",
+      "http_status": 200,
+      "bytes": 7809,
+      "sha256": "cce00ad57b933729c4599fc8204dc658a03920ae162110eb3629409f5f411c0b",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Blacksburg, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-80.4139&latitude=37.2296&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:25Z",
+      "http_status": 200,
+      "bytes": 2154,
+      "sha256": "c61907bac34db8cdf06b1ee414a8b10641beda4d7a63ce9fe1d17511d9e73c8a",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Blacksburg, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-80.4139&latitude=37.2296&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:27Z",
+      "http_status": 200,
+      "bytes": 7804,
+      "sha256": "b94ac9bbd067ea3d315b86c06d58b8858cd2125663675f27d52da32646adb272",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Harrisonburg, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-78.8689&latitude=38.4496&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:28Z",
+      "http_status": 200,
+      "bytes": 2159,
+      "sha256": "5a2ca9fcd1fe698116b18858b740fa8bb173d856286664e4470c53986a1148bb",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Harrisonburg, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-78.8689&latitude=38.4496&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:30Z",
+      "http_status": 200,
+      "bytes": 7814,
+      "sha256": "80d72cd35e53124f36f9978ca9a9e54f98347beaba89ea255f62b8c9c5aae7a5",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Bristol, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-82.1887&latitude=36.5951&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:31Z",
+      "http_status": 200,
+      "bytes": 2160,
+      "sha256": "b89f2cfe447d38fb724d99de490ae47ec4ee9de687be160ed1a7692b661d5aff",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Bristol, VA",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-82.1887&latitude=36.5951&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:32Z",
+      "http_status": 200,
+      "bytes": 7806,
+      "sha256": "c52fb8cb904b127612e2136878fb9500f3299f55e287bc9a8d6a2aa374b4e803",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Washington, DC",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-77.0369&latitude=38.9072&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:34Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "bed873f04724ea8b95b4da0f36bcb828303c88c4d91e62b2e39b3cd69ce398f6",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Washington, DC",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-77.0369&latitude=38.9072&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:35Z",
+      "http_status": 200,
+      "bytes": 7805,
+      "sha256": "d422fbda62873890f3d9b19df1ac6645ebc0a8e5aa744034ad5d357d26c125bb",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Phoenix, US",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-112.074&latitude=33.4484&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:37Z",
+      "http_status": 200,
+      "bytes": 2149,
+      "sha256": "28f82b1ae1e12f237833d0be1b5207588c37d7373520b4c0806ed70ac2d67d5b",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Phoenix, US",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-112.074&latitude=33.4484&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:38Z",
+      "http_status": 200,
+      "bytes": 7816,
+      "sha256": "3c1ea6aa4de542fc4403ff5cdc36422efa6be85b1bea24cfd5dde267d4111393",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Seattle, US",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-122.3321&latitude=47.6062&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:40Z",
+      "http_status": 200,
+      "bytes": 2160,
+      "sha256": "20fa553f730457485d528e4152b278ef26ff321e858c480f4b6bec7bad2a0d8f",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Seattle, US",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-122.3321&latitude=47.6062&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:41Z",
+      "http_status": 200,
+      "bytes": 7811,
+      "sha256": "1809fb31d7def7e49ae66a419a80eccb5e68f52e1b4c75d09646f4495e913327",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Nairobi, Kenya",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=36.8219&latitude=-1.2921&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:42Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "8d6e2290dcbf6ed212ac0b3038b16d4b78baa2454d73fd730dad4a6f53f6c90c",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Nairobi, Kenya",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=36.8219&latitude=-1.2921&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:44Z",
+      "http_status": 200,
+      "bytes": 7811,
+      "sha256": "7144e0973fad59ddf1472f5fb1dd7f8582a7d84e2d4db2a218c6d51a0dd59f10",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Lagos, Nigeria",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=3.3792&latitude=6.5244&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:46Z",
+      "http_status": 200,
+      "bytes": 2154,
+      "sha256": "61ecc84b2c1e71208cce96e8d36cd1306dd2b0ef94e8f89b1dd6156d38d489d7",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Lagos, Nigeria",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=3.3792&latitude=6.5244&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:47Z",
+      "http_status": 200,
+      "bytes": 7820,
+      "sha256": "9bf7bcf6ef16db607b72ee341671e895729da2c758f1f5ed5cc31aea9510d34e",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Cairo, Egypt",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=31.2357&latitude=30.0444&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:48Z",
+      "http_status": 200,
+      "bytes": 2161,
+      "sha256": "9cc68b6046c88fcfb6502772a985769538933143bab425c991cd76c195e4e2e2",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Cairo, Egypt",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=31.2357&latitude=30.0444&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:50Z",
+      "http_status": 200,
+      "bytes": 7781,
+      "sha256": "5a27338cfbcdfd09901152a8f4efa1972fa38ef217226aa3cb9fa4101e3c606f",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Berlin, Germany",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=13.405&latitude=52.52&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:51Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "8ce7be6b4fa5b9e9d345defc5c43f0f5d40f87ed2760cdeb885686dad6e037f0",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Berlin, Germany",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=13.405&latitude=52.52&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:53Z",
+      "http_status": 200,
+      "bytes": 7799,
+      "sha256": "9f3f2a2640e221f60a442a4150fe7b872f120294b97a33e33838db0b2ca3bd1e",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Madrid, Spain",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-3.7038&latitude=40.4168&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:54Z",
+      "http_status": 200,
+      "bytes": 2160,
+      "sha256": "54ae0c60d242e83ebd3d93211822e03af646d761aec6bede0c07355cb3570e61",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Madrid, Spain",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-3.7038&latitude=40.4168&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:55Z",
+      "http_status": 200,
+      "bytes": 7790,
+      "sha256": "9b0db83aefa1197b40852ea6e2d73fa2bef43fd568228f48e6f7c9b17c2cb319",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "New Delhi, India",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=77.209&latitude=28.6139&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:57Z",
+      "http_status": 200,
+      "bytes": 2154,
+      "sha256": "8fdab78b70805fb594b18f0a5fbfed63c12a8da85e00d20d4bde94de6cdfad4f",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "New Delhi, India",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=77.209&latitude=28.6139&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:31:58Z",
+      "http_status": 200,
+      "bytes": 7814,
+      "sha256": "f025980e85861051caa0d236b4e056273a70ed471325722e113e9920e090fc5b",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Beijing, China",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=116.4074&latitude=39.9042&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:00Z",
+      "http_status": 200,
+      "bytes": 2150,
+      "sha256": "1ead15bf01e136f5ad60210177969e7890c880da8d0f5b0ffc98a183fc626eed",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Beijing, China",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=116.4074&latitude=39.9042&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:01Z",
+      "http_status": 200,
+      "bytes": 7797,
+      "sha256": "64222f4bfc3ec5a2e031df6bc601372a3276805d080ac06cf63d24eb0b3ff2cb",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Santiago, Chile",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-70.6693&latitude=-33.4489&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:03Z",
+      "http_status": 200,
+      "bytes": 2160,
+      "sha256": "dde6f66b6e036f6c60b1198d2512543609b1925650455be40e3012d679a81087",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Santiago, Chile",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-70.6693&latitude=-33.4489&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:04Z",
+      "http_status": 200,
+      "bytes": 7771,
+      "sha256": "8c0baf2c853b3f39358f412db6e69152d3bc0ba0b92a2724d9e996f6a57c4590",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Calama, Chile (Atacama)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-68.929&latitude=-22.456&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:06Z",
+      "http_status": 200,
+      "bytes": 2163,
+      "sha256": "c791acddccc61613c26d00fb506f6bb88e72fd520fbd7805f0863835fa810046",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Calama, Chile (Atacama)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-68.929&latitude=-22.456&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:07Z",
+      "http_status": 200,
+      "bytes": 7764,
+      "sha256": "9f5bdedb892c5f346dc9025ef63350eeb928a6bdf8c566597acde246382c6fb4",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Sydney, Australia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=151.2093&latitude=-33.8688&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:09Z",
+      "http_status": 200,
+      "bytes": 2161,
+      "sha256": "b3d736d0ed524dd15100ea08351c492cc1950da729f7f5d92ac1590b2368de7f",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Sydney, Australia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=151.2093&latitude=-33.8688&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:10Z",
+      "http_status": 200,
+      "bytes": 7806,
+      "sha256": "0d80836fc1914f2aef1f967dc1631f8d0e334ba1a13de559b38f85698027c76a",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Reykjavik, Iceland",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=-21.9426&latitude=64.1466&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:12Z",
+      "http_status": 200,
+      "bytes": 2157,
+      "sha256": "bfb2ebb0d723b2fd69891ee3f83ce2a3d0979548af3daaccf90cc21beff0a822",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Reykjavik, Iceland",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=-21.9426&latitude=64.1466&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:13Z",
+      "http_status": 200,
+      "bytes": 7746,
+      "sha256": "3376831bad2e51ff13b08504dee520305c08249119e93ec6bc906aebb1d4b094",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Riyadh, Saudi Arabia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=46.6753&latitude=24.7136&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:15Z",
+      "http_status": 200,
+      "bytes": 2161,
+      "sha256": "cca096298e59d17d300c9b9ae1c4bdf72ced00d1ba5c4f96935b2f08a207d1c1",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Riyadh, Saudi Arabia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=46.6753&latitude=24.7136&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:16Z",
+      "http_status": 200,
+      "bytes": 7784,
+      "sha256": "cfd9bddb96e04b10f952fcd382f150f3d82ffe14f23a31ea00353b91790412db",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Jakarta, Indonesia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_PAR_TOT,GWETTOP,GWETROOT&community=AG&longitude=106.8456&latitude=-6.2088&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "AG",
+      "parameters": [
+        "ALLSKY_SFC_PAR_TOT",
+        "GWETTOP",
+        "GWETROOT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:18Z",
+      "http_status": 200,
+      "bytes": 2153,
+      "sha256": "f89851811ecb403936f44741eace5b87750b45254073884bd146decf5a78566a",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "GEOSIT"
+      ]
+    },
+    {
+      "place": "Jakarta, Indonesia",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,ALLSKY_KT,T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS10M,CLOUD_AMT&community=RE&longitude=106.8456&latitude=-6.2088&start=20260901&end=20260930&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "ALLSKY_SFC_SW_DNI",
+        "ALLSKY_SFC_SW_DIFF",
+        "ALLSKY_KT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "PRECTOTCORR",
+        "WS10M",
+        "CLOUD_AMT"
+      ],
+      "start": "20260901",
+      "end": "20260930",
+      "retrieved_at": "2026-10-01T00:32:19Z",
+      "http_status": 200,
+      "bytes": 7816,
+      "sha256": "9951b621ce7223978c4736e32f7a7272525629469f8286374b304aef22d049b1",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.0",
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "POWER"
+      ]
+    }
+  ],
+  "validation_status": "passed",
+  "outcome": "published",
+  "latest_validated_date_before": {
+    "ALLSKY_SFC_SW_DWN": null,
+    "CLRSKY_SFC_SW_DWN": null,
+    "ALLSKY_SFC_SW_DNI": null,
+    "ALLSKY_SFC_SW_DIFF": null,
+    "ALLSKY_KT": null,
+    "ALLSKY_SFC_PAR_TOT": null,
+    "T2M": null,
+    "T2M_MAX": null,
+    "T2M_MIN": null,
+    "RH2M": null,
+    "PRECTOTCORR": null,
+    "WS10M": null,
+    "CLOUD_AMT": null,
+    "GWETTOP": null,
+    "GWETROOT": null
+  },
+  "places": 26,
+  "requested_range": {
+    "start": "20260901",
+    "end": "20260930"
+  },
+  "counts": {
+    "fetched": 11700,
+    "new": 6916,
+    "duplicates_skipped": 0,
+    "revised": 0,
+    "not_yet_published": 4784,
+    "unavailable_stored": 534
+  },
+  "new_version": "nasa-power-daily-20260927-r20261001T003104976058Z",
+  "dataset_sha256": "aab6c8cf9a37f623b62116b7dbb36982d14c2a5e7890d9c9f1f7023c85eac79c",
+  "dataset_rows": 6916,
+  "latest_validated_date_after": {
+    "ALLSKY_SFC_SW_DWN": "2026-09-25",
+    "CLRSKY_SFC_SW_DWN": "2026-09-25",
+    "ALLSKY_SFC_SW_DNI": null,
+    "ALLSKY_SFC_SW_DIFF": null,
+    "ALLSKY_KT": null,
+    "ALLSKY_SFC_PAR_TOT": null,
+    "T2M": "2026-09-27",
+    "T2M_MAX": "2026-09-27",
+    "T2M_MIN": "2026-09-27",
+    "RH2M": "2026-09-27",
+    "PRECTOTCORR": "2026-09-27",
+    "WS10M": "2026-09-27",
+    "CLOUD_AMT": null,
+    "GWETTOP": "2026-09-27",
+    "GWETROOT": "2026-09-27"
+  },
+  "current_version": "nasa-power-daily-20260927-r20261001T003104976058Z",
+  "finished_at": "2026-10-01T00:32:21Z"
+}

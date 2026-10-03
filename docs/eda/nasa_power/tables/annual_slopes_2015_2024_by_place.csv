@@ -1,0 +1,521 @@
+place,parameter,years,slope_per_decade,p_value,mean
+"Arlington, VA",ALLSKY_KT,10,0.01,0.427,0.51
+"Arlington, VA",ALLSKY_SFC_LW_DWN,10,0.003,0.948,7.94
+"Arlington, VA",ALLSKY_SFC_PAR_TOT,10,0.051,0.723,6.786
+"Arlington, VA",ALLSKY_SFC_SW_DIFF,10,0.002,0.967,1.677
+"Arlington, VA",ALLSKY_SFC_SW_DNI,10,0.121,0.57,4.247
+"Arlington, VA",ALLSKY_SFC_SW_DWN,10,0.057,0.553,4.148
+"Arlington, VA",CLOUD_AMT,10,-2.372,0.509,57.853
+"Arlington, VA",CLRSKY_SFC_SW_DWN,10,-0.033,0.301,5.544
+"Arlington, VA",GWETROOT,10,-0.041,0.465,0.606
+"Arlington, VA",GWETTOP,10,-0.057,0.293,0.63
+"Arlington, VA",PRECTOTCORR,10,-0.653,0.424,3.063
+"Arlington, VA",PS,10,-0.142,0.057,100.902
+"Arlington, VA",RH2M,10,-3.39,0.234,75.651
+"Arlington, VA",T2M,10,1.204,0.021,13.785
+"Arlington, VA",T2MDEW,10,0.201,0.705,8.995
+"Arlington, VA",T2M_MAX,10,1.793,0.018,18.891
+"Arlington, VA",T2M_MIN,10,0.858,0.046,8.97
+"Arlington, VA",TS,10,1.33,0.02,13.915
+"Arlington, VA",WS10M,10,-0.122,0.279,3.938
+"Arlington, VA",WS50M,10,-0.133,0.352,5.899
+"Beijing, China",ALLSKY_KT,10,0.017,0.209,0.516
+"Beijing, China",ALLSKY_SFC_LW_DWN,10,0.004,0.959,7.594
+"Beijing, China",ALLSKY_SFC_PAR_TOT,10,0.257,0.138,6.264
+"Beijing, China",ALLSKY_SFC_SW_DIFF,10,-0.033,0.198,1.73
+"Beijing, China",ALLSKY_SFC_SW_DNI,10,0.267,0.202,3.871
+"Beijing, China",ALLSKY_SFC_SW_DWN,10,0.108,0.325,4.045
+"Beijing, China",CLOUD_AMT,10,-3.802,0.168,50.238
+"Beijing, China",CLRSKY_SFC_SW_DWN,10,0.144,0.042,4.944
+"Beijing, China",GWETROOT,10,0.044,0.103,0.498
+"Beijing, China",GWETTOP,10,0.064,0.14,0.479
+"Beijing, China",PRECTOTCORR,10,0.708,0.033,1.777
+"Beijing, China",PS,10,-0.028,0.223,98.997
+"Beijing, China",RH2M,10,6.086,0.173,55.2
+"Beijing, China",T2M,10,0.367,0.467,12.038
+"Beijing, China",T2MDEW,10,2.03,0.058,1.959
+"Beijing, China",T2M_MAX,10,0.346,0.552,19.0
+"Beijing, China",T2M_MIN,10,0.394,0.423,6.073
+"Beijing, China",TS,10,0.302,0.575,12.077
+"Beijing, China",WS10M,10,0.09,0.263,3.325
+"Beijing, China",WS50M,10,0.139,0.223,4.913
+"Berlin, Germany",ALLSKY_KT,10,0.001,0.962,0.408
+"Berlin, Germany",ALLSKY_SFC_LW_DWN,10,0.096,0.059,7.644
+"Berlin, Germany",ALLSKY_SFC_PAR_TOT,10,0.082,0.704,4.702
+"Berlin, Germany",ALLSKY_SFC_SW_DIFF,10,0.017,0.655,1.502
+"Berlin, Germany",ALLSKY_SFC_SW_DNI,10,-0.055,0.864,2.691
+"Berlin, Germany",ALLSKY_SFC_SW_DWN,10,0.029,0.846,2.916
+"Berlin, Germany",CLOUD_AMT,10,-0.36,0.923,69.374
+"Berlin, Germany",CLRSKY_SFC_SW_DWN,10,-0.041,0.138,4.152
+"Berlin, Germany",GWETROOT,10,0.047,0.189,0.549
+"Berlin, Germany",GWETTOP,10,0.039,0.352,0.578
+"Berlin, Germany",PRECTOTCORR,10,0.284,0.487,1.616
+"Berlin, Germany",PS,10,-0.203,0.072,100.933
+"Berlin, Germany",RH2M,10,1.224,0.678,78.804
+"Berlin, Germany",T2M,10,1.2,0.11,10.544
+"Berlin, Germany",T2MDEW,10,1.471,0.015,6.33
+"Berlin, Germany",T2M_MAX,10,1.007,0.287,15.067
+"Berlin, Germany",T2M_MIN,10,1.213,0.044,6.245
+"Berlin, Germany",TS,10,1.14,0.161,10.642
+"Berlin, Germany",WS10M,10,0.007,0.966,4.513
+"Berlin, Germany",WS50M,10,0.025,0.91,6.547
+"Blacksburg, VA",ALLSKY_KT,10,0.01,0.506,0.506
+"Blacksburg, VA",ALLSKY_SFC_LW_DWN,10,-0.089,0.179,7.729
+"Blacksburg, VA",ALLSKY_SFC_PAR_TOT,10,0.112,0.507,6.77
+"Blacksburg, VA",ALLSKY_SFC_SW_DIFF,10,0.041,0.38,1.784
+"Blacksburg, VA",ALLSKY_SFC_SW_DNI,10,-0.03,0.902,4.123
+"Blacksburg, VA",ALLSKY_SFC_SW_DWN,10,0.08,0.479,4.177
+"Blacksburg, VA",CLOUD_AMT,10,-2.826,0.441,62.081
+"Blacksburg, VA",CLRSKY_SFC_SW_DWN,10,-0.055,0.092,5.78
+"Blacksburg, VA",GWETROOT,10,-0.043,0.335,0.641
+"Blacksburg, VA",GWETTOP,10,-0.042,0.311,0.656
+"Blacksburg, VA",PRECTOTCORR,10,-0.35,0.567,3.188
+"Blacksburg, VA",PS,10,-0.105,0.044,94.112
+"Blacksburg, VA",RH2M,10,-2.356,0.316,77.401
+"Blacksburg, VA",T2M,10,0.598,0.131,12.331
+"Blacksburg, VA",T2MDEW,10,0.002,0.998,7.841
+"Blacksburg, VA",T2M_MAX,10,1.114,0.051,18.487
+"Blacksburg, VA",T2M_MIN,10,0.251,0.521,7.028
+"Blacksburg, VA",TS,10,0.551,0.152,12.12
+"Blacksburg, VA",WS10M,10,-0.073,0.071,1.995
+"Blacksburg, VA",WS50M,10,-0.074,0.255,4.176
+"Bristol, VA",ALLSKY_KT,10,0.002,0.902,0.514
+"Bristol, VA",ALLSKY_SFC_LW_DWN,10,-0.08,0.262,7.91
+"Bristol, VA",ALLSKY_SFC_PAR_TOT,10,-0.027,0.892,7.018
+"Bristol, VA",ALLSKY_SFC_SW_DIFF,10,-0.004,0.944,1.793
+"Bristol, VA",ALLSKY_SFC_SW_DNI,10,-0.028,0.93,4.231
+"Bristol, VA",ALLSKY_SFC_SW_DWN,10,-0.011,0.929,4.29
+"Bristol, VA",CLOUD_AMT,10,-2.113,0.659,60.444
+"Bristol, VA",CLRSKY_SFC_SW_DWN,10,-0.051,0.145,5.831
+"Bristol, VA",GWETROOT,10,-0.01,0.827,0.646
+"Bristol, VA",GWETTOP,10,-0.009,0.837,0.668
+"Bristol, VA",PRECTOTCORR,10,0.144,0.775,3.301
+"Bristol, VA",PS,10,-0.108,0.032,95.214
+"Bristol, VA",RH2M,10,-0.802,0.779,76.436
+"Bristol, VA",T2M,10,0.255,0.553,13.676
+"Bristol, VA",T2MDEW,10,0.07,0.906,8.98
+"Bristol, VA",T2M_MAX,10,0.653,0.296,19.62
+"Bristol, VA",T2M_MIN,10,-0.027,0.947,8.331
+"Bristol, VA",TS,10,0.181,0.676,13.533
+"Bristol, VA",WS10M,10,-0.051,0.428,2.525
+"Bristol, VA",WS50M,10,-0.043,0.662,4.328
+"Cairo, Egypt",ALLSKY_KT,10,0.005,0.588,0.647
+"Cairo, Egypt",ALLSKY_SFC_LW_DWN,10,0.03,0.742,8.496
+"Cairo, Egypt",ALLSKY_SFC_PAR_TOT,10,0.08,0.49,9.188
+"Cairo, Egypt",ALLSKY_SFC_SW_DIFF,10,-0.098,0.204,1.989
+"Cairo, Egypt",ALLSKY_SFC_SW_DNI,10,0.245,0.349,5.655
+"Cairo, Egypt",ALLSKY_SFC_SW_DWN,10,0.039,0.623,5.73
+"Cairo, Egypt",CLOUD_AMT,10,-5.028,0.075,26.69
+"Cairo, Egypt",CLRSKY_SFC_SW_DWN,10,0.012,0.764,6.15
+"Cairo, Egypt",GWETROOT,10,0.007,0.613,0.4
+"Cairo, Egypt",GWETTOP,10,0.015,0.705,0.234
+"Cairo, Egypt",PRECTOTCORR,10,0.005,0.983,0.386
+"Cairo, Egypt",PS,10,-0.085,0.084,99.808
+"Cairo, Egypt",RH2M,10,1.285,0.489,52.742
+"Cairo, Egypt",T2M,10,0.753,0.11,22.036
+"Cairo, Egypt",T2MDEW,10,1.149,0.074,9.68
+"Cairo, Egypt",T2M_MAX,10,0.834,0.098,29.879
+"Cairo, Egypt",T2M_MIN,10,0.66,0.175,15.253
+"Cairo, Egypt",TS,10,0.733,0.132,23.292
+"Cairo, Egypt",WS10M,10,-0.175,0.143,4.022
+"Cairo, Egypt",WS50M,10,-0.211,0.159,5.722
+"Calama, Chile (Atacama)",ALLSKY_KT,10,0.004,0.645,0.773
+"Calama, Chile (Atacama)",ALLSKY_SFC_LW_DWN,10,0.201,0.119,5.986
+"Calama, Chile (Atacama)",ALLSKY_SFC_PAR_TOT,10,-0.078,0.478,11.023
+"Calama, Chile (Atacama)",ALLSKY_SFC_SW_DIFF,10,0.2,0.105,1.399
+"Calama, Chile (Atacama)",ALLSKY_SFC_SW_DNI,10,-0.366,0.243,8.826
+"Calama, Chile (Atacama)",ALLSKY_SFC_SW_DWN,10,0.015,0.853,7.172
+"Calama, Chile (Atacama)",CLOUD_AMT,10,-6.512,0.009,26.241
+"Calama, Chile (Atacama)",CLRSKY_SFC_SW_DWN,10,-0.072,0.158,7.568
+"Calama, Chile (Atacama)",GWETROOT,10,-0.001,0.119,0.221
+"Calama, Chile (Atacama)",GWETTOP,10,-0.02,0.059,0.076
+"Calama, Chile (Atacama)",PRECTOTCORR,10,-0.041,0.071,0.041
+"Calama, Chile (Atacama)",PS,10,-0.011,0.653,73.997
+"Calama, Chile (Atacama)",RH2M,10,0.644,0.629,23.509
+"Calama, Chile (Atacama)",T2M,10,0.964,0.155,14.224
+"Calama, Chile (Atacama)",T2MDEW,10,0.852,0.379,-9.088
+"Calama, Chile (Atacama)",T2M_MAX,10,1.077,0.125,23.389
+"Calama, Chile (Atacama)",T2M_MIN,10,1.026,0.148,7.013
+"Calama, Chile (Atacama)",TS,10,0.881,0.223,15.416
+"Calama, Chile (Atacama)",WS10M,10,-0.068,0.41,4.079
+"Calama, Chile (Atacama)",WS50M,10,-0.183,0.129,4.883
+"Charlottesville, VA",ALLSKY_KT,10,0.013,0.345,0.514
+"Charlottesville, VA",ALLSKY_SFC_LW_DWN,10,-0.161,0.03,7.797
+"Charlottesville, VA",ALLSKY_SFC_PAR_TOT,10,0.098,0.523,6.78
+"Charlottesville, VA",ALLSKY_SFC_SW_DIFF,10,0.037,0.344,1.721
+"Charlottesville, VA",ALLSKY_SFC_SW_DNI,10,0.082,0.705,4.254
+"Charlottesville, VA",ALLSKY_SFC_SW_DWN,10,0.085,0.41,4.166
+"Charlottesville, VA",CLOUD_AMT,10,-2.701,0.433,58.897
+"Charlottesville, VA",CLRSKY_SFC_SW_DWN,10,-0.024,0.452,5.619
+"Charlottesville, VA",GWETROOT,10,-0.035,0.416,0.644
+"Charlottesville, VA",GWETTOP,10,-0.045,0.361,0.647
+"Charlottesville, VA",PRECTOTCORR,10,-0.533,0.437,2.849
+"Charlottesville, VA",PS,10,-0.123,0.055,97.891
+"Charlottesville, VA",RH2M,10,-2.707,0.329,74.313
+"Charlottesville, VA",T2M,10,0.829,0.044,13.399
+"Charlottesville, VA",T2MDEW,10,0.049,0.937,8.135
+"Charlottesville, VA",T2M_MAX,10,1.337,0.037,19.732
+"Charlottesville, VA",T2M_MIN,10,0.483,0.183,7.86
+"Charlottesville, VA",TS,10,0.809,0.057,13.205
+"Charlottesville, VA",WS10M,10,-0.037,0.51,2.0
+"Charlottesville, VA",WS50M,10,-0.046,0.655,4.071
+"Fairfax, VA (GMU)",ALLSKY_KT,10,0.01,0.427,0.51
+"Fairfax, VA (GMU)",ALLSKY_SFC_LW_DWN,10,0.003,0.948,7.94
+"Fairfax, VA (GMU)",ALLSKY_SFC_PAR_TOT,10,0.051,0.723,6.786
+"Fairfax, VA (GMU)",ALLSKY_SFC_SW_DIFF,10,0.002,0.967,1.677
+"Fairfax, VA (GMU)",ALLSKY_SFC_SW_DNI,10,0.121,0.57,4.247
+"Fairfax, VA (GMU)",ALLSKY_SFC_SW_DWN,10,0.057,0.553,4.148
+"Fairfax, VA (GMU)",CLOUD_AMT,10,-2.372,0.509,57.853
+"Fairfax, VA (GMU)",CLRSKY_SFC_SW_DWN,10,-0.033,0.301,5.544
+"Fairfax, VA (GMU)",GWETROOT,10,-0.056,0.331,0.618
+"Fairfax, VA (GMU)",GWETTOP,10,-0.074,0.202,0.637
+"Fairfax, VA (GMU)",PRECTOTCORR,10,-0.845,0.283,2.886
+"Fairfax, VA (GMU)",PS,10,-0.139,0.056,100.302
+"Fairfax, VA (GMU)",RH2M,10,-4.49,0.16,75.085
+"Fairfax, VA (GMU)",T2M,10,1.282,0.017,13.395
+"Fairfax, VA (GMU)",T2MDEW,10,-0.01,0.987,8.408
+"Fairfax, VA (GMU)",T2M_MAX,10,1.943,0.02,19.198
+"Fairfax, VA (GMU)",T2M_MIN,10,0.876,0.041,8.065
+"Fairfax, VA (GMU)",TS,10,1.447,0.016,13.42
+"Fairfax, VA (GMU)",WS10M,10,-0.088,0.285,3.282
+"Fairfax, VA (GMU)",WS50M,10,-0.101,0.367,5.275
+"Harrisonburg, VA",ALLSKY_KT,10,0.013,0.345,0.514
+"Harrisonburg, VA",ALLSKY_SFC_LW_DWN,10,-0.161,0.03,7.797
+"Harrisonburg, VA",ALLSKY_SFC_PAR_TOT,10,0.098,0.523,6.78
+"Harrisonburg, VA",ALLSKY_SFC_SW_DIFF,10,0.037,0.344,1.721
+"Harrisonburg, VA",ALLSKY_SFC_SW_DNI,10,0.082,0.705,4.254
+"Harrisonburg, VA",ALLSKY_SFC_SW_DWN,10,0.085,0.41,4.166
+"Harrisonburg, VA",CLOUD_AMT,10,-2.701,0.433,58.897
+"Harrisonburg, VA",CLRSKY_SFC_SW_DWN,10,-0.024,0.452,5.619
+"Harrisonburg, VA",GWETROOT,10,-0.065,0.207,0.592
+"Harrisonburg, VA",GWETTOP,10,-0.081,0.171,0.614
+"Harrisonburg, VA",PRECTOTCORR,10,-0.858,0.241,2.654
+"Harrisonburg, VA",PS,10,-0.115,0.06,96.069
+"Harrisonburg, VA",RH2M,10,-4.71,0.145,74.908
+"Harrisonburg, VA",T2M,10,1.12,0.025,12.119
+"Harrisonburg, VA",T2MDEW,10,-0.164,0.794,7.11
+"Harrisonburg, VA",T2M_MAX,10,1.736,0.026,18.17
+"Harrisonburg, VA",T2M_MIN,10,0.705,0.089,6.757
+"Harrisonburg, VA",TS,10,1.21,0.027,12.057
+"Harrisonburg, VA",WS10M,10,-0.046,0.503,2.609
+"Harrisonburg, VA",WS50M,10,-0.06,0.582,4.407
+"Jakarta, Indonesia",ALLSKY_KT,10,-0.025,0.322,0.481
+"Jakarta, Indonesia",ALLSKY_SFC_LW_DWN,10,0.181,0.042,9.967
+"Jakarta, Indonesia",ALLSKY_SFC_PAR_TOT,10,-0.246,0.472,7.962
+"Jakarta, Indonesia",ALLSKY_SFC_SW_DIFF,10,-0.042,0.417,2.447
+"Jakarta, Indonesia",ALLSKY_SFC_SW_DNI,10,-0.322,0.467,2.434
+"Jakarta, Indonesia",ALLSKY_SFC_SW_DWN,10,-0.222,0.355,4.745
+"Jakarta, Indonesia",CLOUD_AMT,10,1.093,0.893,78.421
+"Jakarta, Indonesia",CLRSKY_SFC_SW_DWN,10,-0.089,0.083,6.596
+"Jakarta, Indonesia",GWETROOT,10,0.015,0.83,0.801
+"Jakarta, Indonesia",GWETTOP,10,0.017,0.743,0.858
+"Jakarta, Indonesia",PRECTOTCORR,10,-0.202,0.894,6.311
+"Jakarta, Indonesia",PS,10,-0.108,0.027,100.825
+"Jakarta, Indonesia",RH2M,10,0.638,0.741,81.453
+"Jakarta, Indonesia",T2M,10,0.441,0.152,27.564
+"Jakarta, Indonesia",T2MDEW,10,0.592,0.152,24.014
+"Jakarta, Indonesia",T2M_MAX,10,0.274,0.555,29.753
+"Jakarta, Indonesia",T2M_MIN,10,0.552,0.092,25.74
+"Jakarta, Indonesia",TS,10,0.306,0.269,28.146
+"Jakarta, Indonesia",WS10M,10,-0.155,0.374,2.952
+"Jakarta, Indonesia",WS50M,10,-0.191,0.378,3.726
+"Lagos, Nigeria",ALLSKY_KT,10,0.011,0.126,0.466
+"Lagos, Nigeria",ALLSKY_SFC_LW_DWN,10,0.081,0.195,10.019
+"Lagos, Nigeria",ALLSKY_SFC_PAR_TOT,10,0.282,0.029,7.744
+"Lagos, Nigeria",ALLSKY_SFC_SW_DIFF,10,-0.036,0.449,2.503
+"Lagos, Nigeria",ALLSKY_SFC_SW_DNI,10,0.272,0.008,2.146
+"Lagos, Nigeria",ALLSKY_SFC_SW_DWN,10,0.11,0.127,4.608
+"Lagos, Nigeria",CLOUD_AMT,10,-2.568,0.521,65.766
+"Lagos, Nigeria",CLRSKY_SFC_SW_DWN,10,0.128,0.05,6.17
+"Lagos, Nigeria",GWETROOT,10,0.071,0.079,0.624
+"Lagos, Nigeria",GWETTOP,10,0.069,0.063,0.647
+"Lagos, Nigeria",PRECTOTCORR,10,0.727,0.302,4.268
+"Lagos, Nigeria",PS,10,-0.051,0.085,100.829
+"Lagos, Nigeria",RH2M,10,-0.327,0.532,85.269
+"Lagos, Nigeria",T2M,10,0.509,0.065,26.613
+"Lagos, Nigeria",T2MDEW,10,0.458,0.141,23.842
+"Lagos, Nigeria",T2M_MAX,10,0.393,0.123,28.862
+"Lagos, Nigeria",T2M_MIN,10,0.515,0.114,24.84
+"Lagos, Nigeria",TS,10,0.515,0.065,26.844
+"Lagos, Nigeria",WS10M,10,-0.093,0.254,2.976
+"Lagos, Nigeria",WS50M,10,-0.104,0.335,3.992
+"Madrid, Spain",ALLSKY_KT,10,-0.014,0.522,0.585
+"Madrid, Spain",ALLSKY_SFC_LW_DWN,10,0.154,0.118,7.483
+"Madrid, Spain",ALLSKY_SFC_PAR_TOT,10,-0.128,0.577,7.496
+"Madrid, Spain",ALLSKY_SFC_SW_DIFF,10,0.036,0.573,1.657
+"Madrid, Spain",ALLSKY_SFC_SW_DNI,10,-0.316,0.478,5.408
+"Madrid, Spain",ALLSKY_SFC_SW_DWN,10,-0.1,0.521,4.722
+"Madrid, Spain",CLOUD_AMT,10,0.145,0.972,46.819
+"Madrid, Spain",CLRSKY_SFC_SW_DWN,10,-0.098,0.023,5.662
+"Madrid, Spain",GWETROOT,10,0.057,0.045,0.526
+"Madrid, Spain",GWETTOP,10,0.085,0.053,0.491
+"Madrid, Spain",PRECTOTCORR,10,0.407,0.237,1.314
+"Madrid, Spain",PS,10,-0.075,0.445,92.834
+"Madrid, Spain",RH2M,10,4.402,0.26,63.062
+"Madrid, Spain",T2M,10,0.515,0.395,14.146
+"Madrid, Spain",T2MDEW,10,1.702,0.036,5.26
+"Madrid, Spain",T2M_MAX,10,0.226,0.798,20.98
+"Madrid, Spain",T2M_MIN,10,0.699,0.122,7.992
+"Madrid, Spain",TS,10,0.327,0.578,14.523
+"Madrid, Spain",WS10M,10,-0.085,0.524,3.469
+"Madrid, Spain",WS50M,10,-0.093,0.604,5.04
+"Nairobi, Kenya",ALLSKY_KT,10,-0.023,0.13,0.579
+"Nairobi, Kenya",ALLSKY_SFC_LW_DWN,10,0.104,0.012,8.655
+"Nairobi, Kenya",ALLSKY_SFC_PAR_TOT,10,-0.348,0.159,9.487
+"Nairobi, Kenya",ALLSKY_SFC_SW_DIFF,10,0.121,0.01,2.242
+"Nairobi, Kenya",ALLSKY_SFC_SW_DNI,10,-0.668,0.04,4.502
+"Nairobi, Kenya",ALLSKY_SFC_SW_DWN,10,-0.231,0.135,5.79
+"Nairobi, Kenya",CLOUD_AMT,10,5.516,0.133,61.68
+"Nairobi, Kenya",CLRSKY_SFC_SW_DWN,10,-0.14,0.013,7.258
+"Nairobi, Kenya",GWETROOT,10,0.012,0.615,0.621
+"Nairobi, Kenya",GWETTOP,10,0.033,0.612,0.481
+"Nairobi, Kenya",PRECTOTCORR,10,0.275,0.604,1.423
+"Nairobi, Kenya",PS,10,-0.012,0.675,83.722
+"Nairobi, Kenya",RH2M,10,3.287,0.306,65.873
+"Nairobi, Kenya",T2M,10,-0.035,0.934,20.408
+"Nairobi, Kenya",T2MDEW,10,0.846,0.207,12.572
+"Nairobi, Kenya",T2M_MAX,10,-0.165,0.815,27.821
+"Nairobi, Kenya",T2M_MIN,10,0.269,0.42,14.662
+"Nairobi, Kenya",TS,10,-0.091,0.877,22.345
+"Nairobi, Kenya",WS10M,10,-0.108,0.697,4.324
+"Nairobi, Kenya",WS50M,10,-0.16,0.559,5.688
+"New Delhi, India",ALLSKY_KT,10,-0.032,0.03,0.533
+"New Delhi, India",ALLSKY_SFC_LW_DWN,10,-0.022,0.713,9.221
+"New Delhi, India",ALLSKY_SFC_PAR_TOT,10,-0.349,0.027,7.608
+"New Delhi, India",ALLSKY_SFC_SW_DIFF,10,0.013,0.819,2.244
+"New Delhi, India",ALLSKY_SFC_SW_DNI,10,-0.488,0.052,3.332
+"New Delhi, India",ALLSKY_SFC_SW_DWN,10,-0.272,0.012,4.74
+"New Delhi, India",CLOUD_AMT,10,7.227,0.115,43.797
+"New Delhi, India",CLRSKY_SFC_SW_DWN,10,-0.046,0.505,5.457
+"New Delhi, India",GWETROOT,10,0.068,0.051,0.427
+"New Delhi, India",GWETTOP,10,0.113,0.017,0.376
+"New Delhi, India",PRECTOTCORR,10,0.534,0.207,2.127
+"New Delhi, India",PS,10,-0.015,0.826,98.429
+"New Delhi, India",RH2M,10,14.449,0.001,48.546
+"New Delhi, India",T2M,10,-0.817,0.114,25.392
+"New Delhi, India",T2MDEW,10,4.077,0.002,11.458
+"New Delhi, India",T2M_MAX,10,-1.376,0.041,32.591
+"New Delhi, India",T2M_MIN,10,-0.127,0.747,19.189
+"New Delhi, India",TS,10,-0.931,0.094,25.676
+"New Delhi, India",WS10M,10,0.021,0.846,2.899
+"New Delhi, India",WS50M,10,-0.072,0.646,4.405
+"Norfolk, VA",ALLSKY_KT,10,0.015,0.128,0.528
+"Norfolk, VA",ALLSKY_SFC_LW_DWN,10,-0.052,0.36,8.248
+"Norfolk, VA",ALLSKY_SFC_PAR_TOT,10,0.082,0.512,7.21
+"Norfolk, VA",ALLSKY_SFC_SW_DIFF,10,0.054,0.193,1.7
+"Norfolk, VA",ALLSKY_SFC_SW_DNI,10,0.068,0.724,4.534
+"Norfolk, VA",ALLSKY_SFC_SW_DWN,10,0.074,0.355,4.378
+"Norfolk, VA",CLOUD_AMT,10,-1.549,0.596,54.834
+"Norfolk, VA",CLRSKY_SFC_SW_DWN,10,-0.028,0.336,5.669
+"Norfolk, VA",GWETROOT,10,-0.086,0.041,0.76
+"Norfolk, VA",GWETTOP,10,-0.096,0.027,0.742
+"Norfolk, VA",PRECTOTCORR,10,-1.149,0.06,3.318
+"Norfolk, VA",PS,10,-0.135,0.054,101.692
+"Norfolk, VA",RH2M,10,-1.562,0.335,78.523
+"Norfolk, VA",T2M,10,0.722,0.014,16.179
+"Norfolk, VA",T2MDEW,10,0.292,0.503,12.136
+"Norfolk, VA",T2M_MAX,10,1.208,0.002,19.758
+"Norfolk, VA",T2M_MIN,10,0.455,0.105,12.789
+"Norfolk, VA",TS,10,0.756,0.006,16.402
+"Norfolk, VA",WS10M,10,-0.179,0.038,4.732
+"Norfolk, VA",WS50M,10,-0.237,0.03,6.447
+"Phoenix, US",ALLSKY_KT,10,0.01,0.306,0.679
+"Phoenix, US",ALLSKY_SFC_LW_DWN,10,-0.186,0.028,8.122
+"Phoenix, US",ALLSKY_SFC_PAR_TOT,10,-0.016,0.889,9.382
+"Phoenix, US",ALLSKY_SFC_SW_DIFF,10,-0.031,0.572,1.311
+"Phoenix, US",ALLSKY_SFC_SW_DNI,10,0.081,0.729,7.619
+"Phoenix, US",ALLSKY_SFC_SW_DWN,10,0.074,0.353,5.82
+"Phoenix, US",CLOUD_AMT,10,-4.377,0.169,31.646
+"Phoenix, US",CLRSKY_SFC_SW_DWN,10,-0.055,0.127,6.304
+"Phoenix, US",GWETROOT,10,0.009,0.403,0.395
+"Phoenix, US",GWETTOP,10,-0.012,0.666,0.288
+"Phoenix, US",PRECTOTCORR,10,-0.038,0.862,0.722
+"Phoenix, US",PS,10,-0.053,0.101,95.584
+"Phoenix, US",RH2M,10,-2.397,0.33,33.033
+"Phoenix, US",T2M,10,-0.029,0.96,22.869
+"Phoenix, US",T2MDEW,10,-1.509,0.094,3.015
+"Phoenix, US",T2M_MAX,10,0.239,0.734,30.593
+"Phoenix, US",T2M_MIN,10,-0.399,0.395,15.818
+"Phoenix, US",TS,10,-0.089,0.873,23.161
+"Phoenix, US",WS10M,10,0.006,0.937,2.953
+"Phoenix, US",WS50M,10,0.014,0.911,4.311
+"Reykjavik, Iceland",ALLSKY_KT,10,0.042,0.016,0.394
+"Reykjavik, Iceland",ALLSKY_SFC_LW_DWN,10,-0.172,0.036,6.727
+"Reykjavik, Iceland",ALLSKY_SFC_PAR_TOT,10,0.022,0.872,3.651
+"Reykjavik, Iceland",ALLSKY_SFC_SW_DIFF,10,-0.084,0.086,1.426
+"Reykjavik, Iceland",ALLSKY_SFC_SW_DNI,10,0.378,0.053,2.231
+"Reykjavik, Iceland",ALLSKY_SFC_SW_DWN,10,-0.005,0.956,2.249
+"Reykjavik, Iceland",CLOUD_AMT,10,-11.015,0.003,77.395
+"Reykjavik, Iceland",CLRSKY_SFC_SW_DWN,10,-0.033,0.388,3.699
+"Reykjavik, Iceland",GWETROOT,10,0.013,0.608,0.831
+"Reykjavik, Iceland",GWETTOP,10,0.006,0.701,0.826
+"Reykjavik, Iceland",PRECTOTCORR,10,-0.255,0.369,4.329
+"Reykjavik, Iceland",PS,10,0.362,0.158,99.263
+"Reykjavik, Iceland",RH2M,10,0.466,0.525,88.077
+"Reykjavik, Iceland",T2M,10,-0.383,0.455,4.373
+"Reykjavik, Iceland",T2MDEW,10,-0.31,0.559,2.431
+"Reykjavik, Iceland",T2M_MAX,10,-0.28,0.588,6.33
+"Reykjavik, Iceland",T2M_MIN,10,-0.602,0.25,2.304
+"Reykjavik, Iceland",TS,10,-0.243,0.572,5.047
+"Reykjavik, Iceland",WS10M,10,0.132,0.606,5.178
+"Reykjavik, Iceland",WS50M,10,0.183,0.542,7.034
+"Richmond, VA",ALLSKY_KT,10,0.015,0.184,0.524
+"Richmond, VA",ALLSKY_SFC_LW_DWN,10,-0.08,0.132,8.066
+"Richmond, VA",ALLSKY_SFC_PAR_TOT,10,0.068,0.627,7.039
+"Richmond, VA",ALLSKY_SFC_SW_DIFF,10,-0.008,0.849,1.697
+"Richmond, VA",ALLSKY_SFC_SW_DNI,10,0.199,0.389,4.454
+"Richmond, VA",ALLSKY_SFC_SW_DWN,10,0.068,0.452,4.3
+"Richmond, VA",CLOUD_AMT,10,-4.163,0.203,55.809
+"Richmond, VA",CLRSKY_SFC_SW_DWN,10,-0.043,0.187,5.63
+"Richmond, VA",GWETROOT,10,-0.018,0.691,0.702
+"Richmond, VA",GWETTOP,10,-0.03,0.525,0.688
+"Richmond, VA",PRECTOTCORR,10,-0.26,0.684,3.251
+"Richmond, VA",PS,10,-0.136,0.052,101.035
+"Richmond, VA",RH2M,10,-1.038,0.678,76.015
+"Richmond, VA",T2M,10,0.659,0.055,15.097
+"Richmond, VA",T2MDEW,10,0.314,0.599,10.211
+"Richmond, VA",T2M_MAX,10,1.15,0.028,21.189
+"Richmond, VA",T2M_MIN,10,0.38,0.239,9.571
+"Richmond, VA",TS,10,0.68,0.063,15.077
+"Richmond, VA",WS10M,10,-0.041,0.417,2.352
+"Richmond, VA",WS50M,10,-0.021,0.8,4.326
+"Riyadh, Saudi Arabia",ALLSKY_KT,10,-0.025,0.092,0.662
+"Riyadh, Saudi Arabia",ALLSKY_SFC_LW_DWN,10,0.046,0.595,8.568
+"Riyadh, Saudi Arabia",ALLSKY_SFC_PAR_TOT,10,-0.303,0.106,9.686
+"Riyadh, Saudi Arabia",ALLSKY_SFC_SW_DIFF,10,0.109,0.198,2.381
+"Riyadh, Saudi Arabia",ALLSKY_SFC_SW_DNI,10,-0.64,0.056,4.949
+"Riyadh, Saudi Arabia",ALLSKY_SFC_SW_DWN,10,-0.212,0.099,6.092
+"Riyadh, Saudi Arabia",CLOUD_AMT,10,-2.171,0.551,23.633
+"Riyadh, Saudi Arabia",CLRSKY_SFC_SW_DWN,10,-0.124,0.198,6.384
+"Riyadh, Saudi Arabia",GWETROOT,10,0.016,0.141,0.34
+"Riyadh, Saudi Arabia",GWETTOP,10,0.058,0.095,0.133
+"Riyadh, Saudi Arabia",PRECTOTCORR,10,0.252,0.038,0.147
+"Riyadh, Saudi Arabia",PS,10,-0.07,0.07,94.17
+"Riyadh, Saudi Arabia",RH2M,10,4.613,0.135,25.613
+"Riyadh, Saudi Arabia",T2M,10,0.338,0.295,26.414
+"Riyadh, Saudi Arabia",T2MDEW,10,2.772,0.065,1.969
+"Riyadh, Saudi Arabia",T2M_MAX,10,0.1,0.791,34.36
+"Riyadh, Saudi Arabia",T2M_MIN,10,0.513,0.143,19.429
+"Riyadh, Saudi Arabia",TS,10,0.374,0.289,27.541
+"Riyadh, Saudi Arabia",WS10M,10,0.015,0.919,3.925
+"Riyadh, Saudi Arabia",WS50M,10,0.09,0.685,5.732
+"Roanoke, VA",ALLSKY_KT,10,0.014,0.324,0.521
+"Roanoke, VA",ALLSKY_SFC_LW_DWN,10,-0.12,0.072,7.819
+"Roanoke, VA",ALLSKY_SFC_PAR_TOT,10,0.109,0.491,6.95
+"Roanoke, VA",ALLSKY_SFC_SW_DIFF,10,0.043,0.276,1.736
+"Roanoke, VA",ALLSKY_SFC_SW_DNI,10,0.038,0.86,4.364
+"Roanoke, VA",ALLSKY_SFC_SW_DWN,10,0.09,0.39,4.274
+"Roanoke, VA",CLOUD_AMT,10,-3.744,0.283,57.938
+"Roanoke, VA",CLRSKY_SFC_SW_DWN,10,-0.056,0.115,5.704
+"Roanoke, VA",GWETROOT,10,-0.037,0.291,0.63
+"Roanoke, VA",GWETTOP,10,-0.043,0.212,0.649
+"Roanoke, VA",PRECTOTCORR,10,-0.412,0.441,3.019
+"Roanoke, VA",PS,10,-0.111,0.049,95.249
+"Roanoke, VA",RH2M,10,-2.655,0.227,76.872
+"Roanoke, VA",T2M,10,0.755,0.093,12.384
+"Roanoke, VA",T2MDEW,10,0.036,0.943,7.748
+"Roanoke, VA",T2M_MAX,10,1.375,0.033,18.65
+"Roanoke, VA",T2M_MIN,10,0.369,0.374,6.929
+"Roanoke, VA",TS,10,0.704,0.118,12.132
+"Roanoke, VA",WS10M,10,-0.055,0.144,1.899
+"Roanoke, VA",WS50M,10,-0.08,0.275,3.992
+"Santiago, Chile",ALLSKY_KT,10,0.032,0.344,0.625
+"Santiago, Chile",ALLSKY_SFC_LW_DWN,10,0.097,0.579,6.855
+"Santiago, Chile",ALLSKY_SFC_PAR_TOT,10,0.529,0.164,8.619
+"Santiago, Chile",ALLSKY_SFC_SW_DIFF,10,-0.163,0.041,1.524
+"Santiago, Chile",ALLSKY_SFC_SW_DNI,10,0.869,0.134,6.514
+"Santiago, Chile",ALLSKY_SFC_SW_DWN,10,0.346,0.209,5.539
+"Santiago, Chile",CLOUD_AMT,10,-12.438,0.002,51.603
+"Santiago, Chile",CLRSKY_SFC_SW_DWN,10,0.056,0.014,6.693
+"Santiago, Chile",GWETROOT,10,-0.033,0.083,0.603
+"Santiago, Chile",GWETTOP,10,-0.131,0.054,0.369
+"Santiago, Chile",PRECTOTCORR,10,-0.429,0.032,0.479
+"Santiago, Chile",PS,10,0.004,0.871,88.584
+"Santiago, Chile",RH2M,10,-7.012,0.064,36.292
+"Santiago, Chile",T2M,10,0.703,0.103,15.817
+"Santiago, Chile",T2MDEW,10,-2.216,0.114,-1.802
+"Santiago, Chile",T2M_MAX,10,1.032,0.063,23.587
+"Santiago, Chile",T2M_MIN,10,0.415,0.301,9.428
+"Santiago, Chile",TS,10,0.949,0.051,15.894
+"Santiago, Chile",WS10M,10,0.086,0.002,2.737
+"Santiago, Chile",WS50M,10,0.046,0.369,3.139
+"Seattle, US",ALLSKY_KT,10,0.005,0.619,0.46
+"Seattle, US",ALLSKY_SFC_LW_DWN,10,-0.074,0.287,7.352
+"Seattle, US",ALLSKY_SFC_PAR_TOT,10,0.073,0.655,5.724
+"Seattle, US",ALLSKY_SFC_SW_DIFF,10,-0.003,0.954,1.451
+"Seattle, US",ALLSKY_SFC_SW_DNI,10,-0.013,0.948,3.936
+"Seattle, US",ALLSKY_SFC_SW_DWN,10,0.04,0.701,3.509
+"Seattle, US",CLOUD_AMT,10,-1.997,0.392,65.909
+"Seattle, US",CLRSKY_SFC_SW_DWN,10,-0.027,0.234,5.073
+"Seattle, US",GWETROOT,10,-0.027,0.531,0.583
+"Seattle, US",GWETTOP,10,-0.019,0.616,0.616
+"Seattle, US",PRECTOTCORR,10,-0.262,0.62,3.483
+"Seattle, US",PS,10,-0.012,0.88,100.347
+"Seattle, US",RH2M,10,2.056,0.137,83.706
+"Seattle, US",T2M,10,-0.758,0.128,10.805
+"Seattle, US",T2MDEW,10,-0.344,0.409,7.837
+"Seattle, US",T2M_MAX,10,-0.829,0.157,14.991
+"Seattle, US",T2M_MIN,10,-0.623,0.157,7.073
+"Seattle, US",TS,10,-0.524,0.227,10.415
+"Seattle, US",WS10M,10,-0.063,0.611,2.021
+"Seattle, US",WS50M,10,-0.153,0.487,3.498
+"Sydney, Australia",ALLSKY_KT,10,-0.017,0.485,0.552
+"Sydney, Australia",ALLSKY_SFC_LW_DWN,10,-0.045,0.593,8.419
+"Sydney, Australia",ALLSKY_SFC_PAR_TOT,10,-0.215,0.474,7.691
+"Sydney, Australia",ALLSKY_SFC_SW_DIFF,10,0.034,0.617,1.695
+"Sydney, Australia",ALLSKY_SFC_SW_DNI,10,-0.296,0.451,4.891
+"Sydney, Australia",ALLSKY_SFC_SW_DWN,10,-0.155,0.447,4.668
+"Sydney, Australia",CLOUD_AMT,10,-1.539,0.753,56.794
+"Sydney, Australia",CLRSKY_SFC_SW_DWN,10,-0.032,0.354,6.085
+"Sydney, Australia",GWETROOT,10,0.06,0.506,0.468
+"Sydney, Australia",GWETTOP,10,0.059,0.537,0.496
+"Sydney, Australia",PRECTOTCORR,10,0.741,0.447,2.447
+"Sydney, Australia",PS,10,0.002,0.986,101.337
+"Sydney, Australia",RH2M,10,2.307,0.382,72.772
+"Sydney, Australia",T2M,10,-0.056,0.914,18.875
+"Sydney, Australia",T2MDEW,10,0.482,0.261,13.619
+"Sydney, Australia",T2M_MAX,10,-0.34,0.674,21.602
+"Sydney, Australia",T2M_MIN,10,0.219,0.585,16.499
+"Sydney, Australia",TS,10,-0.162,0.725,19.955
+"Sydney, Australia",WS10M,10,-0.043,0.759,4.12
+"Sydney, Australia",WS50M,10,-0.06,0.738,5.191
+"Virginia Beach, VA",ALLSKY_KT,10,0.019,0.04,0.52
+"Virginia Beach, VA",ALLSKY_SFC_LW_DWN,10,-0.238,0.006,8.465
+"Virginia Beach, VA",ALLSKY_SFC_PAR_TOT,10,0.146,0.211,7.204
+"Virginia Beach, VA",ALLSKY_SFC_SW_DIFF,10,-0.012,0.733,1.843
+"Virginia Beach, VA",ALLSKY_SFC_SW_DNI,10,0.196,0.217,4.155
+"Virginia Beach, VA",ALLSKY_SFC_SW_DWN,10,0.108,0.164,4.346
+"Virginia Beach, VA",CLOUD_AMT,10,-6.664,0.179,65.498
+"Virginia Beach, VA",CLRSKY_SFC_SW_DWN,10,0.019,0.501,5.645
+"Virginia Beach, VA",GWETROOT,10,-0.086,0.041,0.76
+"Virginia Beach, VA",GWETTOP,10,-0.096,0.027,0.742
+"Virginia Beach, VA",PRECTOTCORR,10,-1.149,0.06,3.318
+"Virginia Beach, VA",PS,10,-0.135,0.054,101.692
+"Virginia Beach, VA",RH2M,10,-1.562,0.335,78.523
+"Virginia Beach, VA",T2M,10,0.722,0.014,16.179
+"Virginia Beach, VA",T2MDEW,10,0.292,0.503,12.136
+"Virginia Beach, VA",T2M_MAX,10,1.208,0.002,19.758
+"Virginia Beach, VA",T2M_MIN,10,0.455,0.105,12.789
+"Virginia Beach, VA",TS,10,0.756,0.006,16.402
+"Virginia Beach, VA",WS10M,10,-0.179,0.038,4.732
+"Virginia Beach, VA",WS50M,10,-0.237,0.03,6.447
+"Washington, DC",ALLSKY_KT,10,0.01,0.427,0.51
+"Washington, DC",ALLSKY_SFC_LW_DWN,10,0.003,0.948,7.94
+"Washington, DC",ALLSKY_SFC_PAR_TOT,10,0.051,0.723,6.786
+"Washington, DC",ALLSKY_SFC_SW_DIFF,10,0.002,0.967,1.677
+"Washington, DC",ALLSKY_SFC_SW_DNI,10,0.121,0.57,4.247
+"Washington, DC",ALLSKY_SFC_SW_DWN,10,0.057,0.553,4.148
+"Washington, DC",CLOUD_AMT,10,-2.372,0.509,57.853
+"Washington, DC",CLRSKY_SFC_SW_DWN,10,-0.033,0.301,5.544
+"Washington, DC",GWETROOT,10,-0.041,0.465,0.606
+"Washington, DC",GWETTOP,10,-0.057,0.293,0.63
+"Washington, DC",PRECTOTCORR,10,-0.653,0.424,3.063
+"Washington, DC",PS,10,-0.142,0.057,100.902
+"Washington, DC",RH2M,10,-3.39,0.234,75.651
+"Washington, DC",T2M,10,1.204,0.021,13.785
+"Washington, DC",T2MDEW,10,0.201,0.705,8.995
+"Washington, DC",T2M_MAX,10,1.793,0.018,18.891
+"Washington, DC",T2M_MIN,10,0.858,0.046,8.97
+"Washington, DC",TS,10,1.33,0.02,13.915
+"Washington, DC",WS10M,10,-0.122,0.279,3.938
+"Washington, DC",WS50M,10,-0.133,0.352,5.899

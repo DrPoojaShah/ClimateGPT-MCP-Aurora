@@ -10,3 +10,4 @@ Setup: `pip install duckdb pandas matplotlib`
 | `03_gsa_eda_partner_questions.ipynb` | 01A-66 | Answers four partner-driven test questions (Fairfax cell vs county/state/US, winter floor at the pilot cities, DC metro heat-map GeoJSON with metadata, Reykjavik and Fairbanks coverage guardrail). Figures written to `fig2/`. |
 
 Figure output folders (`fig/`, `fig2/`) are generated and not committed; the PDF write-up with all figures is on the team site under DRAFTS > JOHN MATTHEW KOPE > 01A-66.
+- `01A_100_nasa_power_eda.ipynb` - NASA POWER exploration, profiling and GSA comparison (task 01A-100); analysis only, outputs in `docs/eda/nasa_power/`. `01A_100_publish.ipynb` executes it inside a clone and commits the results.

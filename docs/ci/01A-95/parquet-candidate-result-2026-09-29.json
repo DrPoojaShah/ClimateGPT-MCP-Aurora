@@ -1,0 +1,23 @@
+{
+  "sha": "c4bf497e70ecf604be9ee9361235207dc2268410",
+  "image": "sha256:d83e80a3820d96f537877d7f4dc902fe2cbcbae8c78bfee32bc3616675f2a092",
+  "started_at": "2026-09-29T14:30:51.292151+00:00",
+  "file_count": 178,
+  "pass": {
+    "state": "success",
+    "description": "flake8, black, pytest passed"
+  },
+  "finished_at": "2026-09-29T14:32:14.084742+00:00",
+  "summaries": [
+    "======================= 296 passed, 44 warnings in 3.50s =======================",
+    "======================== 49 passed, 1 warning in 48.10s ========================"
+  ],
+  "archive_sha256": "fbdea9551462e6dff2107a531cafe7bef96671fc5ec6f4f34f0b7087cd6fd185",
+  "regression_tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 22 tests in 180.883s",
+    "",
+    "OK"
+  ]
+}

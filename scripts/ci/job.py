@@ -10,7 +10,10 @@ import tarfile
 def run(args, timeout=180):
     print("RUN:", " ".join(args), flush=True)
     try:
-        return subprocess.run(args, timeout=timeout, cwd="/work/src").returncode
+        env = {**os.environ, "PATH": f"{Path(args[0]).parent}:{os.environ['PATH']}"}
+        return subprocess.run(
+            args, timeout=timeout, cwd="/work/src", env=env
+        ).returncode
     except subprocess.TimeoutExpired:
         print("command timed out", flush=True)
         return 124
@@ -38,7 +41,10 @@ def main():
     }
     os.environ.clear()
     os.environ.update(env)
-    if (source / "requirements.txt").exists():
+    mcp_unit_tests = (source / "src/mcp").is_dir()
+    # Lint needs only trusted QA tools. Installing the application twice wastes
+    # the bounded tmpfs when a separate MCP unit environment will run the tests.
+    if not mcp_unit_tests and (source / "requirements.txt").exists():
         code = run(
             [
                 py,
@@ -95,6 +101,41 @@ def main():
                 flush=True,
             )
             return 2
+    # Real server tests may live in tests/unit, independently of tests/mcp.
+    # Keep the approved SDK/test lock isolated from the trusted lint tools.
+    unit_py = py
+    if mcp_unit_tests:
+        unit_py = "/work/mcp-unit-venv/bin/python"
+        if subprocess.run(
+            [sys.executable, "-I", "-m", "venv", "/work/mcp-unit-venv"]
+        ).returncode:
+            return 2
+        install = [
+            unit_py,
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--no-cache-dir",
+            "--only-binary=:all:",
+        ]
+        if (source / "requirements.txt").exists() and run(
+            install + ["--find-links=/opt/wheels", "-r", "requirements.txt"]
+        ):
+            print("MCP unit dependency setup failed", flush=True)
+            return 2
+        if run(
+            install
+            + [
+                "--require-hashes",
+                "--find-links=/opt/mcp-wheels",
+                "-r",
+                "/opt/ci/mcp-requirements.txt",
+            ]
+        ) or run([unit_py, "-I", "-m", "pip", "check"]):
+            print("MCP unit dependency setup failed", flush=True)
+            return 2
     lint_paths = ["src", "tests"]
     if (source / "scripts/mcp_validation").is_dir():
         lint_paths.append("scripts/mcp_validation")
@@ -111,7 +152,7 @@ def main():
             "--statistics",
         ],
         [py, "-I", "-m", "black", "--check", *lint_paths],
-        [py, "-m", "pytest", "tests/unit", "-v"],
+        [unit_py, "-m", "pytest", "tests/unit", "-v"],
     ]
     if mcp_tests:
         checks.append([mcp_py, "-m", "pytest", "tests/mcp", "-v"])
