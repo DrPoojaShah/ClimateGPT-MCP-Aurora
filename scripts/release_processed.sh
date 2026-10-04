@@ -16,7 +16,18 @@
 #   PIPELINE_OUTPUT_DIR=<dir>   where the pipeline wrote its files (default data/processed)
 #   PRODUCER_COMMIT=<sha>       commit of the pipeline that produced the records
 #
-# Writes the manifest and a release note; it does not commit or push.
+#   ALLOW_REPROCESS=1           replace a release of the same dataset_version (pipeline fix);
+#                               the current release is archived first
+#
+# Versioning (01A-93): before anything is replaced, src.preprocessing.gsa_versioning
+# compares the new output with the current release. Identical records: the script
+# stops with "no change" and replaces nothing. A new dataset_version: the current
+# release and its committed manifest are first copied to data/processed/gsa_releases/
+# and verified. Same dataset_version with different records: refused unless
+# ALLOW_REPROCESS=1. The installed release is added to
+# docs/provenance/gsa_release_history.json.
+#
+# Writes the manifest, the release note and the history entry; it does not commit or push.
 
 set -euo pipefail
 PIPELINE_OUTPUT_DIR="${PIPELINE_OUTPUT_DIR:-data/processed}"
@@ -41,8 +52,27 @@ for f in "${RELEASE_FILES[@]}"; do
     echo "missing $PIPELINE_OUTPUT_DIR/$f - run the pipeline first"; exit 1
   fi
 done
+ARCHIVED=""
 if [ "$(cd "$PIPELINE_OUTPUT_DIR" && pwd)" != "$(mkdir -p "$PROCESSED_DIR" && cd "$PROCESSED_DIR" && pwd)" ]; then
-  # a release folder holds one release: remove the previous one first
+  echo "== versioning: compare the new output with the current release (01A-93)"
+  set +e
+  PUBLISH_OUT=$(python -m src.preprocessing.gsa_versioning publish \
+    --candidate "$PIPELINE_OUTPUT_DIR" --release "$PROCESSED_DIR" \
+    --archive-root "${ARCHIVE_ROOT:-data/processed/gsa_releases}" \
+    ${ALLOW_REPROCESS:+--allow-reprocess})
+  PUBLISH_STATUS=$?
+  set -e
+  echo "$PUBLISH_OUT"
+  if [ "$PUBLISH_STATUS" -eq 3 ]; then
+    echo "== no change: the validated release in $PROCESSED_DIR stays active; nothing was replaced"
+    exit 0
+  fi
+  if [ "$PUBLISH_STATUS" -ne 0 ]; then
+    echo "== release refused; the current release in $PROCESSED_DIR is unchanged"
+    exit 1
+  fi
+  ARCHIVED=$(printf '%s\n' "$PUBLISH_OUT" | sed -n 's/^archived=//p')
+  # the previous release is archived and verified: replace it in the release folder
   find "$PROCESSED_DIR" -mindepth 1 -maxdepth 1 -type f ! -name .gitkeep -delete
   for f in "${RELEASE_FILES[@]}"; do
     cp -p "$PIPELINE_OUTPUT_DIR/$f" "$PROCESSED_DIR/"
@@ -94,7 +124,16 @@ python -m src.preprocessing.processed_manifest build
 echo "== verify the folder against the manifest"
 python -m src.preprocessing.processed_manifest verify
 
-echo "== verified. Review docs/provenance/processed_manifest.json and .md before committing."
+echo "== release history (01A-93)"
+python -m src.preprocessing.gsa_versioning record --release "$PROCESSED_DIR" \
+  ${ARCHIVED:+--archived "$ARCHIVED"}
+
+echo "== verified. Review docs/provenance/processed_manifest.json and .md and"
+echo "   docs/provenance/gsa_release_history.json before committing."
+if [ -n "$ARCHIVED" ]; then
+  echo "   The previous release is kept in $ARCHIVED; copy that folder to SharePoint"
+  echo "   Data > global-solar-atlas > processed > gsa_releases/ before replacing the shared copy."
+fi
 echo "   Then copy $PROCESSED_DIR (all six files) to SharePoint Data > global-solar-atlas > processed/"
 echo "   and verify that separate copy against the committed manifest:"
 echo "   PROCESSED_DIR=<copy> python -m src.preprocessing.processed_manifest verify"

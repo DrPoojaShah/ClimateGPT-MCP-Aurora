@@ -1,0 +1,21 @@
+{
+  "releases": [
+    {
+      "dataset_version": "gsa-v2.2.68-2026-05-06",
+      "source_version": "v2.2.68",
+      "source_layer": "PVOUT_LTAy",
+      "source_archive": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+      "source_sha256": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb",
+      "provider_file_date": "2026-05-06",
+      "pipeline_script_sha256": "29fba1014270d217a980df7a1f0005701a73e6f2fab57f7feacbfeaf2984156a",
+      "pipeline_run_at": "2026-10-03T20:09:09.639212+00:00",
+      "record_count": 27,
+      "records_sha256": "6c5c2593fdce552da69cca278063da73bce906f64a093a40ff156a673976f03b",
+      "packaging_commit": "56b2a61",
+      "packaged_at": "2026-10-03T20:09:09Z",
+      "release_dir": "data/processed/gsa",
+      "archived_previous": null
+    }
+  ],
+  "current": "gsa-v2.2.68-2026-05-06"
+}
