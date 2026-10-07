@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-10-06T21:24:23.531737+00:00",
+  "model": "climategpt4-moe36-int4",
+  "scope": "API and synthetic function calling; no MCP or real-data integration",
+  "timeout_seconds": 60,
+  "concurrency": "serial; local advisory lock; coordinate across team machines",
+  "requests": [
+    {
+      "case": "authenticated_basic",
+      "outcome": "http_error",
+      "http_status": 403
+    }
+  ],
+  "authenticated_request_succeeds": false,
+  "tool_call_verified": false
+}
