@@ -10,9 +10,9 @@ The existing MCP server exposes tool metadata through the tool signatures, docst
 
 ## Available MCP Tools
 
-The initial GSA MCP server exposes two tools:
+The GSA MCP server exposes three tools:
 
-### `get_gsa_pilot_pvout`
+### `get_global_solar_atlas_annual_pv_power_potential_at_location`
 
 Returns annual long-term GSA PVOUT for a location contained in the prepared Team Aurora pilot artifact.
 
@@ -22,12 +22,22 @@ Parameters:
 - `date` — optional date parameter. GSA PVOUT in the current tool is long-term climatology, so providing a date results in an explicit unsupported response rather than substituting the annual climatology.
 - `temporal_resolution` — optional temporal-resolution request. The supported value is `long_term`, which is the default. Other temporal resolutions are explicitly unsupported.
 
-### `list_gsa_pilot_places`
+### `get_global_solar_atlas_annual_pv_power_potential_area_mean`
 
-Returns the list of locations available in the prepared pilot GSA artifact. Clients should use this tool to discover the locations supported by the current pilot implementation.
+Returns the annual long-term GSA PVOUT mean for a prepared area. The current
+processed artifact provides the `Virginia bounding box` area. The response
+preserves the aggregation method, weighting, cell counts, coverage, and
+completeness.
+
+### `list_global_solar_atlas_available_pv_power_potential_geographies`
+
+Lists supported geography names using the required `geography_type` parameter.
+Use `location` for prepared point locations or `area` for defined regions with
+area-mean records. The parameterized design consolidates two listing operations
+that use the same discovery behavior.
 ## Returned Record and Field Meanings
 
-`get_gsa_pilot_pvout` returns a structured point-value record when GSA PVOUT is available for the requested pilot location. The record follows the generic output schema in `src/schema/output_record.py`.
+`get_global_solar_atlas_annual_pv_power_potential_at_location` returns a structured point-value record when GSA PVOUT is available for the requested pilot location. The record follows the generic output schema in `src/schema/output_record.py`.
 
 For GSA-specific field semantics, the PVOUT variable definition, `kWh/kWp/day` unit, temporal meaning, and NoData handling are traced to `docs/data_dictionary.md`; the implemented response field names and status/reason vocabulary follow the generic schema in `src/schema/output_record.py`.
 
@@ -103,7 +113,7 @@ The current tool is intended for questions that can be answered from annual long
 
 - typical long-term PV potential at a supported pilot location;
 - retrieval of the PVOUT value, unit, source/version, spatial context, and temporal interpretation for that location; and
-- discovery of the pilot locations currently available through `list_gsa_pilot_places`.
+- discovery of supported location or area names through `list_global_solar_atlas_available_pv_power_potential_geographies`.
 
 The current tool must not answer the following requests by presenting annual climatology as if it were the requested information:
 
@@ -121,9 +131,16 @@ Where a broader decision question includes a solar-resource component, GSA PVOUT
 
 ## Aggregation Behavior
 
-The generic Team Aurora output schema supports fields for area statistics, aggregation, coverage, completeness, and comparisons. The current `get_gsa_pilot_pvout` MCP tool does not implement regional aggregation, area statistics, or multi-record comparison operations. It returns a point value for one prepared pilot location.
+The location-retrieval tool returns one point-value record and does not
+perform regional aggregation. The separate
+`get_global_solar_atlas_annual_pv_power_potential_area_mean` tool returns the
+existing prepared Virginia bounding-box mean with its documented aggregation
+method, weighting, cell counts, coverage, and completeness.
 
-Clients must not infer an aggregation capability merely because aggregation fields exist in the generic output schema. Those fields are null or not applicable for the current point-value response.
+The server does not provide arbitrary regional aggregation or multi-record
+comparison. Clients must not infer capabilities beyond the prepared point and
+area records merely because the generic output schema contains additional
+aggregation or comparison fields.
 
 ## Source NoData and Valid Zero
 

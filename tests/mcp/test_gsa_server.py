@@ -31,10 +31,9 @@ ROSTER = {
 AREA = next(r for r in SNAPSHOT if r["record_kind"] == "area_statistic")
 FAIRFAX = "Fairfax, VA (GMU)"
 TOOLS = {
-    "get_gsa_pilot_pvout",
-    "get_gsa_area_statistic",
-    "list_gsa_pilot_places",
-    "list_gsa_areas",
+    "get_global_solar_atlas_annual_pv_power_potential_at_location",
+    "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+    "list_global_solar_atlas_available_pv_power_potential_geographies",
 }
 
 
@@ -94,18 +93,37 @@ def test_discovery_advertises_closed_schemas():
     assert {tool.name for tool in discovery.tools} == TOOLS
     for tool in discovery.tools:
         assert tool.input_schema["additionalProperties"] is False
-    get = next(t for t in discovery.tools if t.name == "get_gsa_pilot_pvout")
+    get = next(
+        t
+        for t in discovery.tools
+        if t.name == "get_global_solar_atlas_annual_pv_power_potential_at_location"
+    )
     assert get.input_schema["required"] == ["place"]
     assert get.input_schema["properties"]["place"]["type"] == "string"
 
 
 def test_all_26_points_are_served_unchanged_from_the_validated_release():
-    _, results = exchange([("list_gsa_pilot_places", {})])
+    _, results = exchange(
+        [
+            (
+                "list_global_solar_atlas_available_pv_power_potential_geographies",
+                {"geography_type": "location"},
+            )
+        ]
+    )
     listing = results[0]
     assert not listing.is_error
     places = listing.structured_content["result"]
     assert len(places) == 26
-    _, results = exchange([("get_gsa_pilot_pvout", {"place": p}) for p in places])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": p},
+            )
+            for p in places
+        ]
+    )
     served = 0
     for place, result in zip(places, results, strict=True):
         assert not result.is_error, place
@@ -120,7 +138,14 @@ def test_all_26_points_are_served_unchanged_from_the_validated_release():
 
 
 def test_valid_location_returns_value_and_required_metadata():
-    _, results = exchange([("get_gsa_pilot_pvout", {"place": "  fairfax, VA (gmu) "})])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": "  fairfax, VA (gmu) "},
+            )
+        ]
+    )
     record = results[0].structured_content
     assert results[0].is_error is False
     assert record["status"] == "available" and record["reason"] is None
@@ -137,7 +162,14 @@ def test_valid_location_returns_value_and_required_metadata():
 
 
 def test_nodata_is_null_unavailable_with_reason_not_zero():
-    _, results = exchange([("get_gsa_pilot_pvout", {"place": "Reykjavik, Iceland"})])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": "Reykjavik, Iceland"},
+            )
+        ]
+    )
     record = results[0].structured_content
     assert results[0].is_error is False
     assert record["status"] == "unavailable"
@@ -153,7 +185,15 @@ def test_nodata_is_null_unavailable_with_reason_not_zero():
 
 
 def test_area_statistic_reports_counts_and_coverage():
-    _, results = exchange([("list_gsa_areas", {}), ("get_gsa_area_statistic", {})])
+    _, results = exchange(
+        [
+            (
+                "list_global_solar_atlas_available_pv_power_potential_geographies",
+                {"geography_type": "area"},
+            ),
+            ("get_global_solar_atlas_annual_pv_power_potential_area_mean", {}),
+        ]
+    )
     assert results[0].structured_content["result"] == ["Virginia bounding box"]
     record = results[1].structured_content
     assert results[1].is_error is False
@@ -171,7 +211,14 @@ def test_area_statistic_reports_counts_and_coverage():
 
 
 def test_unknown_area_is_invalid_parameter():
-    _, results = exchange([("get_gsa_area_statistic", {"area_name": "Atlantis"})])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+                {"area_name": "Atlantis"},
+            )
+        ]
+    )
     assert "Available areas" in assert_error(results[0])
 
 
@@ -189,7 +236,14 @@ def test_unknown_area_is_invalid_parameter():
     ],
 )
 def test_temporal_requests_are_unsupported_not_annual_values(temporal):
-    _, results = exchange([("get_gsa_pilot_pvout", {"place": FAIRFAX, **temporal})])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX, **temporal},
+            )
+        ]
+    )
     assert_temporal_unsupported(results[0])
 
 
@@ -208,19 +262,35 @@ def test_temporal_requests_are_unsupported_not_annual_values(temporal):
     ],
 )
 def test_unknown_or_invalid_arguments_are_explicit_errors(arguments):
-    _, results = exchange([("get_gsa_pilot_pvout", arguments)])
+    _, results = exchange(
+        [("get_global_solar_atlas_annual_pv_power_potential_at_location", arguments)]
+    )
     message = assert_error(results[0])
     assert "schema" in message
 
 
 def test_list_tool_does_not_ignore_filters():
-    _, results = exchange([("list_gsa_pilot_places", {"country": "US"})])
+    _, results = exchange(
+        [
+            (
+                "list_global_solar_atlas_available_pv_power_potential_geographies",
+                {"country": "US"},
+            )
+        ]
+    )
     assert_error(results[0])
 
 
 @pytest.mark.parametrize("place", ["Atlantis", "", "Fairfax"])
 def test_unknown_place_is_distinguishable_from_data_failure(place):
-    _, results = exchange([("get_gsa_pilot_pvout", {"place": place})])
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": place},
+            )
+        ]
+    )
     message = assert_error(results[0])
     assert "Available places" in message
     assert "data_access_failure" not in message
@@ -237,8 +307,11 @@ def test_unknown_tool_is_error():
 def test_broken_records_source_is_data_access_failure_and_sanitized(fault):
     _, results = exchange(
         [
-            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
-            ("get_gsa_area_statistic", {}),
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX},
+            ),
+            ("get_global_solar_atlas_annual_pv_power_potential_area_mean", {}),
         ],
         fault=fault,
     )
@@ -252,9 +325,18 @@ def test_broken_records_source_is_data_access_failure_and_sanitized(fault):
 def test_valid_call_after_errors_in_same_session():
     _, results = exchange(
         [
-            ("get_gsa_pilot_pvout", {"place": FAIRFAX, "month": 7}),
-            ("get_gsa_pilot_pvout", {"place": FAIRFAX, "date": "2026-09-29"}),
-            ("get_gsa_pilot_pvout", {"place": FAIRFAX}),
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX, "month": 7},
+            ),
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX, "date": "2026-09-29"},
+            ),
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX},
+            ),
         ]
     )
     assert_error(results[0])

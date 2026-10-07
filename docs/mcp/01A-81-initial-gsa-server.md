@@ -51,21 +51,20 @@ also completed in the project virtual environment.
 
 ## Available MCP tools
 
-### `list_gsa_pilot_places`
+### `list_global_solar_atlas_available_pv_power_potential_geographies`
 
-Returns the location names available in the prepared pilot artifact.
+Accepts the required `geography_type` parameter. Use `location` to return the
+prepared point-location names or `area` to return defined regions with an
+area-mean record. Other values, missing parameters, and unknown parameters
+return an `invalid_parameter` error.
 
-### `get_gsa_area_statistic`
+### `get_global_solar_atlas_annual_pv_power_potential_area_mean`
 
 Accepts an optional `area_name` (default `Virginia bounding box`) and returns
 the `area_statistic` record unchanged: `statistic`, `aggregation_method`,
 `weighting`, `n_expected`, `n_valid`, `n_missing`, cell-count `coverage` and
 `completeness`, so a partial aggregate is never presented as complete. Unknown
 areas return an `invalid_parameter` error.
-
-### `list_gsa_areas`
-
-Returns the area names that have an area statistic record.
 
 ### Argument policy
 
@@ -75,7 +74,7 @@ missing or wrongly typed arguments (for example `month=7`, `place=123`) return
 `isError: true` with `status: error`, `reason: invalid_parameter`. Unknown
 tool names return the same envelope. Unknown arguments are never ignored.
 
-### `get_gsa_pilot_pvout`
+### `get_global_solar_atlas_annual_pv_power_potential_at_location`
 
 Accepts a case-insensitive exact pilot place name and returns the annual
 long-term GSA PVOUT record.
@@ -138,22 +137,21 @@ python -c "import asyncio; from src.mcp.server import server; print([tool.name f
 Expected tool names:
 
 ```text
-get_gsa_pilot_pvout
-get_gsa_area_statistic
-list_gsa_pilot_places
-list_gsa_areas
+get_global_solar_atlas_annual_pv_power_potential_at_location
+get_global_solar_atlas_annual_pv_power_potential_area_mean
+list_global_solar_atlas_available_pv_power_potential_geographies
 ```
 
 Verify a valid prepared location:
 
 ```bash
-python -c "import asyncio; from src.mcp.server import server; result=asyncio.run(server.call_tool('get_gsa_pilot_pvout', {'place': 'Fairfax, VA (GMU)'})); print(result.structured_content)"
+python -c "import asyncio; from src.mcp.server import server; result=asyncio.run(server.call_tool('get_global_solar_atlas_annual_pv_power_potential_at_location', {'place': 'Fairfax, VA (GMU)'})); print(result.structured_content)"
 ```
 
 Verify preserved GSA NoData:
 
 ```bash
-python -c "import asyncio; from src.mcp.server import server; result=asyncio.run(server.call_tool('get_gsa_pilot_pvout', {'place': 'Reykjavik, Iceland'})); print(result.structured_content)"
+python -c "import asyncio; from src.mcp.server import server; result=asyncio.run(server.call_tool('get_global_solar_atlas_annual_pv_power_potential_at_location', {'place': 'Reykjavik, Iceland'})); print(result.structured_content)"
 ```
 
 ## Verified initial results

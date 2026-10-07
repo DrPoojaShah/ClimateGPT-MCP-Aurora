@@ -157,17 +157,19 @@ def test_area_statistic_is_served_with_counts_and_coverage():
 def test_mcp_server_registers_gsa_tools_with_closed_schemas():
     tools = asyncio.run(server.list_tools())
     assert {tool.name for tool in tools} == {
-        "get_gsa_pilot_pvout",
-        "get_gsa_area_statistic",
-        "list_gsa_pilot_places",
-        "list_gsa_areas",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+        "list_global_solar_atlas_available_pv_power_potential_geographies",
     }
     for tool in tools:
         assert tool.input_schema["additionalProperties"] is False
 
 
 def test_mcp_tool_returns_structured_real_data():
-    result = _call("get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"})
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": "Fairfax, VA (GMU)"},
+    )
     content = result.structured_content
     assert result.is_error is False
     assert content["status"] == "available"
@@ -176,7 +178,7 @@ def test_mcp_tool_returns_structured_real_data():
 
 
 def test_mcp_area_tool_returns_the_area_record():
-    result = _call("get_gsa_area_statistic", {})
+    result = _call("get_global_solar_atlas_annual_pv_power_potential_area_mean", {})
     assert result.is_error is False
     assert result.structured_content["record_id"] == "gsa:PVOUT:virginia-bbox:mean"
     assert result.structured_content["n_missing"] == 9462
@@ -184,7 +186,7 @@ def test_mcp_area_tool_returns_the_area_record():
 
 def test_mcp_tool_rejects_dated_daily_request():
     result = _call(
-        "get_gsa_pilot_pvout",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
         {
             "place": "Fairfax, VA (GMU)",
             "date": "2026-09-29",
@@ -204,7 +206,8 @@ def test_mcp_tool_rejects_dated_daily_request():
 )
 def test_mcp_tool_rejects_each_temporal_argument(extra_arguments):
     result = _call(
-        "get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)", **extra_arguments}
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": "Fairfax, VA (GMU)", **extra_arguments},
     )
     content = result.structured_content
     assert result.is_error is False
@@ -213,7 +216,10 @@ def test_mcp_tool_rejects_each_temporal_argument(extra_arguments):
 
 
 def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
-    result = _call("get_gsa_pilot_pvout", {"place": "Not a prepared place"})
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": "Not a prepared place"},
+    )
     content = result.structured_content
     assert result.is_error is True
     assert content["status"] == "error"
@@ -232,14 +238,22 @@ def test_mcp_tool_returns_invalid_parameter_for_unknown_place():
     ],
 )
 def test_mcp_tool_rejects_unknown_or_invalid_arguments(arguments):
-    result = _call("get_gsa_pilot_pvout", arguments)
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location", arguments
+    )
     assert result.is_error is True
     assert result.structured_content["reason"] == "invalid_parameter"
     assert json.loads(result.content[0].text) == result.structured_content
 
 
 def test_mcp_list_tool_rejects_unknown_filter_and_unknown_tool_is_error():
-    assert _call("list_gsa_pilot_places", {"country": "US"}).is_error is True
+    assert (
+        _call(
+            "list_global_solar_atlas_available_pv_power_potential_geographies",
+            {"country": "US"},
+        ).is_error
+        is True
+    )
     result = _call("not_a_real_gsa_tool", {})
     assert result.is_error is True
     assert result.structured_content["reason"] == "invalid_parameter"
@@ -256,7 +270,8 @@ def test_mcp_tool_returns_data_access_failure(monkeypatch):
     monkeypatch.setattr(server_module, "get_pilot_pvout_record", fail_to_read)
     result = asyncio.run(
         server_module.server.call_tool(
-            "get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"}
+            "get_global_solar_atlas_annual_pv_power_potential_at_location",
+            {"place": "Fairfax, VA (GMU)"},
         )
     )
     content = result.structured_content
@@ -269,9 +284,31 @@ def test_mcp_tool_reports_missing_records_source_as_data_access_failure(
     monkeypatch, tmp_path
 ):
     monkeypatch.setenv("GSA_RECORDS_PATH", str(tmp_path / "absent.json"))
-    result = _call("get_gsa_pilot_pvout", {"place": "Fairfax, VA (GMU)"})
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": "Fairfax, VA (GMU)"},
+    )
     assert result.is_error is True
     assert result.structured_content["reason"] == "data_access_failure"
-    result = _call("get_gsa_area_statistic", {})
+    result = _call("get_global_solar_atlas_annual_pv_power_potential_area_mean", {})
     assert result.is_error is True
     assert result.structured_content["reason"] == "data_access_failure"
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"geography_type": "city"},
+    ],
+)
+def test_geography_listing_rejects_invalid_arguments(arguments):
+    """The combined listing tool enforces its geography-type schema."""
+    result = _call(
+        "list_global_solar_atlas_available_pv_power_potential_geographies",
+        arguments,
+    )
+
+    assert result.is_error is True
+    assert result.structured_content["status"] == "error"
+    assert result.structured_content["reason"] == "invalid_parameter"
