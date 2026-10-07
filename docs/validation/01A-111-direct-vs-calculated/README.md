@@ -5,7 +5,7 @@
 | User story | 01A-108 - Operationalize NASA POWER for Sprint 3 MCP Access |
 | Task | 01A-111 - Verify Direct-versus-Calculated Output Metadata |
 | Owner | Pooja Shah |
-| Reviewer | To be assigned |
+| Reviewer | Matthew Kope, 2026-10-06 (review on PR #58) |
 | Verified on | 2026-10-06, `main` at `974f3f9` |
 | Result | PASS for every real output; one schema gap found (section 5) |
 
@@ -150,10 +150,18 @@ From the repository root, in the MCP environment (`requirements-mcp.txt`):
 python scripts/validation/check_direct_vs_calculated.py --out evidence.json
 ```
 
-The script exits with 0 when every check passes and 1 otherwise. It needs the
-local NASA POWER store at `data/processed/nasa_power` (created by
-`python -m src.preprocessing.nasa_power_update`); use `--nasa-store` for
-another location.
+The script exits with 0 when every check passes and 1 otherwise. It needs a
+local NASA POWER store at `data/processed/nasa_power`; use `--nasa-store` for
+another location. On a first run the store does not exist yet, so create it
+with a start date:
+
+```bash
+python -m src.preprocessing.nasa_power_update --initial-start 20260901
+```
+
+The NASA POWER record counts depend on the date range and on the day the data
+is pulled, so they will differ from `evidence.json`. Only the two GSA examples
+are expected to match `evidence.json` exactly.
 
 ## 7. Exit criteria
 
@@ -163,4 +171,4 @@ another location.
 | Calculated/aggregated example verified | Met | Sections 3 and 4; Virginia area mean |
 | Metadata populated consistently | Met for real outputs | Section 3; schema gap recorded in section 5 |
 | Presentation evidence prepared | Met | Section 4 |
-| Independent verification completed | Open | Reviewer to rerun section 6 |
+| Independent verification completed | Met | Rerun by Matthew Kope on a fresh NASA POWER store (16,120 records): PASS, no findings; review comment on PR #58 |
