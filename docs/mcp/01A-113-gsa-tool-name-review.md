@@ -42,7 +42,12 @@ but does not independently close that task.
   `reason: invalid_parameter`.
 - Affected unit and stdio integration suites passed: 60 tests.
 - Black, critical Flake8, pre-commit, and diff checks passed.
-- Previous names do not remain in active code, tests, or current documentation.
+- The direct-versus-calculated validation caller succeeded with the three
+  final tool names, 26 point records, and one area record.
+- The stale-name search includes both `scripts/mcp_validation` and
+  `scripts/validation`, along with active server code, tests, README, and
+  current MCP documentation.
+- Previous names do not remain in those active files.
 - Historical evidence was left unchanged because it records earlier runs.
 
 The complete local suite has a separate environment limitation: the Python
