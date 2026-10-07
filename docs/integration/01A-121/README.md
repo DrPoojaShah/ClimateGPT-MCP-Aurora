@@ -44,6 +44,15 @@ Questions are from the catalogue in `docs/use_cases/gsa_use_case_fitness_assessm
 
 **10 pass, 1 fail.** No HTTP errors or timeouts; requests took 1.0–2.7 s each.
 
+## Repeat run on the Team Aurora VM — 2026-10-07 ([evidence](evidence-2026-10-07-vm.json))
+
+Same 11 questions rerun on the school VM `aurora` (Ubuntu, Python 3.14) against the MCP server started from the VM's own checkout of `main` at `59c95bf` plus this branch (`4c53a90`). MCP dependencies installed from the hash-locked `requirements-mcp.txt`; `tests/mcp` and the runner unit tests passed on the VM (56 passed).
+
+- **Result: 10 pass, 1 fail** — identical verdicts to the Mac run. No HTTP errors or timeouts; 1.0–2.7 s per request.
+- Same first-call place-name rejections (Q01, Q02, Q04, Q06 recovered with the exact name; Q28 `Reykjavik` did not retry → fail).
+- Q29, Q30, Q19 declined without tool calls; Q03 answered "monthly not available" without a call this time.
+- Key handling: supplied to the VM shell with `read -s` (not echoed, not in history), unset after the run; output written to a user-only directory and scanned for the key value before export (0 matches).
+
 ## Findings
 
 1. **Place names must match exactly, so the first call often fails.** In 4 of 11 questions (Q01, Q02, Q06, Q28) the model first sent a natural name (`Fairfax, Virginia`, `Madrid`, `Reykjavik`) and got `invalid_parameter`. It recovered by retrying with the exact label in three cases, but not for Q28. Fix options for the MCP team: put the place list in the schema as an `enum`, accept aliases/case-insensitive city names, or include the valid names in the error message.
