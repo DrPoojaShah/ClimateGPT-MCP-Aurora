@@ -53,11 +53,13 @@ async def _gsa_checks(client):
     ]
     calls, findings = [], []
     for label, arguments, expected_error in cases:
-        result = await client.call_tool("get_gsa_pilot_pvout", arguments)
+        result = await client.call_tool(
+            "get_global_solar_atlas_annual_pv_power_potential_at_location", arguments
+        )
         calls.append(
             {
                 "case": label,
-                "tool": "get_gsa_pilot_pvout",
+                "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
                 "arguments": arguments,
                 "response": result.model_dump(mode="json"),
             }

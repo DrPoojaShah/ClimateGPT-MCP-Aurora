@@ -149,7 +149,7 @@ rather than the 01A-64 pilot CSV. What changed (`src/mcp/`):
 - `server.py` validates arguments against the advertised schema
   (`additionalProperties: false`) and returns `invalid_parameter` for unknown,
   missing or wrongly typed arguments and unknown tools. New tools
-  `get_gsa_area_statistic` and `list_gsa_areas` serve the Virginia bounding-box
+  `get_global_solar_atlas_annual_pv_power_potential_area_mean` and `list_global_solar_atlas_available_pv_power_potential_geographies` with `geography_type="area"` serve the Virginia bounding-box
   mean with its counts and coverage.
 
 Exit-criteria status after this change:

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
-from typing import Any
+from typing import Any, Literal
 
 from jsonschema import ValidationError, validate
 from mcp.server import MCPServer
@@ -115,7 +115,7 @@ server = GSAServer(
 
 
 @server.tool()
-def get_gsa_pilot_pvout(
+def get_global_solar_atlas_annual_pv_power_potential_at_location(
     place: str,
     date: str | None = None,
     temporal_resolution: str = "long_term",
@@ -155,7 +155,7 @@ def get_gsa_pilot_pvout(
 
 
 @server.tool()
-def get_gsa_area_statistic(
+def get_global_solar_atlas_annual_pv_power_potential_area_mean(
     area_name: str = "Virginia bounding box",
 ) -> CallToolResult:
     """Return the area statistic record for a prepared area, unchanged.
@@ -176,14 +176,16 @@ def get_gsa_area_statistic(
 
 
 @server.tool()
-def list_gsa_pilot_places() -> list[str]:
-    """List the pilot places available in the prepared GSA records."""
-    return list_pilot_places()
+def list_global_solar_atlas_available_pv_power_potential_geographies(
+    geography_type: Literal["location", "area"],
+) -> list[str]:
+    """List supported location or area names for annual PV power potential.
 
-
-@server.tool()
-def list_gsa_areas() -> list[str]:
-    """List the named areas that have an area statistic record."""
+    ``geography_type="location"`` returns prepared point locations.
+    ``geography_type="area"`` returns defined regions with area-mean records.
+    """
+    if geography_type == "location":
+        return list_pilot_places()
     return list_area_names()
 
 

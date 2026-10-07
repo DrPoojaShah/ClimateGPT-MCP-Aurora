@@ -99,9 +99,9 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 
 ### GSA MCP Tools
 
-The initial GSA MCP server exposes `get_gsa_pilot_pvout` and `list_gsa_pilot_places` for the committed Team Aurora pilot artifact. `get_gsa_pilot_pvout` provides annual long-term GSA photovoltaic power potential (PVOUT) climatology in `kWh/kWp/day` for supported pilot locations at 30 arc-second source resolution.
+The GSA MCP server exposes three descriptive tools for annual long-term photovoltaic power potential (PVOUT): location retrieval, a prepared-area mean, and `list_global_solar_atlas_available_pv_power_potential_geographies` for discovering supported location or area names. Location PVOUT is reported in `kWh/kWp/day` at 30 arc-second source resolution.
 
-The current tool does not provide historical or daily observations, current PV generation, forecasts, arbitrary-coordinate lookup, or regional aggregation. Source NoData is represented as `unavailable` with a null value, while unsupported temporal requests are explicitly identified as `unsupported`.
+The current tools do not provide historical or daily observations, current PV generation, forecasts, arbitrary-coordinate lookup, arbitrary regional aggregation, or multi-record comparison. Source NoData is represented as `unavailable` with a null value, while unsupported temporal requests are explicitly identified as `unsupported`.
 
 For full details on tool parameters, returned fields, units, spatial and temporal meaning, source/version information, coverage limits, availability behavior, and declined question types, see the [GSA MCP Tool Description](docs/mcp/01A-82-gsa-tool-description.md).
 
