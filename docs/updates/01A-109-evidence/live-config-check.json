@@ -1,0 +1,210 @@
+{
+  "task": "01A-109 - live check of config/nasa_power_sprint3.json against the NASA POWER Daily API",
+  "command": "python -m src.preprocessing.nasa_power_update --config config/nasa_power_sprint3.json --store <scratch folder> --end 20010131 (then --end 20010210, twice)",
+  "note": "A scratch store and an early end date were used so the check is small. The full load from 2001 to today is task T4.",
+  "runs": [
+    {
+      "run_id": "r20261008T183831740506Z",
+      "started_at": "2026-10-08T18:38:31Z",
+      "finished_at": "2026-10-08T18:39:17Z",
+      "outcome": "published",
+      "reason": null,
+      "parameters": {
+        "ALLSKY_SFC_SW_DWN": "RE",
+        "T2M": "RE",
+        "PRECTOTCORR": "RE",
+        "CLRSKY_SFC_SW_DWN": "RE",
+        "CLOUD_AMT": "RE",
+        "T2M_MAX": "RE",
+        "T2M_MIN": "RE"
+      },
+      "places": 26,
+      "requested_range": {
+        "start": "20010101",
+        "end": "20010131"
+      },
+      "requests": 26,
+      "http_statuses": {
+        "200": 26
+      },
+      "validation": {
+        "passed": 26
+      },
+      "validation_status": "passed",
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "example_request_url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,T2M,PRECTOTCORR,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M_MAX,T2M_MIN&community=RE&longitude=-77.436&latitude=37.5407&start=20010101&end=20010131&format=JSON&time-standard=LST",
+      "counts": {
+        "fetched": 5642,
+        "new": 5642,
+        "duplicates_skipped": 0,
+        "revised": 0,
+        "not_yet_published": 0,
+        "unavailable_stored": 0,
+        "revision_ignored": 0
+      },
+      "previous_version": null,
+      "new_version": "nasa-power-daily-20010131-r20261008T183831740506Z",
+      "current_version": "nasa-power-daily-20010131-r20261008T183831740506Z",
+      "dataset_rows": 5642,
+      "dataset_sha256": "4892b7790381f85eda192dca0cb8f2479a123b23ab53a443c5ba6da4d3ecb021",
+      "versions_removed": []
+    },
+    {
+      "run_id": "r20261008T183917116173Z",
+      "started_at": "2026-10-08T18:39:17Z",
+      "finished_at": "2026-10-08T18:40:01Z",
+      "outcome": "published",
+      "reason": null,
+      "parameters": {
+        "ALLSKY_SFC_SW_DWN": "RE",
+        "T2M": "RE",
+        "PRECTOTCORR": "RE",
+        "CLRSKY_SFC_SW_DWN": "RE",
+        "CLOUD_AMT": "RE",
+        "T2M_MAX": "RE",
+        "T2M_MIN": "RE"
+      },
+      "places": 26,
+      "requested_range": {
+        "start": "20010201",
+        "end": "20010210"
+      },
+      "requests": 26,
+      "http_statuses": {
+        "200": 26
+      },
+      "validation": {
+        "passed": 26
+      },
+      "validation_status": "passed",
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "example_request_url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,T2M,PRECTOTCORR,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M_MAX,T2M_MIN&community=RE&longitude=-77.436&latitude=37.5407&start=20010201&end=20010210&format=JSON&time-standard=LST",
+      "counts": {
+        "fetched": 1820,
+        "new": 1820,
+        "duplicates_skipped": 0,
+        "revised": 0,
+        "not_yet_published": 0,
+        "unavailable_stored": 0,
+        "revision_ignored": 0
+      },
+      "previous_version": "nasa-power-daily-20010131-r20261008T183831740506Z",
+      "new_version": "nasa-power-daily-20010210-r20261008T183917116173Z",
+      "current_version": "nasa-power-daily-20010210-r20261008T183917116173Z",
+      "dataset_rows": 7462,
+      "dataset_sha256": "f0bdcc43ed7db725d61b704ae9e3c39bba47b02757bd397d175c2c1bb05d0493",
+      "versions_removed": []
+    },
+    {
+      "run_id": "r20261008T184001220843Z",
+      "started_at": "2026-10-08T18:40:01Z",
+      "finished_at": "2026-10-08T18:40:01Z",
+      "outcome": "no_update",
+      "reason": "already up to date",
+      "parameters": {
+        "ALLSKY_SFC_SW_DWN": "RE",
+        "T2M": "RE",
+        "PRECTOTCORR": "RE",
+        "CLRSKY_SFC_SW_DWN": "RE",
+        "CLOUD_AMT": "RE",
+        "T2M_MAX": "RE",
+        "T2M_MIN": "RE"
+      },
+      "places": 26,
+      "requested_range": null,
+      "requests": 0,
+      "http_statuses": {},
+      "validation": {},
+      "validation_status": "not_run",
+      "api_versions": [],
+      "sources": [],
+      "example_request_url": null,
+      "counts": {},
+      "previous_version": "nasa-power-daily-20010210-r20261008T183917116173Z",
+      "new_version": null,
+      "current_version": "nasa-power-daily-20010210-r20261008T183917116173Z",
+      "dataset_rows": null,
+      "dataset_sha256": null,
+      "versions_removed": null
+    }
+  ],
+  "final_pointer": {
+    "dataset_version": "nasa-power-daily-20010210-r20261008T183917116173Z",
+    "data_path": "versions/nasa-power-daily-20010210-r20261008T183917116173Z/nasa_power_daily.csv",
+    "sha256": "f0bdcc43ed7db725d61b704ae9e3c39bba47b02757bd397d175c2c1bb05d0493",
+    "rows": 7462,
+    "latest_validated_date": {
+      "ALLSKY_SFC_SW_DWN": "2001-02-10",
+      "T2M": "2001-02-10",
+      "PRECTOTCORR": "2001-02-10",
+      "CLRSKY_SFC_SW_DWN": "2001-02-10",
+      "CLOUD_AMT": "2001-02-10",
+      "T2M_MAX": "2001-02-10",
+      "T2M_MIN": "2001-02-10"
+    },
+    "request_floor": "2001-01-01",
+    "published_at": "2026-10-08T18:40:01Z",
+    "run_id": "r20261008T183917116173Z"
+  },
+  "final_dataset": {
+    "rows": 7462,
+    "places": 26,
+    "parameters": [
+      "ALLSKY_SFC_SW_DWN",
+      "CLOUD_AMT",
+      "CLRSKY_SFC_SW_DWN",
+      "PRECTOTCORR",
+      "T2M",
+      "T2M_MAX",
+      "T2M_MIN"
+    ],
+    "first_date": "2001-01-01",
+    "last_date": "2001-02-10",
+    "status": {
+      "available": 7462
+    },
+    "units": {
+      "ALLSKY_SFC_SW_DWN": [
+        "kWh/m2/day"
+      ],
+      "CLOUD_AMT": [
+        "%"
+      ],
+      "CLRSKY_SFC_SW_DWN": [
+        "kWh/m2/day"
+      ],
+      "PRECTOTCORR": [
+        "mm/day"
+      ],
+      "T2M": [
+        "degC"
+      ],
+      "T2M_MAX": [
+        "degC"
+      ],
+      "T2M_MIN": [
+        "degC"
+      ]
+    },
+    "provisional_rows": 0,
+    "duplicate_keys": 0,
+    "versions_on_disk": [
+      "nasa-power-daily-20010131-r20261008T183831740506Z",
+      "nasa-power-daily-20010210-r20261008T183917116173Z"
+    ]
+  }
+}

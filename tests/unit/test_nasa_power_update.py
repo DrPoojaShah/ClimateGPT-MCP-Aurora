@@ -539,3 +539,217 @@ def test_http_fetch_does_not_retry_client_errors(monkeypatch):
 
     assert npu.http_fetch("http://x") == (404, b"busy")
     assert len(attempts) == 1
+
+
+# ---------------------------------------------------------
+# Version-controlled configuration and retention (01A-109)
+# ---------------------------------------------------------
+
+SPRINT3_CONFIG = npu.ROOT / "config" / "nasa_power_sprint3.json"
+# the bounded set approved in docs/eda/nasa_power/01A-107_bounded_parameter_set.md
+APPROVED = {
+    "ALLSKY_SFC_SW_DWN",
+    "T2M",
+    "PRECTOTCORR",
+    "CLRSKY_SFC_SW_DWN",
+    "CLOUD_AMT",
+    "T2M_MAX",
+    "T2M_MIN",
+}
+
+
+def test_sprint3_configuration_is_the_approved_decision():
+    settings = npu.load_config(SPRINT3_CONFIG)
+
+    assert set(settings["parameters"]) == APPROVED
+    # one community means one request per place and year
+    assert {npu.PARAMETERS[p][0] for p in settings["parameters"]} == {"RE"}
+    assert settings["initial_start"] == date(2001, 1, 1)
+    assert settings["keep_versions"] >= 1
+    assert settings["store"].is_relative_to(npu.ROOT / "data" / "processed")
+    assert settings["store"] != npu.DEFAULT_STORE  # the Sprint 2 store starts in 2026
+    assert len(npu.read_places(settings["places"])) == 26
+
+
+@pytest.mark.parametrize(
+    "content,expected",
+    [
+        ('{"parameter": ["T2M"]}', "unknown configuration keys"),
+        ('{"parameters": ["T2M", "NOT_A_PARAMETER"]}', "unknown parameters"),
+        ('{"parameters": ["T2M", "T2M"]}', "duplicates"),
+        ('{"parameters": []}', "non-empty list"),
+        ('{"initial_start": "20010101"}', "not YYYY-MM-DD"),
+        ('{"keep_versions": 0}', "1 or more"),
+        ('{"store": ""}', "must be a path"),
+        ('["T2M"]', "not a JSON object"),
+        ("{not json", "cannot read configuration"),
+    ],
+)
+def test_configuration_mistakes_are_rejected(tmp_path, content, expected):
+    path = tmp_path / "config.json"
+    path.write_text(content)
+    with pytest.raises(npu.UpdateError, match=expected):
+        npu.load_config(path)
+
+
+def test_missing_configuration_file_is_an_error(tmp_path):
+    with pytest.raises(npu.UpdateError, match="cannot read configuration"):
+        npu.load_config(tmp_path / "absent.json")
+
+
+def _capture_run(monkeypatch):
+    seen = {}
+
+    def run_update(**kwargs):
+        seen.update(kwargs)
+        return {"run_id": "r0", "outcome": "no_update", "current_version": None}
+
+    monkeypatch.setattr(npu, "run_update", run_update)
+    return seen
+
+
+def test_command_line_reads_the_configuration_and_flags_win(monkeypatch, tmp_path):
+    seen = _capture_run(monkeypatch)
+
+    assert npu.main(["--config", str(SPRINT3_CONFIG)]) == 0
+    assert set(seen["parameters"]) == APPROVED
+    assert seen["initial_start"] == date(2001, 1, 1)
+    assert seen["store"] == npu.ROOT / "data" / "processed" / "nasa_power_sprint3"
+    assert seen["keep_versions"] == 5
+
+    other = tmp_path / "elsewhere"
+    arguments = ["--config", str(SPRINT3_CONFIG), "--store", str(other)]
+    arguments += ["--parameters", "T2M", "--keep-versions", "2"]
+    assert npu.main(arguments) == 0
+    assert seen["store"] == other
+    assert seen["parameters"] == ["T2M"]
+    assert seen["keep_versions"] == 2
+
+
+def test_command_line_without_a_configuration_keeps_the_defaults(monkeypatch):
+    seen = _capture_run(monkeypatch)
+
+    assert npu.main([]) == 0
+    assert seen["store"] == npu.DEFAULT_STORE
+    assert seen["places_file"] == npu.DEFAULT_PLACES
+    assert seen["parameters"] is None  # all fifteen
+    assert seen["initial_start"] is None
+    assert seen["keep_versions"] is None  # every version is kept
+
+
+def test_a_bad_configuration_fails_the_command(tmp_path, capsys):
+    path = tmp_path / "config.json"
+    path.write_text('{"parameters": ["NOT_A_PARAMETER"]}')
+
+    assert npu.main(["--config", str(path)]) == 1
+    assert "unknown parameters" in capsys.readouterr().out
+
+
+def _publish_three_versions(tmp_path, places, api, **kwargs):
+    records = [first_load(tmp_path, places, api)]
+    for day in (28, 29):
+        api.published["T2M"] = date(2026, 9, day)
+        records.append(update(tmp_path, places, api, date(2026, 9, 30), **kwargs))
+    assert [r["outcome"] for r in records] == ["published"] * 3
+    return records
+
+
+def test_every_version_is_kept_by_default(tmp_path, places, api):
+    records = _publish_three_versions(tmp_path, places, api)
+    kept = {p.name for p in (tmp_path / "store" / "versions").iterdir()}
+
+    assert kept == {r["new_version"] for r in records}
+    assert "versions_removed" not in records[-1]
+
+
+def test_old_versions_are_pruned_but_never_the_current_one(tmp_path, places, api):
+    records = _publish_three_versions(tmp_path, places, api, keep_versions=2)
+    store = tmp_path / "store"
+    kept = {p.name for p in (store / "versions").iterdir()}
+    current = npu.read_pointer(store)["dataset_version"]
+
+    assert kept == {records[1]["new_version"], records[2]["new_version"]}
+    assert current == records[2]["new_version"]
+    assert records[2]["versions_removed"] == [records[0]["new_version"]]
+    assert len(npu.read_current(store)) == records[2]["dataset_rows"]
+    # the removal is recorded, so a deleted version can still be accounted for
+    run = json.loads((store / "runs" / f"{records[2]['run_id']}.json").read_text())
+    assert run["versions_removed"] == [records[0]["new_version"]]
+
+
+def test_a_failed_run_prunes_nothing(tmp_path, places, api):
+    records = _publish_three_versions(tmp_path, places, api)
+    store = tmp_path / "store"
+    before = {p.name for p in (store / "versions").iterdir()}
+
+    api.status = 500
+    api.published["T2M"] = date(2026, 9, 30)
+    failed = update(tmp_path, places, api, date(2026, 9, 30), keep_versions=1)
+
+    assert failed["outcome"] == "failed"
+    assert {p.name for p in (store / "versions").iterdir()} == before
+    assert npu.read_pointer(store)["dataset_version"] == records[-1]["new_version"]
+
+
+@pytest.mark.parametrize("value", ["-1", "0", "1.5", "many"])
+def test_command_line_rejects_a_keep_versions_below_one(
+    tmp_path, places, api, capsys, value
+):
+    _publish_three_versions(tmp_path, places, api)
+    store = tmp_path / "store"
+    before = {p.name for p in (store / "versions").iterdir()}
+
+    with pytest.raises(SystemExit) as stopped:
+        npu.main(["--store", str(store), "--keep-versions", value])
+
+    assert stopped.value.code == 2  # argparse usage error, before any run
+    assert "not a whole number >= 1" in capsys.readouterr().err
+    assert {p.name for p in (store / "versions").iterdir()} == before
+    assert len(before) == 3
+
+
+@pytest.mark.parametrize("keep", [-1, 0, True, 1.5])
+def test_a_keep_versions_below_one_never_deletes_anything(tmp_path, places, api, keep):
+    records = _publish_three_versions(tmp_path, places, api)
+    store = tmp_path / "store"
+    before = {p.name for p in (store / "versions").iterdir()}
+
+    with pytest.raises(ValueError, match="1 or more"):
+        npu.prune_versions(store, keep)
+
+    # a run refuses the value before it requests or publishes anything
+    api.published["T2M"] = date(2026, 9, 30)
+    api.calls.clear()
+    with pytest.raises(npu.UpdateError, match="keep_versions"):
+        update(tmp_path, places, api, date(2026, 9, 30), keep_versions=keep)
+
+    assert api.calls == []
+    assert {p.name for p in (store / "versions").iterdir()} == before
+    assert npu.read_pointer(store)["dataset_version"] == records[-1]["new_version"]
+
+
+def test_command_line_keep_versions_wins_over_the_configuration(monkeypatch):
+    seen = _capture_run(monkeypatch)
+
+    assert npu.main(["--config", str(SPRINT3_CONFIG), "--keep-versions", "1"]) == 0
+    assert seen["keep_versions"] == 1
+
+
+def test_a_long_initial_load_can_be_staged_with_end(tmp_path, places, api):
+    def observations(store):
+        return [
+            (r["place"], r["parameter"], r["date"], r["value"], r["status"])
+            for r in npu.read_current(store)
+        ]
+
+    first_load(tmp_path / "one", places, api)
+
+    staged = tmp_path / "staged"
+    stages = [date(2026, 9, 10), date(2026, 9, 20), date(2026, 9, 30)]
+    outcomes = [
+        update(staged, places, api, end, initial_start=START)["outcome"]
+        for end in stages
+    ]
+
+    assert outcomes == ["published"] * 3
+    assert observations(staged / "store") == observations(tmp_path / "one" / "store")

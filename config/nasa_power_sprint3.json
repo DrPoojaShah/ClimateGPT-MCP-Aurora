@@ -1,0 +1,16 @@
+{
+  "description": "Sprint 3 NASA POWER daily store (task 01A-109). Parameters and start date are the decision recorded in docs/eda/nasa_power/01A-107_bounded_parameter_set.md. See docs/updates/01A-109-nasa-power-sprint3-configuration.md.",
+  "store": "data/processed/nasa_power_sprint3",
+  "places": "data/processed/pilot_locations.csv",
+  "initial_start": "2001-01-01",
+  "parameters": [
+    "ALLSKY_SFC_SW_DWN",
+    "T2M",
+    "PRECTOTCORR",
+    "CLRSKY_SFC_SW_DWN",
+    "CLOUD_AMT",
+    "T2M_MAX",
+    "T2M_MIN"
+  ],
+  "keep_versions": 5
+}

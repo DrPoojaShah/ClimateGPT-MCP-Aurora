@@ -215,6 +215,8 @@ python -m src.preprocessing.nasa_power_update --refresh-days 120
 | `--parameters NAME ...` | restrict to some of the 15 parameters |
 | `--places FILE` | places CSV (default `data/processed/pilot_locations.csv`) |
 | `--store DIR` | store folder (default `data/processed/nasa_power`) |
+| `--config FILE` | read store, places, start date, parameters and retention from a version-controlled file; a flag on the command line wins (added in 01A-109). Paths inside the file are relative to the repository root; `--store` and `--places` on the command line are relative to the current folder |
+| `--keep-versions N` | after a successful publication, delete all but the newest N versions; the current version always stays. N must be 1 or more; anything else is refused before the run starts (added in 01A-109; default: keep every version) |
 
 The command prints the outcome and exits with code 0 for `published` or `no_update`, and 1 for `failed`.
 
@@ -293,7 +295,7 @@ Latest validated dates after run 1: 27 Sep 2026 for the eight meteorology and so
 - **Start date and slow parameters.** If the store starts later than about four months ago, the five slow parameters stay `null` and every run re-requests their group from the start date until NASA publishes them. Because windows are per community group, the `AG` group (PAR and soil wetness) is re-requested while `RE` is current; `RE` still re-requests its own lagging solar components (DNI, diffuse, clearness, cloud) together with the current meteorology, since they share one request. Initialising from an earlier date (e.g. 1 January) avoids the repeated catch-up.
 - **Provisional values.** `provisional` is set per response, from its `sources`, not per value. A scheduled `--refresh-days` run is needed to pick up NASA's later corrections; the default run never changes validated values.
 - **Whole-dataset copy per version.** Each version holds the full table. That is simple and safe at the current size (about 142,000 rows per year for 26 places); partitioning by year is the next step if the history grows.
-- **Old versions are not pruned.** A retention rule (e.g. keep the last 10) is not implemented.
+- **Old versions are pruned only on request.** By default every version stays. `--keep-versions N` (or `keep_versions` in a configuration file) removes the oldest ones after a successful publication; see `01A-109-nasa-power-sprint3-configuration.md`.
 - **Daily only.** Hourly and monthly updates would need their own unit table (hourly solar is `Wh/m^2`; the monthly endpoint returns an extra annual value, see ADR-0002).
 - **MCP server.** The server does not read this store yet; that belongs to the NASA POWER tool work.
 - **End date is "yesterday in UTC",** while NASA POWER days are in local solar time. The trimming rule in §4.5 makes this harmless: a day that is not published yet is never stored.

@@ -1,0 +1,74 @@
+{
+  "task": "01A-109 - scale check of the NASA POWER run configuration",
+  "configuration": "config/nasa_power_sprint3.json",
+  "api": "local stand-in (no network); real workflow code",
+  "places": 26,
+  "parameters": [
+    "ALLSKY_SFC_SW_DWN",
+    "T2M",
+    "PRECTOTCORR",
+    "CLRSKY_SFC_SW_DWN",
+    "CLOUD_AMT",
+    "T2M_MAX",
+    "T2M_MIN"
+  ],
+  "initial_start": "2001-01-01",
+  "simulated_today": "2026-10-07",
+  "keep_versions": 5,
+  "runs": [
+    {
+      "run": "initial load",
+      "outcome": "published",
+      "requests": 676,
+      "requested_range": {
+        "start": "20010101",
+        "end": "20261006"
+      },
+      "rows_in_dataset": 1709760,
+      "new_rows": 1709760,
+      "duplicates_skipped": 0,
+      "not_yet_published": 2860,
+      "versions_removed": 0,
+      "versions_on_disk": 1,
+      "disk_mb": 270,
+      "seconds_without_network": 14,
+      "peak_memory_mb_so_far": 2415
+    },
+    {
+      "run": "daily run",
+      "outcome": "published",
+      "requests": 26,
+      "requested_range": {
+        "start": "20260705",
+        "end": "20261007"
+      },
+      "rows_in_dataset": 1709942,
+      "new_rows": 182,
+      "duplicates_skipped": 14248,
+      "not_yet_published": 2860,
+      "versions_removed": 0,
+      "versions_on_disk": 2,
+      "disk_mb": 541,
+      "seconds_without_network": 14,
+      "peak_memory_mb_so_far": 2415
+    },
+    {
+      "run": "weekly refresh run",
+      "outcome": "published",
+      "requests": 26,
+      "requested_range": {
+        "start": "20260308",
+        "end": "20261008"
+      },
+      "rows_in_dataset": 1710124,
+      "new_rows": 182,
+      "duplicates_skipped": 36088,
+      "not_yet_published": 2860,
+      "versions_removed": 0,
+      "versions_on_disk": 3,
+      "disk_mb": 811,
+      "seconds_without_network": 14,
+      "peak_memory_mb_so_far": 2928
+    }
+  ]
+}

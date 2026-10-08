@@ -18,8 +18,11 @@ Usage:
     python -m src.preprocessing.nasa_power_update --initial-start 20260901
     python -m src.preprocessing.nasa_power_update            # later runs
     python -m src.preprocessing.nasa_power_update --refresh-days 120
+    python -m src.preprocessing.nasa_power_update --config config/nasa_power_sprint3.json
 
-See docs/updates/01A-99-nasa-power-data-update-workflow.md.
+See docs/updates/01A-99-nasa-power-data-update-workflow.md and, for the
+version-controlled Sprint 3 configuration (task 01A-109),
+docs/updates/01A-109-nasa-power-sprint3-configuration.md.
 """
 
 import argparse
@@ -49,6 +52,14 @@ FILL_VALUE = -999.0
 PROVISIONAL_SOURCES = {"FLASHFLUX", "GEOSIT"}
 DATA_FILE = "nasa_power_daily.csv"
 COORDINATE_TOLERANCE = 0.0015  # the API echoes the point rounded to 3 decimals
+CONFIG_KEYS = (
+    "description",
+    "store",
+    "places",
+    "initial_start",
+    "parameters",
+    "keep_versions",
+)
 
 # The 15 parameters selected in task 01A-100 (docs/eda/nasa_power/findings.md,
 # section 14). source_unit is what the API returns for that community and is
@@ -114,6 +125,17 @@ def parse_ymd(text):
     return datetime.strptime(text, "%Y%m%d").date()
 
 
+def positive_int(text):
+    """argparse type: a whole number of 1 or more."""
+    try:
+        number = int(text)
+    except ValueError:
+        number = 0
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number >= 1")
+    return number
+
+
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -133,6 +155,59 @@ def read_places(path):
     if len(set(names)) != len(names):
         raise UpdateError("duplicate place names in the places file")
     return places
+
+
+# ---------------------------------------------------------
+# Version-controlled run configuration (01A-109)
+# ---------------------------------------------------------
+
+
+def load_config(path):
+    """Read a run configuration file and return keyword settings for a run.
+
+    The file is JSON with any of the keys in CONFIG_KEYS. ``store`` and
+    ``places`` are relative to the repository root. Unknown keys, unknown
+    parameters and malformed values are errors, so a typing mistake cannot
+    silently change which data are collected.
+    """
+    try:
+        config = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as exc:
+        raise UpdateError(f"cannot read configuration {path}: {exc}") from exc
+    if not isinstance(config, dict):
+        raise UpdateError(f"configuration {path} is not a JSON object")
+    unknown = sorted(set(config) - set(CONFIG_KEYS))
+    if unknown:
+        raise UpdateError(f"unknown configuration keys {unknown}")
+
+    settings = {}
+    for key in ("store", "places"):
+        if key in config:
+            if not isinstance(config[key], str) or not config[key]:
+                raise UpdateError(f"configuration {key} must be a path")
+            settings[key] = ROOT / config[key]
+    if "initial_start" in config:
+        try:
+            first_day = datetime.strptime(config["initial_start"], "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise UpdateError("configuration initial_start is not YYYY-MM-DD") from exc
+        settings["initial_start"] = first_day.date()
+    if "parameters" in config:
+        names = config["parameters"]
+        if not isinstance(names, list) or not names:
+            raise UpdateError("configuration parameters must be a non-empty list")
+        bad = [n for n in names if n not in PARAMETERS]
+        if bad:
+            raise UpdateError(f"unknown parameters {bad}")
+        if len(set(names)) != len(names):
+            raise UpdateError("configuration parameters contains duplicates")
+        settings["parameters"] = names
+    if "keep_versions" in config:
+        keep = config["keep_versions"]
+        if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
+            raise UpdateError("configuration keep_versions must be 1 or more")
+        settings["keep_versions"] = keep
+    return settings
 
 
 # ---------------------------------------------------------
@@ -456,6 +531,28 @@ def publish(store, rows, parameters, run_id, request_floor):
     return pointer
 
 
+def prune_versions(store, keep):
+    """Delete all but the newest ``keep`` versions and return the removed names.
+
+    The version ``current.json`` points to is never deleted. Versions are
+    ordered by the run id at the end of their name, which is a UTC timestamp.
+    """
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
+        raise ValueError("keep must be a whole number of 1 or more")
+    store = Path(store)
+    current = read_pointer(store)["dataset_version"]
+    versions = sorted(
+        (p for p in (store / "versions").iterdir() if p.is_dir()),
+        key=lambda p: p.name.rsplit("-", 1)[-1],
+    )
+    removed = []
+    for path in versions[: max(0, len(versions) - keep)]:
+        if path.name != current:
+            shutil.rmtree(path)
+            removed.append(path.name)
+    return removed
+
+
 # ---------------------------------------------------------
 # One update run
 # ---------------------------------------------------------
@@ -488,13 +585,24 @@ def run_update(
     fetch=http_fetch,
     api_url=API_URL,
     pause=1.0,
+    keep_versions=None,
 ):
-    """Run one update and return its run record (also written to runs/)."""
+    """Run one update and return its run record (also written to runs/).
+
+    ``keep_versions`` (optional) removes the oldest published versions after a
+    successful publication, keeping that many; by default every version stays.
+    """
     store = Path(store)
     parameters = list(parameters or PARAMETERS)
     unknown = [p for p in parameters if p not in PARAMETERS]
     if unknown:
         raise UpdateError(f"unknown parameters {unknown}")
+    if keep_versions is not None and (
+        isinstance(keep_versions, bool)
+        or not isinstance(keep_versions, int)
+        or keep_versions < 1
+    ):
+        raise UpdateError("keep_versions must be a whole number of 1 or more")
     end = end or (datetime.now(timezone.utc).date() - timedelta(days=1))
     run_id = datetime.now(timezone.utc).strftime("r%Y%m%dT%H%M%S%fZ")
     before = read_pointer(store)
@@ -632,6 +740,13 @@ def run_update(
             dataset_rows=pointer["rows"],
             latest_validated_date_after=pointer["latest_validated_date"],
         )
+        if keep_versions is not None:
+            # the new version is already published; a failed clean-up must not
+            # turn a successful update into a failed one
+            try:
+                record["versions_removed"] = prune_versions(store, keep_versions)
+            except OSError as exc:
+                record["prune_error"] = repr(exc)
         return record
     except UpdateError as exc:
         record.update(outcome="failed", reason=str(exc))
@@ -704,24 +819,32 @@ def to_output_record(row, dataset_version):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--store", default=DEFAULT_STORE, type=Path)
-    parser.add_argument("--places", default=DEFAULT_PLACES, type=Path)
+    parser.add_argument("--config", type=Path, metavar="FILE")
+    parser.add_argument("--store", type=Path)
+    parser.add_argument("--places", type=Path)
     parser.add_argument("--initial-start", type=parse_ymd, metavar="YYYYMMDD")
     parser.add_argument("--end", type=parse_ymd, metavar="YYYYMMDD")
     parser.add_argument("--refresh-days", type=int, default=0)
     parser.add_argument("--parameters", nargs="+", metavar="NAME")
+    parser.add_argument("--keep-versions", type=positive_int, metavar="N")
     parser.add_argument("--api-url", default=API_URL)
     args = parser.parse_args(argv)
 
     try:
+        # a value given on the command line wins over the configuration file
+        settings = load_config(args.config) if args.config else {}
+        keep_versions = args.keep_versions
+        if keep_versions is None:
+            keep_versions = settings.get("keep_versions")
         record = run_update(
-            store=args.store,
-            places_file=args.places,
-            parameters=args.parameters,
-            initial_start=args.initial_start,
+            store=args.store or settings.get("store", DEFAULT_STORE),
+            places_file=args.places or settings.get("places", DEFAULT_PLACES),
+            parameters=args.parameters or settings.get("parameters"),
+            initial_start=args.initial_start or settings.get("initial_start"),
             end=args.end,
             refresh_days=args.refresh_days,
             api_url=args.api_url,
+            keep_versions=keep_versions,
         )
     except UpdateError as exc:
         print("FAILED:", exc)
