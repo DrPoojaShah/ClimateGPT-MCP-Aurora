@@ -492,6 +492,7 @@ evidence = {
 }
 with open(os.path.join(OUT, "01A-127_validation.json"), "w") as f:
     json.dump(evidence, f, indent=1, default=str)
+    f.write("\n")
 
 # markdown summary
 L = []
