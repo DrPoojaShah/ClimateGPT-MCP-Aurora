@@ -1,0 +1,37 @@
+question_id,category,classification,question,parameter,role,temporal_level,unit_daily,note
+Q18,Seasonal + agriculture,Supported,"Seasonal variation of solar radiation, temperature and precipitation in an agricultural region",ALLSKY_SFC_SW_DWN,primary,monthly,kWh/m2/day,
+Q18,Seasonal + agriculture,Supported,"Seasonal variation of solar radiation, temperature and precipitation in an agricultural region",T2M,primary,monthly,degC,
+Q18,Seasonal + agriculture,Supported,"Seasonal variation of solar radiation, temperature and precipitation in an agricultural region",PRECTOTCORR,primary,monthly,mm/day,
+Q18,Seasonal + agriculture,Supported,"Seasonal variation of solar radiation, temperature and precipitation in an agricultural region",ALLSKY_SFC_PAR_TOT,supporting,monthly,MJ/m2/day,plant-usable light for the agricultural framing
+Q18,Seasonal + agriculture,Supported,"Seasonal variation of solar radiation, temperature and precipitation in an agricultural region",CLOUD_AMT,supporting,monthly,%,explains seasonal differences in sunlight
+Q19,Historical,Supported,How solar radiation in Fairfax changed over the past 20 years,ALLSKY_SFC_SW_DWN,primary,monthly or annual,kWh/m2/day,trend over a stated period; solar history starts 1984
+Q19,Historical,Supported,How solar radiation in Fairfax changed over the past 20 years,CLRSKY_SFC_SW_DWN,supporting,monthly,kWh/m2/day,separates cloud effects from the clear-sky baseline
+Q19,Historical,Supported,How solar radiation in Fairfax changed over the past 20 years,CLOUD_AMT,supporting,monthly,%,explains year-to-year changes
+Q20,Historical,Supported,Whether solar-radiation conditions in Virginia changed over the available period,ALLSKY_SFC_SW_DWN,primary,monthly or annual,kWh/m2/day,needs a documented set of Virginia points; one point is not the state
+Q20,Historical,Supported,Whether solar-radiation conditions in Virginia changed over the available period,CLOUD_AMT,supporting,monthly,%,
+Q21,Historical (recent vs baseline),Supported,Recent solar conditions in Fairfax compared with the long-term pattern,ALLSKY_SFC_SW_DWN,primary,daily or monthly,kWh/m2/day,recent values are provisional; latest days arrive about 5 days late
+Q21,Historical (recent vs baseline),Supported,Recent solar conditions in Fairfax compared with the long-term pattern,CLRSKY_SFC_SW_DWN,supporting,daily,kWh/m2/day,recent weeks are patchy
+Q21,Historical (recent vs baseline),Supported,Recent solar conditions in Fairfax compared with the long-term pattern,CLOUD_AMT,supporting,monthly,%,not usable for the last ~3 months (publication lag)
+Q22,Higher frequency,Supported,Hour-by-hour solar radiation on a selected historical day in Fairfax,ALLSKY_SFC_SW_DWN,primary,hourly,kWh/m2/day,Wh/m2; hourly from 2001
+Q22,Higher frequency,Supported,Hour-by-hour solar radiation on a selected historical day in Fairfax,CLRSKY_SFC_SW_DWN,supporting,hourly,kWh/m2/day,clear-sky curve for comparison
+Q22,Higher frequency,Supported,Hour-by-hour solar radiation on a selected historical day in Fairfax,ALLSKY_KT,supporting,hourly,1 (unitless),undefined at night (returned as unavailable)
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",ALLSKY_SFC_SW_DWN,primary,daily,kWh/m2/day,
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",T2M,primary,daily,degC,
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",PRECTOTCORR,primary,daily,mm/day,
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",T2M_MAX,supporting,daily,degC,hottest day of the week
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",T2M_MIN,supporting,daily,degC,coldest night of the week
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",RH2M,supporting,daily,%,weather context
+Q23,Weekly / higher frequency,Supported,"Solar radiation, temperature and precipitation during a selected historical week in Virginia",WS10M,supporting,daily,m/s,weather context
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",ALLSKY_SFC_SW_DWN,primary,monthly,kWh/m2/day,
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",T2M,primary,monthly,degC,
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",PRECTOTCORR,primary,monthly,mm/day,
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",T2M_MAX,supporting,daily,degC,heat stress
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",T2M_MIN,supporting,daily,degC,frost risk
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",ALLSKY_SFC_PAR_TOT,supporting,monthly,MJ/m2/day,
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",GWETTOP,supporting,monthly,1 (unitless),topsoil moisture
+Q25,Decision-oriented + agriculture,Partially Supported,"How historical solar, temperature and precipitation patterns affect seasonal planning for an agricultural region",GWETROOT,supporting,monthly,1 (unitless),root-zone moisture; crop and soil data are still needed
+Q26,Cross-dataset,Supported,Whether places with high GSA PV potential also show strong historical solar radiation in NASA POWER,ALLSKY_SFC_SW_DWN,primary,annual,kWh/m2/day,compared with GSA GHI and PVOUT; never merged
+Q26,Cross-dataset,Supported,Whether places with high GSA PV potential also show strong historical solar radiation in NASA POWER,ALLSKY_SFC_SW_DNI,comparison,climatology,kWh/m2/day,compared with GSA DNI
+Q26,Cross-dataset,Supported,Whether places with high GSA PV potential also show strong historical solar radiation in NASA POWER,ALLSKY_SFC_SW_DIFF,comparison,climatology,kWh/m2/day,compared with GSA DIF
+Q26,Cross-dataset,Supported,Whether places with high GSA PV potential also show strong historical solar radiation in NASA POWER,T2M,comparison,climatology,degC,compared with GSA TEMP
+Q27,Cross-dataset,Supported,How GSA's monthly PV pattern relates to NASA POWER's monthly solar pattern at the same place,ALLSKY_SFC_SW_DWN,primary,monthly,kWh/m2/day,pattern comparison only; units and meaning stay separate
