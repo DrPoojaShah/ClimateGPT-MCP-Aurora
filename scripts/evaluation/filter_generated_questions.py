@@ -3,7 +3,12 @@
 Reads the replies saved from prompt 1 (one CSV per LLM and batch) and marks
 each question: malformed, duplicate, out of scope, ambiguous, or passed. A
 question that passes still needs a person to review it; this script only
-removes what a rule can decide.
+marks what a rule can decide.
+
+A duplicate here is a repeated wording. The same question with another place,
+parameter or date is a variant, not a duplicate; the reviewer rejects a
+question as a duplicate only when its answer specification equals one that is
+already in the bank.
 
 Usage (from the repository root):
     python scripts/evaluation/filter_generated_questions.py \
@@ -62,20 +67,12 @@ VAGUE = (
     r"\bthese (locations|places|sites)\b",
     r"\bthis (region|area|location)\b",
 )
-SIMILAR = 0.85
+SIMILAR = 0.95  # the same wording, allowing for punctuation and small words
 FIRST_YEAR = 2001
 
 
 def normalise(text):
     return re.sub(r"[^a-z0-9 ]", "", text.lower()).strip()
-
-
-def template(text, place_words):
-    """The question with places and numbers removed, to find place-only variants."""
-    words = normalise(text)
-    for word in sorted(place_words, key=len, reverse=True):
-        words = re.sub(rf"\b{re.escape(word)}\b", "PLACE", words)
-    return re.sub(r"\d+", "N", words)
 
 
 def place_words():
@@ -165,7 +162,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     words = place_words()
-    seen = [(qid, normalise(q), template(q, words)) for qid, q in bank_questions()]
+    seen = [(qid, normalise(q)) for qid, q in bank_questions()]
     checked, unreadable = [], []
     for path in sorted(args.replies):
         rows = read_reply(path)
@@ -177,17 +174,13 @@ def main(argv=None):
             label = f"{path.stem}#{number:02d}"
             result, detail = check(row, words)
             text = normalise(row.get("question", ""))
-            shape = template(row.get("question", ""), words)
             if result != "malformed":
-                for other, other_text, other_shape in seen:
+                for other, other_text in seen:
                     ratio = difflib.SequenceMatcher(None, text, other_text).ratio()
                     if text == other_text or ratio >= SIMILAR:
                         result, detail = "duplicate", f"same as {other} ({ratio:.2f})"
                         break
-                    if shape == other_shape and "PLACE" in shape:
-                        result, detail = "duplicate", f"{other} with another place"
-                        break
-                seen.append((label, text, shape))
+                seen.append((label, text))
             checked.append(
                 {
                     "generated_id": label,

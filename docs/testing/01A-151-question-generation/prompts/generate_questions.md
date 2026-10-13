@@ -74,9 +74,12 @@ Write each question in the voice of one of these people:
 
 ## Difficulty
 
-- easy: one tool call, one value.
-- intermediate: two or more calls, or one calculation, or one condition the
-  answer must state.
+- easy: one tool call, and the answer is what the tool returns as it is (one
+  value, a few daily values, or the twelve monthly means), or a plain
+  decline.
+- intermediate: two or more calls of one source; or one derived number (a
+  difference, a highest or lowest, a range, a count, a conversion); or one
+  condition the answer must state.
 - challenging: several tools or both sources, or only part of the question
   can be answered and the assistant must say which part.
 
@@ -85,7 +88,9 @@ Write each question in the voice of one of these people:
 1. Use only the 26 places, the seven quantities and dates from 2001, except
    in category H, where going outside them is the point.
 2. Every question that expects a value must have one checkable answer. Name
-   the place, the quantity and the exact dates or years. Do not write
+   the place, the quantity and the exact dates or years. A mean or a monthly
+   pattern needs three or more whole years. Ask for one thing that the data
+   cannot answer at most; do not stack several. Do not write
    "recently", "nearby" or "the best" without saying what it means.
 3. Do not write the answer. Do not include any number that would be the
    answer.
