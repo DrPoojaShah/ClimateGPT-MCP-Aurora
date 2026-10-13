@@ -82,7 +82,34 @@ class GSAServer(MCPServer):
     async def list_tools(self):
         tools = await super().list_tools()
         for tool in tools:
-            tool.input_schema = {**tool.input_schema, "additionalProperties": False}
+            schema = {
+                **tool.input_schema,
+                "additionalProperties": False,
+            }
+            properties = {
+                name: {**definition}
+                for name, definition in schema.get("properties", {}).items()
+            }
+
+            try:
+                if (
+                    tool.name == "get_global_solar_atlas_annual_"
+                    "pv_power_potential_at_location"
+                ):
+                    properties["place"]["enum"] = list_pilot_places()
+                elif (
+                    tool.name == "get_global_solar_atlas_annual_"
+                    "pv_power_potential_area_mean"
+                ):
+                    properties["area_name"]["enum"] = list_area_names()
+            except (*_DATA_ERRORS, csv.Error):
+                # Keep discovery operational when the records source is
+                # unavailable. The called tool returns data_access_failure.
+                pass
+
+            schema["properties"] = properties
+            tool.input_schema = schema
+
         return tools
 
     async def call_tool(self, name, arguments, *args, **kwargs):
