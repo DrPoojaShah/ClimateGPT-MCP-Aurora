@@ -251,6 +251,8 @@ which were validated in 01A-78.
 - Persona is recorded for the 49 ChatGPT and Gemini questions only.
 - A status specification with an empty reason (five catalogue questions with
   no tool) follows the open point of 01A-149 section 12.
+- N-H06 (cloud amount for last week) has no expected status yet: days NASA
+  has not published are not stored, so tool 4 (01A-116) decides the status.
 - 64 questions need NASA POWER tools that are not merged. Their expected
   answers follow the metric definitions of 01A-127; if a tool is built
   differently, the script is the place to change.

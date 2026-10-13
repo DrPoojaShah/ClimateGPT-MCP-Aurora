@@ -30,8 +30,8 @@ Source 2, NASA POWER:
 - Seven quantities only: all-sky solar irradiance, clear-sky solar irradiance
   (kWh/m2/day), cloud amount (%), mean air temperature, daily maximum
   temperature, daily minimum temperature (degC), precipitation (mm/day).
-- No hourly values. No forecasts. Cloud amount is published about three
-  months late.
+- No hourly values. No forecasts. Cloud amount is published about ten weeks
+  late.
 
 The 26 places: Richmond VA, Virginia Beach VA, Norfolk VA, Arlington VA,
 Fairfax VA (George Mason University), Charlottesville VA, Roanoke VA,
