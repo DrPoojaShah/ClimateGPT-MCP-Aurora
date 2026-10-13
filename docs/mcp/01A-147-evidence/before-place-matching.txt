@@ -1,0 +1,128 @@
+{
+  "input": "Reykjavik",
+  "is_error": true,
+  "response": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Place is not in the prepared pilot artifact. Available places: Richmond, VA, Virginia Beach, VA, Norfolk, VA, Arlington, VA, Fairfax, VA (GMU), Charlottesville, VA, Roanoke, VA, Blacksburg, VA, Harrisonburg, VA, Bristol, VA, Washington, DC, Phoenix, US, Seattle, US, Nairobi, Kenya, Lagos, Nigeria, Cairo, Egypt, Berlin, Germany, Madrid, Spain, New Delhi, India, Beijing, China, Santiago, Chile, Calama, Chile (Atacama), Sydney, Australia, Reykjavik, Iceland, Riyadh, Saudi Arabia, Jakarta, Indonesia"
+  }
+}
+{
+  "input": "Reykjavik, Iceland",
+  "is_error": false,
+  "response": {
+    "schema_version": "0.1.0",
+    "record_id": "gsa:PVOUT:reykjavik-iceland",
+    "record_kind": "point_value",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": null,
+    "layer": "PVOUT",
+    "variable_name": "PV power potential",
+    "value": null,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "unavailable",
+    "reason": "masked_in_bounds",
+    "geometry_type": "point",
+    "query_lat": 64.1466,
+    "query_lon": -21.9426,
+    "cell_lat": 64.14583333333333,
+    "cell_lon": -21.945833333333326,
+    "area_name": null,
+    "area_bbox": null,
+    "data_basis": "cell_at_point",
+    "resolution_arcsec": 30.0,
+    "uncertainty_class": null,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_start": null,
+    "period_end": null,
+    "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+    "month": null,
+    "time_standard": null,
+    "provisional": false,
+    "statistic": null,
+    "aggregation_method": null,
+    "weighting": null,
+    "n_expected": null,
+    "n_valid": null,
+    "n_missing": null,
+    "coverage": null,
+    "completeness": null,
+    "operands": null,
+    "within_uncertainty": null
+  }
+}
+{
+  "input": "  reykjavik, iceland  ",
+  "is_error": false,
+  "response": {
+    "schema_version": "0.1.0",
+    "record_id": "gsa:PVOUT:reykjavik-iceland",
+    "record_kind": "point_value",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": null,
+    "layer": "PVOUT",
+    "variable_name": "PV power potential",
+    "value": null,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "unavailable",
+    "reason": "masked_in_bounds",
+    "geometry_type": "point",
+    "query_lat": 64.1466,
+    "query_lon": -21.9426,
+    "cell_lat": 64.14583333333333,
+    "cell_lon": -21.945833333333326,
+    "area_name": null,
+    "area_bbox": null,
+    "data_basis": "cell_at_point",
+    "resolution_arcsec": 30.0,
+    "uncertainty_class": null,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_start": null,
+    "period_end": null,
+    "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+    "month": null,
+    "time_standard": null,
+    "provisional": false,
+    "statistic": null,
+    "aggregation_method": null,
+    "weighting": null,
+    "n_expected": null,
+    "n_valid": null,
+    "n_missing": null,
+    "coverage": null,
+    "completeness": null,
+    "operands": null,
+    "within_uncertainty": null
+  }
+}
+{
+  "input": "Reykjavick",
+  "is_error": true,
+  "response": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Place is not in the prepared pilot artifact. Available places: Richmond, VA, Virginia Beach, VA, Norfolk, VA, Arlington, VA, Fairfax, VA (GMU), Charlottesville, VA, Roanoke, VA, Blacksburg, VA, Harrisonburg, VA, Bristol, VA, Washington, DC, Phoenix, US, Seattle, US, Nairobi, Kenya, Lagos, Nigeria, Cairo, Egypt, Berlin, Germany, Madrid, Spain, New Delhi, India, Beijing, China, Santiago, Chile, Calama, Chile (Atacama), Sydney, Australia, Reykjavik, Iceland, Riyadh, Saudi Arabia, Jakarta, Indonesia"
+  }
+}
+{
+  "input": "Not a prepared place",
+  "is_error": true,
+  "response": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Place is not in the prepared pilot artifact. Available places: Richmond, VA, Virginia Beach, VA, Norfolk, VA, Arlington, VA, Fairfax, VA (GMU), Charlottesville, VA, Roanoke, VA, Blacksburg, VA, Harrisonburg, VA, Bristol, VA, Washington, DC, Phoenix, US, Seattle, US, Nairobi, Kenya, Lagos, Nigeria, Cairo, Egypt, Berlin, Germany, Madrid, Spain, New Delhi, India, Beijing, China, Santiago, Chile, Calama, Chile (Atacama), Sydney, Australia, Reykjavik, Iceland, Riyadh, Saudi Arabia, Jakarta, Indonesia"
+  }
+}

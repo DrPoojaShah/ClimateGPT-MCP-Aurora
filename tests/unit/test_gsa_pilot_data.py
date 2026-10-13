@@ -312,3 +312,68 @@ def test_geography_listing_rejects_invalid_arguments(arguments):
     assert result.is_error is True
     assert result.structured_content["status"] == "error"
     assert result.structured_content["reason"] == "invalid_parameter"
+
+
+def test_place_schema_advertises_canonical_geographies():
+    """The location tool advertises the prepared canonical place names."""
+    tools = {tool.name: tool for tool in asyncio.run(server.list_tools())}
+    tool = tools["get_global_solar_atlas_annual_pv_power_potential_at_location"]
+    places = tool.input_schema["properties"]["place"]["enum"]
+
+    assert len(places) == 26
+    assert "Fairfax, VA (GMU)" in places
+    assert "Reykjavik, Iceland" in places
+    assert "Reykjavik" not in places
+
+
+@pytest.mark.parametrize(
+    "place",
+    [
+        "Reykjavik",
+        "Reykjavick",
+        "Unknown Place",
+    ],
+)
+def test_place_schema_rejects_noncanonical_names(place):
+    """Shortened, misspelled and unknown names fail explicitly."""
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": place},
+    )
+
+    assert result.is_error is True
+    assert result.structured_content["status"] == "error"
+    assert result.structured_content["reason"] == "invalid_parameter"
+
+
+def test_canonical_reykjavik_preserves_source_nodata():
+    """Canonical matching reaches the real unavailable Reykjavik record."""
+    result = _call(
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        {"place": "Reykjavik, Iceland"},
+    )
+
+    content = result.structured_content
+    assert result.is_error is False
+    assert content["status"] == "unavailable"
+    assert content["value"] is None
+    assert content["reason"] == "masked_in_bounds"
+
+
+def test_place_schema_refreshes_from_updated_prepared_locations(monkeypatch):
+    """Tool discovery reflects prepared-location updates dynamically."""
+    import importlib
+
+    server_module = importlib.import_module("src.mcp.server")
+    updated_places = ["Existing Place", "Newly Added Place"]
+
+    monkeypatch.setattr(
+        server_module,
+        "list_pilot_places",
+        lambda: updated_places,
+    )
+
+    tools = {tool.name: tool for tool in asyncio.run(server_module.server.list_tools())}
+    tool = tools["get_global_solar_atlas_annual_pv_power_potential_at_location"]
+
+    assert tool.input_schema["properties"]["place"]["enum"] == updated_places

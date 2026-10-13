@@ -142,7 +142,7 @@ def test_valid_location_returns_value_and_required_metadata():
         [
             (
                 "get_global_solar_atlas_annual_pv_power_potential_at_location",
-                {"place": "  fairfax, VA (gmu) "},
+                {"place": "Fairfax, VA (GMU)"},
             )
         ]
     )
@@ -219,7 +219,7 @@ def test_unknown_area_is_invalid_parameter():
             )
         ]
     )
-    assert "Available areas" in assert_error(results[0])
+    assert "not one of" in assert_error(results[0])
 
 
 # --------------------------------------------------------------------------- #
@@ -292,7 +292,7 @@ def test_unknown_place_is_distinguishable_from_data_failure(place):
         ]
     )
     message = assert_error(results[0])
-    assert "Available places" in message
+    assert "not one of" in message
     assert "data_access_failure" not in message
 
 
