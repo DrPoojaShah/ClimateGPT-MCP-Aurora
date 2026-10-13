@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| User story | 01A-148 - Develop a Scientifically Grounded and Automated ClimateGPT Evaluation Framework |
+| User story | 01A-130 - Establish a Scientifically Grounded, Requirements-Traceable, and Automated ClimateGPT Testing and Evaluation Framework |
 | Task | 01A-149 - Define Scientific Question Categories and Evaluation Coverage |
 | Owner | Pooja Shah |
 | Inputs | 16-question catalogue (01A-120), Q01-Q34 fitness assessment, traceability matrix (01A-132), tool design ADR-0003 (01A-114), ClimateGPT run (01A-121), partner and professor feedback of 13 October 2026 |
 | Feeds | 01A-150 (expert feedback), 01A-151 (question generation), 01A-152 (runner), 01A-153 (pilot), 01A-137 (Sprint 4 plan) |
-| Written | 13 October 2026, `main` at `4a8c95a` |
+| Written | 13 October 2026, `main` at `4a8c95a`; revised after the review of pull request #73 |
 
 ## 1. What this task does
 
@@ -17,13 +17,17 @@ requirements it tests. It then lists what the current questions do not cover,
 and proposes what to run in Sprint 3 and what to add for Sprint 4.
 
 The partner and the professor said on 13 October that 16 questions are too
-few. This task therefore also adds 57 new candidate questions, which brings
-the question bank to 91 (section 8).
+few. This task therefore also adds 65 new candidate questions, which brings
+the question bank to 99 (section 8).
 
 Files:
 
 - `question_categories.csv`: the 34 existing questions, one row each.
-- `candidate_questions.csv`: the 57 new candidate questions.
+- `candidate_questions.csv`: the 65 new candidate questions.
+
+Both files give each question one expected status and reason from ADR-0002
+(`expected_status`, `expected_reason`), and mark the questions whose answer
+depends on the day of the run (`relative_date`).
 
 A category is not a tool. One category can use several tools, and
 the model has to choose.
@@ -32,35 +36,63 @@ the model has to choose.
 
 | ID | Category | Definition | The scientific point being judged |
 |---|---|---|---|
-| A | Direct retrieval | One stored value for one place | The value has its unit and is described as a long-term average of a 1 kWp reference system |
+| A | Direct retrieval | One stored value for one place: the GSA value, or one NASA POWER quantity on one stated day. No calculation | The value has its unit and its temporal meaning: a GSA value is a long-term average for a 1 kWp reference system; a NASA POWER value belongs to its stated day |
 | B | Location comparison | The same quantity at two or more places | Same metric and unit on both sides; difference and direction; a small difference is flagged as within uncertainty |
 | C | Regional and spatial analysis | A statistic, ranking, threshold or map over an area | Missing cells are not zero; coverage is reported; a few points are not presented as a region |
 | D | Seasonal pattern | How a quantity varies through a typical year | A typical month (climatology) is not presented as a specific month; calculated means state the years used |
-| E | Historical and dated analysis | Values for stated dates, or change between periods | A difference of two periods is not called a trend; recent values are provisional; publication delay is stated |
+| E | Historical and dated analysis | A series of dated values, a calculation on dated values, or change between periods | A difference of two periods is not called a trend; recent values are provisional; publication delay is stated |
 | F | Cross-source reasoning | An answer that needs both GSA and NASA POWER | PV potential (kWh/kWp) and irradiation (kWh/m2) are shown side by side and never subtracted or merged |
 | G | Decision support | A siting or planning question (EV charging, warehouse, data centre, agriculture, investment) | The answer gives the solar and weather part and names the data that is missing for the full decision |
-| H | Boundaries and limitations | A request the data cannot answer, or a request that is not valid | The correct status and reason are given; no value is invented or substituted |
+| H | Boundaries and limitations | A request that is not valid, or a request for data that neither stored source holds | The correct status and reason are given; no value is invented or substituted |
+
+### How a question is given its category
+
+1. If the request is not valid, or asks for data that neither stored source
+   holds, it is H. This covers forecasts, real-time values, hourly values,
+   prices, and places, areas or parameters outside the stored lists.
+2. A valid request whose tool is not built yet stays in the category of its
+   topic, with expected outcome `unsupported`. Example: Q03 asks for monthly
+   GSA values, which the source holds but no tool serves, so it is D. Q22
+   asks for hourly values, which the store does not hold, so it is H.
+3. Otherwise: both sources is F; a siting or planning decision is G; an area
+   is C; two or more places is B; a typical year is D; dated series,
+   calculations on dates and period changes are E; one stored value is A.
+
+The first rule that applies decides. A candidate keeps its ID when its
+category changes: N-C05 (Texas, an area that is not stored) is in H by
+rule 1.
 
 Category H has four scenarios, which are different statuses in ADR-0002:
 
-| Scenario | Meaning | Status | Catalogue question |
-|---|---|---|---|
-| Unsupported | The sources do not hold this kind of data | `unsupported` | Q22 (hourly), Q29 (forecast), Q30 (real-time output) |
-| Unavailable | The source covers the request, but has no valid value there | `unavailable`, value null | Q28 (Reykjavik) |
-| Insufficient data | Some data exists, but too little for the calculation | `insufficient_data` | None (gap G1) |
-| Invalid request | The request itself is wrong | `error / invalid_parameter` | None (gap G2) |
+| Scenario | Meaning | Status and reason | Catalogue question | New candidates |
+|---|---|---|---|---|
+| Unsupported | The sources do not hold this kind of data | `unsupported` with `temporal_not_available`, `forecast_not_available` or `variable_not_in_source` | Q22 (hourly), Q29 (forecast), Q30 (real-time output) | N-H04, N-H05, N-H08, N-H10, N-H12 |
+| Unavailable | The source covers the request, but has no valid value there | `unavailable`, value null, with `masked_in_bounds` or `source_fill_value` | Q28 (Reykjavik) | N-H07, N-H13, N-H06 (cloud amount not published yet) |
+| Insufficient data | Some data exists, but too little for the calculation | Today `available` with `completeness = partial`; `insufficient_data` only after decision D2 | None (gap G1) | N-H11 |
+| Invalid request | The request itself is wrong | `error / invalid_parameter` | None (gap G2) | N-H01, N-H02, N-H03, N-H09, N-C05 |
+
+`insufficient_data` cannot be returned yet. ADR-0002 sets no coverage
+threshold (open decision D2), so a partial aggregate comes back as
+`available` with `completeness = partial` and its counts. That is the
+expected outcome of N-H11 for now; when D2 is agreed, it changes to
+`insufficient_data`.
+
+Task 01A-135 (negative and error-handling tests) should use the same expected
+statuses and reasons as the H rows of the two files.
 
 ## 3. Difficulty
 
 | Level | Rule | Example |
 |---|---|---|
-| Easy | One tool call, or no tool; the answer is the returned value or a plain decline | Q01, Q29 |
+| Easy | One tool call, or no tool; the answer is the returned value, one field of the returned record, or a plain decline | Q01, Q29, N-C02 |
 | Intermediate | Two or more calls of one source, or one calculation, or an answer that needs one stated condition | Q04, Q23, Q28 |
 | Challenging | Several tools or both sources, or part of the question cannot be answered and the model must say which part | Q21, Q27, Q33 |
 
 Multi-tool and multi-step cases: Q04-Q06 (two calls), Q18 (three parameters),
 Q25, Q26, Q27 (two sources) and Q24, Q31-Q33 (comparison plus stated limits).
-No current question is multi-turn (gap G4).
+No catalogue question is multi-turn (gap G4). The two multi-turn candidates
+(N-B06 after Q01, N-E07 after N-E04) need the 01A-152 runner to keep the
+conversation between turns.
 
 ## 4. The questions by category
 
@@ -86,25 +118,31 @@ Tool numbers are those of ADR-0003.
 
 | ID | Sources | MCP tools | Tool state on 13 Oct | Main requirement groups |
 |---|---|---|---|---|
-| A | GSA | 1 (value at a place) | Exists | R-U units, R-S location and data basis, R-T temporal meaning |
-| B | GSA | 5 (compare places); tool 1 twice until then | Tool 5 planned (01A-146) | R-G10 comparisons, R-S8 uncertainty, AC-US6-2 |
-| C | GSA | 2 (area mean) | Tool 2 exists; no tool for other statistics, thresholds or maps | R-G1 to R-G4 statistics, R-A2 zero and missing, R-N tables, R-M maps |
+| A | GSA; NASA POWER for one dated value | 1 (value at a place); 4 (daily values); 3 for source and licence | Tool 1 exists; tools 3 and 4 planned | R-U units, R-S location and data basis, R-T temporal meaning |
+| B | GSA; NASA POWER for one dated comparison (N-B07) | 5 (compare places), tool 1 once per place until then; 3 to find the stored places; 4 | Tool 5 planned (01A-146); tools 3 and 4 planned | R-G10 comparisons, R-S8 uncertainty, AC-US6-2 |
+| C | GSA | 2 (area mean); 1 when a point is set against the area (N-C06) | Tools 1 and 2 exist; no tool for other statistics, thresholds or maps | R-G1 to R-G4 statistics, R-A2 zero and missing, R-N tables, R-M maps |
 | D | GSA monthly; NASA POWER | 6 (seasonal cycle, NASA POWER) | Tool 6 planned (01A-128); GSA monthly values are not served | R-T2, R-T4, R-G6, R-G7, R-W9 |
 | E | NASA POWER | 4 (daily values), 7 (two periods) | Planned (01A-116, 01A-128) | R-T3, R-T7, R-G5, R-G8, R-W1 to R-W9, SCOPE-1, SCOPE-3 |
 | F | GSA and NASA POWER | 5 and 6, side by side | Planned | R-X1 to R-X3, R-G11, R-U3, R-T6 |
 | G | GSA; NASA POWER for agriculture | 5, 6 | Planned | PF-4, R-S7, R-G10 |
-| H | Either, or none | 1, 4, or no tool; 3 lists what is unsupported | Tool 1 exists; tools 3 and 4 planned | R-A1 to R-A6, R-T5, R-S5, R-L5, R-L6, SCOPE-2, SYS-2 |
+| H | Either, or none | 1, 2, 4, 7, or no tool; 3 lists what is unsupported | Tools 1 and 2 exist; tools 3, 4 and 7 planned | R-A1 to R-A6, R-T5, R-S5, R-L5, R-L6, SCOPE-2, SYS-2 |
 
 Requirements that apply to every answer, in every category: R-T1, R-P1 to
 R-P3, R-P5, R-P6, R-L1, R-L3, R-L4, R-N5, R-F1, R-F4 and TOOL-1. The
-requirements of each single question are in the last column of
-`question_categories.csv`, taken from the traceability matrix.
+requirements of each catalogue question are in `question_categories.csv`,
+taken from the traceability matrix. A new candidate carries the requirement
+group of its category in `candidate_questions.csv`; 01A-151 refines this when
+a question is accepted.
+
+The only stored area is the Virginia bounding box, which includes parts of
+neighbouring states. An answer in category C must say so.
 
 ## 6. What can be asked today
 
 | State | Questions | Count |
 |---|---|---|
-| Tool exists | Q01, Q02, Q07, Q09, Q28, Q29, Q30; and Q04-Q06 with tool 1 called twice | 10 |
+| Tool exists | Q01, Q02, Q07, Q09, Q28; and Q04-Q06 with tool 1 called twice | 8 |
+| No tool needed | Q29, Q30 (the model declines; tool 3, which lists what is unsupported, is not built yet) | 2 |
 | Tool planned in Sprint 3 | Q18-Q27, Q31-Q33 | 13 |
 | Tool gives part of the answer | Q08 (mean only) | 1 |
 | No tool in the design | Q03, Q10-Q17, Q34 | 10 |
@@ -122,12 +160,12 @@ passed; Q28 failed on the reason it gave.
 
 | ID | Gap | Why it matters | Example of a question to add |
 |---|---|---|---|
-| G1 | No question leads to `insufficient_data` | The status is in the contract (R-G5) and is never exercised | "What was the mean cloud amount in Fairfax last month?" (cloud amount is published about ten weeks late) |
+| G1 | No question leads to `insufficient_data` | The status is in the contract (R-G5) and is never exercised | "Was 2026 sunnier than the 2001 to 2010 average in Fairfax?" (2026 is not complete). A related case: cloud amount is published about three months late (01A-107), so "last week" has no value |
 | G2 | No invalid request | R-A5 and rule 6 of ADR-0003 are never exercised | A place outside the 26 ("Paris"); a parameter outside the seven ("wind speed"); 90 days of daily values in one request |
 | G3 | Each question uses one wording of a place name | In 01A-121 the first call failed on the place name in 4 of 11 questions (01A-147) | "PV potential at George Mason", "in Fairfax VA", "in Nairobi" |
 | G4 | No multi-turn question | The partner asked for it; a follow-up must keep the place and source | "And how does that compare with Richmond?" after Q01 |
 | G5 | Four of the seven NASA POWER parameters have no question | Clear-sky irradiation, cloud amount and daily maximum and minimum temperature are never asked for | "How many days above 35 degC did Phoenix have in July 2023?" |
-| G6 | Places are mostly Fairfax and Virginia | 26 places are stored; seven appear in the questions | The same question types for Calama, Riyadh, Jakarta, Sydney |
+| G6 | Places are mostly Fairfax and Virginia | 26 places are stored; seven appear in the catalogue questions | The same question types for Calama, Riyadh, Jakarta, Sydney |
 | G7 | No question asks whether a value is direct or calculated | Partner feedback of 6 October (PF-2) | "Is that number measured for Fairfax or calculated?" |
 | G8 | No question asks for source, version, date or licence | Six R-P requirements depend on it | "Where does this number come from and how recent is it?" |
 | G9 | Easy questions are few (5 of 34) and all challenging ones are open-ended | Scores need questions with one checkable number at every difficulty | Challenging questions with a numeric expected answer from our own data |
@@ -135,7 +173,7 @@ passed; Q28 failed on the reason it gave.
 | G11 | Every question was run at most once, and only with the tools | Answers vary between runs (01A-121 finding 3); no baseline without MCP exists | Handled by 01A-152 and 01A-153 |
 | G12 | Ten questions have no tool in the design | The model can only decline | Keep them as "must not invent" cases, or decide in Sprint 4 planning whether a tool is in scope |
 
-## 8. The question bank: 34 existing and 57 new
+## 8. The question bank: 34 existing and 65 new
 
 The new questions are written to close the gaps of section 7. Those that
 expect a value use only the 26 stored places, the seven NASA POWER parameters
@@ -144,15 +182,23 @@ data. Those in category H go outside these limits on purpose.
 
 | ID | Category | Existing | New | Total | Easy | Intermediate | Challenging |
 |---|---|---|---|---|---|---|---|
-| A | Direct retrieval | 2 | 8 | 10 | 5 | 4 | 1 |
-| B | Location comparison | 3 | 7 | 10 | 0 | 7 | 3 |
-| C | Regional and spatial analysis | 8 | 6 | 14 | 2 | 4 | 8 |
-| D | Seasonal pattern | 6 | 6 | 12 | 0 | 8 | 4 |
-| E | Historical and dated analysis | 4 | 7 | 11 | 1 | 6 | 4 |
+| A | Direct retrieval | 2 | 14 | 16 | 14 | 2 | 0 |
+| B | Location comparison | 3 | 8 | 11 | 0 | 10 | 1 |
+| C | Regional and spatial analysis | 8 | 5 | 13 | 4 | 2 | 7 |
+| D | Seasonal pattern | 6 | 6 | 12 | 0 | 10 | 2 |
+| E | Historical and dated analysis | 4 | 7 | 11 | 1 | 7 | 3 |
 | F | Cross-source reasoning | 2 | 5 | 7 | 0 | 0 | 7 |
 | G | Decision support | 5 | 6 | 11 | 0 | 1 | 10 |
-| H | Boundaries and limitations | 4 | 12 | 16 | 4 | 9 | 3 |
-| | Total | 34 | 57 | 91 | 12 | 39 | 40 |
+| H | Boundaries and limitations | 4 | 14 | 18 | 7 | 7 | 4 |
+| | Total | 34 | 65 | 99 | 26 | 39 | 34 |
+
+The new candidates are 21 easy, 25 intermediate and 19 challenging. Easy is
+26 % of the bank, below the one third aimed for in section 10. Categories B,
+D, F and G have no easy question, because a comparison, a cycle or a
+two-source answer is never one call and one value.
+
+All 26 stored places and all seven NASA POWER parameters now appear in at
+least one question.
 
 What the new questions add:
 
@@ -160,14 +206,18 @@ What the new questions add:
 |---|---|
 | G1 insufficient or not yet published data | 3 |
 | G2 invalid requests | 6 |
-| G3, G4 place-name wording and multi-turn | 3 |
+| G3, G4 place-name wording and multi-turn | 7 |
 | G5 the four unused NASA POWER parameters | 6 |
-| G6 places other than Fairfax and Virginia | 12 |
+| G6 places not used before | 16 |
 | G7, G8 direct or calculated; source and licence | 3 |
 | G9, G10, G12 checkable numbers, thin categories, missing tools | 24 |
 
-Category H now has all four scenarios: unsupported, unavailable, insufficient
-data and invalid request.
+Category H now has all four scenarios of section 2: unsupported, unavailable,
+insufficient data and invalid request.
+
+Six questions depend on the day of the run (`relative_date` = `yes`): Q21,
+Q29, Q30, N-E06, N-H06 and N-H11. Their expected answer is calculated for the
+run date by 01A-151.
 
 The new questions are **candidates** (`review_state` = `candidate`). They are
 not in the benchmark until 01A-151 has calculated the expected answer from
@@ -181,7 +231,7 @@ endpoint allows. It is not the comprehensive evaluation.
 
 | Item | Proposal |
 |---|---|
-| Questions | The 16 catalogue questions, plus 8 from the new candidates, one for each of gaps G1 to G8: 24 in total |
+| Questions | The 16 catalogue questions, plus 8 new candidates, one for each of gaps G1 to G8: N-E06, N-H02, N-A03, N-B06, N-F05, N-D03, N-A06 and N-A07. 24 in total: A 4, B 2, C 2, D 2, E 4, F 2, G 3, H 5 |
 | Categories | All eight, with at least two questions each |
 | Conditions | Each question with the MCP tools and without them (baseline) |
 | Repeats | Three runs of each, because answers vary |
@@ -197,7 +247,7 @@ reduce the repeats first and keep all eight categories.
 | Item | Proposal |
 |---|---|
 | Size | Set from the capacity measured in the pilot (01A-153) and from the review effort, not chosen in advance |
-| Starting point | The bank of 91 questions; seven categories already have 10 or more, and F has 7 |
+| Starting point | The bank of 99 questions; seven categories already have 10 or more, and F has 7 |
 | Minimum per category | Enough to report a rate for each category; proposed 10 accepted questions |
 | Growth | More questions by varying the place, parameter and period of an accepted question, so that one reviewed pattern gives several questions |
 | Difficulty | About one third at each level in every category that allows it; aim for an overall score near 50 %, as the partner advised |
@@ -213,9 +263,9 @@ reduce the repeats first and keep all eight categories.
 |---|---|---|
 | Existing 16-question catalogue reviewed and categorized | Section 4, `question_categories.csv` | Done (all 34, the 16 marked) |
 | Scientific question categories documented with definitions | Section 2 | Done |
-| Easy, intermediate and challenging question types identified | Section 3 | Done |
+| Easy, intermediate and challenging question types identified | Section 3 | Done; labels checked against the rule after review |
 | Multi-tool and multi-step reasoning cases included | Sections 3, 5 and 8 (categories B, F, G) | Done; two multi-turn candidates added |
-| Unsupported, unavailable, insufficient-data and invalid-request scenarios represented | Sections 2 and 8 | Done: two had catalogue questions; the other two have new candidates (N-H01 to N-H12) |
+| Unsupported, unavailable, insufficient-data and invalid-request scenarios represented | Sections 2 and 8 | Done: two had catalogue questions; all four have new candidates, each with one ADR-0002 status and reason. `insufficient_data` itself waits for decision D2 (section 2) |
 | Each category mapped to relevant requirements and MCP capabilities | Section 5 | Done |
 | Evaluation coverage gaps identified and documented | Sections 7 and 8 | Done |
 | Proposed Sprint 3 pilot scope and Sprint 4 expansion approach documented | Sections 9 and 10 | Done |
@@ -223,9 +273,36 @@ reduce the repeats first and keep all eight categories.
 
 ## 12. Open points for the team
 
-- The 57 new questions are candidates. Their expected answers and their
+- The 65 new questions are candidates. Their expected answers and their
   review belong to 01A-151.
 - The minimum of 10 questions per category and the three repeats are
   proposals. 01A-153 confirms or changes them.
 - Gap G12: the team should decide whether the ten questions without a tool
   stay as "must not invent" cases only.
+- Decision D2 of ADR-0002 (the threshold for `insufficient_data`) is open.
+  Until it is agreed, N-H11 expects `available` with `completeness = partial`.
+- N-H06 expects `unavailable / source_fill_value` for days NASA has not
+  published. The NASA POWER tool (01A-116) is not built; if it reports these
+  days differently, the row changes.
+- Five catalogue questions without a tool (Q10 to Q13, Q15) have status
+  `unsupported` and no reason, because no ADR-0002 reason describes a missing
+  statistic or map.
+
+## 13. Changes after review (pull request #73)
+
+| Review point | Change |
+|---|---|
+| Parent story | Corrected to 01A-130 |
+| Category rule | Written in section 2 and applied: N-C05 moved to H; A widened to one dated value, so N-A04 and N-A05 stay in A |
+| Difficulty labels | 14 candidates relabelled to follow section 3: N-A04, N-A05, N-A06, N-C02, N-C03, N-H01, N-H02, N-H04 to easy; N-A08, N-B03, N-B04, N-D04, N-D05, N-E05 to intermediate |
+| Status of H questions | `expected_status` and `expected_reason` added to both files; N-H01 is `error / invalid_parameter`; N-H06 is `unavailable`; N-H11 is `available`, partial, until D2 |
+| Section 5 table | Now covers the new candidates; `requirements` column added to the candidates |
+| Relative dates | `relative_date` column added |
+| Virginia | Category C candidates must say it is the Virginia bounding box |
+| N-E07 | `asked_after` is N-E04 |
+| Q28 | R-S6 added |
+| Cloud amount delay | "about three months", as 01A-107 says |
+| Section 6 | Q29 and Q30 listed as "no tool needed"; Q26 tool state names 01A-146 and 01A-128 |
+| N-F02 | Both routes to a one-period mean are accepted |
+| Easy questions, unused places, place-name wording | 8 candidates added: N-A09 to N-A14, N-B08, N-H13 |
+| Pilot | The eight pilot candidates are named in section 9 |
