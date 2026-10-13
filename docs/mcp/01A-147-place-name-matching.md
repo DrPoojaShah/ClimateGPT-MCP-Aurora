@@ -70,10 +70,20 @@ After-change evidence is stored at
 
 ## ClimateGPT Rerun
 
-A live Q28 rerun is still required using the team API credential. ClimateGPT
-should select `Reykjavik, Iceland`, receive the real unavailable/null record,
-and explain that PVOUT is unavailable because the source cell is masked, not
-because Reykjavik is absent.
+Matthew independently reran Q28 three times on the Team Aurora VM and three
+times on macOS against commit `610d6f0`. All six runs passed. ClimateGPT
+selected the canonical `Reykjavik, Iceland` value, received the real
+unavailable/null record, and explained that PVOUT is unavailable because the
+source cell is masked rather than because Reykjavik is absent.
+
+The retained traces are:
+
+- `docs/mcp/01A-147-evidence/q28-vm-run1.json`
+- `docs/mcp/01A-147-evidence/q28-vm-run2.json`
+- `docs/mcp/01A-147-evidence/q28-vm-run3.json`
+- `docs/mcp/01A-147-evidence/q28-mac-run1.json`
+- `docs/mcp/01A-147-evidence/q28-mac-run2.json`
+- `docs/mcp/01A-147-evidence/q28-mac-run3.json`
 
 ## Exit-Criteria Status
 
@@ -87,5 +97,5 @@ because Reykjavik is absent.
 | Preserve source NoData | Satisfied |
 | Validate behavior after data updates | Satisfied |
 | Preserve broken-source handling | Satisfied |
-| Live ClimateGPT after-change rerun | Pending |
+| Live ClimateGPT after-change rerun | Satisfied: six of six retained runs passed |
 | Independent verification | Pending |
