@@ -16,8 +16,16 @@ a difficulty, and links each category to the data sources, MCP tools and
 requirements it tests. It then lists what the current questions do not cover,
 and proposes what to run in Sprint 3 and what to add for Sprint 4.
 
-The full table is `question_categories.csv`: one row for each of the 34
-questions. A category is not a tool. One category can use several tools, and
+The partner and the professor said on 13 October that 16 questions are too
+few. This task therefore also adds 57 new candidate questions, which brings
+the question bank to 91 (section 8).
+
+Files:
+
+- `question_categories.csv`: the 34 existing questions, one row each.
+- `candidate_questions.csv`: the 57 new candidate questions.
+
+A category is not a tool. One category can use several tools, and
 the model has to choose.
 
 ## 2. The eight categories
@@ -123,18 +131,57 @@ passed; Q28 failed on the reason it gave.
 | G7 | No question asks whether a value is direct or calculated | Partner feedback of 6 October (PF-2) | "Is that number measured for Fairfax or calculated?" |
 | G8 | No question asks for source, version, date or licence | Six R-P requirements depend on it | "Where does this number come from and how recent is it?" |
 | G9 | Easy questions are few (5 of 34) and all challenging ones are open-ended | Scores need questions with one checkable number at every difficulty | Challenging questions with a numeric expected answer from our own data |
-| G10 | Category A has 2 questions and F has 2 | Too few to report a rate for the category | See section 9 |
+| G10 | Category A has 2 questions and F has 2 | Too few to report a rate for the category | See section 8 |
 | G11 | Every question was run at most once, and only with the tools | Answers vary between runs (01A-121 finding 3); no baseline without MCP exists | Handled by 01A-152 and 01A-153 |
 | G12 | Ten questions have no tool in the design | The model can only decline | Keep them as "must not invent" cases, or decide in Sprint 4 planning whether a tool is in scope |
 
-## 8. Proposed Sprint 3 pilot
+## 8. The question bank: 34 existing and 57 new
+
+The new questions are written to close the gaps of section 7. Those that
+expect a value use only the 26 stored places, the seven NASA POWER parameters
+and dates from 2001, so the expected answer can be calculated from our own
+data. Those in category H go outside these limits on purpose.
+
+| ID | Category | Existing | New | Total | Easy | Intermediate | Challenging |
+|---|---|---|---|---|---|---|---|
+| A | Direct retrieval | 2 | 8 | 10 | 5 | 4 | 1 |
+| B | Location comparison | 3 | 7 | 10 | 0 | 7 | 3 |
+| C | Regional and spatial analysis | 8 | 6 | 14 | 2 | 4 | 8 |
+| D | Seasonal pattern | 6 | 6 | 12 | 0 | 8 | 4 |
+| E | Historical and dated analysis | 4 | 7 | 11 | 1 | 6 | 4 |
+| F | Cross-source reasoning | 2 | 5 | 7 | 0 | 0 | 7 |
+| G | Decision support | 5 | 6 | 11 | 0 | 1 | 10 |
+| H | Boundaries and limitations | 4 | 12 | 16 | 4 | 9 | 3 |
+| | Total | 34 | 57 | 91 | 12 | 39 | 40 |
+
+What the new questions add:
+
+| Gap | New questions |
+|---|---|
+| G1 insufficient or not yet published data | 3 |
+| G2 invalid requests | 6 |
+| G3, G4 place-name wording and multi-turn | 3 |
+| G5 the four unused NASA POWER parameters | 6 |
+| G6 places other than Fairfax and Virginia | 12 |
+| G7, G8 direct or calculated; source and licence | 3 |
+| G9, G10, G12 checkable numbers, thin categories, missing tools | 24 |
+
+Category H now has all four scenarios: unsupported, unavailable, insufficient
+data and invalid request.
+
+The new questions are **candidates** (`review_state` = `candidate`). They are
+not in the benchmark until 01A-151 has calculated the expected answer from
+the stores and a second person has reviewed the question. Where a tool is not
+built yet, the expected outcome follows the design in ADR-0003.
+
+## 9. Proposed Sprint 3 pilot
 
 Purpose: prove that the method works, and measure how many questions the
 endpoint allows. It is not the comprehensive evaluation.
 
 | Item | Proposal |
 |---|---|
-| Questions | The 16 catalogue questions, plus 8 new ones, one for each of gaps G1 to G8: 24 in total |
+| Questions | The 16 catalogue questions, plus 8 from the new candidates, one for each of gaps G1 to G8: 24 in total |
 | Categories | All eight, with at least two questions each |
 | Conditions | Each question with the MCP tools and without them (baseline) |
 | Repeats | Three runs of each, because answers vary |
@@ -145,12 +192,14 @@ endpoint allows. It is not the comprehensive evaluation.
 run is decided by the endpoint capacity measured in 01A-153; if it is lower,
 reduce the repeats first and keep all eight categories.
 
-## 9. Proposed Sprint 4 expansion
+## 10. Proposed Sprint 4 expansion
 
 | Item | Proposal |
 |---|---|
 | Size | Set from the capacity measured in the pilot (01A-153) and from the review effort, not chosen in advance |
-| Minimum per category | Enough to report a rate for each category; proposed 10, which gives 80 questions |
+| Starting point | The bank of 91 questions; seven categories already have 10 or more, and F has 7 |
+| Minimum per category | Enough to report a rate for each category; proposed 10 accepted questions |
+| Growth | More questions by varying the place, parameter and period of an accepted question, so that one reviewed pattern gives several questions |
 | Difficulty | About one third at each level in every category that allows it; aim for an overall score near 50 %, as the partner advised |
 | New questions | Generated with an LLM from these categories (01A-151), then deduplicated and reviewed by a person before they are accepted |
 | Expected answers | Calculated from our own data by a script, not written by the LLM |
@@ -158,24 +207,24 @@ reduce the repeats first and keep all eight categories.
 | Expert review | The categories and the scientific points of section 2 go to the subject-matter expert (01A-150) before generation starts |
 | Reporting | Pass rate, wrong-answer rate, unsupported-response rate and tool-selection errors for each category, with and without MCP |
 
-## 10. Exit criteria
+## 11. Exit criteria
 
 | Exit criterion | Where | State |
 |---|---|---|
 | Existing 16-question catalogue reviewed and categorized | Section 4, `question_categories.csv` | Done (all 34, the 16 marked) |
 | Scientific question categories documented with definitions | Section 2 | Done |
 | Easy, intermediate and challenging question types identified | Section 3 | Done |
-| Multi-tool and multi-step reasoning cases included | Sections 3 and 5 (categories B, F, G) | Done; multi-turn is gap G4 |
-| Unsupported, unavailable, insufficient-data and invalid-request scenarios represented | Section 2 | Two have catalogue questions; two are gaps G1 and G2 with example questions |
+| Multi-tool and multi-step reasoning cases included | Sections 3, 5 and 8 (categories B, F, G) | Done; two multi-turn candidates added |
+| Unsupported, unavailable, insufficient-data and invalid-request scenarios represented | Sections 2 and 8 | Done: two had catalogue questions; the other two have new candidates (N-H01 to N-H12) |
 | Each category mapped to relevant requirements and MCP capabilities | Section 5 | Done |
-| Evaluation coverage gaps identified and documented | Section 7 | Done |
-| Proposed Sprint 3 pilot scope and Sprint 4 expansion approach documented | Sections 8 and 9 | Done |
+| Evaluation coverage gaps identified and documented | Sections 7 and 8 | Done |
+| Proposed Sprint 3 pilot scope and Sprint 4 expansion approach documented | Sections 9 and 10 | Done |
 | Independent team review completed | Pull request review | Open |
 
-## 11. Open points for the team
+## 12. Open points for the team
 
-- The 8 new pilot questions are examples here. Their final wording and
-  expected answers belong to 01A-151.
+- The 57 new questions are candidates. Their expected answers and their
+  review belong to 01A-151.
 - The minimum of 10 questions per category and the three repeats are
   proposals. 01A-153 confirms or changes them.
 - Gap G12: the team should decide whether the ten questions without a tool
