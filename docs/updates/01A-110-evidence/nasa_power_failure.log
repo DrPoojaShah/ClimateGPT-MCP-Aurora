@@ -1,0 +1,4 @@
+run r20261013T152027493173Z: failed
+  reason: request failed: <urlopen error [Errno -2] Name or service not known>
+  requested_range: {'start': '20260630', 'end': '20261012'}
+  current version: nasa-power-daily-20261007-r20261010T224527143593Z
