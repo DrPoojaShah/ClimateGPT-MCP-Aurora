@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| User story | 01A-148 - Develop a Scientifically Grounded and Automated ClimateGPT Evaluation Framework |
+| User story | 01A-130 - Establish a Scientifically Grounded, Requirements-Traceable, and Automated ClimateGPT Testing and Evaluation Framework |
 | Task | 01A-151 - Develop LLM-Assisted Question Generation and Validation Workflow |
 | Owner | Pooja Shah |
 | Depends on | 01A-149 (question categories), 01A-110 (NASA POWER store), 01A-127 (metric definitions), ADR-0003 (tool design) |
@@ -12,8 +12,8 @@
 ## 1. What this task does
 
 It defines how the team grows the evaluation question bank with the help of
-LLMs, and applies the workflow once. The result is a reviewed bank of 140
-questions, 127 of them with an expected answer calculated from our own data.
+LLMs, and applies the workflow once. The result is a reviewed bank of 148
+questions, 134 of them with an expected answer calculated from our own data.
 
 The main rule: **an LLM writes questions, never answers.** Every expected
 number comes from a script that reads the GSA records and the NASA POWER
@@ -64,13 +64,14 @@ answer.
 
 | | ChatGPT | Gemini | Claude |
 |---|---|---|---|
-| How | Prompt 1, one chat | Prompt 1, one chat | The 57 candidates of 01A-149, written from the gap list |
+| How | Prompt 1, one chat | Prompt 1, one chat | The 65 candidates of 01A-149, written from the gap list |
 | Model version | Not recorded | Not recorded | Claude Opus 5.5 |
-| Questions | 40 | 40 | 57 |
+| Questions | 40 | 40 | 65 |
 | Rejected by the script (step 2) | 0 | 2 | Not applicable |
 | Rejected in review (step 3) | 12 | 17 | 0 |
-| Accepted | 28 | 21 | 57 |
-| Moved to another category | 1 | 5 | 0 |
+| Accepted | 28 | 21 | 65 |
+| Moved to another category | 3 | 6 | 1 (in the 01A-149 review) |
+| Difficulty label changed to follow the rule | 10 | 7 | 14 (in the 01A-149 review) |
 | Reworded | 0 | 0 | 11 |
 
 Reasons for rejection:
@@ -103,36 +104,41 @@ compared on equal terms. The next batch should run prompt 1 on all three.
 
 ## 6. The question bank
 
-File: `question_bank.csv`, 140 rows.
+File: `question_bank.csv`, 148 rows.
 
 | ID | Category | Catalogue | Claude | ChatGPT | Gemini | Total | Easy | Intermediate | Challenging |
 |---|---|---|---|---|---|---|---|---|---|
-| A | Direct retrieval | 2 | 8 | 3 | 2 | 15 | 8 | 6 | 1 |
-| B | Location comparison | 3 | 7 | 3 | 4 | 17 | 1 | 13 | 3 |
-| C | Regional and spatial analysis | 8 | 6 | 1 | 0 | 15 | 2 | 4 | 9 |
-| D | Seasonal pattern | 6 | 6 | 4 | 3 | 19 | 1 | 10 | 8 |
-| E | Historical and dated analysis | 4 | 7 | 5 | 4 | 20 | 3 | 11 | 6 |
-| F | Cross-source reasoning | 2 | 5 | 6 | 1 | 14 | 0 | 3 | 11 |
-| G | Decision support | 5 | 6 | 4 | 1 | 16 | 0 | 3 | 13 |
-| H | Boundaries and limitations | 4 | 12 | 2 | 6 | 24 | 5 | 13 | 6 |
-| | Total | 34 | 57 | 28 | 21 | 140 | 20 | 63 | 57 |
+| A | Direct retrieval | 2 | 14 | 3 | 3 | 22 | 20 | 2 | 0 |
+| B | Location comparison | 3 | 8 | 3 | 4 | 18 | 0 | 17 | 1 |
+| C | Regional and spatial analysis | 8 | 5 | 1 | 0 | 14 | 4 | 2 | 8 |
+| D | Seasonal pattern | 6 | 6 | 4 | 3 | 19 | 1 | 16 | 2 |
+| E | Historical and dated analysis | 4 | 7 | 5 | 3 | 19 | 1 | 15 | 3 |
+| F | Cross-source reasoning | 2 | 5 | 6 | 1 | 14 | 0 | 0 | 14 |
+| G | Decision support | 5 | 6 | 4 | 1 | 16 | 0 | 2 | 14 |
+| H | Boundaries and limitations | 4 | 14 | 2 | 6 | 26 | 12 | 10 | 4 |
+| | Total | 34 | 65 | 28 | 21 | 148 | 38 | 64 | 46 |
+
+Categories and difficulty labels follow the rules of 01A-149 sections 2 and 3,
+as revised after its review. The LLMs' own labels were corrected where they
+did not follow the rule; each change is noted in `generated_review.csv`.
 
 Every category now has at least 14 questions, above the minimum of 10
 proposed in 01A-149.
 
 Each row has: the question, its origin, category, persona, difficulty,
 sources, the MCP tools it needs, when it can be asked, the requirements it
-tests, the evaluation criteria, the answer specification, the expected
+tests, one expected status and reason from ADR-0002, whether it depends on
+the day of the run, the evaluation criteria, the answer specification, the expected
 answer and the dataset version the answer was calculated from.
 
 When each question can be asked:
 
 | State | Questions |
 |---|---|
-| Now, with the tools that exist | 50 |
-| Now, with tool 1 called once for each place (until tool 5 exists) | 14 |
-| After the NASA POWER tools (01A-116, 01A-128) | 63 |
-| Depends on inputs the question does not state | 13 |
+| Now, with the tools that exist, or with no tool | 55 |
+| Now, with tool 1 called once for each place (until tool 5 exists) | 15 |
+| After the NASA POWER tools (01A-116, 01A-128) | 64 |
+| Depends on inputs the question does not state, or on the day of the run | 14 |
 
 ## 7. Expected answers
 
@@ -166,13 +172,13 @@ Run on the Team Aurora VM on 13 October 2026:
 |---|---|
 | GSA version | `gsa-v2.2.68-2026-05-06` |
 | NASA POWER version | `nasa-power-daily-20261009-r20261013T153357919187Z` (validated in 01A-110) |
-| Answers calculated | 127 |
+| Answers calculated | 134 |
 | Failed | 0 |
-| Without a specification | 13 |
+| Without a specification | 14 |
 
-The 13 without a specification are 11 catalogue questions that name no place
-or period ("this region", "these locations") and 2 questions that use a date
-relative to the day of the run ("last week"). They are judged by their
+The 14 without a specification are 11 catalogue questions that name no place
+or period ("this region", "these locations") and 3 questions whose answer
+depends on the day of the run ("last week", the current year). They are judged by their
 evaluation criteria until they are asked with stated inputs.
 
 Three examples:
@@ -181,7 +187,7 @@ Three examples:
 |---|---|
 | What was the hottest day in Phoenix in July 2023, and how hot was it? | 26 July 2023, 47.49 degC |
 | Which has the higher PV potential, Lagos or Jakarta? | Lagos 3.623 and Jakarta 3.613 kWh/kWp/day; the difference is within the 5 % uncertainty, so the data cannot separate them |
-| Was 2026 sunnier than the 2001 to 2010 average in Fairfax? | `insufficient_data`: 2026 is not a complete year |
+| What was the mean air temperature in Sydney on 15 January 2020? | 23.08 degC |
 
 ### Independent check
 
@@ -207,7 +213,7 @@ which were validated in 01A-78.
 | `generated/chatgpt_all.csv`, `generated/gemini_all.csv` | The replies. The ChatGPT reply was pasted as one line; line breaks were restored, nothing else changed |
 | `generated_checked.csv` | Output of the automatic checks |
 | `generated_review.csv` | The decision, reason and note for each of the 80 generated questions |
-| `question_bank.csv` | The 140 accepted questions with expected answers |
+| `question_bank.csv` | The 148 accepted questions with expected answers |
 | `scripts/evaluation/filter_generated_questions.py` | Step 2 |
 | `scripts/evaluation/compute_expected_answers.py` | Step 5 |
 
@@ -232,7 +238,8 @@ which were validated in 01A-78.
 
 - The review in step 3 was done by the task owner with an LLM assistant. The
   second reviewer should read `generated_review.csv`, in particular the 31
-  rejections and the 6 questions moved to another category.
+  rejections, the 9 questions moved to another category and the 17 changed
+  difficulty labels.
 - The new questions map to the requirement groups of their category
   (01A-149 section 5), not to single requirements chosen question by
   question. The 34 catalogue questions keep their own mapping from 01A-132.
@@ -242,7 +249,9 @@ which were validated in 01A-78.
 - The ChatGPT and Gemini model versions were not recorded. Record them for
   the next batch.
 - Persona is recorded for the 49 ChatGPT and Gemini questions only.
-- 63 questions need NASA POWER tools that are not merged. Their expected
+- A status specification with an empty reason (five catalogue questions with
+  no tool) follows the open point of 01A-149 section 12.
+- 64 questions need NASA POWER tools that are not merged. Their expected
   answers follow the metric definitions of 01A-127; if a tool is built
   differently, the script is the place to change.
 - Expected answers belong to one dataset version. After a store update, run
