@@ -67,9 +67,15 @@ Category H has four scenarios, which are different statuses in ADR-0002:
 | Scenario | Meaning | Status and reason | Catalogue question | New candidates |
 |---|---|---|---|---|
 | Unsupported | The sources do not hold this kind of data | `unsupported` with `temporal_not_available`, `forecast_not_available` or `variable_not_in_source` | Q22 (hourly), Q29 (forecast), Q30 (real-time output) | N-H04, N-H05, N-H08, N-H10, N-H12 |
-| Unavailable | The source covers the request, but has no valid value there | `unavailable`, value null, with `masked_in_bounds` or `source_fill_value` | Q28 (Reykjavik) | N-H07, N-H13, N-H06 (cloud amount not published yet) |
+| Unavailable | The source covers the request, but has no valid value there | `unavailable`, value null, with `masked_in_bounds` | Q28 (Reykjavik) | N-H07, N-H13 |
 | Insufficient data | Some data exists, but too little for the calculation | Today `available` with `completeness = partial`; `insufficient_data` only after decision D2 | None (gap G1) | N-H11 |
 | Invalid request | The request itself is wrong | `error / invalid_parameter` | None (gap G2) | N-H01, N-H02, N-H03, N-H09, N-C05 |
+
+N-H06 (cloud amount for last week) is not in the table. A day that NASA has
+not published is not stored at all (01A-110 section 2); a null appears only
+for a fill value inside published days. The status of a date after a
+parameter's latest published day is therefore decided by tool 4 (01A-116),
+and N-H06 is recorded as "to be fixed by 01A-116".
 
 `insufficient_data` cannot be returned yet. ADR-0002 sets no coverage
 threshold (open decision D2), so a partial aggregate comes back as
@@ -160,7 +166,7 @@ passed; Q28 failed on the reason it gave.
 
 | ID | Gap | Why it matters | Example of a question to add |
 |---|---|---|---|
-| G1 | No question leads to `insufficient_data` | The status is in the contract (R-G5) and is never exercised | "Was 2026 sunnier than the 2001 to 2010 average in Fairfax?" (2026 is not complete). A related case: cloud amount is published about three months late (01A-107), so "last week" has no value |
+| G1 | No question leads to `insufficient_data` | The status is in the contract (R-G5) and is never exercised | "Was 2026 sunnier than the 2001 to 2010 average in Fairfax?" (2026 is not complete). A related case: cloud amount is published about ten weeks late (in the store of 01A-110 it ends on 30 July 2026, the other parameters on 7 or 9 October), so "last week" has no value |
 | G2 | No invalid request | R-A5 and rule 6 of ADR-0003 are never exercised | A place outside the 26 ("Paris"); a parameter outside the seven ("wind speed"); 90 days of daily values in one request |
 | G3 | Each question uses one wording of a place name | In 01A-121 the first call failed on the place name in 4 of 11 questions (01A-147) | "PV potential at George Mason", "in Fairfax VA", "in Nairobi" |
 | G4 | No multi-turn question | The partner asked for it; a follow-up must keep the place and source | "And how does that compare with Richmond?" after Q01 |
@@ -281,9 +287,8 @@ reduce the repeats first and keep all eight categories.
   stay as "must not invent" cases only.
 - Decision D2 of ADR-0002 (the threshold for `insufficient_data`) is open.
   Until it is agreed, N-H11 expects `available` with `completeness = partial`.
-- N-H06 expects `unavailable / source_fill_value` for days NASA has not
-  published. The NASA POWER tool (01A-116) is not built; if it reports these
-  days differently, the row changes.
+- N-H06 has no expected status yet. Days NASA has not published are not
+  stored, so the status is decided when tool 4 is built (01A-116).
 - Five catalogue questions without a tool (Q10 to Q13, Q15) have status
   `unsupported` and no reason, because no ADR-0002 reason describes a missing
   statistic or map.
@@ -295,13 +300,13 @@ reduce the repeats first and keep all eight categories.
 | Parent story | Corrected to 01A-130 |
 | Category rule | Written in section 2 and applied: N-C05 moved to H; A widened to one dated value, so N-A04 and N-A05 stay in A |
 | Difficulty labels | 14 candidates relabelled to follow section 3: N-A04, N-A05, N-A06, N-C02, N-C03, N-H01, N-H02, N-H04 to easy; N-A08, N-B03, N-B04, N-D04, N-D05, N-E05 to intermediate |
-| Status of H questions | `expected_status` and `expected_reason` added to both files; N-H01 is `error / invalid_parameter`; N-H06 is `unavailable`; N-H11 is `available`, partial, until D2 |
+| Status of H questions | `expected_status` and `expected_reason` added to both files; N-H01 is `error / invalid_parameter`; N-H06 is "to be fixed by 01A-116" (reviewer's correction: unpublished days are not stored); N-H11 is `available`, partial, until D2 |
 | Section 5 table | Now covers the new candidates; `requirements` column added to the candidates |
 | Relative dates | `relative_date` column added |
 | Virginia | Category C candidates must say it is the Virginia bounding box |
 | N-E07 | `asked_after` is N-E04 |
 | Q28 | R-S6 added |
-| Cloud amount delay | "about three months", as 01A-107 says |
+| Cloud amount delay | Kept as "about ten weeks": the real store of 01A-110 confirms it (reviewer withdrew this point) |
 | Section 6 | Q29 and Q30 listed as "no tool needed"; Q26 tool state names 01A-146 and 01A-128 |
 | N-F02 | Both routes to a one-period mean are accepted |
 | Easy questions, unused places, place-name wording | 8 candidates added: N-A09 to N-A14, N-B08, N-H13 |
