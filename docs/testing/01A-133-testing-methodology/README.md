@@ -151,7 +151,7 @@ Answers vary between runs (01A-121 finding 3), so one run is not conclusive.
 | An LLM never writes an expected answer | LLMs may draft question wording (01A-151). Value, unit, status and reason come from the script, or, for H questions, from a person applying ADR-0002 and ADR-0003. |
 | Calculated values use the tool's documented method | Means, differences and seasonal cycles follow the 01A-127 metrics (PR #67, in review) and ADR-0003 rules 6 and 9. If the script and the tool differ, the verifier resolves it before scoring. |
 | Relative dates are fixed at run time | "Last week", "recent" and "right now" are computed for the run date (`as_of`) and the store's latest published day, which differs by parameter. In 01A-110, cloud amount ends on 2026-07-30 and all-sky irradiance on 2026-10-07. |
-| One status and one reason per question | Each question has exactly one `expected_status` and one `expected_reason` from the ADR-0002 vocabulary. If no reason fits, or the outcome depends on the `insufficient_data` threshold that ADR-0002 has not set yet (line 126, open decision D2), the question is `blocked_by_decision` until the decision is recorded. |
+| One status and one reason per question | Each question has exactly one `expected_status` and, for a status other than `available`, one `expected_reason` from the ADR-0002 vocabulary. If the status is clear but no reason in the vocabulary fits, the status and no-fabrication checks still apply and only the reason check is skipped. Examples are Q10 to Q13 and Q15 of 01A-149, a statistic or map that no tool provides. The gap is recorded for ADR-0002 decision D1. If the outcome depends on a decision not yet made, the question is `blocked_by_decision` until that decision is recorded. Examples are the `insufficient_data` threshold (ADR-0002 line 126, open decision D2) and the status of a day not yet published (N-H06, decided by tool 4 in 01A-116). |
 
 Verification steps. The verifier is never the author.
 
@@ -406,7 +406,8 @@ Wording for reports and slides (feedback section 13): the 11-question run was an
 | Decision | Decided in | Until then |
 |---|---|---|
 | Minimum counts and coverage for `insufficient_data` (D2) | ADR-0002 | Questions that expect `insufficient_data` are `blocked_by_decision`; partial aggregates are expected as `available` with `completeness = partial` |
-| Reasons not yet in the vocabulary (for example a day not yet published) | ADR-0002 (D1); ADR-0003 "To revisit" | The question is held |
+| Reasons not yet in the vocabulary (a statistic or map with no tool: Q10 to Q13, Q15) | ADR-0002 (D1) | Status and no-fabrication checks only; the reason check is skipped |
+| Status of a day not yet published (N-H06) | 01A-116 (tool 4); ADR-0003 "To revisit" | The question is `blocked_by_decision` |
 | Pilot size, repeats, judge agreement threshold | 01A-153 | Proposals in sections 4.4, 9.3 and 10.3 |
 | Neutral system prompt, temperature | 01A-152 | Identical in both configurations and recorded |
 | Sprint 4 size, category minimum, regression thresholds | 01A-137 | Proposals in sections 8 and 10 |
