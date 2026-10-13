@@ -1,0 +1,233 @@
+{
+  "task": "01A-110 - validation of the Sprint 3 NASA POWER store",
+  "result": "PASS",
+  "configuration": "config/nasa_power_sprint3.json",
+  "dataset": {
+    "dataset_version": "nasa-power-daily-20261007-r20261010T224527143593Z",
+    "sha256": "1ae3b551b683f702eec15aad4497abe67ff8c6630002274103329975bef78471",
+    "published_at": "2026-10-10T23:04:24Z",
+    "source": "NASA POWER Daily API",
+    "endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+    "time_standard": "LST",
+    "licence": "CC BY 4.0; credit NASA Langley Research Center POWER Project"
+  },
+  "counts": {
+    "places": 26,
+    "parameters": 7,
+    "observations": 1710098,
+    "available": 1708000,
+    "unavailable": 2098,
+    "valid_zero_values": 84984,
+    "provisional": 48256,
+    "first_date": "2001-01-01",
+    "last_date": "2026-10-07",
+    "checked_on": "2026-10-12",
+    "output_records_validated": 1710098
+  },
+  "by_parameter": {
+    "ALLSKY_SFC_SW_DWN": {
+      "unit": "kWh/m2/day",
+      "rows": 244634,
+      "available": 244608,
+      "unavailable": 26,
+      "provisional": 7228,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-05"
+    },
+    "T2M": {
+      "unit": "degC",
+      "rows": 244686,
+      "available": 244686,
+      "unavailable": 0,
+      "provisional": 7280,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-07"
+    },
+    "PRECTOTCORR": {
+      "unit": "mm/day",
+      "rows": 244686,
+      "available": 244686,
+      "unavailable": 0,
+      "provisional": 7280,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-07"
+    },
+    "CLRSKY_SFC_SW_DWN": {
+      "unit": "kWh/m2/day",
+      "rows": 244634,
+      "available": 242562,
+      "unavailable": 2072,
+      "provisional": 7228,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-05"
+    },
+    "CLOUD_AMT": {
+      "unit": "%",
+      "rows": 242086,
+      "available": 242086,
+      "unavailable": 0,
+      "provisional": 4680,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-06-29"
+    },
+    "T2M_MAX": {
+      "unit": "degC",
+      "rows": 244686,
+      "available": 244686,
+      "unavailable": 0,
+      "provisional": 7280,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-07"
+    },
+    "T2M_MIN": {
+      "unit": "degC",
+      "rows": 244686,
+      "available": 244686,
+      "unavailable": 0,
+      "provisional": 7280,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-07"
+    }
+  },
+  "checks": [
+    {
+      "check": "file checksum equals the recorded checksum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "row count equals the recorded row count",
+      "passed": true,
+      "detail": "1710098 rows, pointer says 1710098"
+    },
+    {
+      "check": "store starts on the configured first day",
+      "passed": true,
+      "detail": "store floor 2001-01-01, configuration 2001-01-01"
+    },
+    {
+      "check": "every configured place is present, and no other",
+      "passed": true,
+      "detail": "missing []; extra []"
+    },
+    {
+      "check": "every configured parameter is present, and no other",
+      "passed": true,
+      "detail": "missing []; extra []"
+    },
+    {
+      "check": "every place has every parameter",
+      "passed": true,
+      "detail": "182 place-parameter series"
+    },
+    {
+      "check": "no duplicate place, parameter and date",
+      "passed": true,
+      "detail": "0 duplicates"
+    },
+    {
+      "check": "latest validated dates equal the recorded ones",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every series starts on the first day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every series has no missing or repeated day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "no day is stored after a parameter's latest published day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every row has the expected unit and source unit",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every row has the local solar time standard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every row is at its configured point",
+      "passed": true,
+      "detail": "0 rows off the point"
+    },
+    {
+      "check": "status and reason use the agreed vocabulary",
+      "passed": true,
+      "detail": "0 rows"
+    },
+    {
+      "check": "a missing value is null with a reason, never a number",
+      "passed": true,
+      "detail": "0 missing rows with a number; 0 available rows without one"
+    },
+    {
+      "check": "the fill value is never stored as a value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every value is inside its physical range",
+      "passed": true,
+      "detail": "0 values"
+    },
+    {
+      "check": "every row carries API version, sources and retrieval time",
+      "passed": true,
+      "detail": "0 rows"
+    },
+    {
+      "check": "rows convert to valid ADR-0002 output records",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every published run has complete request provenance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "the current version was produced by a recorded run",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r20261010T224527143593Z",
+      "outcome": "published",
+      "started_at": "2026-10-10T22:45:27Z",
+      "finished_at": "2026-10-10T23:04:25Z",
+      "requested_range": {
+        "start": "20010101",
+        "end": "20261009"
+      },
+      "requests": 676,
+      "requests_http_200": 676,
+      "requests_passed_validation": 676,
+      "requests_with_url_time_checksum": 676,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "new_rows": 1710098,
+      "new_version": "nasa-power-daily-20261007-r20261010T224527143593Z",
+      "reason": null
+    }
+  ]
+}

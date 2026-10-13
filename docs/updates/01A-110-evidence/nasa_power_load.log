@@ -1,0 +1,5 @@
+run r20261010T224527143593Z: published
+  requested_range: {'start': '20010101', 'end': '20261009'}
+  counts: {'fetched': 1713166, 'new': 1710098, 'duplicates_skipped': 0, 'revised': 0, 'not_yet_published': 3068, 'unavailable_stored': 2098, 'revision_ignored': 0, 'revision_ignored_keys': []}
+  new_version: nasa-power-daily-20261007-r20261010T224527143593Z
+  current version: nasa-power-daily-20261007-r20261010T224527143593Z
