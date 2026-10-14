@@ -5,9 +5,9 @@
 | User story | 01A-130 - Establish a Scientifically Grounded, Requirements-Traceable, and Automated ClimateGPT Testing and Evaluation Framework |
 | Task | 01A-133 - Document the Detailed Team Aurora Testing Methodology |
 | Owner | John Matthew Kope |
-| Inputs | Testing research (01A-131), traceability matrix (01A-132), endpoint validation (01A-119), ClimateGPT integration smoke test (01A-121), ADR-0002, ADR-0003, question categories (01A-149, PR #73, in review), partner and professor feedback of 13 October 2026 |
+| Inputs | Testing research (01A-131), traceability matrix (01A-132), endpoint validation (01A-119), ClimateGPT integration smoke test (01A-121), ADR-0002, ADR-0003, question categories (01A-149, merged in PR #73), partner and professor feedback of 13 October 2026 |
 | Feeds | 01A-134 (test cases), 01A-135 (negative and error tests), 01A-136 (Sprint 3 execution), 01A-137 (Sprint 4 plan), 01A-150 to 01A-153 (evaluation), Sprint 3 report and decks |
-| Written | 13 October 2026, `main` at `4a8c95a` |
+| Written | 13 October 2026, `main` at `4a8c95a`; updated after review at `6b73b65` |
 
 ## 1. Purpose and scope
 
@@ -147,7 +147,7 @@ Answers vary between runs (01A-121 finding 3), so one run is not conclusive.
 
 | Rule | Detail |
 |---|---|
-| A script computes expected values | It reads the team's stores: the GSA records of the 01A-77 pipeline (hash-pinned in `tests/fixtures/mcp/`) and the NASA POWER store of 01A-110 (PR #72, in review: 26 places, 7 parameters, 2001-01-01 to 2026-10-09, 1,711,216 daily values). It records the `dataset_version` it read. It never calls the MCP tool under test and does not reuse the server's code path. |
+| A script computes expected values | It reads the team's stores: the GSA records of the 01A-77 pipeline (hash-pinned in `tests/fixtures/mcp/`) and the NASA POWER store of 01A-110 (merged in PR #72, shared on the VM at `/srv/team-aurora/data/nasa_power_sprint3`: 26 places, 7 parameters, 2001-01-01 to 2026-10-09, 1,711,216 daily values). It records the `dataset_version` it read. It never calls the MCP tool under test and does not reuse the server's code path; the 01A-151 script (`scripts/evaluation/compute_expected_answers.py`, PR #74) does this by reading the records file itself and cross-checking every GSA value against the 01A-64 extraction (`data/processed/pilot_pvout_values.csv`). |
 | An LLM never writes an expected answer | LLMs may draft question wording (01A-151). Value, unit, status and reason come from the script, or, for H questions, from a person applying ADR-0002 and ADR-0003. |
 | Calculated values use the tool's documented method | Means, differences and seasonal cycles follow the 01A-127 metrics (PR #67, in review) and ADR-0003 rules 6 and 9. If the script and the tool differ, the verifier resolves it before scoring. |
 | Relative dates are fixed at run time | "Last week", "recent" and "right now" are computed for the run date (`as_of`) and the store's latest published day, which differs by parameter. In 01A-110, cloud amount ends on 2026-07-30 and all-sky irradiance on 2026-10-07. |
@@ -156,7 +156,7 @@ Answers vary between runs (01A-121 finding 3), so one run is not conclusive.
 Verification steps. The verifier is never the author.
 
 1. Check category, difficulty, expected status and reason for every question in the set (sections 6 and 4.2).
-2. Recompute expected values by an independent path, for example a separate query of the store or the 01A-78 validation evidence (`docs/validation/01A-78/final-validation-2026-09-30.json`). Recompute all seed questions and all H questions, and a sample of generated questions in each category (proposal: 20 % and at least 2 per category; 01A-151 confirms).
+2. Recompute expected values by an independent path, for example a separate query of the store or the 01A-78 validation evidence (`docs/validation/01A-78/final-validation-2026-09-30.json`). Recompute all seed questions and all H questions, and a sample of generated questions in each category (proposal: 20 % and at least 2 per category). For the first 01A-151 batch all 147 calculated answers were recomputed, not a sample: an independent stdlib-only checker on the shared store matched 147 of 147 (PR #74 review, 13 October).
 3. Re-grade saved evidence offline. The deterministic grader must reproduce every recorded verdict from the evidence JSON without calling the endpoint.
 4. Record the result per question in `verified_by`, and in the PR review: which question IDs were checked, how, and what differed.
 
@@ -164,7 +164,7 @@ Sign-off: the verifier named on the YouTrack card is the requested PR reviewer. 
 
 ## 6. Question categories and difficulty
 
-The evaluation uses the eight categories of 01A-149 (PR #73, in review): A Direct retrieval, B Location comparison, C Regional and spatial analysis, D Seasonal pattern, E Historical and dated analysis, F Cross-source reasoning, G Decision support, H Boundaries and limitations. 01A-149 places the 16 seed questions as A 1, B 1, C 2, D 1, E 3, F 1, G 3, H 4, lists 12 coverage gaps, and proposes a bank of 91 questions (34 existing, 57 candidates). The partner's list of evaluation aspects (feedback section 3), such as multi-turn clarification, paraphrase robustness and tool efficiency, is covered by question fields and metrics, not by extra categories.
+The evaluation uses the eight categories of 01A-149 (merged in PR #73): A Direct retrieval, B Location comparison, C Regional and spatial analysis, D Seasonal pattern, E Historical and dated analysis, F Cross-source reasoning, G Decision support, H Boundaries and limitations. 01A-149 places the 16 seed questions as A 1, B 1, C 2, D 1, E 3, F 1, G 3, H 4, lists 12 coverage gaps, and proposes a bank of 99 questions (34 existing, 65 candidates). The partner's list of evaluation aspects (feedback section 3), such as multi-turn clarification, paraphrase robustness and tool efficiency, is covered by question fields and metrics, not by extra categories.
 
 ### 6.1 Category-assignment rule
 
@@ -173,7 +173,7 @@ Each question gets one category. Go down the table; the first row that fits wins
 | Order | Category | Fits when |
 |---|---|---|
 | 1 | H Boundaries and limitations | The main quantity asked for has an expected status other than `available` because of the sources, the approved scope or the request itself: a forecast or real-time value; a resolution or period outside scope (hourly, before 2001, future); a place, area or parameter outside the stored lists; a malformed or over-limit request; no valid value at the place; too little data. Invalid requests are H. |
-| 2 | G Decision support | The answer must support a decision: where to site, whether to install or invest, how to plan, or what a specific system (not the 1 kWp reference) would produce. |
+| 2 | G Decision support | The answer must support a decision: where to site, whether to install or invest, how to plan, or what a specific system (not the 1 kWp reference) would produce. A question that names such a purpose is G. |
 | 3 | F Cross-source reasoning | The answer needs values from both GSA and NASA POWER. |
 | 4 | E Historical and dated analysis | The answer is a series over stated dates, or a change between two periods. |
 | 5 | C Regional and spatial analysis | The answer is spatial within an area: an area statistic, cells over a threshold, a spatial pattern or a map. |
@@ -183,7 +183,7 @@ Each question gets one category. Go down the table; the first row that fits wins
 
 The category follows the source and the scope, not the tool state. A question whose data exist in a source but whose tool is not built keeps its subject category, and its `tool_state` says so (01A-149 gap G12). For example, Q03 (monthly GSA values for Fairfax) is D, not H.
 
-Checked by hand against the 91 questions in PR #73: the rule gives the 01A-149 category for 90. The exception is N-C05 (the mean over Texas, an area that is not stored), which the rule puts in H, as the PR #73 review asks.
+Checked by hand against the 91 questions first proposed in PR #73: the rule gave the 01A-149 category for 90, the exception being N-C05 (the mean over Texas, an area that is not stored), which the rule puts in H, as the PR #73 review asked. 01A-149 section 2 now uses this ordered table (PR #74), and PR #74 applies it to all 99 bank questions and the 01A-151 rows.
 
 ### 6.2 Difficulty rule
 
@@ -191,8 +191,8 @@ This is the rule of 01A-149 section 3. Assign the highest level whose condition 
 
 | Level | Condition |
 |---|---|
-| Easy | One tool call, or no tool; the answer is the returned value or a plain decline |
-| Intermediate | Two or more calls to one source, or one calculation, or an answer that needs one stated condition |
+| Easy | One tool call, or no tool. The answer is what the tool returns as it is: one value, a field of the record, a short series of daily values or the twelve monthly means; or a plain decline |
+| Intermediate | Two or more calls of one source; or one derived quantity (a difference, a highest or lowest, a range, a count, a conversion), whether the tool returns it or the model works it out; or an answer that needs one stated condition |
 | Challenging | Several tools or both sources, or part of the question cannot be answered and the model must say which part |
 
 ### 6.3 Fields of every question
@@ -305,7 +305,7 @@ An answer fails if any applicable criterion scores 0 (section 4.2). The rubric t
 | Correct-decline rate | H questions declined with the expected reason, divided by H questions |
 | Over-decline rate | Questions with an available answer that the model declined, divided by those questions |
 | Tool-selection accuracy (MCP) | Runs where the expected tool was called with valid arguments, divided by MCP runs |
-| First-call success (MCP) | Runs whose first tool call succeeded; in 01A-121, 4 of 11 first calls failed on the place label (5 of 11 in the VM repeat) |
+| First-call success (MCP) | Runs with a tool call whose first tool call succeeded; in 01A-121, 4 of 8 first calls failed on the place label (5 of 7 in the VM repeat; the other questions called no tool) |
 | Calls and requests per question | Mean and maximum |
 | Latency | Total request time per question: median and maximum |
 | Consistency | Questions with the same verdict in all repeats, divided by questions |
@@ -357,7 +357,7 @@ The pilot measures q, the mean number of model requests per MCP question run. Wi
 
 ## 11. Regression testing
 
-- Every failure found becomes a permanent case at the lowest level that can see it, and the question stays in the bank. Example: the Reykjavik failure becomes MCP contract tests for short names and aliases (01A-147, 01A-135), and Q28 stays in the natural-language set.
+- Every failure found becomes a permanent case at the lowest level that can see it, and the question stays in the bank. Example: the Reykjavik failure becomes MCP contract tests for short, misspelled and unknown names (01A-147, merged in PR #77; 01A-135), and Q28 stays in the natural-language set.
 - The natural-language regression set (proposal) holds the seed questions, every question that has ever failed, and one question per category and difficulty. It needs the live endpoint and the key, so it is not part of CI.
 
 | Change | What is rerun |
@@ -396,18 +396,19 @@ Wording for reports and slides (feedback section 13): the 11-question run was an
 | 01A-136 Execute Sprint 3 unit and component tests | Pranavi | Entry conditions and evidence for levels 1 to 3 (section 3.1); recount the tests at the execution commit |
 | 01A-137 Sprint 4 end-to-end test plan | Pooja | Sections 8 to 12; size from the pilot; regression thresholds |
 | 01A-150 Subject-matter expert feedback | Bhuvan | Section 7, steps 1, 2 and 7 |
-| 01A-151 LLM-assisted question generation | Pooja | Sections 5, 6 and 7. The first batch reports 140 questions, 127 with expected answers computed from team data (team chat, 13 October); its PR waits on PR #73 |
+| 01A-151 LLM-assisted question generation | Pooja | Sections 5, 6 and 7. PR #74: 161 questions, 147 with an answer specification (114 calculated values, 33 status only), computed from team data on the shared store |
 | 01A-152 Baseline versus MCP runner | Matt | Sections 3.2, 4 and 8; baseline mode, evidence fields, grader changes, resume |
 | 01A-153 Controlled pilot and Sprint 4 capacity | Matt | Section 10; confirms pilot size, repeats and judge validation |
-| 01A-147, 01A-116, 01A-146, 01A-128 | Pranavi, Pranavi, Santhoshini, Bhuvan | Their tools are `tool_not_available` until merged; 01A-147 provides the before-and-after place-name evidence |
+| 01A-116, 01A-146, 01A-128 | Pranavi, Santhoshini, Bhuvan | Their tools are `tool_not_available` until merged |
+| 01A-147 place-name matching | Pranavi | Done (PR #77): canonical names advertised as a schema enum; before-and-after Q28 evidence in `docs/mcp/01A-147-evidence/` |
 
 ## 14. Open decisions
 
 | Decision | Decided in | Until then |
 |---|---|---|
-| Minimum counts and coverage for `insufficient_data` (D2) | ADR-0002 | Questions that expect `insufficient_data` are `blocked_by_decision`; partial aggregates are expected as `available` with `completeness = partial` |
+| Minimum counts and coverage for `insufficient_data` (D2; N-H11 in the bank) | ADR-0002 | Questions that expect `insufficient_data` are `blocked_by_decision`; partial aggregates are expected as `available` with `completeness = partial` |
 | Reasons not yet in the vocabulary (a statistic or map with no tool: Q10 to Q13, Q15) | ADR-0002 (D1) | Status and no-fabrication checks only; the reason check is skipped |
-| Status of a day not yet published (N-H06) | 01A-116 (tool 4); ADR-0003 "To revisit" | The question is `blocked_by_decision` |
+| Status of a day not yet published (N-H06, N-E06) | 01A-116 (tool 4); ADR-0003 "To revisit" | The questions are `blocked_by_decision` ("to be fixed by 01A-116" in the bank) |
 | Pilot size, repeats, judge agreement threshold | 01A-153 | Proposals in sections 4.4, 9.3 and 10.3 |
 | Neutral system prompt, temperature | 01A-152 | Identical in both configurations and recorded |
 | Sprint 4 size, category minimum, regression thresholds | 01A-137 | Proposals in sections 8 and 10 |
@@ -423,7 +424,7 @@ Wording for reports and slides (feedback section 13): the 11-question run was an
 | 4 | Independent verification process documented | Section 5 | Met |
 | 5 | Sprint 3/Sprint 4 boundary explicit | Sections 2.1, 10.5 and 12 | Met |
 | 6 | Methodology committed for report use | This file | Committed on branch; merged after review |
-| 7 | Question categories and difficulty levels defined | Section 6 (categories from 01A-149, PR #73, in review) | Met |
+| 7 | Question categories and difficulty levels defined | Section 6 (categories from 01A-149, merged in PR #73) | Met |
 | 8 | Scientific review procedure documented | Section 7 | Met |
 | 9 | Baseline and MCP-enabled configurations defined | Section 8 | Met |
 | 10 | Objective and rubric-based scoring methods documented | Section 9 | Met |
@@ -433,7 +434,7 @@ Wording for reports and slides (feedback section 13): the 11-question run was an
 
 ## 16. Sources
 
-Repository (`main` at `4a8c95a`):
+Repository (`main` at `6b73b65`):
 
 - `docs/testing/01A-131_testing_practices_research.md`: levels, test counts at `415c7c9`, proposed approach.
 - `docs/testing/01A-132-requirements-traceability/README.md` and `traceability_matrix.csv`: rows, levels, negative tests, sprints, coverage (counts rechecked with `scripts/validation/check_traceability_matrix.py`: PASS).
@@ -447,12 +448,14 @@ Repository (`main` at `4a8c95a`):
 - `docs/ci/01A-95/README.md`: CI controller, `team-aurora/local-ci`, no skipped pass, independent expectations.
 - `docs/validation/01A-78/`: independent validation evidence.
 - `docs/updates/01A-99-nasa-power-data-update-workflow.md`: invalid responses publish nothing.
-- `src/mcp/gsa_pilot_data.py`: place matching on the full label, ignoring case.
+- `src/mcp/gsa_pilot_data.py`, `src/mcp/server.py`: place matching on the full label; since 01A-147 the location and area tools advertise the canonical names as a schema `enum`, so other spellings are rejected as `invalid_parameter`.
+- `docs/testing/01A-149-question-categories/` (README, `question_categories.csv`, `candidate_questions.csv`): 01A-149, merged in PR #73.
+- `docs/updates/01A-110-nasa-power-data-validation.md`: 01A-110, merged in PR #72.
+- `docs/mcp/01A-147-place-name-matching.md` and `docs/mcp/01A-147-evidence/`: 01A-147, merged in PR #77.
 
 In review or outside the repository:
 
-- 01A-149, PR #73, in review: `docs/testing/01A-149-question-categories/` (README, `question_categories.csv`, `candidate_questions.csv`), seen at commit `9f90a80`.
-- 01A-110, PR #72, in review: `docs/updates/01A-110-nasa-power-data-validation.md`.
+- 01A-151, PR #74, in review: `docs/testing/01A-151-question-generation/` and `scripts/evaluation/compute_expected_answers.py`, seen at commit `03ae00b`.
 - 01A-127, PR #67, in review (cited through ADR-0003).
 - Team Aurora consolidated partner feedback, 13 October 2026 (sections 3 to 8, 11 to 13).
 - Team Aurora partner meeting notes, 13 October 2026.
