@@ -289,7 +289,7 @@ Three examples:
 |---|---|---|
 | Question-generation workflow documented | Section 2 | Done |
 | Evaluation categories from 01A-149 incorporated | Prompt 1; section 6 | Done |
-| Subject-matter expert feedback incorporated where available | 01A-150 | None available yet; to be applied in the next batch (section 10) |
+| Subject-matter expert feedback incorporated where available | Section 10 | Partner feedback of 13 October is reflected in the workflow; the point-by-point check against the consolidated feedback file, and any solar or climate expert reply, are deferred to 01A-150 |
 | Representative user personas and difficulty levels defined | Section 3 | Done |
 | Reusable LLM prompts developed and documented | Section 4 | Done |
 | Multiple LLMs considered or compared where feasible | Section 5 | Done, three LLMs |
@@ -309,8 +309,20 @@ Three examples:
 - The new questions map to the requirement groups of their category
   (01A-149 section 5), not to single requirements chosen question by
   question. The 34 catalogue questions keep their own mapping from 01A-132.
-- No subject-matter expert has seen the categories or the questions yet
-  (01A-150). When feedback arrives, it is applied in step 3 of the next batch.
+- Expert feedback. The partner and professor feedback of the 13 October
+  meeting is what this task answers: more than 16 questions, LLM-assisted
+  generation with a human review, expected answers from our own data,
+  multi-tool and multi-turn questions, questions hard enough that not all
+  are passed, and negative cases. The consolidated record of that feedback
+  (`Team_Aurora_Consolidated_Partner_Feedback.docx`, shared in the team chat
+  on 13 October) was not checked point by point in this task. That check is
+  deferred to 01A-150, with that file as the source, together with any reply
+  from a solar or climate subject-matter expert. Changes that follow are
+  applied in step 3 of the next batch.
+- Two answers hold the component values but not the comparison the question
+  asks for: chatgpt_all#10 (does the same place lead on both measures) and
+  gemini_all#25 (which July was warmer). The grader reads it from the two
+  values; storing it, as for chatgpt_all#07, is a follow-up.
 - Prompt 2 (review by a different LLM) is written but was not run.
 - The ChatGPT and Gemini model versions were not recorded. Record them for
   the next batch.
