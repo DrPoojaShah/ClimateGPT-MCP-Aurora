@@ -5,7 +5,7 @@
 | User story | 01A-130 - Establish the Detailed Testing Methodology and Sprint 4 End-to-End Test Plan |
 | Task | 01A-132 - Build the Requirements-to-Test Traceability Matrix |
 | Owner | Pooja Shah |
-| Reviewer | To be assigned |
+| Reviewer | John Matthew Kope (verified on PR #71, 8 October 2026) |
 | Depends on | 01A-131 (testing practices research) |
 | Feeds | 01A-133 (methodology), 01A-134 (test cases), 01A-135 (negative tests), 01A-136 (execution), 01A-137 (Sprint 4 plan) |
 | Built on | 2026-10-08, `main` at `4d95c86` |
@@ -37,7 +37,8 @@ it. The catalogue has 34 questions: Q01 to Q30 are in
 
 **Sprint 1 requirements have no separate rows.** They are in the Sprint 1
 report, not in the repository. They were refined into the 75 requirements of
-01A-74 in Sprint 2 and are traced through those.
+01A-74 in Sprint 2 and are traced through those. The Sprint 1 report is in
+the team SharePoint folder and is not in this repository.
 
 ## 3. Test levels
 
@@ -69,6 +70,7 @@ an invalid request or a failed download.
 | `expected_result` | What must be observed for the test to pass |
 | `execution_sprint` | 3 or 4 |
 | `coverage_status` | See below |
+| `partly_covered` | `yes` when the existing tests cover only part of the requirement; the gap is in `notes` |
 | `evidence` | Where the result is or will be recorded |
 | `notes` | Gaps, dependencies and limits |
 
@@ -88,6 +90,7 @@ acceptance check in Sprint 4.
 | Coverage of the 96 requirements | Requirements |
 |---|---|
 | At least one existing automated test | 65 |
+| ...of which the tests cover only part of the requirement | 9 |
 | Executed by hand in Sprint 3 with recorded evidence | 1 |
 | No test yet; test planned for Sprint 3 | 23 |
 | Sprint 4 end-to-end only | 3 |
@@ -102,6 +105,12 @@ acceptance check in Sprint 4.
 | `no_test_documented` | 4 | | Acceptance | 11 |
 | | | | None | 4 |
 
+- **65 is not full coverage.** A requirement counts as having an existing
+  test if any of its rows does. For nine of the 65 the existing tests cover
+  only part of the requirement: `R-U2`, `R-S3`, `R-S5`, `R-S6`, `R-A4`,
+  `R-G7`, `R-G10`, `R-M2` and `R-F2`. They are marked `partly_covered` and the
+  missing part is in `notes`. So 56 requirements are covered in full by
+  existing tests.
 - **The matrix names 102 automated tests, and all 102 exist** in the
   repository. On 8 October 2026, 100 of them were run locally and passed; the
   other 2 are integration tests that need the raw GSA raster and were skipped.
@@ -114,7 +123,7 @@ acceptance check in Sprint 4.
 |---|---|
 | `R-U5` precision (SHOULD) | Full float precision is kept and documented; there is no behaviour to test |
 | `R-S8` uncertainty class (SHOULD) | The field is null in all current records; it has not been assigned |
-| `R-X3` independent-validation wording | A wording rule for reports and slides, not a system output |
+| `R-X3` independent-validation wording (MUST NOT) | A wording rule for reports and slides, not a system output. It is to be checked as a checklist item in the testing methodology (01A-133) and in the Sprint 3 report review |
 | `R-L5` describe-source capability (SHOULD) | Not implemented; ADR-0003 proposes one discovery tool for both sources |
 
 ### Gaps the matrix exposed
@@ -152,7 +161,7 @@ python scripts/validation/check_traceability_matrix.py docs/testing/01A-132-requ
 The script confirms that all 75 requirements of 01A-74 are in the matrix,
 that every automated test named in the matrix exists, that test IDs are
 unique, that levels and statuses use the agreed vocabulary, and that all 34
-catalogue questions are linked. It prints the coverage summary and exits with
+catalogue questions are linked. It also lists the partly covered requirements. It prints the coverage summary and exits with
 1 on any problem.
 
 ## 7. How to keep it current
@@ -186,4 +195,4 @@ catalogue questions are linked. It prints the coverage summary and exits with
 | Expected evidence identified | Met | Columns `expected_result`, `evidence` |
 | Sprint 3 vs Sprint 4 execution identified | Met | Column `execution_sprint` |
 | Material unmapped requirements resolved or explicitly documented | Met | Section 5 |
-| Independent verification completed | Open | Reviewer to run section 6 and sample the mappings |
+| Independent verification completed | Met | John Matthew Kope, PR #71: checker passed, 102 tests run (182 passed, 2 skipped), 14 mappings sampled |

@@ -49,7 +49,9 @@ def linked_questions(rows):
 
 
 def test_functions(path):
-    return set(re.findall(r"^def (test_\w+)\(", path.read_text(), re.M))
+    # top-level functions, class methods and async tests
+    pattern = r"^\s*(?:async\s+)?def (test_\w+)\("
+    return set(re.findall(pattern, path.read_text(), re.M))
 
 
 def main(argv):
@@ -78,6 +80,10 @@ def main(argv):
             problems.append(f"{label}: unknown level {row['level']}")
         if row["negative_test"] not in ("yes", "no"):
             problems.append(f"{label}: negative_test must be yes or no")
+        if row["partly_covered"] not in ("yes", "no"):
+            problems.append(f"{label}: partly_covered must be yes or no")
+        if row["partly_covered"] == "yes" and row["coverage_status"] != "existing":
+            problems.append(f"{label}: only an existing row can be partly covered")
         nodes = [n for n in row["automated_tests"].split("; ") if n]
         if row["coverage_status"] == "existing" and not nodes:
             problems.append(f"{label}: existing row names no automated test")
@@ -117,6 +123,9 @@ def main(argv):
     print("rows by level:", {level: levels[level] for level in LEVELS})
     negative = sum(r["negative_test"] == "yes" for r in rows)
     print(f"negative tests: {negative}")
+    partly = sorted({r["req_id"] for r in rows if r["partly_covered"] == "yes"})
+    print(f"requirements with an existing test that covers only part: {len(partly)}")
+    print("  " + ", ".join(partly))
     for problem in problems:
         print("PROBLEM:", problem)
     print("RESULT:", "FAIL" if problems else "PASS")
