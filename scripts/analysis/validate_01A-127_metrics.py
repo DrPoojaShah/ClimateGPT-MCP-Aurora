@@ -44,9 +44,9 @@ args = ap.parse_args()
 GSA_PATH, D, OUT = args.gsa, args.inputs, args.out
 os.makedirs(OUT, exist_ok=True)
 
-UNC_RULE = 0.05  # ADR 0002 R-G10 / L5: GSA values within 5 % are indistinguishable
+UNC_RULE = 0.05  # ADR 0002 R-G10 / L5: the project's GSA comparison threshold (not a validated uncertainty)
 MIN_YEARS_PER_MONTH = 3  # proposed D2 rule for M2
-MIN_COVERAGE = 0.8  # proposed D2 rule for M2 and M3
+MIN_COVERAGE = 0.8  # proposed D2 rule for M2 (M3 uses MIN_YEARS_PER_PERIOD only)
 MIN_YEARS_PER_PERIOD = 3  # proposed D2 rule for M3
 UNITS = {"ALLSKY_SFC_SW_DWN": "kWh/m2/day", "T2M": "degC"}
 NONNEG = {"ALLSKY_SFC_SW_DWN"}
@@ -107,7 +107,15 @@ def m1_compare(rid_a, rid_b):
         "temporal_interpretation": a["temporal_interpretation"],
         "dataset_version": a["dataset_version"],
     }
-    # guards
+    # guards: both operands must be point records of the same source, layer, version, meaning and unit
+    if a["record_kind"] != "point_value" or b["record_kind"] != "point_value":
+        return {
+            **out,
+            "status": "error",
+            "reason": "invalid_parameter",
+            "value": None,
+            "note": "operands must both be point_value records",
+        }
     same = all(
         a[k] == b[k]
         for k in (
@@ -226,21 +234,13 @@ m1_checks = {
         "Q28 Reykjavik vs Fairfax (unavailable operand)"
     ]["value"]
     is None,
-    "mixed_record_kinds_rejected": m1["guard: point vs area statistic"]["status"]
-    == "error",
+    # the guard is enforced inside m1_compare: the direct call must return error / invalid_parameter / null
+    "mixed_record_kinds_rejected": (
+        m1["guard: point vs area statistic"]["status"] == "error"
+        and m1["guard: point vs area statistic"]["reason"] == "invalid_parameter"
+        and m1["guard: point vs area statistic"]["value"] is None
+    ),
 }
-# note: the area-mean guard works because record_kind differs; add it explicitly
-if gsa["gsa:PVOUT:virginia-bbox:mean"]["record_kind"] != "point_value":
-    m1["guard: point vs area statistic"] = {
-        **m1["guard: point vs area statistic"],
-        "status": "error",
-        "reason": "invalid_parameter",
-        "value": None,
-        "note": "operands must both be point_value records",
-    }
-m1_checks["mixed_record_kinds_rejected"] = (
-    m1["guard: point vs area statistic"]["status"] == "error"
-)
 
 # ---------------------------------------------------------------- M2 seasonal variability (NASA POWER, dated)
 
@@ -403,7 +403,10 @@ def m3_period_comparison(place, param, p1, p2):
         "period_1_mean": round(m1_, 4),
         "period_2_mean": round(m2_, 4),
         "value": round(diff, 4),
-        "relative_difference": round(diff / m1_, 4) if m1_ != 0 else None,
+        # relative change is reported for non-negative (ratio-scale) parameters only; not for degC
+        "relative_difference": (
+            round(diff / m1_, 4) if param in NONNEG and m1_ != 0 else None
+        ),
         "interannual_sd_all_years": round(sd, 4),
         "interannual_cv_pct_all_years": (
             round(100 * sd / statistics.fmean(allv), 2) if param in NONNEG else None
