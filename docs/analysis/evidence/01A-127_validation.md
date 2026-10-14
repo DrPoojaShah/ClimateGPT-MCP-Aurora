@@ -8,7 +8,7 @@
 | Q05 Phoenix vs Seattle | 5.192999839782715 | 3.441999912261963 | 1.751 | +50.9 % | False | available /  |
 | Q06 Madrid vs Nairobi | 4.5320000648498535 | 4.241000175476074 | 0.291 | +6.9 % | False | available /  |
 | Q28 Reykjavik vs Fairfax (unavailable operand) |  |  | null |  | None | unavailable / masked_in_bounds |
-| guard: point vs area statistic | 4.010000228881836 | 3.927606536281169 | null | +2.1 % | True | error / invalid_parameter |
+| guard: point vs area statistic |  |  | null |  | None | error / invalid_parameter |
 
 Ranking of 11 Virginia and DC points (11 valid, coverage 1.0):
 
@@ -56,21 +56,21 @@ Checks: max deviation 0.0136; extreme months agree in all 16 cases: True; insuff
 | Place | Parameter | Period 1 mean | Period 2 mean | P2 − P1 | Relative | Interannual SD (all 10 years) | |Δ| in SD units | Max dev. of annual mean vs API annual |
 |---|---|---|---|---|---|---|---|---|
 | fairfax-va-gmu | ALLSKY_SFC_SW_DWN | 4.1268 | 4.1686 | +0.0418 kWh/m2/day | +1.0 % | 0.0814 | 0.51 | 0.0001 |
-| fairfax-va-gmu | T2M | 13.0627 | 13.7266 | +0.6639 degC | +5.1 % | 0.5338 | 1.24 | 0.0042 |
+| fairfax-va-gmu | T2M | 13.0627 | 13.7266 | +0.6639 degC |  | 0.5338 | 1.24 | 0.0042 |
 | richmond-va | ALLSKY_SFC_SW_DWN | 4.2865 | 4.3128 | +0.0263 kWh/m2/day | +0.6 % | 0.0762 | 0.34 | 0.0001 |
-| richmond-va | T2M | 14.9933 | 15.2011 | +0.2077 degC | +1.4 % | 0.3214 | 0.65 | 0.0035 |
+| richmond-va | T2M | 14.9933 | 15.2011 | +0.2077 degC |  | 0.3214 | 0.65 | 0.0035 |
 | phoenix-us | ALLSKY_SFC_SW_DWN | 5.7939 | 5.8466 | +0.0526 kWh/m2/day | +0.9 % | 0.0681 | 0.77 | 0.0002 |
-| phoenix-us | T2M | 22.826 | 22.9125 | +0.0865 degC | +0.4 % | 0.4732 | 0.18 | 0.0045 |
+| phoenix-us | T2M | 22.826 | 22.9125 | +0.0865 degC |  | 0.4732 | 0.18 | 0.0045 |
 | seattle-us | ALLSKY_SFC_SW_DWN | 3.4809 | 3.5379 | +0.0569 kWh/m2/day | +1.6 % | 0.0873 | 0.65 | 0.0001 |
-| seattle-us | T2M | 10.916 | 10.694 | -0.2220 degC | -2.0 % | 0.4463 | 0.5 | 0.0045 |
+| seattle-us | T2M | 10.916 | 10.694 | -0.2220 degC |  | 0.4463 | 0.5 | 0.0045 |
 | madrid-spain | ALLSKY_SFC_SW_DWN | 4.7721 | 4.6717 | -0.1003 kWh/m2/day | -2.1 % | 0.1309 | 0.77 | 0.0001 |
-| madrid-spain | T2M | 14.0267 | 14.2663 | +0.2396 degC | +1.7 % | 0.5153 | 0.47 | 0.0046 |
+| madrid-spain | T2M | 14.0267 | 14.2663 | +0.2396 degC |  | 0.5153 | 0.47 | 0.0046 |
 | nairobi-kenya | ALLSKY_SFC_SW_DWN | 5.8589 | 5.7219 | -0.1370 kWh/m2/day | -2.3 % | 0.1379 | 0.99 | 0.0002 |
-| nairobi-kenya | T2M | 20.4675 | 20.3483 | -0.1192 degC | -0.6 % | 0.3567 | 0.33 | 0.0049 |
+| nairobi-kenya | T2M | 20.4675 | 20.3483 | -0.1192 degC |  | 0.3567 | 0.33 | 0.0049 |
 | reykjavik-iceland | ALLSKY_SFC_SW_DWN | 2.2506 | 2.2481 | -0.0026 kWh/m2/day | -0.1 % | 0.0707 | 0.04 | 0.0002 |
-| reykjavik-iceland | T2M | 4.5306 | 4.2161 | -0.3145 degC | -6.9 % | 0.4331 | 0.73 | 0.0043 |
+| reykjavik-iceland | T2M | 4.5306 | 4.2161 | -0.3145 degC |  | 0.4331 | 0.73 | 0.0043 |
 | calama-chile-atacama | ALLSKY_SFC_SW_DWN | 7.1544 | 7.1898 | +0.0354 kWh/m2/day | +0.5 % | 0.0654 | 0.54 | 0.0001 |
-| calama-chile-atacama | T2M | 14.0642 | 14.3846 | +0.3205 degC | +2.3 % | 0.6011 | 0.53 | 0.0047 |
+| calama-chile-atacama | T2M | 14.0642 | 14.3846 | +0.3205 degC |  | 0.6011 | 0.53 | 0.0047 |
 
 Q21 form, Fairfax irradiance, recent 2022-2024 vs reference 2015-2021: 4.1737 vs 4.1366 kWh/m2/day, difference +0.0371 (+0.9 %), 0.46 SD units.
 
