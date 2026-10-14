@@ -1,4 +1,4 @@
-"""Team Aurora MCP server for prepared solar and weather records.
++"""Team Aurora MCP server for prepared solar and weather records.
 
 Argument policy: every tool advertises ``additionalProperties: false`` and the
 server validates call arguments against the advertised schema before the tool
@@ -15,6 +15,8 @@ from typing import Any, Literal
 from jsonschema import ValidationError, validate
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
+
+from src.mcp.gsa_comparison import ComparisonInputError, compare_records
 
 from src.mcp.gsa_pilot_data import (
     PilotLocationError,
@@ -129,6 +131,15 @@ class TeamAuroraServer(MCPServer):
                     date_pattern = r"^\d{4}-\d{2}-\d{2}$"
                     properties["start_date"]["pattern"] = date_pattern
                     properties["end_date"]["pattern"] = date_pattern
+                elif tool.name == (
+                    "compare_global_solar_atlas_pv_power_potential_between_locations"
+                ):
+                    properties["places"].update(
+                        minItems=2,
+                        maxItems=2,
+                        uniqueItems=True,
+                        items={"type": "string", "enum": list_pilot_places()},
+                    )
             except (*_DATA_ERRORS, csv.Error, NasaPowerDataError):
                 # Keep discovery operational when a prepared source is
                 # unavailable. The called tool returns data_access_failure.
@@ -439,6 +450,42 @@ def get_nasa_power_daily_solar_and_weather_at_location(
         return _error_response(
             "data_access_failure",
             "The published NASA POWER data store could not be read.",
+        )
+
+
+@server.tool()
+def compare_global_solar_atlas_pv_power_potential_between_locations(
+    places: list[str],
+) -> CallToolResult:
+    """Compare annual long-term GSA PVOUT for exactly two distinct pilot places.
+
+    places[0] is A and places[1] is B. Returns both unchanged source records
+    and a validated derived A-minus-B record in kWh/kWp/day.
+    Unavailable operands produce an unavailable comparison with null value.
+    The within_uncertainty field means abs(A-B)/B < 0.05, a project comparison
+    threshold, not validated scientific uncertainty. The flag is null when
+    B is zero. Dated observations, NASA values and multi-place rankings are
+    outside this operation.
+    """
+    if (
+        not isinstance(places, list)
+        or len(places) != 2
+        or any(not isinstance(place, str) or not place.strip() for place in places)
+    ):
+        return _error_response(
+            "invalid_parameter",
+            "Provide exactly two distinct prepared pilot place names.",
+        )
+    try:
+        record_a = get_pilot_pvout_record(places[0])
+        record_b = get_pilot_pvout_record(places[1])
+        return _success_response(compare_records(record_a, record_b))
+    except (PilotLocationError, ComparisonInputError) as exc:
+        return _error_response("invalid_parameter", str(exc))
+    except (*_DATA_ERRORS, csv.Error):
+        return _error_response(
+            "data_access_failure",
+            "The prepared GSA data or provenance metadata could not be read.",
         )
 
 

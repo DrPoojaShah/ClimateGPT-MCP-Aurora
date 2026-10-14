@@ -1,0 +1,84 @@
+# 01A-146: Evidence-aware GSA location comparison
+
+## Scope
+
+Compare annual long-term GSA PVOUT between exactly two distinct prepared
+pilot locations, supporting Q04–Q06. Multi-location ranking is deferred.
+
+Tool: `compare_global_solar_atlas_pv_power_potential_between_locations`
+
+Example arguments:
+{"places": ["Fairfax, VA (GMU)", "Richmond, VA"]}
+
+The schema rejects unknown names, additional arguments, duplicate places
+and lists containing anything other than two locations.
+
+## Response
+
+The response contains the unchanged source records A and B, followed by
+one comparison record. All three must pass validate_record.
+
+The comparison has record_kind=comparison, data_basis=derived,
+statistic=difference, aggregation_method=null and ordered operand IDs.
+Its value is A.value minus B.value, in kWh/kWp/day.
+The envelope explicitly states direction="A minus B".
+
+Operands must be compatible GSA PVOUT point records with matching release,
+units, data basis, resolution and temporal metadata.
+NASA POWER records and area statistics are rejected.
+
+## Threshold and limitations
+
+For non-zero B:
+relative_difference = abs(A.value - B.value) / B.value
+within_uncertainty = relative_difference < 0.05
+
+The 5% threshold is a project comparison rule, not validated dataset
+uncertainty or proof of scientific indistinguishability.
+Exactly 5% returns false. For B=0, the difference remains available,
+but relative_difference and within_uncertainty are null.
+
+PVOUT describes reference PV system potential, not actual installation
+output or NASA POWER irradiance. These are long-term climatological values,
+not historical observations or forecasts. The comparison alone does not
+establish a complete siting recommendation.
+
+## Unavailable data and errors
+
+If either operand is unavailable, the comparison returns unavailable,
+a null value and null within_uncertainty. It preserves the reason from
+the first unavailable operand in A–B order. Both original records retain
+their individual reasons. Missing values are never replaced by zero.
+
+Missing or malformed source data return error / data_access_failure,
+without exposing file paths or tracebacks.
+Invalid arguments return error / invalid_parameter.
+
+The response includes an explanation and limitations.
+source_details_tool is null because the consolidated source-details tool
+is not implemented in this checkout. The documentation reference is
+docs/mcp/01A-82-gsa-tool-description.md.
+
+## Real MCP evidence
+
+Evidence: docs/mcp/evidence/01A-146/fairfax-richmond.json
+
+- Fairfax: 4.010000228881836 kWh/kWp/day
+- Richmond: 4.136000156402588 kWh/kWp/day
+- A minus B: -0.12599992752075195 kWh/kWp/day
+- Absolute difference relative to Richmond: approximately 3.05%
+- Below the project 5% comparison threshold: true
+
+The evidence was captured through the real MCP stdio transport.
+It records the base commit and identifies the implementation as
+working-tree changes pending commit.
+
+## Validation
+
+Focused comparison and MCP suite: 79 tests passed.
+
+Coverage includes Q04–Q06, reversed operands, unavailable values,
+incompatible records, threshold boundaries, a zero denominator,
+invalid arguments, discovery and six source-failure cases.
+
+Independent verification is pending pull-request review.

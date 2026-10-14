@@ -31,6 +31,7 @@ ROSTER = {
 AREA = next(r for r in SNAPSHOT if r["record_kind"] == "area_statistic")
 FAIRFAX = "Fairfax, VA (GMU)"
 TOOLS = {
+    "compare_global_solar_atlas_pv_power_potential_between_locations",
     "get_global_solar_atlas_annual_pv_power_potential_at_location",
     "get_global_solar_atlas_annual_pv_power_potential_area_mean",
     "list_available_solar_and_weather_data_sources_and_locations",
@@ -345,3 +346,117 @@ def test_valid_call_after_errors_in_same_session():
     assert_error(results[0])
     assert_temporal_unsupported(results[1])
     assert results[2].structured_content["value"] == pytest.approx(4.010000228881836)
+
+
+COMPARISON_TOOL = "compare_global_solar_atlas_pv_power_potential_between_locations"
+
+
+@pytest.mark.parametrize(
+    "places",
+    [
+        ["Fairfax, VA (GMU)", "Richmond, VA"],
+        ["Phoenix, US", "Seattle, US"],
+        ["Madrid, Spain", "Nairobi, Kenya"],
+    ],
+)
+def test_comparison_mcp_returns_source_records_and_valid_difference(places):
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": places[0]},
+            ),
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": places[1]},
+            ),
+            (COMPARISON_TOOL, {"places": places}),
+        ]
+    )
+    result = results[2]
+    assert result.is_error is False
+    text_equals_structured(result)
+    payload = result.structured_content
+    a, b, comparison = payload["records"]
+    assert a == results[0].structured_content
+    assert b == results[1].structured_content
+    assert comparison["value"] == pytest.approx(a["value"] - b["value"])
+    assert comparison["operands"] == [a["record_id"], b["record_id"]]
+    assert comparison["within_uncertainty"] == (
+        abs(a["value"] - b["value"]) / b["value"] < 0.05
+    )
+    assert payload["direction"] == "A minus B"
+    assert comparison["unit"] == "kWh/kWp/day"
+    for record in payload["records"]:
+        assert validate_record(record) == []
+
+
+@pytest.mark.parametrize(
+    "places",
+    [
+        ["Reykjavik, Iceland", "Fairfax, VA (GMU)"],
+        ["Fairfax, VA (GMU)", "Reykjavik, Iceland"],
+    ],
+)
+def test_comparison_mcp_preserves_nodata(places):
+    _, results = exchange([(COMPARISON_TOOL, {"places": places})])
+    result = results[0]
+    assert result.is_error is False
+    text_equals_structured(result)
+    comparison = result.structured_content["records"][2]
+    assert comparison["status"] == "unavailable"
+    assert comparison["reason"] == "masked_in_bounds"
+    assert comparison["value"] is None
+    assert comparison["within_uncertainty"] is None
+    for record in result.structured_content["records"]:
+        assert validate_record(record) == []
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"places": "Fairfax, VA (GMU)"},
+        {"places": []},
+        {"places": ["Fairfax, VA (GMU)"]},
+        {"places": ["Fairfax, VA (GMU)", "Richmond, VA", "Seattle, US"]},
+        {"places": ["Fairfax, VA (GMU)", "Fairfax, VA (GMU)"]},
+        {"places": ["Fairfax, VA (GMU)", "Unknown place"]},
+        {"places": ["Fairfax, VA (GMU)", 5]},
+        {"places": ["Fairfax, VA (GMU)", "Richmond, VA"], "source": "nasa_power"},
+        {"places": ["Fairfax, VA (GMU)", "Richmond, VA"], "date": "2024-01-01"},
+    ],
+)
+def test_comparison_mcp_rejects_invalid_requests(arguments):
+    _, results = exchange([(COMPARISON_TOOL, arguments)])
+    assert_error(results[0])
+
+
+def test_comparison_discovery_advertises_pairwise_scope():
+    discovery, _ = exchange()
+    tool = next(t for t in discovery.tools if t.name == COMPARISON_TOOL)
+    assert tool.input_schema["additionalProperties"] is False
+    places = tool.input_schema["properties"]["places"]
+    assert places["minItems"] == places["maxItems"] == 2
+    assert places["uniqueItems"] is True
+    assert FAIRFAX in places["items"]["enum"]
+    assert "Reykjavik, Iceland" in places["items"]["enum"]
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "malformed", "shape", "empty", "not-object", "invalid-record"]
+)
+def test_comparison_source_failure_is_sanitized(fault):
+    _, results = exchange(
+        [
+            (
+                COMPARISON_TOOL,
+                {"places": ["Fairfax, VA (GMU)", "Richmond, VA"]},
+            )
+        ],
+        fault=fault,
+    )
+    message = assert_error(results[0], "data_access_failure")
+    assert str(ROOT) not in message
+    assert "private-source" not in message
+    assert "Traceback" not in message
