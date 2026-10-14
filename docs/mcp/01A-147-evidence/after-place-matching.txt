@@ -1,0 +1,21 @@
+TASK: 01A-147 place-name and canonical geography matching
+LOCATION ENUM COUNT: 26
+CANONICAL REYKJAVIK ADVERTISED: True
+SHORTENED REYKJAVIK ADVERTISED: False
+
+INPUT: 'Reykjavik'
+IS_ERROR: True
+RESULT: {"message": "Arguments must match the advertised tool schema ('Reykjavik' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.", "reason": "invalid_parameter", "status": "error", "value": null}
+
+INPUT: 'Reykjavik, Iceland'
+IS_ERROR: False
+RESULT: {"aggregation_method": null, "area_bbox": null, "area_name": null, "cell_lat": 64.14583333333333, "cell_lon": -21.945833333333326, "completeness": null, "coverage": null, "data_basis": "cell_at_point", "dataset_version": "gsa-v2.2.68-2026-05-06", "geometry_type": "point", "layer": "PVOUT", "month": null, "n_expected": null, "n_missing": null, "n_valid": null, "operands": null, "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026", "period_end": null, "period_start": null, "provisional": false, "query_lat": 64.1466, "query_lon": -21.9426, "reason": "masked_in_bounds", "record_id": "gsa:PVOUT:reykjavik-iceland", "record_kind": "point_value", "resolution_arcsec": 30.0, "retrieved_at": null, "schema_version": "0.1.0", "source_id": "gsa", "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF", "source_unit": "kWh/kWp/day", "source_version": "v2.2.68", "statistic": null, "status": "unavailable", "temporal_interpretation": "long_term_climatology", "temporal_resolution": "long_term", "time_standard": null, "uncertainty_class": null, "unit": "kWh/kWp/day", "value": null, "variable_name": "PV power potential", "weighting": null, "within_uncertainty": null}
+
+INPUT: 'Reykjavick'
+IS_ERROR: True
+RESULT: {"message": "Arguments must match the advertised tool schema ('Reykjavick' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.", "reason": "invalid_parameter", "status": "error", "value": null}
+
+INPUT: 'Unknown Place'
+IS_ERROR: True
+RESULT: {"message": "Arguments must match the advertised tool schema ('Unknown Place' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.", "reason": "invalid_parameter", "status": "error", "value": null}
+
