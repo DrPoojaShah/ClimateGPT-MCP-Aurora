@@ -195,7 +195,7 @@ def build_records():
         temporal_resolution="long_term",
         period_description=GSA_PERIOD,
         statistic="difference",
-        aggregation_method="A minus B",
+        aggregation_method=None,  # operation is statistic; operands are A, B
         operands=[fairfax["record_id"], richmond["record_id"]],
         # |difference| / B below the 5 % rule (L5) -> not distinguishable
         within_uncertainty=abs(difference) / richmond["value"] < 0.05,

@@ -244,7 +244,7 @@
       "time_standard": null,
       "provisional": false,
       "statistic": "difference",
-      "aggregation_method": "A minus B",
+      "aggregation_method": null,
       "weighting": null,
       "n_expected": null,
       "n_valid": null,

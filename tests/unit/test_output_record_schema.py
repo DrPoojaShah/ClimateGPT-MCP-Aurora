@@ -132,3 +132,104 @@ def test_power_records_are_dated_radiation_not_pv_output():
         assert record["period_start"] == record["period_end"]
         assert record["time_standard"] == "LST"
         assert record["retrieved_at"] is not None
+
+
+@pytest.mark.parametrize("basis", ["cell_at_point", "grid_cell"])
+def test_point_value_accepts_direct_data_bases(basis):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax"])
+    record["data_basis"] = basis
+    assert validate_record(record) == []
+
+
+@pytest.mark.parametrize("basis", ["derived", "area_statistic", None, "invalid"])
+def test_point_value_rejects_inconsistent_data_basis(basis):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax"])
+    record["data_basis"] = basis
+    assert "point_value needs data_basis cell_at_point or grid_cell" in validate_record(
+        record
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("statistic", "mean"),
+        ("aggregation_method", "mean of cells"),
+        ("weighting", "unweighted"),
+        ("n_expected", 0),
+        ("n_valid", 0),
+        ("n_missing", 0),
+        ("coverage", 0.0),
+        ("completeness", "complete"),
+        ("operands", []),
+        ("within_uncertainty", False),
+    ],
+)
+def test_point_value_rejects_each_aggregation_field(field, value):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax"])
+    record[field] = value
+    assert f"point_value must have {field} null" in validate_record(record)
+
+
+@pytest.mark.parametrize(
+    "basis", ["cell_at_point", "grid_cell", "derived", None, "invalid"]
+)
+def test_area_statistic_rejects_inconsistent_data_basis(basis):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:virginia-bbox:mean"])
+    record["data_basis"] = basis
+    assert "area_statistic needs data_basis area_statistic" in validate_record(record)
+
+
+@pytest.mark.parametrize(
+    "basis", ["cell_at_point", "grid_cell", "area_statistic", None, "invalid"]
+)
+def test_comparison_rejects_inconsistent_data_basis(basis):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax-minus-richmond"])
+    record["data_basis"] = basis
+    assert "comparison needs data_basis derived" in validate_record(record)
+
+
+@pytest.mark.parametrize(
+    "operands",
+    [None, [], ["A"], ["A", "B", "C"], "AB", 2, ["A", None], ["A", ""], ["A", " "]],
+)
+def test_comparison_requires_two_record_id_operands(operands):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax-minus-richmond"])
+    record["operands"] = operands
+    assert "comparison needs exactly two operands" in validate_record(record)
+
+
+@pytest.mark.parametrize("statistic", [None, "", " ", 2])
+def test_comparison_requires_statistic(statistic):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax-minus-richmond"])
+    record["statistic"] = statistic
+    assert "comparison needs a statistic" in validate_record(record)
+
+
+@pytest.mark.parametrize("method", ["A minus B", ""])
+def test_comparison_requires_null_aggregation_method(method):
+    record = deepcopy(by_id(build_records())["gsa:PVOUT:fairfax-minus-richmond"])
+    record["aggregation_method"] = method
+    assert "comparison must have aggregation_method null" in validate_record(record)
+
+
+def test_comparison_sample_uses_null_aggregation_method():
+    record = by_id(build_records())["gsa:PVOUT:fairfax-minus-richmond"]
+    assert record["data_basis"] == "derived"
+    assert record["statistic"] == "difference"
+    assert record["aggregation_method"] is None
+    assert validate_record(record) == []
+
+
+def test_mcp_comparison_fixtures_follow_schema_convention():
+    fixture = Path(__file__).parents[1] / "fixtures/mcp/gsa_response_cases.json"
+    cases = json.loads(fixture.read_text())["cases"]
+    comparisons = [
+        case["expected"]
+        for case in cases
+        if case["expected"]["record_kind"] == "comparison"
+    ]
+    assert comparisons, "No comparison fixtures found"
+    for record in comparisons:
+        assert record["aggregation_method"] is None
+        assert validate_record(record) == [], record["record_id"]

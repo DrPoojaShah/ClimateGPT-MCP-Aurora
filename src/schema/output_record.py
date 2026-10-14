@@ -190,6 +190,35 @@ def _check_status(record):
 def _check_kind(record):
     kind = record["record_kind"]
     problems = []
+    aggregation_fields = (
+        "statistic",
+        "aggregation_method",
+        "weighting",
+        "n_expected",
+        "n_valid",
+        "n_missing",
+        "coverage",
+        "completeness",
+        "operands",
+        "within_uncertainty",
+    )
+    if kind == "point_value":
+        if record["data_basis"] not in ("cell_at_point", "grid_cell"):
+            problems.append("point_value needs data_basis cell_at_point or grid_cell")
+        problems += [
+            f"point_value must have {name} null"
+            for name in aggregation_fields
+            if record[name] is not None
+        ]
+    elif kind == "area_statistic":
+        if record["data_basis"] != "area_statistic":
+            problems.append("area_statistic needs data_basis area_statistic")
+    elif kind == "comparison":
+        if record["data_basis"] != "derived":
+            problems.append("comparison needs data_basis derived")
+        if record["aggregation_method"] is not None:
+            problems.append("comparison must have aggregation_method null")
+
     if kind == "area_statistic":
         needed = ("statistic", "aggregation_method", "weighting", "n_expected")
         needed += ("n_valid", "n_missing", "coverage", "completeness", "area_bbox")
@@ -204,9 +233,16 @@ def _check_kind(record):
             if record["n_valid"] == 0 and record["status"] == "available":
                 problems.append("zero valid inputs cannot be available (R-G4)")
     elif kind == "comparison":
-        if not record["operands"] or len(record["operands"]) != 2:
+        if (
+            not isinstance(record["operands"], list)
+            or len(record["operands"]) != 2
+            or any(
+                not isinstance(operand, str) or not operand.strip()
+                for operand in record["operands"]
+            )
+        ):
             problems.append("comparison needs exactly two operands")
-        if record["statistic"] is None:
+        if not isinstance(record["statistic"], str) or not record["statistic"].strip():
             problems.append("comparison needs a statistic")
     elif kind == "point_value":
         if record["query_lat"] is None or record["query_lon"] is None:

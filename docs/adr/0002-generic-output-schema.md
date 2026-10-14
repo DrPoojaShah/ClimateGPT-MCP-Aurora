@@ -125,6 +125,28 @@ In JSON and GeoJSON it is the top-level `metadata` object. In CSV it is the side
 - An aggregate with zero valid inputs cannot be `available` (R-G4).
 - No minimum-coverage threshold is set here (R-G5, D2). Partial aggregates are `available` with `completeness = partial` and their counts, until the team agrees a threshold. The threshold then produces `insufficient_data / below_agreed_threshold`.
 
+### Record kind consistency
+
+Task 01A-145 adds these rules to `validate_record`:
+
+- `point_value` requires `data_basis` to be `cell_at_point` or `grid_cell`.
+  `statistic`, `aggregation_method`, `weighting`, `n_expected`, `n_valid`,
+  `n_missing`, `coverage`, `completeness`, `operands` and
+  `within_uncertainty` must all be null. Zero, false and an empty list are
+  populated values and are rejected.
+- `area_statistic` requires `data_basis = area_statistic`, in addition to
+  its existing required aggregation fields and count/coverage checks.
+- `comparison` requires `data_basis = derived`, a non-empty statistic string and exactly
+  two non-empty string record IDs in `operands`, ordered A then B.
+- Comparisons use `aggregation_method = null`. The operation is identified
+  by `statistic`, with direction determined by the ordered operands.
+  `aggregation_method` describes area aggregation rather than comparison.
+  The schema sample generator and MCP response fixtures follow this convention.
+
+These checks apply to all statuses. They validate metadata consistency;
+they do not resolve operand IDs or verify the comparison calculation.
+The comparison convention is subject to agreement through pull-request review.
+
 ### NoData across serialisations
 
 | Format | Missing value | Status carried by |
