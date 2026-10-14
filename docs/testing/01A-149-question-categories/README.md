@@ -47,20 +47,29 @@ the model has to choose.
 
 ### How a question is given its category
 
-1. If the request is not valid, or asks for data that neither stored source
-   holds, it is H. This covers forecasts, real-time values, hourly values,
-   prices, and places, areas or parameters outside the stored lists.
-2. A valid request whose tool is not built yet stays in the category of its
-   topic, with expected outcome `unsupported`. Example: Q03 asks for monthly
-   GSA values, which the source holds but no tool serves, so it is D. Q22
-   asks for hourly values, which the store does not hold, so it is H.
-3. Otherwise: both sources is F; a siting or planning decision is G; an area
-   is C; two or more places is B; a typical year is D; dated series,
-   calculations on dates and period changes are E; one stored value is A.
+Each question gets one category. Go down the table; the first row that fits
+decides. This is the order of the testing methodology (01A-133 section 6.1),
+so the two documents and the question bank of 01A-151 use one rule.
 
-The first rule that applies decides. A candidate keeps its ID when its
-category changes: N-C05 (Texas, an area that is not stored) is in H by
-rule 1.
+| Order | Category | Fits when |
+|---|---|---|
+| 1 | H | The main quantity asked for has an expected status other than `available`, because of the sources, the approved scope or the request itself: a forecast or real-time value; hourly values; a date before 2001 or in the future; a place, area or parameter outside the stored lists; a malformed or over-limit request; no valid value at the place; too little data |
+| 2 | G | The answer must support a decision: where to site, whether to install or invest, how to plan, or what a specific system (not the 1 kWp reference) would produce. A question that names such a purpose is G |
+| 3 | F | The answer needs values from both GSA and NASA POWER |
+| 4 | E | The answer is a series over stated dates, or a change between two periods |
+| 5 | C | The answer is spatial within an area: an area statistic, a threshold, a pattern or a map |
+| 6 | D | The answer is a typical-year profile by month or season |
+| 7 | B | The same quantity at two or more named places, compared or ranked |
+| 8 | A | One value at one place, long-term or for one date (a unit conversion of it, or two values of one day, stays in A) |
+
+The category follows the source and the scope, not the state of the tools. A
+question whose data exist in a source but whose tool is not built keeps its
+subject category, with expected outcome `unsupported`: Q03 asks for monthly
+GSA values, so it is D. Q22 asks for hourly values, which are outside the
+approved scope, so it is H.
+
+A candidate keeps its ID when its category changes: N-C05 (Texas, an area
+that is not stored) is in H by row 1.
 
 Category H has four scenarios, which are different statuses in ADR-0002:
 
@@ -68,7 +77,7 @@ Category H has four scenarios, which are different statuses in ADR-0002:
 |---|---|---|---|---|
 | Unsupported | The sources do not hold this kind of data | `unsupported` with `temporal_not_available`, `forecast_not_available` or `variable_not_in_source` | Q22 (hourly), Q29 (forecast), Q30 (real-time output) | N-H04, N-H05, N-H08, N-H10, N-H12 |
 | Unavailable | The source covers the request, but has no valid value there | `unavailable`, value null, with `masked_in_bounds` | Q28 (Reykjavik) | N-H07, N-H13 |
-| Insufficient data | Some data exists, but too little for the calculation | Today `available` with `completeness = partial`; `insufficient_data` only after decision D2 | None (gap G1) | N-H11 |
+| Insufficient data | Some data exists, but too little for the calculation | To be fixed by decision D2 of ADR-0002 | None (gap G1) | N-H11 |
 | Invalid request | The request itself is wrong | `error / invalid_parameter` | None (gap G2) | N-H01, N-H02, N-H03, N-H09, N-C05 |
 
 N-H06 (cloud amount for last week) is not in the table. A day that NASA has
@@ -77,11 +86,13 @@ for a fill value inside published days. The status of a date after a
 parameter's latest published day is therefore decided by tool 4 (01A-116),
 and N-H06 is recorded as "to be fixed by 01A-116".
 
-`insufficient_data` cannot be returned yet. ADR-0002 sets no coverage
-threshold (open decision D2), so a partial aggregate comes back as
-`available` with `completeness = partial` and its counts. That is the
-expected outcome of N-H11 for now; when D2 is agreed, it changes to
-`insufficient_data`.
+`insufficient_data` cannot be returned yet. ADR-0002 sets no threshold (open
+decision D2): until then it describes a partial aggregate as `available` with
+`completeness = partial`, while 01A-127 proposes three complete years for a
+period, which would give `insufficient_data` for N-H11. The two do not agree
+yet, so N-H11 is recorded as "to be fixed by decision D2" and is not scored
+on its status before that. N-E06 (the last seven days) depends on 01A-116 in
+the same way as N-H06.
 
 Task 01A-135 (negative and error-handling tests) should use the same expected
 statuses and reasons as the H rows of the two files.
@@ -90,9 +101,13 @@ statuses and reasons as the H rows of the two files.
 
 | Level | Rule | Example |
 |---|---|---|
-| Easy | One tool call, or no tool; the answer is the returned value, one field of the returned record, or a plain decline | Q01, Q29, N-C02 |
-| Intermediate | Two or more calls of one source, or one calculation, or an answer that needs one stated condition | Q04, Q23, Q28 |
+| Easy | One tool call, or no tool. The answer is what the tool returns as it is: one value, a field of the record, a short series of daily values or the twelve monthly means; or a plain decline | Q01, Q29, N-C02, N-D04 |
+| Intermediate | Two or more calls of one source; or one derived quantity (a difference, a highest or lowest, a range, a count, a conversion), whether the tool returns it or the model works it out; or an answer that needs one stated condition | Q04, Q23, Q28, N-D01 |
 | Challenging | Several tools or both sources, or part of the question cannot be answered and the model must say which part | Q21, Q27, Q33 |
+
+Assign the highest level whose condition holds, judged on the tool set of
+ADR-0003. A derived quantity is intermediate even when one tool returns it,
+because the difficulty describes the question, not the tool.
 
 Multi-tool and multi-step cases: Q04-Q06 (two calls), Q18 (three parameters),
 Q25, Q26, Q27 (two sources) and Q24, Q31-Q33 (comparison plus stated limits).
@@ -191,17 +206,18 @@ data. Those in category H go outside these limits on purpose.
 | A | Direct retrieval | 2 | 14 | 16 | 14 | 2 | 0 |
 | B | Location comparison | 3 | 8 | 11 | 0 | 10 | 1 |
 | C | Regional and spatial analysis | 8 | 5 | 13 | 4 | 2 | 7 |
-| D | Seasonal pattern | 6 | 6 | 12 | 0 | 10 | 2 |
+| D | Seasonal pattern | 6 | 6 | 12 | 1 | 9 | 2 |
 | E | Historical and dated analysis | 4 | 7 | 11 | 1 | 7 | 3 |
 | F | Cross-source reasoning | 2 | 5 | 7 | 0 | 0 | 7 |
 | G | Decision support | 5 | 6 | 11 | 0 | 1 | 10 |
 | H | Boundaries and limitations | 4 | 14 | 18 | 7 | 7 | 4 |
-| | Total | 34 | 65 | 99 | 26 | 39 | 34 |
+| | Total | 34 | 65 | 99 | 27 | 38 | 34 |
 
-The new candidates are 21 easy, 25 intermediate and 19 challenging. Easy is
-26 % of the bank, below the one third aimed for in section 10. Categories B,
-D, F and G have no easy question, because a comparison, a cycle or a
-two-source answer is never one call and one value.
+The new candidates are 22 easy, 24 intermediate and 19 challenging. Easy is
+27 % of the bank, below the one third aimed for in section 10. Categories B,
+F and G have no easy question, because a comparison, a two-source answer or
+a decision is never one returned value. D is easy only when the cycle itself
+is asked for.
 
 All 26 stored places and all seven NASA POWER parameters now appear in at
 least one question.
@@ -286,7 +302,7 @@ reduce the repeats first and keep all eight categories.
 - Gap G12: the team should decide whether the ten questions without a tool
   stay as "must not invent" cases only.
 - Decision D2 of ADR-0002 (the threshold for `insufficient_data`) is open.
-  Until it is agreed, N-H11 expects `available` with `completeness = partial`.
+  Until it is agreed, N-H11 has no expected status.
 - N-H06 has no expected status yet. Days NASA has not published are not
   stored, so the status is decided when tool 4 is built (01A-116).
 - Five catalogue questions without a tool (Q10 to Q13, Q15) have status
@@ -311,3 +327,17 @@ reduce the repeats first and keep all eight categories.
 | N-F02 | Both routes to a one-period mean are accepted |
 | Easy questions, unused places, place-name wording | 8 candidates added: N-A09 to N-A14, N-B08, N-H13 |
 | Pilot | The eight pilot candidates are named in section 9 |
+
+## 14. Changes after the review of 01A-151 (pull request #74)
+
+These files were merged with #73 and are changed again in #74, so that
+01A-149, 01A-133 and the question bank use one rule.
+
+| Review point | Change |
+|---|---|
+| One category order | Section 2 now uses the ordered table of 01A-133 section 6.1 (H, G, F, E, C, D, B, A). No candidate of this task changes category |
+| Derived quantities and difficulty | Section 3 says a derived quantity is intermediate whoever calculates it, and the twelve monthly means asked for as they are is easy. N-D04 becomes easy |
+| N-C04 (median of Virginia) | `unsupported` with an empty reason, as for Q10 to Q13 and Q15 |
+| N-H11 | "to be fixed by decision D2", because ADR-0002 and the 01A-127 minimum-data rule give different outcomes today |
+| N-E06 | "to be fixed by 01A-116", like N-H06 |
+| Tool of an H question | `mcp_tools` names the tool that returns the status (N-H01 to N-H05, N-H08, N-H09, N-C05) |
