@@ -55,6 +55,13 @@ and challenging (several tools or both sources, or only part can be
 answered). The label is assigned by the reviewer; the label an LLM proposes
 is only a starting point.
 
+These five personas describe tasks. `personas/` maps them onto four customer
+personas taken from Erasmus.ai's clientele (academic climate researcher,
+business analyst, government researcher, nonprofit researcher). It scores every
+bank question 1 to 5 for each persona and names a GMU subject-matter expert to
+consult: `personas/README.md` and `personas/persona_question_scores.csv`.
+Interactive view: [ClimateGPT Persona Review](https://claude.ai/artifact/7mK5s3DcN2JDA49xCG1h7b).
+
 ## 4. Prompts
 
 | File | Use |
@@ -289,7 +296,7 @@ Three examples:
 |---|---|---|
 | Question-generation workflow documented | Section 2 | Done |
 | Evaluation categories from 01A-149 incorporated | Prompt 1; section 6 | Done |
-| Subject-matter expert feedback incorporated where available | Section 10 | Partner feedback of 13 October is reflected in the workflow; the point-by-point check against the consolidated feedback file, and any solar or climate expert reply, are deferred to 01A-150 |
+| Subject-matter expert feedback incorporated where available | Section 10 | Partner feedback of 13 October is reflected in the workflow; the point-by-point check against the consolidated feedback file, and any solar or climate expert reply, are deferred to 01A-150. Until then the persona review in `personas/` stands in for SME review of question realism |
 | Representative user personas and difficulty levels defined | Section 3 | Done |
 | Reusable LLM prompts developed and documented | Section 4 | Done |
 | Multiple LLMs considered or compared where feasible | Section 5 | Done, three LLMs |
