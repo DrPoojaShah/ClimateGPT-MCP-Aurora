@@ -1,6 +1,6 @@
 # Selected analytical metrics for the evidence-aware analysis capability
 
-Task [01A-127](https://daencapstone.myjetbrains.com/youtrack/issue/01A-127) - Define and Validate Selected Analytical Metrics (subtask of story 01A-126, Develop an Evidence-Aware Climate Analysis Capability). Owner: Bhuvan Sri Sai Damarla. Verifier: Santhoshini Batchu. Version 1.0, October 2026.
+Task [01A-127](https://daencapstone.myjetbrains.com/youtrack/issue/01A-127) - Define and Validate Selected Analytical Metrics (subtask of story 01A-126, Develop an Evidence-Aware Climate Analysis Capability). Owner: Bhuvan Sri Sai Damarla. Verifier: Santhoshini Batchu. Version 1.1, 14 October 2026 (review fixes: relative change restricted to non-negative parameters, point-record guard enforced in the comparison function, 5 % threshold and M2 rounding wording qualified, pooled-SD note).
 
 Feeds 01A-146 (location comparison as the first evidence-aware analysis), 01A-128 (implement evidence-aware analytical responses) and 01A-129 (retrieval-to-analysis-to-decision-boundary demonstration). Depends on ADR 0002 (output record schema), the 01A-124 warehouse use case (monthly-spread definition), the 01A-106/107 NASA POWER scope and the 01A-111 direct-versus-calculated check.
 
@@ -45,7 +45,7 @@ Three metrics are selected. Two use NASA POWER history and one uses Global Solar
 
 - difference: `D = V_A - V_B` (unit of the layer);
 - relative difference: `R = (V_A - V_B) / V_B` (dimensionless, reported as a percentage of B);
-- `within_uncertainty = |V_A - V_B| / V_B < 0.05` (the GSA 5 % indistinguishability rule, ADR 0002 R-G10 and limitation L5; the provider's stated model accuracy is typically about ±4 %).
+- `within_uncertainty = |V_A - V_B| / V_B < 0.05` (the project's GSA comparison threshold, ADR 0002 R-G10 and limitation L5, adopted from the provider's stated typical model accuracy of about ±4 %; see the limitations below for what the flag does and does not mean).
 
 **Formula (ranking of N locations).** Sort the available values in descending order; for each location report rank, value, `difference_from_leader = V_i - V_1` and `within_uncertainty_of_leader = |V_i - V_1| / V_1 < 0.05`. Unavailable locations are listed separately with their reason and counted in `n_missing`; they are never ranked.
 
@@ -55,7 +55,7 @@ Three metrics are selected. Two use NASA POWER history and one uses Global Solar
 
 **Assumptions and limitations.**
 
-- The 5 % rule is a provider-level statement about model accuracy; it does not mean two values are equal, only that the data cannot tell them apart. The validation below shows that all eleven Virginia and DC pilot points are within 5 % of the leader, so a ranking inside Virginia must say that the order is not supported by the data.
+- The 5 % threshold is a project comparison rule, not a validated uncertainty assessment. It was adopted in ADR 0002 from the provider's published typical model accuracy; no site-specific uncertainty has been estimated for the pilot places, and the provider's figure does not cover the difference between two cells. `within_uncertainty = true` therefore means "the difference is smaller than the agreed threshold", and the explanation must say so; it must not be presented as proof that the two values are scientifically indistinguishable. The validation below shows that all eleven Virginia and DC pilot points are within 5 % of the leader, so a ranking inside Virginia must state that the differences are below the comparison threshold and that the order should not be relied on, rather than claiming the data proves the places are equal.
 - The rule is defined for GSA only. A NASA POWER location comparison is not offered in Sprint 3: the 1-degree solar grid places Arlington, Fairfax and Washington in one cell and Charlottesville and Harrisonburg in another (01A-100), so nearby places would compare as identical for a reason the user would not expect. If offered later it needs its own rule and a `same_grid_cell` note.
 - Only point records are compared. A point value and an area mean are different kinds of evidence (`cell_at_point` versus `area_statistic`) and are rejected with `invalid_parameter`.
 - A tie in value gives consecutive ranks in input order; the `within_uncertainty_of_leader` flag, not the rank, is the honest signal.
@@ -86,7 +86,7 @@ Three metrics are selected. Two use NASA POWER history and one uses Global Solar
 
 **Assumptions and limitations.**
 
-- A monthly mean from the POWER monthly endpoint and a monthly mean computed from the stored daily records differ only by rounding (validated below to within 0.002 kWh/m2/day and 0.014 degC); either is acceptable, and the method field says which was used.
+- A monthly mean from the POWER monthly endpoint and a monthly mean computed from the stored daily records agree closely in the validation sample (within 0.002 kWh/m2/day and 0.014 degC for all 16 place-parameter cases below). The residual is consistent with rounding of the published monthly values, but the sample does not establish that rounding is the only cause; either input is acceptable, the method field says which was used, and a larger difference must be reported, not assumed away.
 - The range and ratio describe the mean annual cycle, not any single year; a user asking about one year needs the dated monthly records.
 - For places near the equator the cycle is weak and the extreme months are less stable from decade to decade (Nairobi: ratio 0.69); the ratio is the better summary there.
 - Cloud amount and clear-sky irradiance arrive about three months late (01A-107); a period that includes the latest months may fall below the minimum-data rule for those parameters and must then be reported as `insufficient_data`, not estimated.
@@ -104,8 +104,8 @@ Three metrics are selected. Two use NASA POWER history and one uses Global Solar
 
 - annual mean for each year: `A_y = sum_k days(y, k) * m(y, k) / sum_k days(y, k)` using the actual calendar days of each month (leap-aware). A year with any missing month is not complete and is excluded (counted in `n_missing`);
 - period means: `mean_P1 = mean of complete A_y in P1`, `mean_P2` likewise;
-- difference, period 2 minus period 1: `D = mean_P2 - mean_P1` (unit of the parameter); relative difference `R = D / mean_P1`;
-- year-to-year spread over all complete years in both periods: `sd = sample standard deviation of A_y`; coefficient of variation `cv = sd / mean` (non-negative parameters only);
+- difference, period 2 minus period 1: `D = mean_P2 - mean_P1` (unit of the parameter); relative difference `R = D / mean_P1` (non-negative parameters only: irradiance and precipitation; not reported for temperature in degC, whose zero is arbitrary, so a percentage change has no meaning);
+- year-to-year spread over all complete years in both periods (pooled): `sd = sample standard deviation of A_y`; coefficient of variation `cv = sd / mean` (non-negative parameters only);
 - `difference_in_sd_units = |D| / sd`, a plain scale for "large relative to year-to-year variation"; it is not a significance test and is not described as one.
 
 **Output record.** One derived record with `data_basis = derived`, `statistic = difference`, direction "period 2 minus period 1", `aggregation_method` as above, `weighting = day_weighted_calendar` (see section 8), both period means, `sd`, `cv`, `difference_in_sd_units`, the list of annual means used, `n_expected = years in P1 + years in P2`, `n_valid = complete years`, `coverage`.
@@ -117,6 +117,7 @@ Three metrics are selected. Two use NASA POWER history and one uses Global Solar
 **Assumptions and limitations.**
 
 - This is a comparison of two means. It is not a trend, not a projection and not an attribution; wording such as "has become sunnier" is only justified when `difference_in_sd_units` is well above 1 and even then describes the stated years only.
+- `sd` pools the complete years of both periods, so a real shift between the periods is itself part of the reported spread; this makes `difference_in_sd_units` a conservative (smaller) figure. Using the period-1 standard deviation as the reference scale would give a larger ratio; the pooled form is kept because it is the one reproduced in the Sprint 2 table, and the explanation must name it as "year-to-year spread over both periods".
 - Five-year periods (the Sprint 3 default, 2015-2019 versus 2020-2024) are short; the validation below shows that irradiance differences between the two halves of 2015-2024 are 0.1-1.0 standard deviations at all eight places, that is, within year-to-year noise.
 - NASA POWER solar values before 2001 and all values are model-based estimates on a 1-degree grid, not station observations; the result inherits that limitation.
 - The POWER monthly endpoint's own annual value matches the calendar-day-weighted mean to within 0.005 (validation below), so either may be used, but the ADR 0002 rule that the `YYYY13` value is never stored as a month still applies.
@@ -149,7 +150,7 @@ All three metrics were computed with `scripts/analysis/validate_01A-127_metrics.
 | Q28 Reykjavik vs Fairfax | - | - | null | - | null | unavailable / masked_in_bounds |
 | Guard: point vs Virginia area mean | - | - | null | - | - | error / invalid_parameter |
 
-The Fairfax-Richmond result reproduces the ADR 0002 sample record exactly (-0.126, within the 5 % rule). Ranking the eleven Virginia and DC points gives Virginia Beach 4.202 first and Fairfax 4.010 last, a spread of 0.192 kWh/kWp/day (4.6 %); every point is within 5 % of the leader, so the honest answer to "which Virginia location is best" is that the data cannot separate them.
+The Fairfax-Richmond result reproduces the ADR 0002 sample record exactly (-0.126, within the 5 % rule). Ranking the eleven Virginia and DC points gives Virginia Beach 4.202 first and Fairfax 4.010 last, a spread of 0.192 kWh/kWp/day (4.6 %); every point is within 5 % of the leader, so the answer to "which Virginia location is best" must say that all differences are below the project's comparison threshold and the order should not be relied on.
 
 **M2 results and checks (2015-2024).** For all 16 place-parameter cases the maximum and minimum months agree with the Sprint 2 daily-based analysis, and the monthly means agree to within 0.002 kWh/m2/day for irradiance and 0.014 degC for temperature. Examples: Fairfax irradiance peaks in June (6.27) and bottoms in December (1.89), range 4.38 kWh/m2/day, ratio 0.30; Seattle ratio 0.13 (strongest seasonality), Nairobi 0.69 (weakest), Reykjavik 0.01 (December 0.05 kWh/m2/day); Calama, in the southern hemisphere, peaks in November and bottoms in June. Removing one calendar month from a three-year window returns `insufficient_data / too_few_periods` with no value.
 
