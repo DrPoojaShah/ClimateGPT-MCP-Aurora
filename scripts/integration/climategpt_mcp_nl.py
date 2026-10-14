@@ -27,7 +27,7 @@ MAX_ROUNDS = 4
 MAX_ANSWER_CHARS = 2000
 AT_LOCATION = "get_global_solar_atlas_annual_pv_power_potential_at_location"
 AREA_MEAN = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
-LIST_GEOGRAPHIES = "list_global_solar_atlas_available_pv_power_potential_geographies"
+LIST_GEOGRAPHIES = "list_available_solar_and_weather_data_sources_and_locations"
 SYSTEM_PROMPT = (
     "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can "
     "answer the question. Report values with their units. If the tools cannot "

@@ -1,4 +1,4 @@
-"""Team Aurora MCP server for the processed Global Solar Atlas PVOUT records.
+"""Team Aurora MCP server for prepared solar and weather records.
 
 Argument policy: every tool advertises ``additionalProperties: false`` and the
 server validates call arguments against the advertised schema before the tool
@@ -23,6 +23,17 @@ from src.mcp.gsa_pilot_data import (
     get_pilot_pvout_record,
     list_area_names,
     list_pilot_places,
+)
+from src.mcp.nasa_power_data import (
+    NasaPowerDataError,
+    NasaPowerRequestError,
+    NasaPowerTemporalError,
+    PARAMETER_CODES,
+    get_daily_records,
+    list_parameter_names,
+    list_places as list_nasa_power_places,
+    load_pointer as load_nasa_power_pointer,
+    resolve_store as resolve_nasa_power_store,
 )
 
 _DATA_ERRORS = (RecordsSourceError, OSError, RuntimeError, KeyError, ValueError)
@@ -76,7 +87,7 @@ def _success_response(
     )
 
 
-class GSAServer(MCPServer):
+class TeamAuroraServer(MCPServer):
     """MCPServer that enforces the advertised argument contract."""
 
     async def list_tools(self):
@@ -102,8 +113,24 @@ class GSAServer(MCPServer):
                     "pv_power_potential_area_mean"
                 ):
                     properties["area_name"]["enum"] = list_area_names()
-            except (*_DATA_ERRORS, csv.Error):
-                # Keep discovery operational when the records source is
+                elif tool.name == "get_nasa_power_daily_solar_and_weather_at_location":
+                    properties["place"]["enum"] = list_nasa_power_places()
+                    parameter_schema = {
+                        **properties["parameters"],
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "uniqueItems": True,
+                    }
+                    parameter_schema["items"] = {
+                        **parameter_schema.get("items", {}),
+                        "enum": list_parameter_names(),
+                    }
+                    properties["parameters"] = parameter_schema
+                    date_pattern = r"^\d{4}-\d{2}-\d{2}$"
+                    properties["start_date"]["pattern"] = date_pattern
+                    properties["end_date"]["pattern"] = date_pattern
+            except (*_DATA_ERRORS, csv.Error, NasaPowerDataError):
+                # Keep discovery operational when a prepared source is
                 # unavailable. The called tool returns data_access_failure.
                 pass
 
@@ -117,7 +144,7 @@ class GSAServer(MCPServer):
             (tool for tool in await self.list_tools() if tool.name == name), None
         )
         if tool is None:
-            return _error_response("invalid_parameter", "Unknown GSA tool.")
+            return _error_response("invalid_parameter", "Unknown Team Aurora tool.")
         try:
             validate(arguments or {}, tool.input_schema)
         except ValidationError as exc:
@@ -129,14 +156,15 @@ class GSAServer(MCPServer):
         return await super().call_tool(name, arguments, *args, **kwargs)
 
 
-server = GSAServer(
-    "Team Aurora GSA MCP Server",
-    version="0.2.0",
+server = TeamAuroraServer(
+    "Team Aurora Solar and Weather MCP Server",
+    version="0.3.0",
     instructions=(
-        "Provides long-term Global Solar Atlas PVOUT climatology from the "
-        "Team Aurora processed records (task 01A-77): annual point values for "
-        "the pilot locations and one area statistic. It does not provide "
-        "historical observations, current generation, or forecasts."
+        "Provides long-term Global Solar Atlas PV power potential and stored "
+        "daily NASA POWER solar and weather data for prepared locations. "
+        "The sources retain separate scientific meanings and units. The "
+        "server does not provide forecasts, current generation, arbitrary "
+        "coordinates or query-time source API access."
     ),
 )
 
@@ -203,17 +231,215 @@ def get_global_solar_atlas_annual_pv_power_potential_area_mean(
 
 
 @server.tool()
-def list_global_solar_atlas_available_pv_power_potential_geographies(
-    geography_type: Literal["location", "area"],
-) -> list[str]:
-    """List supported location or area names for annual PV power potential.
+def list_available_solar_and_weather_data_sources_and_locations(
+    source: Literal["global_solar_atlas", "nasa_power"] | None = None,
+) -> CallToolResult:
+    """Describe available solar/weather sources, locations and limitations.
 
-    ``geography_type="location"`` returns prepared point locations.
-    ``geography_type="area"`` returns defined regions with area-mean records.
+    This discovery tool returns metadata only. It does not merge or return
+    values from Global Solar Atlas and NASA POWER.
     """
-    if geography_type == "location":
-        return list_pilot_places()
-    return list_area_names()
+    try:
+        details = []
+
+        if source in (None, "global_solar_atlas"):
+            sample = get_pilot_pvout_record(list_pilot_places()[0])
+            details.append(
+                {
+                    "source": "global_solar_atlas",
+                    "source_id": "gsa",
+                    "provider": (
+                        "Global Solar Atlas 2.0, developed and operated by "
+                        "Solargis s.r.o. on behalf of the World Bank Group, "
+                        "with funding from ESMAP"
+                    ),
+                    "dataset_version": sample["dataset_version"],
+                    "source_version": sample["source_version"],
+                    "locations": list_pilot_places(),
+                    "areas": list_area_names(),
+                    "parameters": [
+                        {
+                            "name": "annual_pv_power_potential",
+                            "source_code": "PVOUT",
+                            "unit": "kWh/kWp/day",
+                            "temporal_resolution": "long_term",
+                            "resolution_arcsec": 30.0,
+                        }
+                    ],
+                    "period": sample["period_description"],
+                    "licence": (
+                        "CC BY 4.0 with the mandatory WIPO mediation / "
+                        "UNCITRAL arbitration addition stated in the "
+                        "Global Solar Atlas Terms of Use"
+                    ),
+                    "attribution": (
+                        "Data obtained from the Global Solar Atlas 2.0, a "
+                        "free, web-based application developed and operated "
+                        "by the company Solargis s.r.o. on behalf of the "
+                        "World Bank Group, utilizing Solargis data, with "
+                        "funding provided by the Energy Sector Management "
+                        "Assistance Program (ESMAP). For additional "
+                        "information: https://globalsolaratlas.info"
+                    ),
+                    "unsupported_request_types": [
+                        "historical dated PVOUT",
+                        "daily or hourly PVOUT",
+                        "current photovoltaic generation",
+                        "forecasts",
+                        "arbitrary coordinates",
+                        "site-specific roof engineering",
+                    ],
+                }
+            )
+
+        if source in (None, "nasa_power"):
+            try:
+                pointer = load_nasa_power_pointer(resolve_nasa_power_store())
+                latest = pointer["latest_validated_date"]
+                units = {
+                    "ALLSKY_SFC_SW_DWN": "kWh/m2/day",
+                    "CLRSKY_SFC_SW_DWN": "kWh/m2/day",
+                    "CLOUD_AMT": "%",
+                    "T2M": "degC",
+                    "T2M_MAX": "degC",
+                    "T2M_MIN": "degC",
+                    "PRECTOTCORR": "mm/day",
+                }
+                resolutions = {
+                    "ALLSKY_SFC_SW_DWN": 3600.0,
+                    "CLRSKY_SFC_SW_DWN": 3600.0,
+                    "CLOUD_AMT": 3600.0,
+                    "T2M": 2250.0,
+                    "T2M_MAX": 2250.0,
+                    "T2M_MIN": 2250.0,
+                    "PRECTOTCORR": 2250.0,
+                }
+                details.append(
+                    {
+                        "source": "nasa_power",
+                        "source_id": "nasa_power",
+                        "provider": "NASA Langley Research Center POWER Project",
+                        "dataset_version": pointer["dataset_version"],
+                        "locations": list_nasa_power_places(),
+                        "areas": [],
+                        "parameters": [
+                            {
+                                "name": name,
+                                "source_code": code,
+                                "unit": units[code],
+                                "temporal_resolution": "daily",
+                                "resolution_arcsec": resolutions[code],
+                                "available_from": "2001-01-01",
+                                "available_through": latest[code],
+                            }
+                            for name, code in PARAMETER_CODES.items()
+                        ],
+                        "period": (
+                            "Daily historical data from 2001-01-01 through each "
+                            "parameter's latest validated date"
+                        ),
+                        "licence": "CC BY 4.0",
+                        "attribution": (
+                            "Data from the NASA Langley Research Center "
+                            "POWER Project."
+                        ),
+                        "unsupported_request_types": [
+                            "hourly values in Sprint 3",
+                            "forecasts",
+                            "future dates",
+                            "dates before 2001-01-01",
+                            "arbitrary coordinates",
+                            "more than 31 days per direct retrieval",
+                            "more than three parameters per direct retrieval",
+                        ],
+                    }
+                )
+
+            except NasaPowerDataError:
+                if source == "nasa_power":
+                    raise
+        return _success_response({"sources": details})
+    except PilotLocationError as exc:
+        return _error_response("invalid_parameter", str(exc))
+    except (*_DATA_ERRORS, csv.Error, NasaPowerDataError):
+        return _error_response(
+            "data_access_failure",
+            "The prepared source metadata could not be read.",
+        )
+
+
+@server.tool()
+def get_nasa_power_daily_solar_and_weather_at_location(
+    place: str,
+    parameters: list[str],
+    start_date: str,
+    end_date: str,
+    temporal_resolution: Literal["daily", "hourly", "monthly"] = "daily",
+) -> CallToolResult:
+    """Return bounded NASA POWER daily solar and weather values.
+
+    The tool reads only the published Team Aurora NASA POWER store. It returns
+    at most 31 inclusive days for one canonical place and one to three approved
+    parameters. Hourly and monthly requests are explicitly unsupported.
+    """
+    if temporal_resolution != "daily":
+        return _success_response(
+            _status_response(
+                "unsupported",
+                "temporal_not_available",
+                (
+                    "The Sprint 3 NASA POWER store provides daily values only. "
+                    "Hourly data are out of scope, and monthly values require "
+                    "a separately documented calculated-summary tool."
+                ),
+            )
+        )
+
+    try:
+        series = get_daily_records(
+            place=place,
+            parameters=parameters,
+            start_date=start_date,
+            end_date=end_date,
+        )
+        return _success_response(
+            {
+                "series": series,
+                "limitations": [
+                    (
+                        "NASA POWER values are dated grid-cell estimates, "
+                        "not site measurements or forecasts."
+                    ),
+                    (
+                        "Recent values may be provisional and may be revised "
+                        "by the provider."
+                    ),
+                    (
+                        "NASA POWER irradiance is not Global Solar Atlas "
+                        "photovoltaic power potential and is not numerically "
+                        "interchangeable with it."
+                    ),
+                ],
+                "source_details_tool": (
+                    "list_available_solar_and_weather_data_sources_and_locations"
+                ),
+            }
+        )
+    except NasaPowerRequestError as exc:
+        return _error_response("invalid_parameter", str(exc))
+    except NasaPowerTemporalError as exc:
+        return _success_response(
+            _status_response(
+                "unsupported",
+                "temporal_not_available",
+                str(exc),
+            )
+        )
+    except NasaPowerDataError:
+        return _error_response(
+            "data_access_failure",
+            "The published NASA POWER data store could not be read.",
+        )
 
 
 if __name__ == "__main__":

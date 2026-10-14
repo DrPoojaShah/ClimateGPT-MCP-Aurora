@@ -1,0 +1,292 @@
+"""Read-only access to the published Sprint 3 NASA POWER daily store."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+from datetime import date
+from pathlib import Path
+from typing import Sequence
+
+from src.preprocessing.nasa_power_update import to_output_record
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_STORE = ROOT / "data" / "processed" / "nasa_power_sprint3"
+DEFAULT_PLACES = ROOT / "data" / "processed" / "pilot_locations.csv"
+EARLIEST_DATE = date(2001, 1, 1)
+MAX_PARAMETERS = 3
+MAX_DAYS = 31
+
+PARAMETER_CODES = {
+    "solar_irradiance_all_sky": "ALLSKY_SFC_SW_DWN",
+    "solar_irradiance_clear_sky": "CLRSKY_SFC_SW_DWN",
+    "cloud_amount": "CLOUD_AMT",
+    "air_temperature_mean": "T2M",
+    "air_temperature_daily_maximum": "T2M_MAX",
+    "air_temperature_daily_minimum": "T2M_MIN",
+    "precipitation": "PRECTOTCORR",
+}
+
+
+class NasaPowerDataError(Exception):
+    """The published NASA POWER store cannot be read safely."""
+
+
+class NasaPowerRequestError(ValueError):
+    """The requested place, parameter, or date range is invalid."""
+
+
+class NasaPowerTemporalError(ValueError):
+    """The requested temporal coverage is not available."""
+
+
+def resolve_store() -> Path:
+    """Return the configured read-only NASA POWER store."""
+
+    override = os.environ.get("NASA_POWER_STORE")
+    return Path(override) if override else DEFAULT_STORE
+
+
+def load_pointer(store: Path | None = None) -> dict:
+    """Load and validate the current published-version pointer."""
+
+    store = store or resolve_store()
+    pointer_path = store / "current.json"
+
+    try:
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER current pointer could not be read."
+        ) from exc
+
+    required = {
+        "data_path",
+        "dataset_version",
+        "latest_validated_date",
+    }
+    if not isinstance(pointer, dict) or not required.issubset(pointer):
+        raise NasaPowerDataError(
+            "The published NASA POWER current pointer is malformed."
+        )
+
+    data_path = store / pointer["data_path"]
+    if not data_path.is_file():
+        raise NasaPowerDataError(
+            "The published NASA POWER data file could not be read."
+        )
+
+    return pointer
+
+
+def list_parameter_names() -> list[str]:
+    """Return the seven approved public NASA POWER parameter names."""
+
+    return list(PARAMETER_CODES)
+
+
+def list_places(store: Path | None = None) -> list[str]:
+    """Return the canonical NASA POWER place names.
+
+    Normal MCP discovery reads the small prepared place roster. An explicitly
+    supplied store is scanned instead, which supports isolated tests and
+    independently published stores.
+    """
+
+    if store is None and "NASA_POWER_STORE" not in os.environ:
+        places_path = Path(os.environ.get("NASA_POWER_PLACES", DEFAULT_PLACES))
+        try:
+            with places_path.open(newline="", encoding="utf-8") as handle:
+                names = [
+                    row["place"].strip()
+                    for row in csv.DictReader(handle)
+                    if row.get("place", "").strip()
+                ]
+        except (OSError, csv.Error, KeyError) as exc:
+            raise NasaPowerDataError(
+                "The prepared NASA POWER place roster could not be read."
+            ) from exc
+
+        if not names or len(names) != len(set(names)):
+            raise NasaPowerDataError(
+                "The prepared NASA POWER place roster is malformed."
+            )
+        return names
+
+    store = store or resolve_store()
+    pointer = load_pointer(store)
+    data_path = store / pointer["data_path"]
+    places = set()
+
+    try:
+        with data_path.open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                place = row.get("place")
+                if place:
+                    places.add(place)
+    except (OSError, csv.Error) as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER data file could not be read."
+        ) from exc
+
+    if not places:
+        raise NasaPowerDataError("The published NASA POWER store contains no places.")
+
+    return sorted(places)
+
+
+def _parse_date(value: str, field: str) -> date:
+    """Parse only the documented YYYY-MM-DD calendar-date format."""
+    if not isinstance(value, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is None:
+        raise NasaPowerRequestError(f"{field} must use YYYY-MM-DD format.")
+
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise NasaPowerRequestError(f"{field} must use YYYY-MM-DD format.") from exc
+
+
+def _typed_row(row: dict[str, str]) -> dict:
+    """Convert one stored CSV row to the types expected by ADR-0002."""
+
+    converted = dict(row)
+
+    try:
+        for field in ("query_lat", "query_lon", "grid_lat", "grid_lon"):
+            converted[field] = float(converted[field])
+        converted["value"] = (
+            float(converted["value"]) if converted["value"] != "" else None
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise NasaPowerDataError("A published NASA POWER row is malformed.") from exc
+
+    converted["reason"] = converted.get("reason") or None
+
+    provisional = converted.get("provisional")
+    if provisional not in {"true", "false"}:
+        raise NasaPowerDataError(
+            "A published NASA POWER provisional flag is malformed."
+        )
+    converted["provisional"] = provisional == "true"
+
+    return converted
+
+
+def get_daily_records(
+    place: str,
+    parameters: Sequence[str],
+    start_date: str,
+    end_date: str,
+    store: Path | None = None,
+) -> dict:
+    """Return bounded direct daily records from the published store."""
+
+    store = store or resolve_store()
+    pointer = load_pointer(store)
+
+    if not parameters:
+        raise NasaPowerRequestError("At least one NASA POWER parameter is required.")
+    if len(parameters) > MAX_PARAMETERS:
+        raise NasaPowerRequestError(
+            f"At most {MAX_PARAMETERS} parameters may be requested per call."
+        )
+    if len(set(parameters)) != len(parameters):
+        raise NasaPowerRequestError("NASA POWER parameters must not be repeated.")
+
+    unknown = [name for name in parameters if name not in PARAMETER_CODES]
+    if unknown:
+        raise NasaPowerRequestError(f"Unsupported NASA POWER parameter: {unknown[0]}.")
+
+    start = _parse_date(start_date, "start_date")
+    end = _parse_date(end_date, "end_date")
+
+    if end < start:
+        raise NasaPowerRequestError("end_date must be on or after start_date.")
+
+    requested_days = (end - start).days + 1
+    if requested_days > MAX_DAYS:
+        raise NasaPowerRequestError(
+            f"At most {MAX_DAYS} inclusive daily values may be requested."
+        )
+
+    latest_by_code = pointer["latest_validated_date"]
+    if not isinstance(latest_by_code, dict):
+        raise NasaPowerDataError(
+            "The published NASA POWER availability metadata is malformed."
+        )
+
+    try:
+        requested_latest_dates = [
+            _parse_date(
+                latest_by_code[PARAMETER_CODES[name]],
+                f"latest_validated_date for {name}",
+            )
+            for name in parameters
+        ]
+    except KeyError as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER availability metadata is incomplete."
+        ) from exc
+
+    latest = min(requested_latest_dates)
+    if start < EARLIEST_DATE or end > latest:
+        raise NasaPowerTemporalError(
+            "The requested NASA POWER parameters are jointly available only "
+            f"from {EARLIEST_DATE.isoformat()} through {latest.isoformat()}."
+        )
+
+    codes = {PARAMETER_CODES[name] for name in parameters}
+    data_path = store / pointer["data_path"]
+    matched = []
+
+    try:
+        with data_path.open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                if (
+                    row.get("place") == place
+                    and row.get("parameter") in codes
+                    and start_date <= row.get("date", "") <= end_date
+                ):
+                    matched.append(
+                        to_output_record(
+                            _typed_row(row),
+                            pointer["dataset_version"],
+                        )
+                    )
+    except NasaPowerDataError:
+        raise
+    except (OSError, csv.Error, KeyError, TypeError, ValueError) as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER data file could not be read."
+        ) from exc
+
+    if not matched:
+        available_places = list_places(store)
+        if place not in available_places:
+            raise NasaPowerRequestError(
+                "Place is not in the published NASA POWER store."
+            )
+        raise NasaPowerDataError(
+            "The published NASA POWER store is missing the requested records."
+        )
+
+    expected = requested_days * len(parameters)
+    if len(matched) != expected:
+        raise NasaPowerDataError(
+            "The published NASA POWER store is incomplete for the request."
+        )
+
+    order = {PARAMETER_CODES[name]: index for index, name in enumerate(parameters)}
+    matched.sort(key=lambda record: (order[record["layer"]], record["period_start"]))
+
+    return {
+        "dataset_version": pointer["dataset_version"],
+        "place": place,
+        "parameters": list(parameters),
+        "start_date": start_date,
+        "end_date": end_date,
+        "temporal_resolution": "daily",
+        "records": matched,
+    }

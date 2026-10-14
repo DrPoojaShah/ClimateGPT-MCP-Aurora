@@ -1,5 +1,7 @@
 # 01A-82 — GSA MCP Tool Description
 
+> **Historical contract notice:** This document records the GSA-only contract at the time of its task. Task 01A-116 later replaced the `list_global_solar_atlas_available_pv_power_potential_geographies` tool with `list_available_solar_and_weather_data_sources_and_locations`. See `docs/mcp/01A-116-nasa-power-mcp-tool.md` for the current contract.
+
 ## Purpose
 
 This document describes the initial Team Aurora Model Context Protocol (MCP) tools for accessing prepared Global Solar Atlas (GSA) photovoltaic power potential (PVOUT) data.

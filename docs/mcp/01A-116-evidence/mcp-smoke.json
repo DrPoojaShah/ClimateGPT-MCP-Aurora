@@ -1,0 +1,386 @@
+{
+  "task": "01A-116 - NASA POWER MCP data access",
+  "observed_at": "2026-10-14T13:52:24.844581+00:00",
+  "registered_tools": [
+    "get_global_solar_atlas_annual_pv_power_potential_at_location",
+    "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+    "list_available_solar_and_weather_data_sources_and_locations",
+    "get_nasa_power_daily_solar_and_weather_at_location"
+  ],
+  "nasa_power_tool_schema": {
+    "properties": {
+      "place": {
+        "title": "Place",
+        "type": "string",
+        "enum": [
+          "Richmond, VA",
+          "Virginia Beach, VA",
+          "Norfolk, VA",
+          "Arlington, VA",
+          "Fairfax, VA (GMU)",
+          "Charlottesville, VA",
+          "Roanoke, VA",
+          "Blacksburg, VA",
+          "Harrisonburg, VA",
+          "Bristol, VA",
+          "Washington, DC",
+          "Phoenix, US",
+          "Seattle, US",
+          "Nairobi, Kenya",
+          "Lagos, Nigeria",
+          "Cairo, Egypt",
+          "Berlin, Germany",
+          "Madrid, Spain",
+          "New Delhi, India",
+          "Beijing, China",
+          "Santiago, Chile",
+          "Calama, Chile (Atacama)",
+          "Sydney, Australia",
+          "Reykjavik, Iceland",
+          "Riyadh, Saudi Arabia",
+          "Jakarta, Indonesia"
+        ]
+      },
+      "parameters": {
+        "items": {
+          "type": "string",
+          "enum": [
+            "solar_irradiance_all_sky",
+            "solar_irradiance_clear_sky",
+            "cloud_amount",
+            "air_temperature_mean",
+            "air_temperature_daily_maximum",
+            "air_temperature_daily_minimum",
+            "precipitation"
+          ]
+        },
+        "title": "Parameters",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "uniqueItems": true
+      },
+      "start_date": {
+        "title": "Start Date",
+        "type": "string"
+      },
+      "end_date": {
+        "title": "End Date",
+        "type": "string"
+      },
+      "temporal_resolution": {
+        "default": "daily",
+        "enum": [
+          "daily",
+          "hourly",
+          "monthly"
+        ],
+        "title": "Temporal Resolution",
+        "type": "string"
+      }
+    },
+    "required": [
+      "place",
+      "parameters",
+      "start_date",
+      "end_date"
+    ],
+    "title": "get_nasa_power_daily_solar_and_weather_at_locationArguments",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "nasa_power_source_discovery": {
+    "sources": [
+      {
+        "source": "nasa_power",
+        "source_id": "nasa_power",
+        "provider": "NASA Langley Research Center POWER Project",
+        "dataset_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+        "locations": [
+          "Richmond, VA",
+          "Virginia Beach, VA",
+          "Norfolk, VA",
+          "Arlington, VA",
+          "Fairfax, VA (GMU)",
+          "Charlottesville, VA",
+          "Roanoke, VA",
+          "Blacksburg, VA",
+          "Harrisonburg, VA",
+          "Bristol, VA",
+          "Washington, DC",
+          "Phoenix, US",
+          "Seattle, US",
+          "Nairobi, Kenya",
+          "Lagos, Nigeria",
+          "Cairo, Egypt",
+          "Berlin, Germany",
+          "Madrid, Spain",
+          "New Delhi, India",
+          "Beijing, China",
+          "Santiago, Chile",
+          "Calama, Chile (Atacama)",
+          "Sydney, Australia",
+          "Reykjavik, Iceland",
+          "Riyadh, Saudi Arabia",
+          "Jakarta, Indonesia"
+        ],
+        "areas": [],
+        "parameters": [
+          {
+            "name": "solar_irradiance_all_sky",
+            "source_code": "ALLSKY_SFC_SW_DWN",
+            "unit": "kWh/m2/day",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 3600.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-07"
+          },
+          {
+            "name": "solar_irradiance_clear_sky",
+            "source_code": "CLRSKY_SFC_SW_DWN",
+            "unit": "kWh/m2/day",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 3600.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-07"
+          },
+          {
+            "name": "cloud_amount",
+            "source_code": "CLOUD_AMT",
+            "unit": "%",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 3600.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-07-30"
+          },
+          {
+            "name": "air_temperature_mean",
+            "source_code": "T2M",
+            "unit": "degC",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 2250.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-09"
+          },
+          {
+            "name": "air_temperature_daily_maximum",
+            "source_code": "T2M_MAX",
+            "unit": "degC",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 2250.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-09"
+          },
+          {
+            "name": "air_temperature_daily_minimum",
+            "source_code": "T2M_MIN",
+            "unit": "degC",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 2250.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-09"
+          },
+          {
+            "name": "precipitation",
+            "source_code": "PRECTOTCORR",
+            "unit": "mm/day",
+            "temporal_resolution": "daily",
+            "resolution_arcsec": 2250.0,
+            "available_from": "2001-01-01",
+            "available_through": "2026-10-09"
+          }
+        ],
+        "period": "Daily historical data from 2001-01-01 through each parameter's latest validated date",
+        "licence": "CC BY 4.0",
+        "attribution": "Data from the NASA Langley Research Center POWER Project.",
+        "unsupported_request_types": [
+          "hourly values in Sprint 3",
+          "forecasts",
+          "future dates",
+          "dates before 2001-01-01",
+          "arbitrary coordinates",
+          "more than 31 days per direct retrieval",
+          "more than three parameters per direct retrieval"
+        ]
+      }
+    ]
+  },
+  "valid_daily_request": {
+    "is_error": false,
+    "response": {
+      "series": {
+        "dataset_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+        "place": "Fairfax, VA (GMU)",
+        "parameters": [
+          "solar_irradiance_all_sky",
+          "air_temperature_mean",
+          "precipitation"
+        ],
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-01",
+        "temporal_resolution": "daily",
+        "records": [
+          {
+            "schema_version": "0.1.0",
+            "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2026-09-01",
+            "record_kind": "point_value",
+            "source_id": "nasa_power",
+            "source_version": "v2.10.0",
+            "source_product": "POWER Daily API; sources FLASHFLUX;GEOSIT;MERRA2;POWER;SYN1DEG; community RE",
+            "dataset_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+            "retrieved_at": "2026-10-13T19:20:38Z",
+            "layer": "ALLSKY_SFC_SW_DWN",
+            "variable_name": "ALLSKY_SFC_SW_DWN (Fairfax, VA (GMU))",
+            "value": 5.5164,
+            "unit": "kWh/m2/day",
+            "source_unit": "kW-hr/m^2/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "grid_cell",
+            "resolution_arcsec": 3600.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "recent_provisional",
+            "temporal_resolution": "daily",
+            "period_start": "2026-09-01",
+            "period_end": "2026-09-01",
+            "period_description": null,
+            "month": null,
+            "time_standard": "LST",
+            "provisional": true,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          },
+          {
+            "schema_version": "0.1.0",
+            "record_id": "power:T2M:fairfax--va--gmu:2026-09-01",
+            "record_kind": "point_value",
+            "source_id": "nasa_power",
+            "source_version": "v2.10.0",
+            "source_product": "POWER Daily API; sources FLASHFLUX;GEOSIT;MERRA2;POWER;SYN1DEG; community RE",
+            "dataset_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+            "retrieved_at": "2026-10-13T19:20:38Z",
+            "layer": "T2M",
+            "variable_name": "T2M (Fairfax, VA (GMU))",
+            "value": 27.97,
+            "unit": "degC",
+            "source_unit": "C",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "grid_cell",
+            "resolution_arcsec": 2250.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "recent_provisional",
+            "temporal_resolution": "daily",
+            "period_start": "2026-09-01",
+            "period_end": "2026-09-01",
+            "period_description": null,
+            "month": null,
+            "time_standard": "LST",
+            "provisional": true,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          },
+          {
+            "schema_version": "0.1.0",
+            "record_id": "power:PRECTOTCORR:fairfax--va--gmu:2026-09-01",
+            "record_kind": "point_value",
+            "source_id": "nasa_power",
+            "source_version": "v2.10.0",
+            "source_product": "POWER Daily API; sources FLASHFLUX;GEOSIT;MERRA2;POWER;SYN1DEG; community RE",
+            "dataset_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+            "retrieved_at": "2026-10-13T19:20:38Z",
+            "layer": "PRECTOTCORR",
+            "variable_name": "PRECTOTCORR (Fairfax, VA (GMU))",
+            "value": 4.44,
+            "unit": "mm/day",
+            "source_unit": "mm/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "grid_cell",
+            "resolution_arcsec": 2250.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "recent_provisional",
+            "temporal_resolution": "daily",
+            "period_start": "2026-09-01",
+            "period_end": "2026-09-01",
+            "period_description": null,
+            "month": null,
+            "time_standard": "LST",
+            "provisional": true,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        ]
+      },
+      "limitations": [
+        "NASA POWER values are dated grid-cell estimates, not site measurements or forecasts.",
+        "Recent values may be provisional and may be revised by the provider.",
+        "NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it."
+      ],
+      "source_details_tool": "list_available_solar_and_weather_data_sources_and_locations"
+    }
+  },
+  "unsupported_hourly_request": {
+    "is_error": false,
+    "response": {
+      "status": "unsupported",
+      "value": null,
+      "reason": "temporal_not_available",
+      "message": "The Sprint 3 NASA POWER store provides daily values only. Hourly data are out of scope, and monthly values require a separately documented calculated-summary tool."
+    }
+  },
+  "too_many_parameters": {
+    "is_error": true,
+    "response": {
+      "status": "error",
+      "value": null,
+      "reason": "invalid_parameter",
+      "message": "Arguments must match the advertised tool schema (['solar_irradiance_all_sky', 'air_temperature_mean', 'precipitation', 'cloud_amount'] is too long). Unknown arguments are not ignored."
+    }
+  }
+}

@@ -80,26 +80,21 @@ async def call_gsa_tools():
     """Call every GSA tool through the MCP server and return the responses."""
     location_tool = "get_global_solar_atlas_annual_pv_power_potential_at_location"
     area_tool = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
-    list_tool = "list_global_solar_atlas_available_pv_power_potential_geographies"
+    list_tool = "list_available_solar_and_weather_data_sources_and_locations"
     params = StdioServerParameters(
         command=sys.executable, args=["-m", "src.mcp.server"], cwd=str(ROOT)
     )
     async with Client(params) as client:
         tools = [t.name for t in (await client.list_tools()).tools]
-        places = (
+        discovery = (
             await client.call_tool(
                 list_tool,
-                {"geography_type": "location"},
+                {"source": "global_solar_atlas"},
             )
         ).structured_content
-        areas = (
-            await client.call_tool(
-                list_tool,
-                {"geography_type": "area"},
-            )
-        ).structured_content
-        places = places.get("result", places) if isinstance(places, dict) else places
-        areas = areas.get("result", areas) if isinstance(areas, dict) else areas
+        gsa_source = discovery["sources"][0]
+        places = gsa_source["locations"]
+        areas = gsa_source["areas"]
         points = {}
         for place in places:
             result = await client.call_tool(location_tool, {"place": place})

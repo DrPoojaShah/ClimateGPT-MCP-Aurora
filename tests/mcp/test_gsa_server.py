@@ -33,7 +33,8 @@ FAIRFAX = "Fairfax, VA (GMU)"
 TOOLS = {
     "get_global_solar_atlas_annual_pv_power_potential_at_location",
     "get_global_solar_atlas_annual_pv_power_potential_area_mean",
-    "list_global_solar_atlas_available_pv_power_potential_geographies",
+    "list_available_solar_and_weather_data_sources_and_locations",
+    "get_nasa_power_daily_solar_and_weather_at_location",
 }
 
 
@@ -106,14 +107,14 @@ def test_all_26_points_are_served_unchanged_from_the_validated_release():
     _, results = exchange(
         [
             (
-                "list_global_solar_atlas_available_pv_power_potential_geographies",
-                {"geography_type": "location"},
+                "list_available_solar_and_weather_data_sources_and_locations",
+                {"source": "global_solar_atlas"},
             )
         ]
     )
     listing = results[0]
     assert not listing.is_error
-    places = listing.structured_content["result"]
+    places = listing.structured_content["sources"][0]["locations"]
     assert len(places) == 26
     _, results = exchange(
         [
@@ -188,13 +189,15 @@ def test_area_statistic_reports_counts_and_coverage():
     _, results = exchange(
         [
             (
-                "list_global_solar_atlas_available_pv_power_potential_geographies",
-                {"geography_type": "area"},
+                "list_available_solar_and_weather_data_sources_and_locations",
+                {"source": "global_solar_atlas"},
             ),
             ("get_global_solar_atlas_annual_pv_power_potential_area_mean", {}),
         ]
     )
-    assert results[0].structured_content["result"] == ["Virginia bounding box"]
+    assert results[0].structured_content["sources"][0]["areas"] == [
+        "Virginia bounding box"
+    ]
     record = results[1].structured_content
     assert results[1].is_error is False
     assert record == AREA
@@ -273,7 +276,7 @@ def test_list_tool_does_not_ignore_filters():
     _, results = exchange(
         [
             (
-                "list_global_solar_atlas_available_pv_power_potential_geographies",
+                "list_available_solar_and_weather_data_sources_and_locations",
                 {"country": "US"},
             )
         ]

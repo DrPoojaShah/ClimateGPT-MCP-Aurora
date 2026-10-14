@@ -154,12 +154,13 @@ def test_area_statistic_is_served_with_counts_and_coverage():
 # --------------------------------------------------------------------------- #
 
 
-def test_mcp_server_registers_gsa_tools_with_closed_schemas():
+def test_mcp_server_registers_bounded_tools_with_closed_schemas():
     tools = asyncio.run(server.list_tools())
     assert {tool.name for tool in tools} == {
         "get_global_solar_atlas_annual_pv_power_potential_at_location",
         "get_global_solar_atlas_annual_pv_power_potential_area_mean",
-        "list_global_solar_atlas_available_pv_power_potential_geographies",
+        "list_available_solar_and_weather_data_sources_and_locations",
+        "get_nasa_power_daily_solar_and_weather_at_location",
     }
     for tool in tools:
         assert tool.input_schema["additionalProperties"] is False
@@ -249,7 +250,7 @@ def test_mcp_tool_rejects_unknown_or_invalid_arguments(arguments):
 def test_mcp_list_tool_rejects_unknown_filter_and_unknown_tool_is_error():
     assert (
         _call(
-            "list_global_solar_atlas_available_pv_power_potential_geographies",
+            "list_available_solar_and_weather_data_sources_and_locations",
             {"country": "US"},
         ).is_error
         is True
@@ -298,14 +299,14 @@ def test_mcp_tool_reports_missing_records_source_as_data_access_failure(
 @pytest.mark.parametrize(
     "arguments",
     [
-        {},
-        {"geography_type": "city"},
+        {"source": "unknown"},
+        {"country": "US"},
     ],
 )
-def test_geography_listing_rejects_invalid_arguments(arguments):
-    """The combined listing tool enforces its geography-type schema."""
+def test_source_discovery_rejects_invalid_arguments(arguments):
+    """The combined discovery tool enforces its source-filter schema."""
     result = _call(
-        "list_global_solar_atlas_available_pv_power_potential_geographies",
+        "list_available_solar_and_weather_data_sources_and_locations",
         arguments,
     )
 

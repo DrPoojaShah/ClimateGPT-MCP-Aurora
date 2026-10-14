@@ -1,5 +1,7 @@
 # 01A-113: GSA MCP Tool Name Review
 
+> **Historical contract notice:** This document records the GSA-only contract at the time of its task. Task 01A-116 later replaced the `list_global_solar_atlas_available_pv_power_potential_geographies` tool with `list_available_solar_and_weather_data_sources_and_locations`. See `docs/mcp/01A-116-nasa-power-mcp-tool.md` for the current contract.
+
 ## Purpose
 
 This review addresses partner feedback that MCP tool names should communicate

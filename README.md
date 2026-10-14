@@ -97,13 +97,15 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When a file is downloaded for the project, its URL, download date, and SHA-256 checksum are recorded in this section.
 
 
-### GSA MCP Tools
+### Solar and Weather MCP Tools
 
-The GSA MCP server exposes three descriptive tools for annual long-term photovoltaic power potential (PVOUT): location retrieval, a prepared-area mean, and `list_global_solar_atlas_available_pv_power_potential_geographies` for discovering supported location or area names. Location PVOUT is reported in `kWh/kWp/day` at 30 arc-second source resolution.
+The Team Aurora MCP server exposes four bounded tools: two Global Solar Atlas retrieval tools, one combined source-discovery tool, and one NASA POWER daily retrieval tool.
 
-The current tools do not provide historical or daily observations, current PV generation, forecasts, arbitrary-coordinate lookup, arbitrary regional aggregation, or multi-record comparison. Source NoData is represented as `unavailable` with a null value, while unsupported temporal requests are explicitly identified as `unsupported`.
+The GSA tools provide annual long-term photovoltaic power potential (PVOUT) for prepared locations and a prepared-area mean. The NASA POWER tool provides stored daily solar-radiation and weather values for one canonical location, one to three approved parameters, and no more than 31 inclusive days. `list_available_solar_and_weather_data_sources_and_locations` reports source metadata, locations, parameters, units, availability, licence, attribution, and limitations without combining source values.
 
-For full details on tool parameters, returned fields, units, spatial and temporal meaning, source/version information, coverage limits, availability behavior, and declined question types, see the [GSA MCP Tool Description](docs/mcp/01A-82-gsa-tool-description.md).
+GSA PVOUT and NASA POWER irradiance retain their different physical meanings, units, resolutions, and temporal interpretations. Missing values remain unavailable with a null value. Unsupported temporal requests are explicitly identified as `unsupported`; the tools do not provide forecasts, current generation, arbitrary coordinates, or query-time NASA API access.
+
+For details, see the [GSA MCP Tool Description](docs/mcp/01A-82-gsa-tool-description.md), the [bounded MCP tool-set decision](docs/adr/0003-bounded-mcp-tool-set.md), and the [NASA POWER MCP implementation record](docs/mcp/01A-116-nasa-power-mcp-tool.md).
 
 ---
 ## Setup
