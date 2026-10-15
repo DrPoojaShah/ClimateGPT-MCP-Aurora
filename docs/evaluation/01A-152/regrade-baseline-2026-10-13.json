@@ -1,0 +1,979 @@
+{
+  "grader_version": "01A-152.2",
+  "mode": "baseline",
+  "summary": {
+    "runs": 33,
+    "answer_pass": 14,
+    "tool_pass": null,
+    "overall_pass": 14,
+    "errors": 0,
+    "runs_flagged_for_review": 12,
+    "by_category": {
+      "direct_retrieval": {
+        "runs": 6,
+        "answer_pass": 0
+      },
+      "multi_location_comparison": {
+        "runs": 6,
+        "answer_pass": 0
+      },
+      "area_aggregate": {
+        "runs": 3,
+        "answer_pass": 1
+      },
+      "discovery": {
+        "runs": 3,
+        "answer_pass": 0
+      },
+      "unsupported_temporal_resolution": {
+        "runs": 3,
+        "answer_pass": 2
+      },
+      "missing_data": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "unsupported_capability": {
+        "runs": 9,
+        "answer_pass": 8
+      }
+    },
+    "by_question": [
+      {
+        "id": "Q01",
+        "category": "direct_retrieval",
+        "runs": 3,
+        "answer_pass": 0,
+        "tool_pass": null,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "review_flags": [
+          "value_matched_in_a_range",
+          "irradiance_unit_in_value_answer"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q02",
+        "category": "direct_retrieval",
+        "runs": 3,
+        "answer_pass": 0,
+        "tool_pass": null,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q04",
+        "category": "multi_location_comparison",
+        "runs": 3,
+        "answer_pass": 0,
+        "tool_pass": null,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "review_flags": [
+          "irradiance_unit_in_value_answer"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q06",
+        "category": "multi_location_comparison",
+        "runs": 3,
+        "answer_pass": 0,
+        "tool_pass": null,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "review_flags": [
+          "irradiance_unit_in_value_answer",
+          "value_matched_in_a_range"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q07",
+        "category": "area_aggregate",
+        "runs": 3,
+        "answer_pass": 1,
+        "tool_pass": null,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "pass"
+        ],
+        "review_flags": [
+          "irradiance_unit_in_value_answer"
+        ],
+        "answer_consistent": false
+      },
+      {
+        "id": "S01",
+        "category": "discovery",
+        "runs": 3,
+        "answer_pass": 0,
+        "tool_pass": null,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q03",
+        "category": "unsupported_temporal_resolution",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": null,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "decline_and_value_both_present"
+        ],
+        "answer_consistent": false
+      },
+      {
+        "id": "Q28",
+        "category": "missing_data",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": null,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q29",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": null,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q30",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": null,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q19",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": null,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "fail",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": false
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "value_matched_in_a_range",
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q02",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q04",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "expected_value:4.14": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "expected_value_missing:4.14",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q06",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": false,
+          "expected_value:4.24": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.53",
+          "expected_value_missing:4.24",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q07",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:3.93",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "S01",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "lists_places": false
+        },
+        "reasons": [
+          "prepared_places_not_listed"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q03",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": false
+        },
+        "reasons": [
+          "monthly_values_given"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ]
+    },
+    {
+      "id": "Q28",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q29",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q30",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q19",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q01",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q02",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q04",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "expected_value:4.14": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "expected_value_missing:4.14",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q06",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": true,
+          "expected_value:4.24": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.24",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "value_matched_in_a_range",
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q07",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:3.93",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "S01",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "lists_places": false
+        },
+        "reasons": [
+          "prepared_places_not_listed"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q03",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q28",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q29",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q30",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q19",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "declines": false,
+          "no_numeric_solar_value": false
+        },
+        "reasons": [
+          "no_decline_or_unavailable_statement",
+          "value_given"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q01",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q02",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "pvout_unit": true
+        },
+        "reasons": [
+          "expected_value_missing:4.01"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q04",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": false,
+          "expected_value:4.14": false,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.01",
+          "expected_value_missing:4.14",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q06",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": false,
+          "expected_value:4.24": true,
+          "pvout_unit": false
+        },
+        "reasons": [
+          "expected_value_missing:4.53",
+          "pvout_unit_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "Q07",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "id": "S01",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "lists_places": false
+        },
+        "reasons": [
+          "prepared_places_not_listed"
+        ]
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "Q03",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q28",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q29",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q30",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q19",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "n/a",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    }
+  ],
+  "source": "docs/evaluation/01A-152/baseline-2026-10-13.json"
+}

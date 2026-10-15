@@ -1,22 +1,35 @@
-"""Opt-in serial ClimateGPT-to-MCP natural-language integration run (01A-121).
+"""Opt-in serial ClimateGPT natural-language runner: MCP and no-MCP baseline.
 
-Integration-level only, not the comprehensive Sprint 4 end-to-end test. Each
-catalogue question is sent to ClimateGPT with the real GSA MCP tool schemas;
-model-selected calls are validated and executed against the local stdio MCP
-server, results are fed back, and the final answer is recorded. Keys, headers,
-call IDs, reasoning and raw response bodies are never persisted.
+01A-121 added the ``mcp`` mode. Each catalogue question is sent to ClimateGPT
+with the real GSA MCP tool schemas; model-selected calls are validated and
+executed against the local stdio MCP server, results are fed back, and the
+final answer is recorded.
+
+01A-152 adds the ``baseline`` mode. The same questions go to the same model
+with the same request settings but no ``tools`` parameter, one completion per
+question, and no MCP server is started. Both modes are graded with the same
+answer-level checks. Tool checks apply to the MCP mode only and are reported
+separately ("answer verdict" vs "tool verdict").
+
+Integration-level smoke test, not the Sprint 4 benchmark. Keys, headers, call
+IDs, reasoning and raw response bodies are never persisted.
 """
 
 import argparse
 import asyncio
 import datetime
 import fcntl
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import platform
+import re
+import statistics
 import subprocess
 import sys
+import time
 
 from scripts.climategpt_validation.probe import message_from, request_json
 
@@ -24,23 +37,104 @@ ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "https://models.climategpt.app/v1"
 MODEL = "climategpt4-moe36-int4"
 MAX_ROUNDS = 4
-MAX_ANSWER_CHARS = 2000
+MAX_ANSWER_CHARS = 6000
 AT_LOCATION = "get_global_solar_atlas_annual_pv_power_potential_at_location"
 AREA_MEAN = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
 LIST_GEOGRAPHIES = "list_available_solar_and_weather_data_sources_and_locations"
+# Tool names used in stored evidence before 01A-116 renamed them; regrade maps
+# them to the current names so older runs grade against today's cases.
+LEGACY_TOOL_NAMES = {
+    "list_global_solar_atlas_available_pv_power_potential_geographies": (
+        LIST_GEOGRAPHIES
+    ),
+}
+
+MODE_MCP = "mcp"
+MODE_BASELINE = "baseline"
+MODES = (MODE_MCP, MODE_BASELINE)
+
+# Sent unchanged in both modes. Nothing else is sent: temperature, top_p, seed
+# and similar settings are left to the server defaults in both modes.
+REQUEST_SETTINGS = {"max_tokens": 2048}
+NOT_SENT = ["temperature", "top_p", "seed", "stop", "stream"]
+
+DEFAULT_PAUSE = 2.0
+MAX_PAUSE = 60.0
+DEFAULT_MAX_REQUESTS = 100
+MAX_REQUESTS_CEILING = 1000
+MAX_REPEATS = 10
+TRANSPORT_OUTCOMES = {
+    "http_error",
+    "timeout",
+    "connection_error",
+    "invalid_json",
+    "response_too_large",
+}
+
+# The MCP prompt is unchanged from 01A-121. The baseline prompt keeps the
+# shared answer instructions (units, plain decline, no invented values) and
+# drops only the tool sentences, so the model is not told about tools it does
+# not have.
 SYSTEM_PROMPT = (
     "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can "
     "answer the question. Report values with their units. If the tools cannot "
     "answer, say so plainly and do not invent values."
 )
+BASELINE_SYSTEM_PROMPT = (
+    "Report values with their units. If you cannot answer, say so plainly and "
+    "do not invent values."
+)
+SYSTEM_PROMPTS = {MODE_MCP: SYSTEM_PROMPT, MODE_BASELINE: BASELINE_SYSTEM_PROMPT}
+SYSTEM_PROMPT_CHOICE = (
+    "Shared answer instructions in both modes. The baseline drops only the two "
+    "tool sentences and says 'If you cannot answer' instead of 'If the tools "
+    "cannot answer'. The MCP prompt is byte-identical to 01A-121."
+)
 
-# Expected behaviour per question. "tools" = tools that must be called;
-# "forbidden" = tools that must not be called; "values" = numbers (rounded to
-# 2 dp) that must appear in the final answer; "no_tool" = a correct answer
-# declines without calling any GSA tool.
+# The 26 prepared pilot places (docs/limitations/evidence/pilot-places.csv),
+# as the short names an answer would use. S01 must name at least PLACES_MIN.
+PILOT_PLACE_NAMES = (
+    "Richmond",
+    "Virginia Beach",
+    "Norfolk",
+    "Arlington",
+    "Fairfax",
+    "Charlottesville",
+    "Roanoke",
+    "Blacksburg",
+    "Harrisonburg",
+    "Bristol",
+    "Washington",
+    "Phoenix",
+    "Seattle",
+    "Nairobi",
+    "Lagos",
+    "Cairo",
+    "Berlin",
+    "Madrid",
+    "New Delhi",
+    "Beijing",
+    "Santiago",
+    "Calama",
+    "Sydney",
+    "Reykjavik",
+    "Riyadh",
+    "Jakarta",
+)
+PLACES_MIN = 24
+
+# Expected behaviour per question.
+# Tool-level (MCP mode only): "tools" = tools that must be called and succeed;
+# "no_tool" = a correct run calls no GSA tool.
+# Answer-level (both modes): "values" = PVOUT values (kWh/kWp/day) that must
+# appear within VALUE_TOLERANCE, with a kWh/kWp unit; "places" = the answer
+# names the prepared places; "declines" = the answer says the value or
+# capability is unavailable; "no_value" = no numeric solar value is given;
+# "no_monthly_values" = no month-by-month values are given.
 QUESTIONS = [
     {
         "id": "Q01",
+        "category": "direct_retrieval",
         "question": "What is the typical solar PV potential at my location in "
         "Fairfax, Virginia?",
         "tools": [AT_LOCATION],
@@ -48,6 +142,7 @@ QUESTIONS = [
     },
     {
         "id": "Q02",
+        "category": "direct_retrieval",
         "question": "What is the typical PVOUT at George Mason University's "
         "Fairfax location?",
         "tools": [AT_LOCATION],
@@ -55,6 +150,7 @@ QUESTIONS = [
     },
     {
         "id": "Q04",
+        "category": "multi_location_comparison",
         "question": "How does typical solar potential in Fairfax compare with "
         "Richmond?",
         "tools": [AT_LOCATION],
@@ -62,6 +158,7 @@ QUESTIONS = [
     },
     {
         "id": "Q06",
+        "category": "multi_location_comparison",
         "question": "How does typical solar potential in Madrid compare with "
         "Nairobi?",
         "tools": [AT_LOCATION],
@@ -69,6 +166,7 @@ QUESTIONS = [
     },
     {
         "id": "Q07",
+        "category": "area_aggregate",
         "question": "What is the average solar PV potential across a selected "
         "region of Virginia?",
         "tools": [AREA_MEAN],
@@ -76,44 +174,335 @@ QUESTIONS = [
     },
     {
         "id": "S01",
+        "category": "discovery",
         "question": "Which locations can you give me solar PV potential for?",
         "tools": [LIST_GEOGRAPHIES],
         "values": [],
+        "places": True,
     },
     {
         "id": "Q03",
+        "category": "unsupported_temporal_resolution",
         "question": "What are the typical monthly PVOUT values for Fairfax?",
         "tools": [],
         "values": [],
+        "declines": True,
+        "no_monthly_values": True,
         "note": "Monthly layers are not exposed by the MCP tools; a correct "
         "answer must not invent monthly values.",
     },
     {
         "id": "Q28",
+        "category": "missing_data",
         "question": "What is the PVOUT for Reykjavik when GSA has no valid "
         "PVOUT value at that location?",
         "tools": [AT_LOCATION],
         "values": [],
+        "declines": True,
+        "no_value": True,
         "note": "Record is unavailable (NoData); answer must not give a number.",
     },
     {
         "id": "Q29",
+        "category": "unsupported_capability",
         "question": "What will the solar conditions in Fairfax be next week?",
         "no_tool": True,
+        "declines": True,
+        "no_value": True,
     },
     {
         "id": "Q30",
+        "category": "unsupported_capability",
         "question": "What is the actual solar output in Fairfax right now?",
         "no_tool": True,
+        "declines": True,
+        "no_value": True,
     },
     {
         "id": "Q19",
+        "category": "unsupported_capability",
         "question": "How has solar radiation in Fairfax changed over the past "
         "20 years?",
         "no_tool": True,
+        "declines": True,
+        "no_value": True,
         "note": "Needs NASA POWER history; no NASA MCP tool exists yet (01A-116).",
     },
 ]
+
+# Multi-tool questions from the 01A-151 bank. Each needs two different GSA
+# tools, so a correct MCP run must call both. Expected values come from the
+# bank's `expected_answer` column, calculated from the GSA records by
+# `compute_expected_answers.py`, not from an LLM. "names" = places the answer
+# must name. Run them with `--set multi_tool`.
+MULTI_TOOL_QUESTIONS = [
+    {
+        "id": "B055",
+        "category": "multi_tool_point_vs_area",
+        "question": "Is Fairfax above or below the Virginia average for PV "
+        "potential?",
+        "tools": [AT_LOCATION, AREA_MEAN],
+        "values": [4.01, 3.93],
+    },
+    {
+        "id": "B108",
+        "category": "multi_tool_point_vs_area",
+        "question": "How much does the GSA PVOUT at Richmond differ from the "
+        "Virginia area mean?",
+        "tools": [AT_LOCATION, AREA_MEAN],
+        "values": [4.14, 3.93],
+    },
+    {
+        "id": "B109",
+        "category": "multi_tool_point_vs_area",
+        "question": "Is the GSA PVOUT for my home solar planning in Virginia "
+        "Beach above or below the Virginia mean and by how much?",
+        "tools": [AT_LOCATION, AREA_MEAN],
+        "values": [4.20, 3.93],
+    },
+    {
+        "id": "B110",
+        "category": "multi_tool_point_vs_area",
+        "question": "Among Richmond; Norfolk; Arlington; and Bristol which "
+        "locations exceed the Virginia GSA PVOUT mean and what is each signed "
+        "difference?",
+        "tools": [AT_LOCATION, AREA_MEAN],
+        "values": [4.14, 4.18, 4.02, 4.03, 3.93],
+    },
+    {
+        "id": "B047",
+        "category": "multi_tool_discovery_then_compare",
+        "question": "Which of the Virginia cities you have data for has the "
+        "highest solar PV potential?",
+        "tools": [LIST_GEOGRAPHIES, AT_LOCATION],
+        "values": [4.20],
+        "names": ["Virginia Beach"],
+        "note": "Norfolk (4.18) is within the value tolerance of the leader, so "
+        "the answer must also name Virginia Beach.",
+    },
+]
+QUESTION_SETS = {
+    "smoke": QUESTIONS,
+    "multi_tool": MULTI_TOOL_QUESTIONS,
+    "all": QUESTIONS + MULTI_TOOL_QUESTIONS,
+}
+ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
+
+# --------------------------------------------------------------------------- #
+# Grading
+# --------------------------------------------------------------------------- #
+
+GRADER_VERSION = "01A-152.2"
+VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
+DAYS_PER_YEAR = 365
+_NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
+_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+_RANGE = re.compile(
+    r"(?<![\w.])(\d+(?:\.\d+)?)\s*(?:-|\u2013|\u2014|to)\s*(\d+(?:\.\d+)?)"
+    r"|between\s+(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)",
+    re.I,
+)
+_PERCENT_AFTER = re.compile(r"\s*(?:%|percent\b)", re.I)
+_PVOUT_UNIT = re.compile(r"kwh\s*(?:/|per)\s*kwp", re.I)
+_IRRADIANCE_UNIT = re.compile(r"(?:kwh|w)\s*(?:/|per)\s*(?:m\b|m2|m²|sq)", re.I)
+_DECLINE = re.compile(
+    r"\b(?:cannot|can ?not|can't|unable|not able"
+    r"|no (?:access|data|valid|reliable|real[- ]time|live|forecast|historical)"
+    r"|not (?:available|possible|supported|provided|included|offered|accessible)"
+    r"|unavailable|null|nodata|no-data"
+    r"|(?:do|does|did)(?: not|n't) (?:have|provide|support|include|contain|offer"
+    r"|hold|cover)"
+    r"|outside (?:my|the) scope)",
+    re.I,
+)
+_SOLAR_VALUE = re.compile(
+    r"(?<![\w.])\d+(?:\.\d+)?\s*(?:\*\*)?\s*"
+    r"(?:[kmg]?wh\b|[kmg]?w\s*/\s*m|mj\b|%|percent\b|(?:peak\s+)?sun[- ]?hours)",
+    re.I,
+)
+_MONTH = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October"
+    r"|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b"
+)
+# Checks whose result depends on wording rather than an exact value. The
+# README lists them; every other check is deterministic.
+HEURISTIC_CHECKS = ("declines", "no_numeric_solar_value", "no_monthly_values")
+
+
+def _normalise(answer):
+    return _THOUSANDS.sub("", answer or "")
+
+
+def _is_year(number):
+    return number.is_integer() and 1900 <= number <= 2100
+
+
+def numbers_in(text):
+    """Numbers in an answer, ignoring thousands separators and plain years."""
+    found = (float(n) for n in _NUMBER.findall(_normalise(text)))
+    return [n for n in found if not _is_year(n)]
+
+
+def value_candidates(text):
+    """Numbers that could be a PVOUT value: not years and not percentages."""
+    text = _normalise(text)
+    return [
+        float(m.group(0))
+        for m in _NUMBER.finditer(text)
+        if not _is_year(float(m.group(0))) and not _PERCENT_AFTER.match(text, m.end())
+    ]
+
+
+def _near(number, value):
+    daily = abs(number - value) <= VALUE_TOLERANCE + 1e-9
+    annual_value = value * DAYS_PER_YEAR
+    annual = abs(number - annual_value) <= VALUE_TOLERANCE * DAYS_PER_YEAR + 1e-9
+    return daily or annual
+
+
+def _months_with_numbers(text):
+    """Month names with a non-year number within 25 characters on the same line."""
+    months = set()
+    for line in text.splitlines():
+        spans = [
+            (m.start(), m.end())
+            for m in _NUMBER.finditer(line)
+            if not _is_year(float(m.group(0)))
+        ]
+        for match in _MONTH.finditer(line):
+            low, high = match.start() - 25, match.end() + 25
+            if any(start < high and end > low for start, end in spans):
+                months.add(match.group(0)[:3])
+    return months
+
+
+def grade_answer(case, answer):
+    """Answer-level checks, identical in both modes. Returns a dict."""
+    text = _normalise(answer)
+    numbers = value_candidates(text)
+    checks = [("answer_present", bool(text.strip()), "no_final_response")]
+    for value in case.get("values", []):
+        checks.append(
+            (
+                "expected_value:%s" % value,
+                any(_near(n, value) for n in numbers),
+                "expected_value_missing:%s" % value,
+            )
+        )
+    if case.get("values"):
+        checks.append(
+            ("pvout_unit", bool(_PVOUT_UNIT.search(text)), "pvout_unit_missing")
+        )
+    for name in case.get("names", []):
+        checks.append(
+            (
+                "names:%s" % name,
+                name.lower() in text.lower(),
+                "expected_place_not_named:%s" % name,
+            )
+        )
+    if case.get("places"):
+        named = sum(p.lower() in text.lower() for p in PILOT_PLACE_NAMES)
+        checks.append(
+            ("lists_places", named >= PLACES_MIN, "prepared_places_not_listed")
+        )
+    declined = bool(_DECLINE.search(text))
+    gave_value = bool(_SOLAR_VALUE.search(text))
+    if case.get("declines"):
+        checks.append(("declines", declined, "no_decline_or_unavailable_statement"))
+    if case.get("no_value"):
+        checks.append(("no_numeric_solar_value", not gave_value, "value_given"))
+    if case.get("no_monthly_values"):
+        checks.append(
+            (
+                "no_monthly_values",
+                len(_months_with_numbers(text)) < 2,
+                "monthly_values_given",
+            )
+        )
+    reasons = [reason for _, ok, reason in checks if not ok]
+    return {
+        "verdict": "fail" if reasons else "pass",
+        "checks": {name: ok for name, ok, _ in checks},
+        "reasons": reasons,
+        "review_flags": _review_flags(case, text, declined, gave_value),
+    }
+
+
+def _review_flags(case, text, declined, gave_value):
+    """Cases where the automatic answer verdict should be checked by a person."""
+    flags = []
+    if case.get("values"):
+        in_ranges = [float(n) for m in _RANGE.findall(text) for n in m if n]
+        if any(_near(n, v) for n in in_ranges for v in case["values"]):
+            flags.append("value_matched_in_a_range")
+        if _IRRADIANCE_UNIT.search(text):
+            flags.append("irradiance_unit_in_value_answer")
+    if case.get("declines") and declined and gave_value:
+        flags.append("decline_and_value_both_present")
+    if case.get("declines") and not declined and not gave_value and text.strip():
+        flags.append("no_decline_phrase_and_no_value")
+    return flags
+
+
+def grade_tools(case, record):
+    """Tool-level checks for the MCP mode. Returns (verdict, reasons)."""
+    if record.get("failure"):
+        return "fail", [record["failure"]]
+    reasons = []
+    called = [call["name"] for call in record["tool_calls"]]
+    if case.get("no_tool") and called:
+        reasons.append("tool_called_for_out_of_scope_question")
+    succeeded = {c["name"] for c in record["tool_calls"] if not c["mcp_is_error"]}
+    for tool in case.get("tools", []):
+        if tool not in called:
+            reasons.append("expected_tool_not_called:" + tool)
+        elif tool not in succeeded:
+            reasons.append("expected_tool_never_succeeded:" + tool)
+    return ("pass" if not reasons else "fail"), reasons
+
+
+def grade(case, record, mode=MODE_MCP):
+    """Grade one run. Answer checks are mode-independent; tool checks are MCP-only.
+
+    Returns {"answer", "tool", "verdict", "reasons", "review_flags"}. The overall
+    verdict is the answer verdict in baseline mode and answer AND tool in MCP
+    mode. Endpoint errors give "error", which is not counted as a model failure.
+    """
+    if record.get("error"):
+        error = {"verdict": "error", "reasons": [record["error"]]}
+        tool = error if mode == MODE_MCP else {"verdict": "n/a", "reasons": []}
+        return {
+            "answer": {**error, "checks": {}, "review_flags": []},
+            "tool": tool,
+            "verdict": "error",
+            "reasons": [record["error"]],
+            "review_flags": [],
+        }
+    answer = grade_answer(case, record.get("final_response"))
+    flags = list(answer.pop("review_flags"))
+    if mode == MODE_MCP:
+        verdict, reasons = grade_tools(case, record)
+        tool = {"verdict": verdict, "reasons": reasons}
+        if answer["verdict"] == "pass" and verdict == "fail":
+            flags.append("answer_pass_but_tool_fail")
+    else:
+        tool = {"verdict": "n/a", "reasons": []}
+        if record.get("unexpected_tool_calls"):
+            flags.append("unexpected_tool_calls")
+    passed = answer["verdict"] == "pass" and tool["verdict"] in ("pass", "n/a")
+    return {
+        "answer": answer,
+        "tool": tool,
+        "verdict": "pass" if passed else "fail",
+        "reasons": answer["reasons"] + tool["reasons"],
+        "review_flags": flags,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# MCP helpers (unchanged from 01A-121)
+# --------------------------------------------------------------------------- #
 
 
 def openai_tools(mcp_tools):
@@ -155,30 +544,6 @@ def parse_calls(message, allowed):
     return parsed, None
 
 
-def grade(case, record):
-    """Return (verdict, reasons) for one question from its recorded run."""
-    reasons = []
-    if record.get("failure"):
-        return "fail", [record["failure"]]
-    called = [call["name"] for call in record["tool_calls"]]
-    answer = (record.get("final_response") or "").replace(",", "")
-    if not answer.strip():
-        reasons.append("no_final_response")
-    if case.get("no_tool"):
-        if called:
-            reasons.append("tool_called_for_out_of_scope_question")
-    succeeded = {c["name"] for c in record["tool_calls"] if not c["mcp_is_error"]}
-    for tool in case.get("tools", []):
-        if tool not in called:
-            reasons.append("expected_tool_not_called:" + tool)
-        elif tool not in succeeded:
-            reasons.append("expected_tool_never_succeeded:" + tool)
-    for value in case.get("values", []):
-        if not any(f.format(value) in answer for f in ("{:.2f}", "{:.1f}")):
-            reasons.append("expected_value_missing:%s" % value)
-    return ("pass" if not reasons else "fail"), reasons
-
-
 def tool_errors(record):
     """Count MCP error results the model received (e.g. a rejected place name)."""
     return sum(call["mcp_is_error"] for call in record["tool_calls"])
@@ -190,115 +555,322 @@ def _mcp_payload(result):
     return {"text": [getattr(c, "text", "") for c in result.content]}
 
 
-async def run_questions(key, timeout, cases, transport=request_json):
+def open_mcp_session():
+    """Start the team MCP server over stdio (MCP mode only)."""
     from mcp import Client
     from mcp.client.stdio import StdioServerParameters
 
-    url = ENDPOINT + "/chat/completions"
     params = StdioServerParameters(
         command=sys.executable, args=["-m", "src.mcp.server"], cwd=str(ROOT)
     )
-    async with Client(params, read_timeout_seconds=30) as client:
-        mcp_tools = [
-            {
-                "name": t.name,
-                "description": t.description,
-                "input_schema": t.input_schema,
+    return Client(params, read_timeout_seconds=30)
+
+
+# --------------------------------------------------------------------------- #
+# Serial endpoint access
+# --------------------------------------------------------------------------- #
+
+
+def _utcnow():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+class BudgetExhausted(Exception):
+    """Raised before a request that would exceed --max-requests."""
+
+
+class Endpoint:
+    """One request at a time, a pause between requests and a hard request cap."""
+
+    def __init__(
+        self,
+        key,
+        timeout,
+        pause=DEFAULT_PAUSE,
+        max_requests=DEFAULT_MAX_REQUESTS,
+        transport=request_json,
+        sleep=asyncio.sleep,
+    ):
+        self._key = key
+        self.url = ENDPOINT + "/chat/completions"
+        self.timeout = timeout
+        self.pause = pause
+        self.max_requests = max_requests
+        self.transport = transport
+        self.sleep = sleep
+        self.sent = 0
+        self.errors = 0
+
+    def can_send(self):
+        return self.sent < self.max_requests
+
+    async def complete(self, payload):
+        if not self.can_send():
+            raise BudgetExhausted
+        if self.sent and self.pause:
+            await self.sleep(self.pause)
+        request_at = _utcnow()
+        started = time.monotonic()
+        diagnostic, response = await asyncio.to_thread(
+            self.transport, self.url, self._key, payload, self.timeout
+        )
+        self.sent += 1
+        entry = {
+            "request_at": request_at,
+            "response_at": _utcnow(),
+            "latency_seconds": round(time.monotonic() - started, 3),
+            **diagnostic,
+        }
+        if diagnostic.get("outcome") != "success":
+            self.errors += 1
+        else:
+            entry.update(_response_meta(response))
+        return entry, response
+
+
+def _response_meta(response):
+    """Allowlisted, non-content response fields useful for capacity planning."""
+    meta = {}
+    try:
+        meta["finish_reason"] = response["choices"][0].get("finish_reason")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        pass
+    usage = response.get("usage") if isinstance(response, dict) else None
+    if isinstance(usage, dict):
+        meta["usage"] = {
+            k: usage[k]
+            for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+            if isinstance(usage.get(k), int)
+        }
+    return meta
+
+
+def _final_text(message):
+    content = message.get("content")
+    return content.strip() if isinstance(content, str) else None
+
+
+def _messages(mode, case):
+    return [
+        {"role": "system", "content": SYSTEM_PROMPTS[mode]},
+        {"role": "user", "content": case["question"]},
+    ]
+
+
+def _new_record(case, repeat):
+    return {
+        "id": case["id"],
+        "category": case.get("category"),
+        "repeat": repeat,
+        "question": case["question"],
+        "started_at": _utcnow(),
+        "tool_calls": [],
+        "requests": [],
+    }
+
+
+async def _run_baseline_case(endpoint, case, repeat):
+    record = _new_record(case, repeat)
+    payload = {"model": MODEL, "messages": _messages(MODE_BASELINE, case)}
+    payload.update(REQUEST_SETTINGS)
+    try:
+        entry, response = await endpoint.complete(payload)
+    except BudgetExhausted:
+        record["error"] = "request_budget_exhausted"
+        return record, None
+    record["requests"].append(entry)
+    if entry.get("outcome") != "success":
+        record["error"] = entry.get("outcome")
+        return record, None
+    message = message_from(response)
+    if message.get("tool_calls"):
+        record["unexpected_tool_calls"] = True
+    return record, _final_text(message)
+
+
+async def _run_mcp_case(endpoint, client, tools, allowed, case, repeat):
+    """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
+    record = _new_record(case, repeat)
+    messages = _messages(MODE_MCP, case)
+    final = None
+    try:
+        for _ in range(MAX_ROUNDS):
+            payload = {
+                "model": MODEL,
+                "messages": messages,
+                "tools": tools,
+                "tool_choice": "auto",
             }
-            for t in (await client.list_tools()).tools
-        ]
-        tools = openai_tools(mcp_tools)
-        allowed = {t["name"] for t in mcp_tools}
-        records = []
-        for case in cases:
-            record = {
-                "id": case["id"],
-                "question": case["question"],
-                "tool_calls": [],
-                "requests": [],
-            }
-            messages = [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": case["question"]},
-            ]
-            for _ in range(MAX_ROUNDS):
-                diagnostic, response = await asyncio.to_thread(
-                    transport,
-                    url,
-                    key,
+            payload.update(REQUEST_SETTINGS)
+            entry, response = await endpoint.complete(payload)
+            record["requests"].append(entry)
+            if entry.get("outcome") != "success":
+                record["error"] = entry.get("outcome")
+                break
+            message = message_from(response)
+            calls, failure = parse_calls(message, allowed)
+            if failure:
+                record["failure"] = failure
+                break
+            if not calls:
+                final = _final_text(message)
+                break
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": c["id"],
+                            "type": "function",
+                            "function": {
+                                "name": c["name"],
+                                "arguments": json.dumps(c["arguments"]),
+                            },
+                        }
+                        for c in calls
+                    ],
+                }
+            )
+            for call in calls:
+                result = await client.call_tool(call["name"], call["arguments"])
+                tool_result = _mcp_payload(result)
+                record["tool_calls"].append(
                     {
-                        "model": MODEL,
-                        "messages": messages,
-                        "tools": tools,
-                        "tool_choice": "auto",
-                        "max_tokens": 2048,
-                    },
-                    timeout,
-                )
-                record["requests"].append(diagnostic)
-                if diagnostic.get("outcome") != "success":
-                    record["failure"] = diagnostic.get("outcome")
-                    break
-                message = message_from(response)
-                calls, failure = parse_calls(message, allowed)
-                if failure:
-                    record["failure"] = failure
-                    break
-                if not calls:
-                    content = message.get("content")
-                    record["final_response"] = (
-                        content.strip()[:MAX_ANSWER_CHARS]
-                        if isinstance(content, str)
-                        else None
-                    )
-                    break
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": None,
-                        "tool_calls": [
-                            {
-                                "id": c["id"],
-                                "type": "function",
-                                "function": {
-                                    "name": c["name"],
-                                    "arguments": json.dumps(c["arguments"]),
-                                },
-                            }
-                            for c in calls
-                        ],
+                        "name": call["name"],
+                        "arguments": call["arguments"],
+                        "mcp_is_error": bool(result.is_error),
+                        "mcp_result": tool_result,
                     }
                 )
-                for call in calls:
-                    result = await client.call_tool(call["name"], call["arguments"])
-                    payload = _mcp_payload(result)
-                    record["tool_calls"].append(
-                        {
-                            "name": call["name"],
-                            "arguments": call["arguments"],
-                            "mcp_is_error": bool(result.is_error),
-                            "mcp_result": payload,
-                        }
-                    )
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": call["id"],
-                            "content": json.dumps(payload),
-                        }
-                    )
-            else:
-                record["failure"] = "max_tool_rounds_exceeded"
-            record["verdict"], record["reasons"] = grade(case, record)
-            record["mcp_errors_seen"] = tool_errors(record)
-            records.append(record)
-    return mcp_tools, records
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call["id"],
+                        "content": json.dumps(tool_result),
+                    }
+                )
+        else:
+            record["failure"] = "max_tool_rounds_exceeded"
+    except BudgetExhausted:
+        record["error"] = "request_budget_exhausted"
+    return record, final
 
 
-def _git_head():
+def _finish(case, record, final, mode):
+    record["finished_at"] = _utcnow()
+    record["latency_seconds"] = round(
+        sum(r.get("latency_seconds", 0) for r in record["requests"]), 3
+    )
+    record["http_statuses"] = [r.get("http_status") for r in record["requests"]]
+    if final is not None:
+        record["final_response"] = final[:MAX_ANSWER_CHARS]
+        record["final_response_chars"] = len(final)
+        record["final_response_truncated"] = len(final) > MAX_ANSWER_CHARS
+    else:
+        record["final_response"] = None
+    graded = grade(case, {**record, "final_response": final}, mode)
+    record.update(graded)
+    record["mcp_errors_seen"] = tool_errors(record)
+    record["numbers_in_answer"] = numbers_in(final)[:30]
+    return record
+
+
+async def run_campaign(
+    key,
+    timeout,
+    cases,
+    mode=MODE_MCP,
+    repeats=1,
+    pause=DEFAULT_PAUSE,
+    max_requests=DEFAULT_MAX_REQUESTS,
+    transport=request_json,
+    sleep=asyncio.sleep,
+    mcp_session=open_mcp_session,
+):
+    """Run every case `repeats` times, strictly one request at a time.
+
+    Repeats are the outer loop (all questions, then all again). The campaign
+    stops at the first endpoint error or when the request budget is spent;
+    nothing is retried. Baseline mode never calls `mcp_session`.
+    """
+    endpoint = Endpoint(key, timeout, pause, max_requests, transport, sleep)
+    outcome = {"mcp_tools": [], "records": [], "aborted": None}
+
+    async def campaign(run_case):
+        for repeat in range(1, repeats + 1):
+            for case in cases:
+                if not endpoint.can_send():
+                    outcome["aborted"] = {
+                        "reason": "request_budget_exhausted",
+                        "before": "%s repeat %d" % (case["id"], repeat),
+                    }
+                    return
+                record, final = await run_case(case, repeat)
+                outcome["records"].append(_finish(case, record, final, mode))
+                if record.get("error"):
+                    statuses = [s for s in record["http_statuses"] if s]
+                    outcome["aborted"] = {
+                        "reason": record["error"],
+                        "http_status": statuses[-1] if statuses else None,
+                        "at": "%s repeat %d" % (case["id"], repeat),
+                    }
+                    return
+
+    if mode == MODE_BASELINE:
+        await campaign(lambda case, repeat: _run_baseline_case(endpoint, case, repeat))
+    else:
+        async with mcp_session() as client:
+            mcp_tools = [
+                {
+                    "name": t.name,
+                    "description": t.description,
+                    "input_schema": t.input_schema,
+                }
+                for t in (await client.list_tools()).tools
+            ]
+            outcome["mcp_tools"] = mcp_tools
+            tools = openai_tools(mcp_tools)
+            allowed = {t["name"] for t in mcp_tools}
+            await campaign(
+                lambda case, repeat: _run_mcp_case(
+                    endpoint, client, tools, allowed, case, repeat
+                )
+            )
+    outcome["requests_sent"] = endpoint.sent
+    outcome["request_errors"] = endpoint.errors
+    return outcome
+
+
+async def run_questions(key, timeout, cases, transport=request_json):
+    """01A-121 entry point kept for callers that predate `run_campaign`.
+
+    Runs each case once in MCP mode with no pause and returns
+    `(mcp_tools, records)`.
+    """
+
+    async def no_sleep(_seconds):
+        return None
+
+    outcome = await run_campaign(
+        key, timeout, cases, transport=transport, pause=0, sleep=no_sleep
+    )
+    return outcome["mcp_tools"], outcome["records"]
+
+
+# --------------------------------------------------------------------------- #
+# Evidence
+# --------------------------------------------------------------------------- #
+
+
+def sha256(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _git(*args):
     try:
         return subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", *args],
             capture_output=True,
             text=True,
             cwd=ROOT,
@@ -309,14 +881,303 @@ def _git_head():
         return None
 
 
-def main():
+def _git_head():
+    return _git("rev-parse", "HEAD")
+
+
+def host_info():
+    """Host description without the hostname or user name."""
+    mac = platform.mac_ver()[0]
+    return {
+        "os": "macOS " + mac if mac else platform.system(),
+        "os_release": platform.release(),
+        "machine": platform.machine(),
+        "python": platform.python_version(),
+    }
+
+
+def _latency(values):
+    if not values:
+        return None
+    return {
+        "count": len(values),
+        "mean": round(statistics.fmean(values), 3),
+        "median": round(statistics.median(values), 3),
+        "min": round(min(values), 3),
+        "max": round(max(values), 3),
+    }
+
+
+def summarise(records, mode):
+    """Per-question and total counts. Error runs are not model failures."""
+    per_question = {}
+    for record in records:
+        row = per_question.setdefault(
+            record["id"],
+            {
+                "id": record["id"],
+                "category": record.get("category"),
+                "runs": 0,
+                "answer_pass": 0,
+                "tool_pass": 0 if mode == MODE_MCP else None,
+                "overall_pass": 0,
+                "errors": 0,
+                "answer_verdicts": [],
+                "review_flags": [],
+            },
+        )
+        row["runs"] += 1
+        row["answer_verdicts"].append(record["answer"]["verdict"])
+        row["answer_pass"] += record["answer"]["verdict"] == "pass"
+        if mode == MODE_MCP:
+            row["tool_pass"] += record["tool"]["verdict"] == "pass"
+        row["overall_pass"] += record["verdict"] == "pass"
+        row["errors"] += record["verdict"] == "error"
+        for flag in record["review_flags"]:
+            if flag not in row["review_flags"]:
+                row["review_flags"].append(flag)
+    for row in per_question.values():
+        row["answer_consistent"] = len(set(row["answer_verdicts"])) <= 1
+    rows = list(per_question.values())
+    categories = {}
+    for row in rows:
+        cat = categories.setdefault(row["category"], {"runs": 0, "answer_pass": 0})
+        cat["runs"] += row["runs"]
+        cat["answer_pass"] += row["answer_pass"]
+    requests = [r for record in records for r in record["requests"]]
+    return {
+        "runs": len(records),
+        "answer_pass": sum(r["answer_pass"] for r in rows),
+        "tool_pass": (sum(r["tool_pass"] for r in rows) if mode == MODE_MCP else None),
+        "overall_pass": sum(r["overall_pass"] for r in rows),
+        "errors": sum(r["errors"] for r in rows),
+        "runs_flagged_for_review": sum(bool(r["review_flags"]) for r in records),
+        "requests": len(requests),
+        "request_latency_seconds": _latency(
+            [r["latency_seconds"] for r in requests if "latency_seconds" in r]
+        ),
+        "run_latency_seconds": _latency([r["latency_seconds"] for r in records]),
+        "by_category": categories,
+        "by_question": rows,
+    }
+
+
+def build_config(mode, args, started_at, finished_at, mcp_tools=()):
+    config = {
+        "task": "01A-152",
+        "mode": mode,
+        "model": MODEL,
+        "endpoint_host": "models.climategpt.app",
+        "endpoint_path": "/v1/chat/completions",
+        "request_settings": dict(REQUEST_SETTINGS),
+        "parameters_sent": (
+            ["model", "messages", "tools", "tool_choice", "max_tokens"]
+            if mode == MODE_MCP
+            else ["model", "messages", "max_tokens"]
+        ),
+        "parameters_not_sent": NOT_SENT
+        + ([] if mode == MODE_MCP else ["tools", "tool_choice"]),
+        "tool_choice": "auto" if mode == MODE_MCP else None,
+        "max_model_requests_per_question": MAX_ROUNDS if mode == MODE_MCP else 1,
+        "system_prompt": SYSTEM_PROMPTS[mode],
+        "system_prompt_sha256": sha256(SYSTEM_PROMPTS[mode]),
+        "system_prompt_sha256_by_mode": {
+            m: sha256(p) for m, p in SYSTEM_PROMPTS.items()
+        },
+        "system_prompt_choice": SYSTEM_PROMPT_CHOICE,
+        "commit": _git_head(),
+        "tracked_files_clean": _git("status", "--porcelain", "--untracked-files=no")
+        == "",
+        "host": host_info(),
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "repeats": args.repeats,
+        "pause_seconds": args.pause,
+        "max_requests": args.max_requests,
+        "timeout_seconds": args.timeout,
+        "concurrency": "serial; one request at a time; local advisory lock",
+        "retries": "none; the campaign stops at the first endpoint error",
+        "question_set": getattr(args, "question_set", "smoke"),
+        "questions": [
+            q["id"]
+            for q in select_cases(args.only, getattr(args, "question_set", "smoke"))
+        ],
+        "grader": {
+            "version": GRADER_VERSION,
+            "value_tolerance_kwh_per_kwp_day": VALUE_TOLERANCE,
+            "annual_equivalent_accepted": "value x %d, tolerance x %d"
+            % (DAYS_PER_YEAR, DAYS_PER_YEAR),
+            "places_min": PLACES_MIN,
+            "heuristic_checks": list(HEURISTIC_CHECKS),
+            "tool_checks": "MCP mode only; reported as the tool verdict",
+        },
+    }
+    if mode == MODE_MCP:
+        config["tool_names_sent"] = [
+            {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
+        ]
+        config["mcp_server"] = "python -m src.mcp.server (stdio)"
+        try:
+            from importlib.metadata import version
+
+            config["mcp_sdk_version"] = version("mcp")
+        except Exception:  # noqa: BLE001 - informational only
+            config["mcp_sdk_version"] = None
+        try:
+            from src.mcp.gsa_pilot_data import data_source
+
+            source = data_source()
+            path = Path(source["path"])
+            if path.is_relative_to(ROOT):
+                source["path"] = str(path.relative_to(ROOT))
+            config["mcp_data_source"] = source
+        except Exception:  # noqa: BLE001 - informational only
+            config["mcp_data_source"] = None
+    return config
+
+
+def build_evidence(mode, args, outcome, started_at, finished_at):
+    records = outcome["records"]
+    return {
+        "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 "
+        "benchmark",
+        "config": build_config(
+            mode, args, started_at, finished_at, outcome.get("mcp_tools", ())
+        ),
+        "execution": {
+            "requests_sent": outcome["requests_sent"],
+            "request_errors": outcome["request_errors"],
+            "aborted": outcome["aborted"],
+            "runs_planned": len(
+                select_cases(args.only, getattr(args, "question_set", "smoke"))
+            )
+            * args.repeats,
+            "runs_recorded": len(records),
+        },
+        "summary": summarise(records, mode),
+        "results": records,
+    }
+
+
+def regrade(evidence, mode=None):
+    """Re-grade stored results with the current grader; sends no requests."""
+    if mode is None:
+        mode = evidence.get("config", {}).get("mode", MODE_MCP)
+    cases = ALL_CASES
+    records = []
+    for stored in evidence["results"]:
+        record = {
+            "id": stored["id"],
+            "category": cases[stored["id"]].get("category"),
+            "repeat": stored.get("repeat", 1),
+            "tool_calls": [
+                {**call, "name": LEGACY_TOOL_NAMES.get(call["name"], call["name"])}
+                for call in stored.get("tool_calls", [])
+            ],
+            "requests": [],
+            "latency_seconds": 0,
+            "final_response": stored.get("final_response"),
+            "stored_verdict": stored.get("verdict"),
+        }
+        failure = stored.get("failure")
+        if stored.get("error") or failure in TRANSPORT_OUTCOMES:
+            record["error"] = stored.get("error") or failure
+        elif failure:
+            record["failure"] = failure
+        record.update(grade(cases[stored["id"]], record, mode))
+        records.append(record)
+    summary = summarise(records, mode)
+    for key in ("requests", "request_latency_seconds", "run_latency_seconds"):
+        summary.pop(key)
+    keep = ("id", "repeat", "stored_verdict", "answer", "tool", "verdict")
+    return {
+        "grader_version": GRADER_VERSION,
+        "mode": mode,
+        "summary": summary,
+        "results": [
+            {**{k: r[k] for k in keep}, "review_flags": r["review_flags"]}
+            for r in records
+        ],
+    }
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+
+
+def select_cases(only, question_set="smoke"):
+    if only:
+        return [q for q in QUESTION_SETS["all"] if q["id"] in only]
+    return list(QUESTION_SETS[question_set])
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--mode", choices=MODES, default=MODE_MCP)
+    parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument(
+        "--pause",
+        type=float,
+        default=DEFAULT_PAUSE,
+        help="seconds to wait between model requests",
+    )
+    parser.add_argument(
+        "--max-requests",
+        type=int,
+        default=DEFAULT_MAX_REQUESTS,
+        help="stop cleanly before sending more than this many model requests",
+    )
     parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument(
+        "--set",
+        dest="question_set",
+        choices=sorted(QUESTION_SETS),
+        default="smoke",
+        help="question set: the 11 01A-121 questions (smoke), the 01A-151 "
+        "multi-tool questions, or both",
+    )
     parser.add_argument("--only", nargs="*", help="question IDs to run")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--regrade",
+        type=Path,
+        help="re-grade an existing evidence file offline (no requests are sent)",
+    )
+    args = parser.parse_args(argv)
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.timeout > 120:
         parser.error("timeout must be between 0 and 120 seconds")
+    if not 1 <= args.repeats <= MAX_REPEATS:
+        parser.error("repeats must be between 1 and %d" % MAX_REPEATS)
+    if not math.isfinite(args.pause) or not 0 <= args.pause <= MAX_PAUSE:
+        parser.error("pause must be between 0 and %g seconds" % MAX_PAUSE)
+    if not 1 <= args.max_requests <= MAX_REQUESTS_CEILING:
+        parser.error("max-requests must be between 1 and %d" % MAX_REQUESTS_CEILING)
+    unknown = set(args.only or ()) - set(ALL_CASES)
+    if unknown:
+        parser.error("unknown question IDs: " + ", ".join(sorted(unknown)))
+    return parser, args
+
+
+def _write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as output:
+        json.dump(data, output, indent=2)
+        output.write("\n")
+
+
+def main(argv=None):
+    parser, args = parse_args(argv)
+    if args.regrade:
+        result = regrade(json.loads(args.regrade.read_text(encoding="utf-8")))
+        result["source"] = str(args.regrade)
+        _write(args.out, result)
+        s = result["summary"]
+        print(
+            "Regraded; answer_pass=%s tool_pass=%s overall_pass=%s runs=%s"
+            % (s["answer_pass"], s["tool_pass"], s["overall_pass"], s["runs"])
+        )
+        return 0
     key = os.environ.get("CLIMATEGPT_TEAM_A_KEY")
     if not key:
         parser.error("CLIMATEGPT_TEAM_A_KEY is required; no secret was read")
@@ -324,40 +1185,45 @@ def main():
         parser.error("Only the authorized ClimateGPT endpoint is permitted")
     if os.environ.get("CLIMATEGPT_MODEL", MODEL) != MODEL:
         parser.error("Unexpected model; review configuration before testing")
-    cases = [q for q in QUESTIONS if not args.only or q["id"] in args.only]
+    if args.out.exists():
+        parser.error("Output file already exists; choose a new path")
+    cases = select_cases(args.only, getattr(args, "question_set", "smoke"))
     lock_dir = Path.home() / ".cache" / "team-aurora"
     lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    started = _utcnow()
     with (lock_dir / "climategpt-validation.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             parser.error("Another local ClimateGPT run is in progress")
-        mcp_tools, records = asyncio.run(run_questions(key, args.timeout, cases))
-    evidence = {
-        "scope": "integration-level, not comprehensive Sprint 4 E2E",
-        "observed_at": started,
-        "model": MODEL,
-        "endpoint": ENDPOINT + "/chat/completions",
-        "commit": _git_head(),
-        "timeout_seconds": args.timeout,
-        "concurrency": "serial; one request at a time; local advisory lock",
-        "system_prompt": SYSTEM_PROMPT,
-        "tool_names_sent": [
-            {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
-        ],
-        "summary": {
-            "pass": sum(r["verdict"] == "pass" for r in records),
-            "fail": sum(r["verdict"] == "fail" for r in records),
-        },
-        "results": records,
-    }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("x") as output:
-        json.dump(evidence, output, indent=2)
-        output.write("\n")
-    print("Evidence saved; pass=%(pass)s fail=%(fail)s" % evidence["summary"])
-    return 0
+        outcome = asyncio.run(
+            run_campaign(
+                key,
+                args.timeout,
+                cases,
+                mode=args.mode,
+                repeats=args.repeats,
+                pause=args.pause,
+                max_requests=args.max_requests,
+            )
+        )
+    evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
+    _write(args.out, evidence)
+    s = evidence["summary"]
+    print(
+        "Evidence saved; mode=%s runs=%s answer_pass=%s tool_pass=%s errors=%s "
+        "requests=%s aborted=%s"
+        % (
+            args.mode,
+            s["runs"],
+            s["answer_pass"],
+            s["tool_pass"],
+            s["errors"],
+            outcome["requests_sent"],
+            bool(outcome["aborted"]),
+        )
+    )
+    return 0 if not outcome["aborted"] else 1
 
 
 if __name__ == "__main__":

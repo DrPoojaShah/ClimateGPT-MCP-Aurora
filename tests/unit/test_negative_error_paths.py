@@ -324,9 +324,11 @@ def run(transport, case=CASE):
     ],
 )
 def test_n19_endpoint_failure_is_recorded_and_fails_the_question(diagnostic):
+    # Since 01A-152 an endpoint failure is an "error" verdict, kept apart from
+    # model failures, and it still never counts as a pass.
     record = run(scripted((diagnostic, None)))
-    assert record["failure"] == diagnostic["outcome"]
-    assert record["verdict"] == "fail"
+    assert record["error"] == diagnostic["outcome"]
+    assert record["verdict"] == "error"
     assert record["reasons"] == [diagnostic["outcome"]]
     assert record["tool_calls"] == []
     assert "test-key" not in json.dumps(record)

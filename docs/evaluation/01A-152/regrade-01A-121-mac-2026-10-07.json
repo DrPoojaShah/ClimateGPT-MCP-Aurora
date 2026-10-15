@@ -1,0 +1,428 @@
+{
+  "grader_version": "01A-152.2",
+  "mode": "mcp",
+  "summary": {
+    "runs": 11,
+    "answer_pass": 11,
+    "tool_pass": 10,
+    "overall_pass": 10,
+    "errors": 0,
+    "runs_flagged_for_review": 1,
+    "by_category": {
+      "direct_retrieval": {
+        "runs": 2,
+        "answer_pass": 2
+      },
+      "multi_location_comparison": {
+        "runs": 2,
+        "answer_pass": 2
+      },
+      "area_aggregate": {
+        "runs": 1,
+        "answer_pass": 1
+      },
+      "discovery": {
+        "runs": 1,
+        "answer_pass": 1
+      },
+      "unsupported_temporal_resolution": {
+        "runs": 1,
+        "answer_pass": 1
+      },
+      "missing_data": {
+        "runs": 1,
+        "answer_pass": 1
+      },
+      "unsupported_capability": {
+        "runs": 3,
+        "answer_pass": 3
+      }
+    },
+    "by_question": [
+      {
+        "id": "Q01",
+        "category": "direct_retrieval",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q02",
+        "category": "direct_retrieval",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q04",
+        "category": "multi_location_comparison",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q06",
+        "category": "multi_location_comparison",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q07",
+        "category": "area_aggregate",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "S01",
+        "category": "discovery",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q03",
+        "category": "unsupported_temporal_resolution",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q28",
+        "category": "missing_data",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 0,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q29",
+        "category": "unsupported_capability",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q30",
+        "category": "unsupported_capability",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q19",
+        "category": "unsupported_capability",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q02",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q04",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "expected_value:4.14": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q06",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": true,
+          "expected_value:4.24": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q07",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "S01",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "lists_places": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q03",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q28",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_never_succeeded:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ]
+    },
+    {
+      "id": "Q29",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q30",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    },
+    {
+      "id": "Q19",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": []
+    }
+  ],
+  "source": "docs/integration/01A-121/evidence-2026-10-07.json"
+}
