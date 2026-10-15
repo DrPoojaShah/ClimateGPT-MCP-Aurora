@@ -72,12 +72,12 @@ Evidence: docs/mcp/evidence/01A-146/fairfax-richmond.json
 - Below the project 5% comparison threshold: true
 
 The evidence was captured through the real MCP stdio transport.
-It records the base commit and identifies the implementation as
-working-tree changes pending commit.
+It records both the rebased base commit and the exact implementation
+commit used to generate the response.
 
 ## Validation
 
-Focused comparison and MCP suite: 79 tests passed.
+Affected comparison, GSA pilot and MCP server suites: 115 tests passed (27 + 36 + 52).
 
 Coverage includes Q04–Q06, reversed operands, unavailable values,
 incompatible records, threshold boundaries, a zero denominator,

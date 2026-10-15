@@ -1,7 +1,7 @@
 {
   "task": "01A-146",
-  "base_commit": "a783fae25f0aeac94786e9f2c8a6bd5eb0e9ba3a",
-  "implementation": "working-tree changes pending commit",
+  "base_commit": "d1f36f2deb0077abf353c850dcedfde02e94b405",
+  "implementation": "68edab11d0667b1011fcb2d8b0647df7b50eadec",
   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
   "arguments": {
     "places": [
@@ -153,7 +153,7 @@
     "direction": "A minus B",
     "comparison_threshold": 0.05,
     "relative_difference": 0.030464197958431468,
-    "explanation": "A minus B = 4.010000228881836 minus 4.136000156402588 = -0.12599992752075195 kWh/kWp/day. Absolute difference relative to B is 3.05%; below the 5% project comparison threshold: True.",
+    "explanation": "A minus B = 4.010 minus 4.136 = -0.126 kWh/kWp/day. Absolute difference relative to B is 3.05%; below the 5% project comparison threshold: True.",
     "limitations": [
       "Long-term climatology, not observations for a specific year.",
       "Reference PV system potential, not actual installation output.",
