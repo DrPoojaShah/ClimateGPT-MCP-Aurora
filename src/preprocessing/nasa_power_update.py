@@ -143,14 +143,20 @@ def sha256_bytes(data):
 def read_places(path):
     with open(path, newline="") as handle:
         rows = list(csv.DictReader(handle))
-    places = [
-        {
-            "place": r["place"].strip(),
-            "lat": round(float(r["query_lat"]), 4),
-            "lon": round(float(r["query_lon"]), 4),
-        }
-        for r in rows
-    ]
+    places = []
+    for r in rows:
+        try:
+            lat, lon = float(r["query_lat"]), float(r["query_lon"])
+        except (KeyError, TypeError, ValueError):
+            raise UpdateError(f"place {r.get('place')!r}: coordinates are not numbers")
+        # NaN fails both comparisons, so it is rejected here too.
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise UpdateError(
+                f"place {r['place']!r}: invalid coordinates ({lat}, {lon})"
+            )
+        places.append(
+            {"place": r["place"].strip(), "lat": round(lat, 4), "lon": round(lon, 4)}
+        )
     names = [p["place"] for p in places]
     if len(set(names)) != len(names):
         raise UpdateError("duplicate place names in the places file")
