@@ -51,6 +51,12 @@ MIN_YEARS_PER_PERIOD = 3  # proposed D2 rule for M3
 UNITS = {"ALLSKY_SFC_SW_DWN": "kWh/m2/day", "T2M": "degC"}
 NONNEG = {"ALLSKY_SFC_SW_DWN"}
 
+
+def pct(x):
+    """Relative difference as a signed percentage string; empty when not reported (Python 3.11-safe)."""
+    return "" if x is None else "%+.1f %%" % (100 * x)
+
+
 # ---------------------------------------------------------------- load data
 gsa = {}
 with open(GSA_PATH, newline="") as f:
@@ -511,7 +517,7 @@ for k, r in m1.items():
         continue
     L.append(
         f"| {k} | {r.get('value_a','')} | {r.get('value_b','')} | {r['value'] if r['value'] is not None else 'null'} | "
-        f"{'' if r.get('relative_difference') is None else f'{100*r['relative_difference']:+.1f} %'} | {r.get('within_uncertainty')} | {r['status']} / {r['reason'] or ''} |"
+        f"{pct(r.get('relative_difference'))} | {r.get('within_uncertainty')} | {r['status']} / {r['reason'] or ''} |"
     )
 rk = m1["ranking: 11 Virginia and DC places"]
 L.append(
@@ -548,7 +554,7 @@ for k, r in m3.items():
         continue
     L.append(
         f"| {r['place']} | {r['parameter']} | {r['period_1_mean']} | {r['period_2_mean']} | {r['value']:+.4f} {r['unit']} | "
-        f"{'' if r['relative_difference'] is None else f'{100*r['relative_difference']:+.1f} %'} | {r['interannual_sd_all_years']} | {r['difference_in_sd_units']} | {r['check_vs_api_annual_value']['max_abs_deviation']} |"
+        f"{pct(r['relative_difference'])} | {r['interannual_sd_all_years']} | {r['difference_in_sd_units']} | {r['check_vs_api_annual_value']['max_abs_deviation']} |"
     )
 q = m3["Q21 fairfax recent 2022-2024 vs reference 2015-2021|ALLSKY_SFC_SW_DWN"]
 L.append(
