@@ -37,6 +37,8 @@ The 5% threshold is a project comparison rule, not validated dataset
 uncertainty or proof of scientific indistinguishability.
 Exactly 5% returns false. For B=0, the difference remains available,
 but relative_difference and within_uncertainty are null.
+Because B is the denominator, the relative percentage and comparison flag are
+order-dependent; swapping A and B can change the result near the 5% threshold.
 
 PVOUT describes reference PV system potential, not actual installation
 output or NASA POWER irradiance. These are long-term climatological values,

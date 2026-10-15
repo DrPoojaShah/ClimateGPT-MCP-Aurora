@@ -1,4 +1,4 @@
-+"""Team Aurora MCP server for prepared solar and weather records.
+"""Team Aurora MCP server for prepared solar and weather records.
 
 Argument policy: every tool advertises ``additionalProperties: false`` and the
 server validates call arguments against the advertised schema before the tool

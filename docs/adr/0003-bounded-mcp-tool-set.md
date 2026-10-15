@@ -51,7 +51,7 @@ level is always a parameter, never a new tool.**
 | 2 | `get_global_solar_atlas_annual_pv_power_potential_area_mean` | `area_name` | One area-statistic record (calculated), with counts and coverage | Exists |
 | 3 | `list_available_solar_and_weather_data_sources_and_locations` | `source` (optional) | No data values: sources, places, areas, parameters with units, period, resolution, dataset version, licence, attribution, unsupported request types | Replaces the GSA-only listing tool |
 | 4 | `get_nasa_power_daily_solar_and_weather_at_location` | `place`, `parameters`, `start_date`, `end_date` | A series of stored daily values for one place (direct values) | New (01A-116) |
-| 5 | `compare_global_solar_atlas_pv_power_potential_between_locations` | `places` (2 or more) | The operand records and comparison records: difference, direction, within-uncertainty flag | New (01A-146) |
+| 5 | `compare_global_solar_atlas_pv_power_potential_between_locations` | `places` (exactly 2) | The two operand records and one comparison record: difference, direction, within-uncertainty flag | New (01A-146) |
 | 6 | `summarize_nasa_power_seasonal_cycle_at_location` | `place`, `parameter`, `start_year`, `end_year` | Twelve monthly means calculated from the daily values, highest and lowest month, seasonal range, counts | New (01A-128) |
 | 7 | `compare_nasa_power_two_periods_at_location` | `place`, `parameter`, two year ranges | Two period means, their difference, counts | New (01A-128) |
 
@@ -69,7 +69,7 @@ calculated by Team Aurora. No tool returns both kinds.
 | 2 | A different record kind from tool 1: a calculated statistic that must carry method, weighting, cell counts and coverage. Its input is an area, not a place. |
 | 3 | Discovery returns no values, so it cannot mix sources. One tool answers "what can I ask for" for both sources. |
 | 4 | A different source, physical quantity and temporal meaning from tools 1 and 2: dated radiation and weather, not long-term PV potential. Inputs include dates, which GSA tools must not accept as valid. It returns only values as stored, so it is the direct NASA POWER tool. |
-| 5 | Takes several places and returns a derived comparison with the 5 % uncertainty rule. The model can call tool 1 twice today, but then it does the subtraction itself and no uncertainty flag is applied. |
+| 5 | Takes exactly two places and returns a derived comparison with the 5 % comparison rule. Ranking across more than two places is deferred. The model can call tool 1 twice today, but then it does the subtraction itself and no comparison flag is applied. |
 | 6 | Summarizes many years into twelve values. Its inputs are years, not a date range, and its result is a calculated summary, not stored values. It is the only route to monthly NASA POWER values: the store is daily, so any monthly value is a calculated mean and carries its method and day counts. |
 | 7 | Needs two periods as input and returns a comparison. Neither tool 4 nor tool 6 has that input shape. |
 

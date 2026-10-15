@@ -1,4 +1,4 @@
-+++"""Tests for the GSA MCP data access layer and in-process tool behaviour.
+"""Tests for the GSA MCP data access layer and in-process tool behaviour.
 
 The tools serve the processed 01A-77 records. In the repository checkout the
 resolved source is the hash-pinned snapshot under tests/fixtures/mcp (or the

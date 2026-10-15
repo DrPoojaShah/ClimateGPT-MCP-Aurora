@@ -120,8 +120,8 @@ def compare_records(record_a, record_b):
             ),
         )
         explanation = (
-            f"A minus B = {record_a['value']} minus {record_b['value']} "
-            f"= {difference} {comparison['unit']}. "
+            f"A minus B = {record_a['value']:.3f} minus {record_b['value']:.3f} "
+            f"= {difference:.3f} {comparison['unit']}. "
         )
         if relative_difference is None:
             explanation += (
