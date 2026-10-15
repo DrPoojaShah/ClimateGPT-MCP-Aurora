@@ -161,6 +161,7 @@ def test_mcp_server_registers_bounded_tools_with_closed_schemas():
         "get_global_solar_atlas_annual_pv_power_potential_area_mean",
         "list_available_solar_and_weather_data_sources_and_locations",
         "get_nasa_power_daily_solar_and_weather_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
     }
     for tool in tools:
         assert tool.input_schema["additionalProperties"] is False
