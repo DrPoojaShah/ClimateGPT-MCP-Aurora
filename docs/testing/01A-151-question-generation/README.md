@@ -62,6 +62,25 @@ bank question 1 to 5 for each persona and names a GMU subject-matter expert to
 consult: `personas/README.md` and `personas/persona_question_scores.csv`.
 Interactive view: [ClimateGPT Persona Review](https://claude.ai/artifact/7mK5s3DcN2JDA49xCG1h7b).
 
+The bank therefore has two persona columns, which answer different questions:
+
+| Column | Meaning | Values | Filled for |
+|---|---|---|---|
+| `persona` | The voice a question was written in (prompt 1) | homeowner, developer, planner, farmer, analyst | The 62 ChatGPT and Gemini questions |
+| `customer_persona` | The customer most likely to ask it: the highest score in `personas/persona_question_scores.csv` | academic, business, government, nonprofit, none | All 161 |
+
+They are kept apart on purpose. For 22 of the 62 questions that have both,
+the customer persona is not the one the voice maps to: for example, a
+question written in a farmer's voice scores highest for the academic
+persona. `customer_persona` counts: academic 81, business 32, nonprofit 23,
+government 21, none 4.
+
+Four questions score 2 or less for every customer persona: Q29, Q30, N-H10
+and chatgpt_all#36 (B029, B030, B089, B131), all forecast or real-time
+requests. No customer would ask them as worded. They stay in the bank as
+boundary tests only, with `boundary_only` = `yes` and `customer_persona` =
+`none`, and are left out of any statement about how realistic the bank is.
+
 ## 4. Prompts
 
 | File | Use |
@@ -168,7 +187,8 @@ the run, including every forecast and real-time request and one question
 with a date that will stop being in the future (chatgpt_all#36, 15 November
 2026).
 
-Each row has: the question, its origin, category, persona, difficulty,
+Each row has: the question, its origin, category, the two persona columns,
+the boundary-only flag, difficulty,
 sources, the MCP tools it needs, when it can be asked, the requirements it
 tests, one expected status and reason from ADR-0002, whether it depends on
 the day of the run, the evaluation criteria, the answer specification, the expected
@@ -333,7 +353,9 @@ Three examples:
 - Prompt 2 (review by a different LLM) is written but was not run.
 - The ChatGPT and Gemini model versions were not recorded. Record them for
   the next batch.
-- Persona is recorded for the 62 ChatGPT and Gemini questions only.
+- The wording persona is recorded for the 62 ChatGPT and Gemini questions
+  only. The customer persona is a rule-based estimate for all 161; the
+  subject-matter experts of 01A-150 confirm or override it.
 - 79 questions need NASA POWER tools that are not merged. Their expected
   answers follow the metric definitions of 01A-127; if a tool is built
   differently, the script is the place to change.
