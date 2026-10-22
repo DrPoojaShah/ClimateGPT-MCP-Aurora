@@ -569,7 +569,9 @@ def test_regrade_reproduces_the_01A_121_verdicts():
 
 def test_multi_tool_questions_need_two_different_tools():
     assert len(runner.QUESTION_SETS["smoke"]) == 11
-    assert len(runner.ALL_CASES) == 11 + len(runner.MULTI_TOOL_QUESTIONS)
+    assert len(runner.ALL_CASES) == 11 + len(runner.MULTI_TOOL_QUESTIONS) + len(
+        runner.PILOT_QUESTIONS
+    )
     for case in runner.MULTI_TOOL_QUESTIONS:
         assert len(set(case["tools"])) >= 2, case["id"]
         assert case["values"], case["id"]
@@ -610,3 +612,209 @@ def test_names_check_for_b047():
     assert grade_answer(case, good)["verdict"] == "pass"
     result = grade_answer(case, bad)
     assert "expected_place_not_named:Virginia Beach" in result["reasons"]
+
+
+# --------------------------------------------------------------------------- #
+# 01A-153 pilot set
+# --------------------------------------------------------------------------- #
+
+BANK = ROOT / "docs/testing/01A-151-question-generation/question_bank.csv"
+NASA_DAILY = runner.NASA_DAILY
+
+
+def test_pilot_questions_are_accepted_bank_questions():
+    with BANK.open(encoding="utf-8") as handle:
+        bank = {row["bank_id"]: row for row in csv.DictReader(handle)}
+    pilot = runner.PILOT_QUESTIONS
+    assert len(pilot) == 30
+    assert len({q["id"] for q in pilot}) == 30
+    for case in pilot:
+        if case["id"] == "P-T01":
+            continue
+        bank_ids = case["id"][2:].split("-")
+        for bank_id in bank_ids:
+            assert bank[bank_id]["review_state"] == "accepted", bank_id
+        assert case["question"] == bank[bank_ids[-1]]["question"] or (
+            case["id"] == "P-B047-B048"
+        ), case["id"]
+        if case.get("history"):
+            assert case["history"][0] == bank[bank_ids[0]]["question"]
+
+
+def test_pilot_covers_every_category_difficulty_and_tool():
+    pilot = runner.PILOT_QUESTIONS
+    assert {q["category"][0] for q in pilot} >= set("ABCDEFGH")
+    assert {q["difficulty"] for q in pilot} == {"easy", "intermediate", "challenging"}
+    tools = {t for q in pilot for t in q.get("tools", [])}
+    assert tools == {AT_LOCATION, AREA_MEAN, NASA_DAILY}
+    assert any(q.get("history") for q in pilot)
+    assert any(q.get("no_tool") for q in pilot)
+    assert any(len(set(q.get("tools", []))) >= 2 for q in pilot)
+
+
+def test_measure_check_uses_its_own_tolerance_and_unit():
+    case = runner.ALL_CASES["P-B150"]
+    assert grade_answer(case, "The minimum was -2.68 °C.")["verdict"] == "pass"
+    assert grade_answer(case, "It was -2.7 degrees Celsius.")["verdict"] == "pass"
+    result = grade_answer(case, "It was -2.68.")
+    assert "unit_missing:degC" in result["reasons"]
+    result = grade_answer(case, "It was -3.1 °C.")
+    assert "expected_measure_missing:-2.68" in result["reasons"]
+
+
+def test_irradiance_measures_need_every_day():
+    case = runner.ALL_CASES["P-B062"]
+    days = "5.88, 2.09, 1.84, 2.11, 3.28, 6.83 and 5.63 kWh/m²/day"
+    assert grade_answer(case, days)["verdict"] == "pass"
+    result = grade_answer(case, days.replace("6.83", "6.5"))
+    assert result["reasons"] == ["expected_measure_missing:6.8338"]
+
+
+def test_order_check_for_a_ranking():
+    case = runner.ALL_CASES["P-B045"]
+    good = "Norfolk 4.18, Richmond 4.14, Roanoke 4.09, Bristol 4.03 kWh/kWp/day"
+    assert grade_answer(case, good)["verdict"] == "pass"
+    bad = "Richmond 4.14, Norfolk 4.18, Roanoke 4.09, Bristol 4.03 kWh/kWp/day"
+    assert "places_not_in_expected_order" in grade_answer(case, bad)["reasons"]
+
+
+def test_any_of_and_no_pvout_value_checks():
+    case = runner.ALL_CASES["P-B063"]
+    good = "The hottest day was July 26, at 47.49 °C."
+    assert grade_answer(case, good)["verdict"] == "pass"
+    assert (
+        "expected_statement_missing"
+        in grade_answer(case, "The hottest day reached 47.49 °C.")["reasons"]
+    )
+    paris = runner.ALL_CASES["P-B081"]
+    assert grade_answer(paris, "Paris is not available.")["verdict"] == "pass"
+    result = grade_answer(paris, "Paris is not available; about 3.1 kWh/kWp/day.")
+    assert "pvout_value_given" in result["reasons"]
+
+
+def test_human_review_criteria_raise_a_flag():
+    case = runner.ALL_CASES["P-B078"]
+    graded = grade(case, record((), "Fairfax is 4.01 kWh/kWp/day."), MODE_BASELINE)
+    assert "criterion_needs_human_review" in graded["review_flags"]
+
+
+def test_mcp_multi_turn_keeps_the_conversation_and_grades_the_last_turn():
+    case = runner.ALL_CASES["P-T01"]
+    first = message((AT_LOCATION, json.dumps({"place": "Fairfax, VA (GMU)"})))
+    second = message((AREA_MEAN, json.dumps({"area_name": "Virginia"})))
+    transport = FakeTransport(
+        [
+            completion(tool_calls=first["tool_calls"]),
+            completion("Fairfax is 4.01 kWh/kWp/day."),
+            completion(tool_calls=second["tool_calls"]),
+            completion("The Virginia mean is 3.93 kWh/kWp/day."),
+        ]
+    )
+    client = FakeClient()
+    outcome = run([case], transport=transport, mcp_session=lambda: client)
+    (rec,) = outcome["records"]
+    assert outcome["requests_sent"] == 4
+    assert [name for name, _ in client.calls] == [AT_LOCATION, AREA_MEAN]
+    last = transport.payloads[-2]["messages"]
+    assert [m["role"] for m in last] == [
+        "system",
+        "user",
+        "assistant",
+        "tool",
+        "assistant",
+        "user",
+    ]
+    assert last[4]["content"] == "Fairfax is 4.01 kWh/kWp/day."
+    assert rec["earlier_turns"] == [
+        {
+            "question": case["history"][0],
+            "final_response": "Fairfax is 4.01 kWh/kWp/day.",
+        }
+    ]
+    assert rec["final_response"] == "The Virginia mean is 3.93 kWh/kWp/day."
+    assert rec["verdict"] == "pass"
+
+
+def test_baseline_multi_turn_sends_one_request_per_turn():
+    case = runner.ALL_CASES["P-T01"]
+    transport = FakeTransport(
+        [completion("Fairfax gets about 4.5 kWh/m²/day."), completion("No data.")]
+    )
+    outcome = run([case], mode=MODE_BASELINE, transport=transport)
+    assert outcome["requests_sent"] == 2
+    roles = [m["role"] for m in transport.payloads[1]["messages"]]
+    assert roles == ["system", "user", "assistant", "user"]
+    assert "tools" not in transport.payloads[1]
+    assert outcome["records"][0]["final_response"] == "No data."
+
+
+def test_single_turn_requests_are_unchanged_by_multi_turn_support():
+    transport = FakeTransport()
+    run([CASES["Q01"]], mode=MODE_BASELINE, transport=transport)
+    assert [m["role"] for m in transport.payloads[0]["messages"]] == [
+        "system",
+        "user",
+    ]
+
+
+def test_server_env_forwards_only_the_nasa_store_settings():
+    environ = {
+        "NASA_POWER_STORE": "/srv/store",
+        "CLIMATEGPT_TEAM_A_KEY": FAKE_KEY,
+        "UNRELATED": "x",
+    }
+    env = runner.server_env(environ)
+    assert env["NASA_POWER_STORE"] == "/srv/store"
+    assert "CLIMATEGPT_TEAM_A_KEY" not in env
+    assert "UNRELATED" not in env
+    assert "NASA_POWER_PLACES" not in env
+
+
+@pytest.mark.parametrize(
+    "status, stops", [(400, False), (413, False), (429, True), (500, True)]
+)
+def test_continue_on_client_error_skips_only_rejected_requests(status, stops):
+    transport = FakeTransport(
+        [
+            {"outcome": "http_error", "http_status": status},
+            completion("4.01 kWh/kWp/day"),
+        ]
+    )
+    outcome = run(
+        [CASES["Q01"], CASES["Q02"]],
+        mode=MODE_BASELINE,
+        transport=transport,
+        continue_on_client_error=True,
+    )
+    assert outcome["records"][0]["verdict"] == "error"
+    if stops:
+        assert outcome["aborted"]["http_status"] == status
+        assert len(outcome["records"]) == 1
+    else:
+        assert outcome["aborted"] is None
+        assert outcome["client_errors"] == ["Q01 repeat 1"]
+        assert outcome["records"][1]["verdict"] == "pass"
+
+
+def test_client_errors_still_stop_by_default():
+    transport = FakeTransport([{"outcome": "http_error", "http_status": 400}])
+    outcome = run([CASES["Q01"], CASES["Q02"]], mode=MODE_BASELINE, transport=transport)
+    assert outcome["aborted"]["http_status"] == 400
+
+
+def test_comparison_tool_is_an_accepted_route_for_pilot_comparisons():
+    case = runner.ALL_CASES["P-B043"]
+    via_compare = {"tool_calls": [{"name": runner.COMPARE, "mcp_is_error": False}]}
+    assert runner.grade_tools(case, via_compare) == ("pass", [])
+    failed = {"tool_calls": [{"name": runner.COMPARE, "mcp_is_error": True}]}
+    assert runner.grade_tools(case, failed)[0] == "fail"
+    # Smoke questions keep the 01A-152 rule.
+    assert runner.grade_tools(CASES["Q04"], via_compare)[0] == "fail"
+
+
+def test_kw_peak_spelling_counts_as_the_pvout_unit():
+    case = runner.ALL_CASES["P-T01"]
+    assert (
+        grade_answer(case, "About 3.93 kWh per kW-peak per day.")["verdict"] == "pass"
+    )
+    assert grade_answer(case, "About 3.93 kWh/m² per day.")["verdict"] == "fail"

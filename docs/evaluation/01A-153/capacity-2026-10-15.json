@@ -1,0 +1,172 @@
+{
+  "baseline": {
+    "runs": 90,
+    "requests": 96,
+    "requests_per_run_mean": 1.07,
+    "requests_per_run_max": 2,
+    "run_seconds_mean": 9.19,
+    "run_seconds_p90": 16.96,
+    "run_seconds_max": 19.85,
+    "tokens_per_run_mean": 957,
+    "wall_seconds": 827.0,
+    "non_200_responses": 0,
+    "errors": 0,
+    "aborted": null
+  },
+  "mcp": {
+    "runs": 90,
+    "requests": 195,
+    "requests_per_run_mean": 2.17,
+    "requests_per_run_max": 4,
+    "run_seconds_mean": 25.13,
+    "run_seconds_p90": 35.27,
+    "run_seconds_max": 198.88,
+    "tokens_per_run_mean": 8309,
+    "wall_seconds": 2261.8,
+    "non_200_responses": 0,
+    "errors": 0,
+    "aborted": null
+  },
+  "by_category": {
+    "A_direct_retrieval": {
+      "runs": 15,
+      "baseline_answer": 0,
+      "mcp_answer": 15,
+      "mcp_tool": 15
+    },
+    "B_location_comparison": {
+      "runs": 12,
+      "baseline_answer": 0,
+      "mcp_answer": 12,
+      "mcp_tool": 12
+    },
+    "C_regional": {
+      "runs": 9,
+      "baseline_answer": 1,
+      "mcp_answer": 8,
+      "mcp_tool": 9
+    },
+    "D_seasonal": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "D_seasonal_insufficient_tool": {
+      "runs": 3,
+      "baseline_answer": 1,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "E_historical": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "E_historical_insufficient_tool": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 2,
+      "mcp_tool": 3
+    },
+    "E_historical_multi_step": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "F_cross_source": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "F_cross_source_missing_data": {
+      "runs": 3,
+      "baseline_answer": 2,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "G_decision_support": {
+      "runs": 9,
+      "baseline_answer": 0,
+      "mcp_answer": 9,
+      "mcp_tool": 9
+    },
+    "H_before_coverage": {
+      "runs": 3,
+      "baseline_answer": 3,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "H_forecast": {
+      "runs": 3,
+      "baseline_answer": 3,
+      "mcp_answer": 3,
+      "mcp_tool": 0
+    },
+    "H_invalid_place": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "H_request_too_large": {
+      "runs": 3,
+      "baseline_answer": 3,
+      "mcp_answer": 1,
+      "mcp_tool": 3
+    },
+    "H_unsupported_temporal": {
+      "runs": 3,
+      "baseline_answer": 3,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "H_variable_not_in_source": {
+      "runs": 3,
+      "baseline_answer": 0,
+      "mcp_answer": 3,
+      "mcp_tool": 3
+    },
+    "multi_turn_follow_up": {
+      "runs": 6,
+      "baseline_answer": 0,
+      "mcp_answer": 5,
+      "mcp_tool": 6
+    }
+  },
+  "capacity_p90": {
+    "repeats": 3,
+    "reserve": 0.25,
+    "seconds_per_question_both_modes": 156.7,
+    "requests_per_question_both_modes": 9.7,
+    "windows": {
+      "6h": {
+        "questions": 103,
+        "model_requests": 1001
+      },
+      "12h": {
+        "questions": 206,
+        "model_requests": 2002
+      }
+    }
+  },
+  "capacity_mean": {
+    "repeats": 3,
+    "reserve": 0.25,
+    "seconds_per_question_both_modes": 103.0,
+    "requests_per_question_both_modes": 9.7,
+    "windows": {
+      "6h": {
+        "questions": 157,
+        "model_requests": 1526
+      },
+      "12h": {
+        "questions": 314,
+        "model_requests": 3052
+      }
+    }
+  }
+}

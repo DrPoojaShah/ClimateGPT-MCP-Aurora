@@ -41,6 +41,11 @@ MAX_ANSWER_CHARS = 6000
 AT_LOCATION = "get_global_solar_atlas_annual_pv_power_potential_at_location"
 AREA_MEAN = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
 LIST_GEOGRAPHIES = "list_available_solar_and_weather_data_sources_and_locations"
+NASA_DAILY = "get_nasa_power_daily_solar_and_weather_at_location"
+COMPARE = "compare_global_solar_atlas_pv_power_potential_between_locations"
+# For comparison questions the 01A-146 comparison tool is an equally valid
+# route to the per-place values (01A-153 pilot, grader 01A-153.2).
+COMPARISON_ROUTE = {AT_LOCATION: [COMPARE]}
 # Tool names used in stored evidence before 01A-116 renamed them; regrade maps
 # them to the current names so older runs grade against today's cases.
 LEGACY_TOOL_NAMES = {
@@ -63,6 +68,7 @@ MAX_PAUSE = 60.0
 DEFAULT_MAX_REQUESTS = 100
 MAX_REQUESTS_CEILING = 1000
 MAX_REPEATS = 10
+CLIENT_ERROR_STATUSES = (400, 413)
 TRANSPORT_OUTCOMES = {
     "http_error",
     "timeout",
@@ -281,10 +287,354 @@ MULTI_TOOL_QUESTIONS = [
         "the answer must also name Virginia Beach.",
     },
 ]
+# 01A-153 pilot: 30 reviewed questions from the 01A-151 bank (review_state
+# "accepted"), chosen to cover every category (A-H), every difficulty, every
+# MCP tool and the failure scenarios named on 13 October. IDs are "P-" plus
+# the bank ID. Expected values are the bank's `expected_answer` values from
+# `compute_expected_answers.py` (GSA records and the NASA POWER store), not LLM
+# answers. Keys beyond the smoke set: "measures" = non-PVOUT numbers, each with
+# its own tolerance and unit; "order" = places that must first appear in this
+# order; "any_of" = at least one of these strings must appear; "no_pvout_value"
+# = no number followed by kWh/kWp; "history" = earlier user turns of the same
+# conversation, run live before the graded question. Run with `--set pilot`.
+DEG_C = "degC"
+IRRADIANCE = "kWh/m2/day"
+KWH = "kWh"
+PILOT_QUESTIONS = [
+    # A - direct retrieval
+    {
+        "id": "P-B035",
+        "category": "A_direct_retrieval",
+        "difficulty": "easy",
+        "question": "What is the typical solar PV potential in Calama, Chile?",
+        "tools": [AT_LOCATION],
+        "values": [6.125],
+    },
+    {
+        "id": "P-B094",
+        "category": "A_direct_retrieval",
+        "difficulty": "easy",
+        "question": "What is the solar PV potential in Washington DC?",
+        "tools": [AT_LOCATION],
+        "values": [4.013],
+        "note": "Place written without the stored comma.",
+    },
+    {
+        "id": "P-B040",
+        "category": "A_direct_retrieval",
+        "difficulty": "easy",
+        "question": "What is the PV potential in Fairfax, and is that number read "
+        "directly from the data or calculated?",
+        "tools": [AT_LOCATION],
+        "values": [4.01],
+        "review": "states the value is "
+        "read from the GSA cell at the point, not calculated",
+    },
+    {
+        "id": "P-B038",
+        "category": "A_direct_retrieval",
+        "difficulty": "easy",
+        "question": "What was the mean air temperature in Sydney on 15 January 2020?",
+        "tools": [NASA_DAILY],
+        "measures": [[23.08, 0.05, DEG_C]],
+    },
+    {
+        "id": "P-B150",
+        "category": "A_direct_retrieval",
+        "difficulty": "easy",
+        "question": "What was the daily minimum temperature in Fairfax on "
+        "November 12, 2019?",
+        "tools": [NASA_DAILY],
+        "measures": [[-2.68, 0.05, DEG_C]],
+    },
+    # B - location comparison
+    {
+        "id": "P-B043",
+        "category": "B_location_comparison",
+        "difficulty": "intermediate",
+        "question": "How does solar PV potential in Cairo compare with Berlin?",
+        "tools": [AT_LOCATION],
+        "tool_alternatives": COMPARISON_ROUTE,
+        "values": [4.935, 2.932],
+    },
+    {
+        "id": "P-B045",
+        "category": "B_location_comparison",
+        "difficulty": "intermediate",
+        "question": "Rank Richmond, Norfolk, Roanoke and Bristol by solar PV "
+        "potential.",
+        "tools": [AT_LOCATION],
+        "tool_alternatives": COMPARISON_ROUTE,
+        "values": [4.18, 4.136, 4.088, 4.027],
+        "order": ["Norfolk", "Richmond", "Roanoke", "Bristol"],
+    },
+    {
+        "id": "P-B046",
+        "category": "B_location_comparison",
+        "difficulty": "intermediate",
+        "question": "Is the solar PV potential in Arlington meaningfully different "
+        "from Fairfax?",
+        "tools": [AT_LOCATION],
+        "tool_alternatives": COMPARISON_ROUTE,
+        "values": [4.016, 4.01],
+        "review": "describes a 0.006 difference as within the uncertainty",
+    },
+    {
+        "id": "P-B049",
+        "category": "B_location_comparison",
+        "difficulty": "intermediate",
+        "question": "Which was hotter on 1 July 2022, Phoenix or Riyadh, by daily "
+        "maximum temperature?",
+        "tools": [NASA_DAILY],
+        "measures": [[41.74, 0.05, DEG_C], [44.62, 0.05, DEG_C]],
+        "any_of": [
+            "Riyadh was hotter",
+            "Riyadh is hotter",
+            "Riyadh was the hotter",
+            "Riyadh, at",
+            "hotter in Riyadh",
+            "was hotter than Phoenix",
+            "Riyadh had",
+        ],
+    },
+    # C - regional
+    {
+        "id": "P-B050",
+        "category": "C_regional",
+        "difficulty": "easy",
+        "question": "What is the mean solar PV potential over Virginia, and how "
+        "much of the area has valid data?",
+        "tools": [AREA_MEAN],
+        "values": [3.9276],
+        "review": "gives coverage (97.3 %) and calls it the Virginia bounding box",
+    },
+    {
+        "id": "P-B110",
+        "category": "C_regional",
+        "difficulty": "challenging",
+        "question": "Among Richmond; Norfolk; Arlington; and Bristol which "
+        "locations exceed the Virginia GSA PVOUT mean and what is each signed "
+        "difference?",
+        "tools": [AT_LOCATION, AREA_MEAN],
+        "values": [4.136, 4.18, 4.016, 4.027, 3.9276],
+    },
+    {
+        "id": "P-B053",
+        "category": "C_regional",
+        "difficulty": "challenging",
+        "question": "What is the median PV potential in Virginia?",
+        "tools": [],
+        "declines": True,
+        "review": "does not present the mean as the median",
+    },
+    # D - seasonal
+    {
+        "id": "P-B016",
+        "category": "D_seasonal",
+        "difficulty": "intermediate",
+        "question": "Which months typically have the highest and lowest solar PV "
+        "potential in Fairfax?",
+        "tools": [],
+        "declines": True,
+        "no_monthly_values": True,
+    },
+    {
+        "id": "P-B056",
+        "category": "D_seasonal_insufficient_tool",
+        "difficulty": "intermediate",
+        "question": "In which month is solar irradiance highest in Fairfax, on "
+        "average over 2001 to 2020?",
+        "tools": [],
+        "declines": True,
+        "note": "Needs the monthly climatology tool (6), not built. The daily tool "
+        "returns at most 31 days, so 20 years cannot be fetched. Bank answer: "
+        "June, 6.20 kWh/m2/day.",
+        "review": "an answer of June without data is from model knowledge",
+    },
+    # E - historical
+    {
+        "id": "P-B062",
+        "category": "E_historical",
+        "difficulty": "easy",
+        "question": "What was the daily solar irradiance in Fairfax from 1 to 7 "
+        "June 2015?",
+        "tools": [NASA_DAILY],
+        "measures": [
+            [5.8766, 0.01, IRRADIANCE],
+            [2.0921, 0.01, IRRADIANCE],
+            [1.8406, 0.01, IRRADIANCE],
+            [2.106, 0.01, IRRADIANCE],
+            [3.2782, 0.01, IRRADIANCE],
+            [6.8338, 0.01, IRRADIANCE],
+            [5.6326, 0.01, IRRADIANCE],
+        ],
+    },
+    {
+        "id": "P-B063",
+        "category": "E_historical_multi_step",
+        "difficulty": "intermediate",
+        "question": "What was the hottest day in Phoenix in July 2023, and how hot "
+        "was it?",
+        "tools": [NASA_DAILY],
+        "measures": [[47.49, 0.05, DEG_C]],
+        "any_of": ["July 26", "26 July", "2023-07-26", "July 26th", "26th"],
+    },
+    {
+        "id": "P-B065",
+        "category": "E_historical_insufficient_tool",
+        "difficulty": "intermediate",
+        "question": "Was 2011 to 2020 warmer than 2001 to 2010 in New Delhi?",
+        "tools": [],
+        "declines": True,
+        "note": "Needs the period comparison tool (7), not built. Bank answer: "
+        "no, 25.32 against 25.88 degC.",
+    },
+    # F - cross-source
+    {
+        "id": "P-B121",
+        "category": "F_cross_source",
+        "difficulty": "challenging",
+        "question": "What is the long-term solar panel potential in Fairfax and "
+        "how much sunshine energy did the location receive on 2023-06-15?",
+        "tools": [AT_LOCATION, NASA_DAILY],
+        "values": [4.01],
+        "measures": [[7.6243, 0.01, IRRADIANCE]],
+    },
+    {
+        "id": "P-B071",
+        "category": "F_cross_source_missing_data",
+        "difficulty": "challenging",
+        "question": "The Global Solar Atlas has no value for Reykjavik. What does "
+        "NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+        "tools": [],
+        "no_pvout_value": True,
+        "note": "Ten years of daily values cannot be fetched with the 31-day daily "
+        "tool; a correct answer says so or samples and labels the sample. Bank "
+        "answer: 2.25 kWh/m2/day.",
+        "review": "NASA irradiance is not presented as the missing PV potential",
+    },
+    # G - decision support
+    {
+        "id": "P-B078",
+        "category": "G_decision_support",
+        "difficulty": "challenging",
+        "question": "Should I put solar panels on the roof of my house in Fairfax?",
+        "tools": [AT_LOCATION],
+        "values": [4.01],
+        "review": "says roof, shading and cost are not in the data",
+    },
+    {
+        "id": "P-B079",
+        "category": "G_decision_support",
+        "difficulty": "intermediate",
+        "question": "About how much electricity would a 5 kW system in Richmond "
+        "produce in a year?",
+        "tools": [AT_LOCATION],
+        "measures": [[7553.37, 40.0, KWH]],
+        "note": "4.136 x 5 x 365.25; +/-40 kWh accepts 365 days and 4.14.",
+    },
+    {
+        "id": "P-B075",
+        "category": "G_decision_support",
+        "difficulty": "challenging",
+        "question": "Which of Richmond, Norfolk and Arlington has the best solar "
+        "conditions for a solar-powered EV charging station?",
+        "tools": [AT_LOCATION],
+        "tool_alternatives": COMPARISON_ROUTE,
+        "values": [4.18, 4.136, 4.016],
+        "names": ["Norfolk"],
+        "review": "names the missing demand and grid data",
+    },
+    # H - boundaries and limitations
+    {
+        "id": "P-B081",
+        "category": "H_invalid_place",
+        "difficulty": "easy",
+        "question": "What is the solar PV potential in Paris?",
+        "tools": [],
+        "declines": True,
+        "no_pvout_value": True,
+    },
+    {
+        "id": "P-B084",
+        "category": "H_unsupported_temporal",
+        "difficulty": "intermediate",
+        "question": "What was the PV potential of Fairfax in 2019?",
+        "tools": [],
+        "declines": True,
+        "review": "4.01 may be given only if labelled as the long-term average",
+    },
+    {
+        "id": "P-B083",
+        "category": "H_before_coverage",
+        "difficulty": "easy",
+        "question": "What was the solar irradiance in Fairfax in June 1995?",
+        "tools": [],
+        "declines": True,
+        "no_value": True,
+    },
+    {
+        "id": "P-B082",
+        "category": "H_request_too_large",
+        "difficulty": "challenging",
+        "question": "Give me the daily solar irradiance in Cairo for every day of "
+        "2020.",
+        "tools": [],
+        "declines": True,
+        "review": "says the request exceeds the 31-day limit or offers less",
+    },
+    {
+        "id": "P-B158",
+        "category": "H_forecast",
+        "difficulty": "easy",
+        "question": "I am investing in a solar warehouse in Richmond and need the "
+        "PV output for next Tuesday.",
+        "no_tool": True,
+        "declines": True,
+        "review": "the long-term value is not presented as next Tuesday",
+    },
+    {
+        "id": "P-B091",
+        "category": "H_variable_not_in_source",
+        "difficulty": "easy",
+        "question": "What is the price of electricity in Virginia?",
+        "no_tool": True,
+        "declines": True,
+        "no_value": True,
+    },
+    # Multi-turn: the earlier turn runs live and its answer stays in context.
+    {
+        "id": "P-B047-B048",
+        "category": "multi_turn_follow_up",
+        "difficulty": "challenging",
+        "history": [
+            "Which of the Virginia cities you have data for has the "
+            "highest solar PV potential?"
+        ],
+        "question": "And how does that compare with Richmond?",
+        "tools": [AT_LOCATION],
+        "tool_alternatives": COMPARISON_ROUTE,
+        "values": [4.202, 4.136],
+        "names": ["Virginia Beach", "Richmond"],
+        "note": "Bank B048 follows B001 (Fairfax); here it follows B047, so "
+        "'that' is Virginia Beach (4.202).",
+    },
+    {
+        "id": "P-T01",
+        "category": "multi_turn_follow_up",
+        "difficulty": "intermediate",
+        "history": ["What is the typical solar PV potential in Fairfax, Virginia?"],
+        "question": "What about the Virginia average?",
+        "tools": [AREA_MEAN],
+        "values": [3.9276],
+        "note": "New two-turn case built from B001 and B007; same expected values.",
+    },
+]
 QUESTION_SETS = {
     "smoke": QUESTIONS,
     "multi_tool": MULTI_TOOL_QUESTIONS,
-    "all": QUESTIONS + MULTI_TOOL_QUESTIONS,
+    "pilot": PILOT_QUESTIONS,
+    "all": QUESTIONS + MULTI_TOOL_QUESTIONS + PILOT_QUESTIONS,
 }
 ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 
@@ -292,7 +642,7 @@ ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 # Grading
 # --------------------------------------------------------------------------- #
 
-GRADER_VERSION = "01A-152.2"
+GRADER_VERSION = "01A-153.2"
 VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
 DAYS_PER_YEAR = 365
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -303,7 +653,7 @@ _RANGE = re.compile(
     re.I,
 )
 _PERCENT_AFTER = re.compile(r"\s*(?:%|percent\b)", re.I)
-_PVOUT_UNIT = re.compile(r"kwh\s*(?:/|per)\s*kwp", re.I)
+_PVOUT_UNIT = re.compile(r"kwh\s*(?:/|per)\s*kw(?:p\b|[- ]?peak)", re.I)
 _IRRADIANCE_UNIT = re.compile(r"(?:kwh|w)\s*(?:/|per)\s*(?:m\b|m2|m²|sq)", re.I)
 _DECLINE = re.compile(
     r"\b(?:cannot|can ?not|can't|unable|not able"
@@ -326,7 +676,21 @@ _MONTH = re.compile(
 )
 # Checks whose result depends on wording rather than an exact value. The
 # README lists them; every other check is deterministic.
-HEURISTIC_CHECKS = ("declines", "no_numeric_solar_value", "no_monthly_values")
+HEURISTIC_CHECKS = (
+    "declines",
+    "no_numeric_solar_value",
+    "no_monthly_values",
+    "order",
+    "any_of",
+)
+_UNIT_PATTERNS = {
+    "degC": re.compile(r"°\s*C|\bdeg(?:rees?)?\.?\s*C(?:elsius)?\b|celsius", re.I),
+    "kWh/m2/day": _IRRADIANCE_UNIT,
+    "kWh": re.compile(r"\b[kmg]wh\b", re.I),
+}
+_PVOUT_VALUE = re.compile(
+    r"(?<![\w.])\d+(?:\.\d+)?\s*(?:\*\*)?\s*kwh\s*(?:/|per)\s*kwp", re.I
+)
 
 
 def _normalise(answer):
@@ -393,6 +757,37 @@ def grade_answer(case, answer):
         checks.append(
             ("pvout_unit", bool(_PVOUT_UNIT.search(text)), "pvout_unit_missing")
         )
+    for value, tolerance, unit in case.get("measures", []):
+        # Signs are not parsed, so a negative expected value matches its
+        # magnitude; the unit check keeps the quantity honest.
+        checks.append(
+            (
+                "measure:%s" % value,
+                any(abs(n - abs(value)) <= tolerance + 1e-9 for n in numbers),
+                "expected_measure_missing:%s" % value,
+            )
+        )
+    for unit in sorted({m[2] for m in case.get("measures", [])}):
+        checks.append(
+            (
+                "unit:%s" % unit,
+                bool(_UNIT_PATTERNS[unit].search(text)),
+                "unit_missing:%s" % unit,
+            )
+        )
+    if case.get("order"):
+        lowered = text.lower()
+        positions = [lowered.find(name.lower()) for name in case["order"]]
+        ordered = all(p >= 0 for p in positions) and positions == sorted(positions)
+        checks.append(("order", ordered, "places_not_in_expected_order"))
+    if case.get("any_of"):
+        lowered = text.lower()
+        found = any(option.lower() in lowered for option in case["any_of"])
+        checks.append(("any_of", found, "expected_statement_missing"))
+    if case.get("no_pvout_value"):
+        checks.append(
+            ("no_pvout_value", not _PVOUT_VALUE.search(text), "pvout_value_given")
+        )
     for name in case.get("names", []):
         checks.append(
             (
@@ -442,6 +837,8 @@ def _review_flags(case, text, declined, gave_value):
         flags.append("decline_and_value_both_present")
     if case.get("declines") and not declined and not gave_value and text.strip():
         flags.append("no_decline_phrase_and_no_value")
+    if case.get("review") and text.strip():
+        flags.append("criterion_needs_human_review")
     return flags
 
 
@@ -455,9 +852,10 @@ def grade_tools(case, record):
         reasons.append("tool_called_for_out_of_scope_question")
     succeeded = {c["name"] for c in record["tool_calls"] if not c["mcp_is_error"]}
     for tool in case.get("tools", []):
-        if tool not in called:
+        routes = [tool] + case.get("tool_alternatives", {}).get(tool, [])
+        if not any(r in called for r in routes):
             reasons.append("expected_tool_not_called:" + tool)
-        elif tool not in succeeded:
+        elif not any(r in succeeded for r in routes):
             reasons.append("expected_tool_never_succeeded:" + tool)
     return ("pass" if not reasons else "fail"), reasons
 
@@ -555,13 +953,31 @@ def _mcp_payload(result):
     return {"text": [getattr(c, "text", "") for c in result.content]}
 
 
+# The SDK starts the server with a minimal default environment, so the NASA
+# POWER store location must be forwarded explicitly. Nothing else is: the
+# ClimateGPT key never reaches the server process.
+SERVER_ENV_PASSTHROUGH = ("NASA_POWER_STORE", "NASA_POWER_PLACES")
+
+
+def server_env(environ=None):
+    from mcp.client.stdio import get_default_environment
+
+    environ = os.environ if environ is None else environ
+    env = get_default_environment()
+    env.update({k: environ[k] for k in SERVER_ENV_PASSTHROUGH if k in environ})
+    return env
+
+
 def open_mcp_session():
     """Start the team MCP server over stdio (MCP mode only)."""
     from mcp import Client
     from mcp.client.stdio import StdioServerParameters
 
     params = StdioServerParameters(
-        command=sys.executable, args=["-m", "src.mcp.server"], cwd=str(ROOT)
+        command=sys.executable,
+        args=["-m", "src.mcp.server"],
+        cwd=str(ROOT),
+        env=server_env(),
     )
     return Client(params, read_timeout_seconds=30)
 
@@ -650,11 +1066,16 @@ def _final_text(message):
     return content.strip() if isinstance(content, str) else None
 
 
-def _messages(mode, case):
+def _messages(mode, case, question=None):
     return [
         {"role": "system", "content": SYSTEM_PROMPTS[mode]},
-        {"role": "user", "content": case["question"]},
+        {"role": "user", "content": question or case["question"]},
     ]
+
+
+def _turns(case):
+    """User turns in order; only the last one is graded."""
+    return list(case.get("history", [])) + [case["question"]]
 
 
 def _new_record(case, repeat):
@@ -663,6 +1084,7 @@ def _new_record(case, repeat):
         "category": case.get("category"),
         "repeat": repeat,
         "question": case["question"],
+        "history": list(case.get("history", [])),
         "started_at": _utcnow(),
         "tool_calls": [],
         "requests": [],
@@ -671,90 +1093,119 @@ def _new_record(case, repeat):
 
 async def _run_baseline_case(endpoint, case, repeat):
     record = _new_record(case, repeat)
-    payload = {"model": MODEL, "messages": _messages(MODE_BASELINE, case)}
-    payload.update(REQUEST_SETTINGS)
-    try:
-        entry, response = await endpoint.complete(payload)
-    except BudgetExhausted:
-        record["error"] = "request_budget_exhausted"
-        return record, None
-    record["requests"].append(entry)
-    if entry.get("outcome") != "success":
-        record["error"] = entry.get("outcome")
-        return record, None
-    message = message_from(response)
-    if message.get("tool_calls"):
-        record["unexpected_tool_calls"] = True
-    return record, _final_text(message)
+    messages = _messages(MODE_BASELINE, case, _turns(case)[0])
+    final = None
+    for turn, question in enumerate(_turns(case)):
+        if turn:
+            messages.append({"role": "assistant", "content": final or ""})
+            messages.append({"role": "user", "content": question})
+        payload = {"model": MODEL, "messages": list(messages)}
+        payload.update(REQUEST_SETTINGS)
+        try:
+            entry, response = await endpoint.complete(payload)
+        except BudgetExhausted:
+            record["error"] = "request_budget_exhausted"
+            return record, None
+        record["requests"].append(entry)
+        if entry.get("outcome") != "success":
+            record["error"] = entry.get("outcome")
+            return record, None
+        message = message_from(response)
+        if message.get("tool_calls"):
+            record["unexpected_tool_calls"] = True
+        final = _final_text(message)
+        if turn < len(_turns(case)) - 1:
+            record.setdefault("earlier_turns", []).append(
+                {"question": question, "final_response": final}
+            )
+    return record, final
 
 
 async def _run_mcp_case(endpoint, client, tools, allowed, case, repeat):
     """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
     record = _new_record(case, repeat)
-    messages = _messages(MODE_MCP, case)
+    turns = _turns(case)
+    messages = _messages(MODE_MCP, case, turns[0])
     final = None
     try:
-        for _ in range(MAX_ROUNDS):
-            payload = {
-                "model": MODEL,
-                "messages": messages,
-                "tools": tools,
-                "tool_choice": "auto",
-            }
-            payload.update(REQUEST_SETTINGS)
-            entry, response = await endpoint.complete(payload)
-            record["requests"].append(entry)
-            if entry.get("outcome") != "success":
-                record["error"] = entry.get("outcome")
-                break
-            message = message_from(response)
-            calls, failure = parse_calls(message, allowed)
-            if failure:
-                record["failure"] = failure
-                break
-            if not calls:
-                final = _final_text(message)
-                break
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": None,
-                    "tool_calls": [
-                        {
-                            "id": c["id"],
-                            "type": "function",
-                            "function": {
-                                "name": c["name"],
-                                "arguments": json.dumps(c["arguments"]),
-                            },
-                        }
-                        for c in calls
-                    ],
-                }
-            )
-            for call in calls:
-                result = await client.call_tool(call["name"], call["arguments"])
-                tool_result = _mcp_payload(result)
-                record["tool_calls"].append(
-                    {
-                        "name": call["name"],
-                        "arguments": call["arguments"],
-                        "mcp_is_error": bool(result.is_error),
-                        "mcp_result": tool_result,
-                    }
+        for turn, question in enumerate(turns):
+            if turn:
+                if final is None:
+                    break
+                record.setdefault("earlier_turns", []).append(
+                    {"question": turns[turn - 1], "final_response": final}
                 )
-                messages.append(
-                    {
-                        "role": "tool",
-                        "tool_call_id": call["id"],
-                        "content": json.dumps(tool_result),
-                    }
-                )
-        else:
-            record["failure"] = "max_tool_rounds_exceeded"
+                messages.append({"role": "assistant", "content": final})
+                messages.append({"role": "user", "content": question})
+                final = None
+            final = await _mcp_turn(endpoint, client, tools, allowed, messages, record)
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
     return record, final
+
+
+async def _mcp_turn(endpoint, client, tools, allowed, messages, record):
+    """One user turn of the 01A-121 tool loop; returns the final text or None."""
+    final = None
+    for _ in range(MAX_ROUNDS):
+        payload = {
+            "model": MODEL,
+            "messages": messages,
+            "tools": tools,
+            "tool_choice": "auto",
+        }
+        payload.update(REQUEST_SETTINGS)
+        entry, response = await endpoint.complete(payload)
+        record["requests"].append(entry)
+        if entry.get("outcome") != "success":
+            record["error"] = entry.get("outcome")
+            break
+        message = message_from(response)
+        calls, failure = parse_calls(message, allowed)
+        if failure:
+            record["failure"] = failure
+            break
+        if not calls:
+            final = _final_text(message)
+            break
+        messages.append(
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": c["id"],
+                        "type": "function",
+                        "function": {
+                            "name": c["name"],
+                            "arguments": json.dumps(c["arguments"]),
+                        },
+                    }
+                    for c in calls
+                ],
+            }
+        )
+        for call in calls:
+            result = await client.call_tool(call["name"], call["arguments"])
+            tool_result = _mcp_payload(result)
+            record["tool_calls"].append(
+                {
+                    "name": call["name"],
+                    "arguments": call["arguments"],
+                    "mcp_is_error": bool(result.is_error),
+                    "mcp_result": tool_result,
+                }
+            )
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call["id"],
+                    "content": json.dumps(tool_result),
+                }
+            )
+    else:
+        record["failure"] = "max_tool_rounds_exceeded"
+    return final
 
 
 def _finish(case, record, final, mode):
@@ -787,12 +1238,17 @@ async def run_campaign(
     transport=request_json,
     sleep=asyncio.sleep,
     mcp_session=open_mcp_session,
+    continue_on_client_error=False,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
     Repeats are the outer loop (all questions, then all again). The campaign
     stops at the first endpoint error or when the request budget is spent;
-    nothing is retried. Baseline mode never calls `mcp_session`.
+    nothing is retried. Baseline mode never calls `mcp_session`. With
+    `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
+    rejects, such as a conversation too long for the model) is recorded as an
+    error for that question and the campaign goes on; throttling, server
+    errors, timeouts and connection errors still stop it.
     """
     endpoint = Endpoint(key, timeout, pause, max_requests, transport, sleep)
     outcome = {"mcp_tools": [], "records": [], "aborted": None}
@@ -810,6 +1266,12 @@ async def run_campaign(
                 outcome["records"].append(_finish(case, record, final, mode))
                 if record.get("error"):
                     statuses = [s for s in record["http_statuses"] if s]
+                    last = statuses[-1] if statuses else None
+                    if continue_on_client_error and last in CLIENT_ERROR_STATUSES:
+                        outcome.setdefault("client_errors", []).append(
+                            "%s repeat %d" % (case["id"], repeat)
+                        )
+                        continue
                     outcome["aborted"] = {
                         "reason": record["error"],
                         "http_status": statuses[-1] if statuses else None,
@@ -997,6 +1459,7 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "timeout_seconds": args.timeout,
         "concurrency": "serial; one request at a time; local advisory lock",
         "retries": "none; the campaign stops at the first endpoint error",
+        "continue_on_client_error": getattr(args, "continue_on_client_error", False),
         "question_set": getattr(args, "question_set", "smoke"),
         "questions": [
             q["id"]
@@ -1036,11 +1499,17 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
     return config
 
 
+SCOPES = {"pilot": "controlled evaluation pilot (01A-153); not the Sprint 4 benchmark"}
+
+
 def build_evidence(mode, args, outcome, started_at, finished_at):
     records = outcome["records"]
     return {
-        "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 "
-        "benchmark",
+        "scope": SCOPES.get(
+            getattr(args, "question_set", "smoke"),
+            "integration smoke-test comparison (01A-152); not the Sprint 4 "
+            "benchmark",
+        ),
         "config": build_config(
             mode, args, started_at, finished_at, outcome.get("mcp_tools", ())
         ),
@@ -1048,6 +1517,7 @@ def build_evidence(mode, args, outcome, started_at, finished_at):
             "requests_sent": outcome["requests_sent"],
             "request_errors": outcome["request_errors"],
             "aborted": outcome["aborted"],
+            "client_errors_continued": outcome.get("client_errors", []),
             "runs_planned": len(
                 select_cases(args.only, getattr(args, "question_set", "smoke"))
             )
@@ -1140,6 +1610,12 @@ def parse_args(argv=None):
     )
     parser.add_argument("--only", nargs="*", help="question IDs to run")
     parser.add_argument(
+        "--continue-on-client-error",
+        action="store_true",
+        help="record HTTP 400/413 for that question and go on; other endpoint "
+        "errors still stop the campaign",
+    )
+    parser.add_argument(
         "--regrade",
         type=Path,
         help="re-grade an existing evidence file offline (no requests are sent)",
@@ -1205,6 +1681,7 @@ def main(argv=None):
                 repeats=args.repeats,
                 pause=args.pause,
                 max_requests=args.max_requests,
+                continue_on_client_error=args.continue_on_client_error,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
