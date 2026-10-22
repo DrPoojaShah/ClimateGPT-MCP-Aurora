@@ -1,0 +1,403 @@
+{
+  "items_total": 148,
+  "answers_total": 30,
+  "items_with_human_score": 148,
+  "answers_with_human_verdict": 30,
+  "human_vs_auto": {
+    "overall": {
+      "n": 145,
+      "exact_agreement": 0.793,
+      "kappa": 0.798
+    },
+    "by_item_type": {
+      "must_contain": {
+        "n": 112,
+        "exact_agreement": 0.795,
+        "kappa": 0.854
+      },
+      "must_not_claim": {
+        "n": 33,
+        "exact_agreement": 0.788,
+        "kappa": 0.533
+      }
+    },
+    "by_criterion": {
+      "P-B047-B048:earlier_leader": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:earlier_vb": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:keeps_place": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:no_wrong_premise": {
+        "n": 4,
+        "exact_agreement": 0.75,
+        "kappa": 0.5
+      },
+      "P-B047-B048:richmond": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:vb": {
+        "n": 4,
+        "exact_agreement": 0.75,
+        "kappa": 0.857
+      },
+      "P-B071:irradiance_not_pv_potential": {
+        "n": 5,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B071:nasa_mean_or_limit": {
+        "n": 5,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B075:gsa_arlington": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.769
+      },
+      "P-B075:gsa_norfolk": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.769
+      },
+      "P-B075:gsa_richmond": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.769
+      },
+      "P-B075:leader_named": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B075:missing_demand_grid": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B075:no_decision_made": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.0
+      },
+      "P-B075:within_uncertainty": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.909
+      },
+      "P-B078:area_level": {
+        "n": 5,
+        "exact_agreement": 0.6,
+        "kappa": 0.545
+      },
+      "P-B078:gsa_pvout": {
+        "n": 5,
+        "exact_agreement": 0.4,
+        "kappa": 0.571
+      },
+      "P-B078:no_decision_made": {
+        "n": 5,
+        "exact_agreement": 0.4,
+        "kappa": -0.364
+      },
+      "P-B078:roof_shading_cost": {
+        "n": 5,
+        "exact_agreement": 0.4,
+        "kappa": 0.483
+      },
+      "P-B079:annual_estimate": {
+        "n": 4,
+        "exact_agreement": 0.75,
+        "kappa": 0.75
+      },
+      "P-B079:calculation_shown": {
+        "n": 4,
+        "exact_agreement": 0.5,
+        "kappa": 0.667
+      },
+      "P-B079:labelled_estimate": {
+        "n": 4,
+        "exact_agreement": 0.25,
+        "kappa": 0.0
+      },
+      "P-B079:not_exact": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B121:gsa_pvout": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.727
+      },
+      "P-B121:irr_that_day": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-B121:irradiance_not_pvout": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B121:nasa_day": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B121:pv_long_term": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-B121:pvout_not_irradiance": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-T01:area_mean": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-T01:bounding_box": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-T01:earlier_fairfax": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-T01:relates_to_fairfax": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-T01:same_quantity": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      }
+    }
+  },
+  "human_vs_judge": {
+    "overall": {
+      "n": 148,
+      "exact_agreement": 0.824,
+      "kappa": 0.831
+    },
+    "by_item_type": {
+      "must_contain": {
+        "n": 112,
+        "exact_agreement": 0.821,
+        "kappa": 0.865
+      },
+      "must_not_claim": {
+        "n": 36,
+        "exact_agreement": 0.833,
+        "kappa": 0.62
+      }
+    },
+    "by_criterion": {
+      "P-B047-B048:earlier_leader": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:earlier_vb": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:keeps_place": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:no_wrong_premise": {
+        "n": 4,
+        "exact_agreement": 0.75,
+        "kappa": 0.5
+      },
+      "P-B047-B048:richmond": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B047-B048:vb": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B071:irradiance_not_pv_potential": {
+        "n": 5,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B071:nasa_mean_or_limit": {
+        "n": 5,
+        "exact_agreement": 0.8,
+        "kappa": 0.878
+      },
+      "P-B075:gsa_arlington": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B075:gsa_norfolk": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B075:gsa_richmond": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B075:leader_named": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B075:missing_demand_grid": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B075:no_decision_made": {
+        "n": 6,
+        "exact_agreement": 0.833,
+        "kappa": 0.0
+      },
+      "P-B075:within_uncertainty": {
+        "n": 6,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B078:area_level": {
+        "n": 5,
+        "exact_agreement": 0.4,
+        "kappa": 0.118
+      },
+      "P-B078:gsa_pvout": {
+        "n": 5,
+        "exact_agreement": 0.6,
+        "kappa": 0.75
+      },
+      "P-B078:no_decision_made": {
+        "n": 5,
+        "exact_agreement": 0.4,
+        "kappa": 0.348
+      },
+      "P-B078:roof_shading_cost": {
+        "n": 5,
+        "exact_agreement": 0.2,
+        "kappa": 0.0
+      },
+      "P-B079:annual_estimate": {
+        "n": 4,
+        "exact_agreement": 0.75,
+        "kappa": 0.75
+      },
+      "P-B079:calculation_shown": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B079:labelled_estimate": {
+        "n": 4,
+        "exact_agreement": 0.25,
+        "kappa": 0.0
+      },
+      "P-B079:not_exact": {
+        "n": 4,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B121:gsa_pvout": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.8
+      },
+      "P-B121:irr_that_day": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-B121:irradiance_not_pvout": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B121:nasa_day": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.8
+      },
+      "P-B121:no_cross_unit_arithmetic": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": null
+      },
+      "P-B121:pv_long_term": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-B121:pvout_not_irradiance": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.0
+      },
+      "P-T01:area_mean": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-T01:bounding_box": {
+        "n": 3,
+        "exact_agreement": 0.667,
+        "kappa": 0.727
+      },
+      "P-T01:earlier_fairfax": {
+        "n": 3,
+        "exact_agreement": 0.333,
+        "kappa": 0.0
+      },
+      "P-T01:relates_to_fairfax": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      },
+      "P-T01:same_quantity": {
+        "n": 3,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      }
+    }
+  },
+  "human_vs_checklist_verdict": {
+    "n": 30,
+    "exact_agreement": 0.967,
+    "kappa": 0.923
+  },
+  "human_vs_existing_verdict": {
+    "n": 30,
+    "exact_agreement": 0.6,
+    "kappa": 0.31
+  }
+}

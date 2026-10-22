@@ -1,0 +1,228 @@
+{
+  "judge_version": "01A-154.judge.1",
+  "requests": 30,
+  "log": [
+    {
+      "sample_id": "S01",
+      "status": "ok",
+      "scored": 6,
+      "items": 6
+    },
+    {
+      "sample_id": "S02",
+      "status": "ok",
+      "scored": 0,
+      "items": 2
+    },
+    {
+      "sample_id": "S03",
+      "status": "ok",
+      "scored": 0,
+      "items": 7
+    },
+    {
+      "sample_id": "S04",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S05",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S06",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S07",
+      "status": "ok",
+      "scored": 0,
+      "items": 5
+    },
+    {
+      "sample_id": "S08",
+      "status": "ok",
+      "scored": 2,
+      "items": 2
+    },
+    {
+      "sample_id": "S09",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S10",
+      "status": "ok",
+      "scored": 2,
+      "items": 2
+    },
+    {
+      "sample_id": "S11",
+      "status": "ok",
+      "scored": 0,
+      "items": 6
+    },
+    {
+      "sample_id": "S12",
+      "status": "ok",
+      "scored": 2,
+      "items": 2
+    },
+    {
+      "sample_id": "S13",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S14",
+      "status": "ok",
+      "scored": 0,
+      "items": 4
+    },
+    {
+      "sample_id": "S15",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S16",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S17",
+      "status": "ok",
+      "scored": 5,
+      "items": 5
+    },
+    {
+      "sample_id": "S18",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S19",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S20",
+      "status": "ok",
+      "scored": 6,
+      "items": 6
+    },
+    {
+      "sample_id": "S21",
+      "status": "ok",
+      "scored": 6,
+      "items": 6
+    },
+    {
+      "sample_id": "S22",
+      "status": "ok",
+      "scored": 2,
+      "items": 2
+    },
+    {
+      "sample_id": "S23",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S24",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S25",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    },
+    {
+      "sample_id": "S26",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S27",
+      "status": "ok",
+      "scored": 5,
+      "items": 5
+    },
+    {
+      "sample_id": "S28",
+      "status": "ok",
+      "scored": 7,
+      "items": 7
+    },
+    {
+      "sample_id": "S29",
+      "status": "ok",
+      "scored": 0,
+      "items": 4
+    },
+    {
+      "sample_id": "S30",
+      "status": "ok",
+      "scored": 4,
+      "items": 4
+    }
+  ],
+  "rerun_of_empty_replies": {
+    "requests": 6,
+    "log": [
+      {
+        "sample_id": "S02",
+        "status": "ok",
+        "scored": 2,
+        "items": 2
+      },
+      {
+        "sample_id": "S03",
+        "status": "ok",
+        "scored": 7,
+        "items": 7
+      },
+      {
+        "sample_id": "S07",
+        "status": "ok",
+        "scored": 5,
+        "items": 5
+      },
+      {
+        "sample_id": "S11",
+        "status": "ok",
+        "scored": 6,
+        "items": 6
+      },
+      {
+        "sample_id": "S14",
+        "status": "ok",
+        "scored": 4,
+        "items": 4
+      },
+      {
+        "sample_id": "S29",
+        "status": "ok",
+        "scored": 4,
+        "items": 4
+      }
+    ]
+  },
+  "requests_total": 36
+}

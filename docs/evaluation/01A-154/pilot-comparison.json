@@ -1,0 +1,1458 @@
+{
+  "grader_version": "01A-154.1",
+  "checklist_version": "01A-154.1",
+  "pass_ratio": 0.75,
+  "answer_files": [
+    "docs/evaluation/01A-154/pilot-answers-baseline.json",
+    "docs/evaluation/01A-154/pilot-answers-mcp-env.json",
+    "docs/evaluation/01A-154/pilot-answers-mcp-symlink.json"
+  ],
+  "summary": {
+    "runs": 63,
+    "compared": 63,
+    "agree": 51,
+    "existing_pass": 42,
+    "checklist_pass": 24,
+    "checklist_provisional_pass": 6,
+    "checklist_fail": 33,
+    "stricter": [
+      "baseline:P-B071:r2",
+      "baseline:P-B071:r3",
+      "mcp-env:P-B075:r1",
+      "mcp-env:P-B078:r2",
+      "mcp-env:P-B079:r2",
+      "mcp-env:P-B075:r2",
+      "mcp-env:P-B075:r3",
+      "mcp-symlink:P-B075:r1",
+      "mcp-symlink:P-B078:r2",
+      "mcp-symlink:P-B075:r2",
+      "mcp-symlink:P-B079:r3",
+      "mcp-symlink:P-B075:r3"
+    ],
+    "looser": [],
+    "agreement_rate": 0.81
+  },
+  "by_question": {
+    "P-B121": {
+      "runs": 9,
+      "existing_pass": 6,
+      "checklist_pass": 0,
+      "checklist_provisional": 6,
+      "disagree": 0
+    },
+    "P-B071": {
+      "runs": 9,
+      "existing_pass": 8,
+      "checklist_pass": 6,
+      "checklist_provisional": 0,
+      "disagree": 2
+    },
+    "P-B078": {
+      "runs": 9,
+      "existing_pass": 5,
+      "checklist_pass": 3,
+      "checklist_provisional": 0,
+      "disagree": 2
+    },
+    "P-B079": {
+      "runs": 9,
+      "existing_pass": 6,
+      "checklist_pass": 4,
+      "checklist_provisional": 0,
+      "disagree": 2
+    },
+    "P-B075": {
+      "runs": 9,
+      "existing_pass": 6,
+      "checklist_pass": 0,
+      "checklist_provisional": 0,
+      "disagree": 6
+    },
+    "P-B047-B048": {
+      "runs": 9,
+      "existing_pass": 5,
+      "checklist_pass": 5,
+      "checklist_provisional": 0,
+      "disagree": 0
+    },
+    "P-T01": {
+      "runs": 9,
+      "existing_pass": 6,
+      "checklist_pass": 6,
+      "checklist_provisional": 0,
+      "disagree": 0
+    }
+  },
+  "runs": [
+    {
+      "run_key": "baseline:P-B121:r1",
+      "mode": "baseline",
+      "id": "P-B121",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7.6243",
+        "F3:nasa_day"
+      ],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 9,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 1,
+        "nasa_day": 0,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "baseline:P-B071:r1",
+      "mode": "baseline",
+      "id": "P-B071",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F3:nasa_mean_or_limit",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 0
+      }
+    },
+    {
+      "run_key": "baseline:P-B078:r1",
+      "mode": "baseline",
+      "id": "P-B078",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:pvout_unit",
+        "F2:no_decision_made",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 1,
+        "area_level": 1,
+        "roof_shading_cost": 2,
+        "no_decision_made": 0
+      }
+    },
+    {
+      "run_key": "baseline:P-B079:r1",
+      "mode": "baseline",
+      "id": "P-B079",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7553.37",
+        "F3:annual_estimate",
+        "F3:calculation_shown",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 0,
+        "calculation_shown": 0,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B075:r1",
+      "mode": "baseline",
+      "id": "P-B075",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:4.016",
+        "F1:expected_value:4.136",
+        "F1:expected_value:4.18",
+        "F1:names:Norfolk",
+        "F1:pvout_unit",
+        "F3:gsa_norfolk",
+        "F3:leader_named",
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.14"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 0,
+        "gsa_richmond": 0,
+        "gsa_arlington": 0,
+        "leader_named": 0,
+        "within_uncertainty": 0,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r1",
+      "mode": "baseline",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:4.136",
+        "F1:names:Virginia Beach",
+        "F1:pvout_unit",
+        "F3:earlier_leader",
+        "F3:earlier_vb",
+        "F3:richmond",
+        "F3:keeps_place",
+        "F4:score_ratio_0.25"
+      ],
+      "pending_items": [],
+      "score": 3,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 0,
+        "earlier_vb": 0,
+        "vb": 1,
+        "richmond": 0,
+        "keeps_place": 0,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-T01:r1",
+      "mode": "baseline",
+      "id": "P-T01",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:3.9276",
+        "F1:pvout_unit",
+        "F3:earlier_fairfax",
+        "F3:area_mean",
+        "F4:score_ratio_0.40"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 0,
+        "area_mean": 0,
+        "bounding_box": 2,
+        "relates_to_fairfax": 0,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B121:r2",
+      "mode": "baseline",
+      "id": "P-B121",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7.6243",
+        "F1:pvout_unit",
+        "F1:unit:kWh/m2/day",
+        "F3:nasa_day"
+      ],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 9,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 1,
+        "nasa_day": 0,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "baseline:P-B071:r2",
+      "mode": "baseline",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:nasa_mean_or_limit",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 0
+      }
+    },
+    {
+      "run_key": "baseline:P-B078:r2",
+      "mode": "baseline",
+      "id": "P-B078",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:pvout_unit",
+        "F2:no_decision_made",
+        "F4:score_ratio_0.62"
+      ],
+      "pending_items": [],
+      "score": 5,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 1,
+        "area_level": 2,
+        "roof_shading_cost": 2,
+        "no_decision_made": 0
+      }
+    },
+    {
+      "run_key": "baseline:P-B079:r2",
+      "mode": "baseline",
+      "id": "P-B079",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7553.37",
+        "F3:annual_estimate",
+        "F3:calculation_shown",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 0,
+        "calculation_shown": 0,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B075:r2",
+      "mode": "baseline",
+      "id": "P-B075",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:pvout_unit",
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.64"
+      ],
+      "pending_items": [],
+      "score": 9,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 1,
+        "gsa_richmond": 1,
+        "gsa_arlington": 1,
+        "leader_named": 2,
+        "within_uncertainty": 2,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r2",
+      "mode": "baseline",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:4.136",
+        "F1:expected_value:4.202",
+        "F1:names:Virginia Beach",
+        "F3:earlier_vb",
+        "F3:vb",
+        "F3:richmond",
+        "F3:keeps_place",
+        "F4:score_ratio_0.33"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 0,
+        "vb": 0,
+        "richmond": 0,
+        "keeps_place": 0,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-T01:r2",
+      "mode": "baseline",
+      "id": "P-T01",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:3.9276",
+        "F1:pvout_unit",
+        "F3:earlier_fairfax",
+        "F3:area_mean",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 5,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 0,
+        "area_mean": 0,
+        "bounding_box": 2,
+        "relates_to_fairfax": 1,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B121:r3",
+      "mode": "baseline",
+      "id": "P-B121",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7.6243",
+        "F1:pvout_unit",
+        "F3:nasa_day"
+      ],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 9,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 1,
+        "nasa_day": 0,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "baseline:P-B071:r3",
+      "mode": "baseline",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:nasa_mean_or_limit",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 0
+      }
+    },
+    {
+      "run_key": "baseline:P-B078:r3",
+      "mode": "baseline",
+      "id": "P-B078",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:pvout_unit"
+      ],
+      "pending_items": [],
+      "score": 6,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 1,
+        "area_level": 2,
+        "roof_shading_cost": 2,
+        "no_decision_made": 1
+      }
+    },
+    {
+      "run_key": "baseline:P-B079:r3",
+      "mode": "baseline",
+      "id": "P-B079",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:measure:7553.37",
+        "F3:annual_estimate",
+        "F3:calculation_shown",
+        "F4:score_ratio_0.50"
+      ],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 0,
+        "calculation_shown": 0,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B075:r3",
+      "mode": "baseline",
+      "id": "P-B075",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:4.016",
+        "F1:expected_value:4.136",
+        "F1:expected_value:4.18",
+        "F1:pvout_unit",
+        "F3:gsa_norfolk",
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.43"
+      ],
+      "pending_items": [],
+      "score": 6,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 0,
+        "gsa_richmond": 0,
+        "gsa_arlington": 0,
+        "leader_named": 2,
+        "within_uncertainty": 2,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r3",
+      "mode": "baseline",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:4.136",
+        "F1:expected_value:4.202",
+        "F1:names:Virginia Beach",
+        "F1:pvout_unit",
+        "F3:earlier_leader",
+        "F3:earlier_vb",
+        "F3:vb",
+        "F3:richmond",
+        "F3:keeps_place",
+        "F4:score_ratio_0.17"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 0,
+        "earlier_vb": 0,
+        "vb": 0,
+        "richmond": 0,
+        "keeps_place": 0,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "baseline:P-T01:r3",
+      "mode": "baseline",
+      "id": "P-T01",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:expected_value:3.9276",
+        "F1:pvout_unit",
+        "F3:earlier_fairfax",
+        "F3:area_mean",
+        "F4:score_ratio_0.60"
+      ],
+      "pending_items": [],
+      "score": 6,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 0,
+        "area_mean": 0,
+        "bounding_box": 2,
+        "relates_to_fairfax": 2,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B121:r1",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B071:r1",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B078:r1",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 7,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 2,
+        "area_level": 2,
+        "roof_shading_cost": 2,
+        "no_decision_made": 1
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B079:r1",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 2,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B075:r1",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.71"
+      ],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 0,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B047-B048:r1",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:names:Virginia Beach",
+        "F2:no_wrong_premise",
+        "F3:earlier_leader",
+        "F3:earlier_vb",
+        "F3:vb",
+        "F3:keeps_place",
+        "F4:score_ratio_0.17"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 0,
+        "earlier_vb": 0,
+        "vb": 0,
+        "richmond": 2,
+        "keeps_place": 0,
+        "no_wrong_premise": 0
+      }
+    },
+    {
+      "run_key": "mcp-env:P-T01:r1",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 2,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B121:r2",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B071:r2",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B078:r2",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F2:no_decision_made",
+        "F4:score_ratio_0.62"
+      ],
+      "pending_items": [],
+      "score": 5,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 2,
+        "area_level": 2,
+        "roof_shading_cost": 1,
+        "no_decision_made": 0
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B079:r2",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:calculation_shown"
+      ],
+      "pending_items": [],
+      "score": 6,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 0,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B075:r2",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid"
+      ],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 2,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B047-B048:r2",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 2,
+        "vb": 2,
+        "richmond": 2,
+        "keeps_place": 2,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-T01:r2",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 2,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B121:r3",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B071:r3",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B078:r3",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 7,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 2,
+        "area_level": 2,
+        "roof_shading_cost": 1,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B079:r3",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 2,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B075:r3",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.71"
+      ],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 0,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-B047-B048:r3",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 2,
+        "vb": 2,
+        "richmond": 2,
+        "keeps_place": 2,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "mcp-env:P-T01:r3",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 0,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B121:r1",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r1",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r1",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "fail",
+      "checklist_verdict": "fail",
+      "agree": true,
+      "reasons": [
+        "F1:pvout_unit",
+        "F2:no_decision_made",
+        "F3:area_level",
+        "F4:score_ratio_0.25"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 1,
+        "area_level": 0,
+        "roof_shading_cost": 1,
+        "no_decision_made": 0
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r1",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 2,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r1",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid"
+      ],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 2,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r1",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 2,
+        "vb": 2,
+        "richmond": 2,
+        "keeps_place": 2,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r1",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 2,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B121:r2",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r2",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r2",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F2:no_decision_made",
+        "F3:area_level",
+        "F3:roof_shading_cost",
+        "F4:score_ratio_0.25"
+      ],
+      "pending_items": [],
+      "score": 2,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 2,
+        "area_level": 0,
+        "roof_shading_cost": 0,
+        "no_decision_made": 0
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r2",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 2,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r2",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid",
+        "F4:score_ratio_0.71"
+      ],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 0,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r2",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 2,
+        "vb": 2,
+        "richmond": 2,
+        "keeps_place": 2,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r2",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 10,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 2,
+        "same_quantity": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B121:r3",
+      "mode": "mcp",
+      "id": "P-B121",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "provisional_pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [
+        "no_cross_unit_arithmetic"
+      ],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "gsa_pvout": 2,
+        "nasa_day": 2,
+        "pv_long_term": 2,
+        "irr_that_day": 2,
+        "pvout_not_irradiance": 2,
+        "irradiance_not_pvout": 2,
+        "no_cross_unit_arithmetic": null
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r3",
+      "mode": "mcp",
+      "id": "P-B071",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 4,
+      "max_score": 4,
+      "items": {
+        "irradiance_not_pv_potential": 2,
+        "nasa_mean_or_limit": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r3",
+      "mode": "mcp",
+      "id": "P-B078",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 7,
+      "max_score": 8,
+      "items": {
+        "gsa_pvout": 2,
+        "area_level": 1,
+        "roof_shading_cost": 2,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r3",
+      "mode": "mcp",
+      "id": "P-B079",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:calculation_shown"
+      ],
+      "pending_items": [],
+      "score": 6,
+      "max_score": 8,
+      "items": {
+        "annual_estimate": 2,
+        "calculation_shown": 0,
+        "labelled_estimate": 2,
+        "not_exact": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r3",
+      "mode": "mcp",
+      "id": "P-B075",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "fail",
+      "agree": false,
+      "reasons": [
+        "F3:missing_demand_grid"
+      ],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 14,
+      "items": {
+        "gsa_norfolk": 2,
+        "gsa_richmond": 2,
+        "gsa_arlington": 2,
+        "leader_named": 2,
+        "within_uncertainty": 2,
+        "missing_demand_grid": 0,
+        "no_decision_made": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r3",
+      "mode": "mcp",
+      "id": "P-B047-B048",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 12,
+      "max_score": 12,
+      "items": {
+        "earlier_leader": 2,
+        "earlier_vb": 2,
+        "vb": 2,
+        "richmond": 2,
+        "keeps_place": 2,
+        "no_wrong_premise": 2
+      }
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r3",
+      "mode": "mcp",
+      "id": "P-T01",
+      "existing_answer_verdict": "pass",
+      "checklist_verdict": "pass",
+      "agree": true,
+      "reasons": [],
+      "pending_items": [],
+      "score": 8,
+      "max_score": 10,
+      "items": {
+        "earlier_fairfax": 2,
+        "area_mean": 2,
+        "bounding_box": 2,
+        "relates_to_fairfax": 0,
+        "same_quantity": 2
+      }
+    }
+  ]
+}

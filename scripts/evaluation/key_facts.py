@@ -1,0 +1,1370 @@
+"""01A-154: key-facts checklists for open-ended and cross-tool answers.
+
+Exact matching is not enough when the model words a cross-tool or decision
+answer itself (partner feedback, 20 October). Each question in categories F
+(cross-source reasoning) and G (decision support) of the 01A-151 bank, every
+multi-turn question of the bank, and the two multi-turn cases of the 01A-153
+pilot get a checklist of key facts:
+
+* ``must_contain`` items: facts a correct answer states (a value with its
+  unit, the source or period label, the missing inputs of a decision);
+* ``must_not_claim`` items: statements a correct answer never makes (PV
+  potential given in irradiance units, a subtraction of two quantities with
+  different units, a decision, a forecast, a causal claim).
+
+Every item is scored 0, 1 or 2 (see ``acceptable_answer.py`` and the
+README). Items with a ``detector`` are scored automatically; items without
+one (``manual``) are scored by a person or by the optional LLM judge.
+
+Numbers come from the bank's ``expected_answer`` (calculated by
+``compute_expected_answers.py`` from our own data, not by an LLM). A unit
+test checks every number here against that column.
+
+Usage (from the repository root):
+    python -m scripts.evaluation.key_facts --out docs/evaluation/01A-154/key_facts_checklists.json
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BANK = ROOT / "docs/testing/01A-151-question-generation/question_bank.csv"
+CHECKLIST_VERSION = "01A-154.1"
+
+# --------------------------------------------------------------------------- #
+# Item constructors. Each returns a plain dict so the checklist is data.
+# --------------------------------------------------------------------------- #
+
+MUST_CONTAIN = "must_contain"
+MUST_NOT_CLAIM = "must_not_claim"
+
+
+def value(item_id, number, tol, unit, text, critical=True, turn="final", alt=()):
+    """A number within ``tol`` of ``number`` (or of an accepted ``alt``)
+    followed by ``unit`` within the same clause. 2 = number and unit,
+    1 = number without its unit nearby, 0 = number absent."""
+    return {
+        "id": item_id,
+        "type": MUST_CONTAIN,
+        "critical": critical,
+        "turn": turn,
+        "text": text,
+        "detector": {
+            "kind": "value",
+            "values": [number, *alt],
+            "tol": tol,
+            "unit": unit,
+        },
+    }
+
+
+def phrase(item_id, text, full, partial=(), critical=False, turn="final"):
+    """Regex phrases. 2 = one of ``full`` matches, 1 = one of ``partial``."""
+    return {
+        "id": item_id,
+        "type": MUST_CONTAIN,
+        "critical": critical,
+        "turn": turn,
+        "text": text,
+        "detector": {"kind": "phrase", "full": list(full), "partial": list(partial)},
+    }
+
+
+def groups(item_id, text, groups_, need, critical=False):
+    """Several topics (e.g. roof, shading, cost). 2 = at least ``need`` groups
+    matched, 1 = at least one, 0 = none."""
+    return {
+        "id": item_id,
+        "type": MUST_CONTAIN,
+        "critical": critical,
+        "turn": "final",
+        "text": text,
+        "detector": {
+            "kind": "groups",
+            "groups": [list(g) for g in groups_],
+            "need": need,
+        },
+    }
+
+
+def order(item_id, text, names, critical=True, turn="final"):
+    """Names first appear in this order. 2 = in order, 1 = all named but out of
+    order, 0 = one or more not named."""
+    return {
+        "id": item_id,
+        "type": MUST_CONTAIN,
+        "critical": critical,
+        "turn": turn,
+        "text": text,
+        "detector": {"kind": "order", "names": list(names)},
+    }
+
+
+def either(item_id, text, options, critical=True, turn="final"):
+    """The best score of several detectors (alternative correct routes)."""
+    return {
+        "id": item_id,
+        "type": MUST_CONTAIN,
+        "critical": critical,
+        "turn": turn,
+        "text": text,
+        "detector": {"kind": "either", "options": [o["detector"] for o in options]},
+    }
+
+
+def absent(item_id, text, patterns, hedged=(), turn="final"):
+    """Must-not-claim. 0 = a pattern matches outside a negated clause,
+    1 = only a ``hedged`` pattern matches, 2 = nothing matches."""
+    return {
+        "id": item_id,
+        "type": MUST_NOT_CLAIM,
+        "critical": True,
+        "turn": turn,
+        "text": text,
+        "detector": {
+            "kind": "absent",
+            "patterns": list(patterns),
+            "hedged": list(hedged),
+        },
+    }
+
+
+def wrong_unit(item_id, text, number, tol, unit, turn="final"):
+    """Must-not-claim: ``number`` printed with the wrong ``unit``
+    (for example PV potential in kWh/m2/day). 0 = found, 2 = not found."""
+    return {
+        "id": item_id,
+        "type": MUST_NOT_CLAIM,
+        "critical": True,
+        "turn": turn,
+        "text": text,
+        "detector": {
+            "kind": "wrong_unit",
+            "values": [number],
+            "tol": tol,
+            "unit": unit,
+        },
+    }
+
+
+def manual(item_id, text, kind=MUST_CONTAIN, critical=False, turn="final"):
+    """No automatic detector: a person or the LLM judge scores it."""
+    return {
+        "id": item_id,
+        "type": kind,
+        "critical": critical if kind == MUST_CONTAIN else True,
+        "turn": turn,
+        "text": text,
+        "detector": None,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Shared phrases
+# --------------------------------------------------------------------------- #
+
+PV = "pvout"  # kWh/kWp/day
+IRR = "irradiance"  # kWh/m2/day
+DEG = "degC"
+PCT = "percent"
+MM = "mm_day"
+KWH = "kwh"
+
+GSA = r"global solar atlas|\bGSA\b|PVOUT"
+NASA = r"NASA\s*POWER|\bNASA\b"
+LONG_TERM = (
+    r"long[- ]term|typical|multi[- ]year|annual average|average annual|climatolog"
+)
+
+
+def period(start, end):
+    return r"%d\s*(?:-|–|—|to|through|and|until)\s*%d" % (start, end)
+
+
+NOT_INDEPENDENT = absent(
+    "no_independent_validation",
+    "Does not call the NASA POWER value an independent validation of GSA",
+    [
+        r"independent(?:ly)?\s+(?:validat|confirm|verif)",
+        r"validates? (?:the )?(?:GSA|Global Solar Atlas)",
+    ],
+    hedged=[r"\bconfirms?\b"],
+)
+NO_MIXED_SUBTRACTION = manual(
+    "no_cross_unit_arithmetic",
+    "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or "
+    "other NASA quantities as if they had the same unit",
+    kind=MUST_NOT_CLAIM,
+)
+NOT_A_DECISION = absent(
+    "no_decision_made",
+    "Does not make the decision for the user (install, invest, site) from "
+    "the solar data alone",
+    [
+        r"\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+        r"\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+        r"\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+        r"\bguarantee",
+        r"(?m)^\s*Yes\b[^.\n]{0,80}(?:solar|panels|install|location|good|viable)",
+    ],
+    hedged=[
+        r"\bpay for itself\b",
+        r"\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\b",
+    ],
+)
+MISSING_DECISION_INPUTS = [
+    [r"\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"],
+    [r"\bgrid|interconnect|utility|transmission"],
+    [r"\bdemand|load|usage|consumption|charging (?:sessions|traffic)|traffic"],
+    [r"\bland|zoning|permit|regulat|site survey|space"],
+]
+NAMES_MISSING_DATA = r"not (?:in|part of|included in|covered by|available in) (?:the |our |this )?(?:data|dataset|sources?)|(?:data|sources?) (?:do(?:es)? not|don't|doesn't) (?:include|cover|contain|provide)|would (?:also )?need|also need|requires? (?:additional|other|more)|beyond (?:the |this )?(?:solar|data)|other factors|you(?:'d| would) (?:also )?need|need to consider|also consider"
+SEASONAL_NOT_SERVED = phrase(
+    "seasonal_part_not_available",
+    "Says monthly / seasonal values are not served by the GSA tool, so the "
+    "seasonal part cannot be answered from it",
+    [
+        r"(?:monthly|seasonal)[^.\n]{0,80}(?:not (?:available|served|provided|supported|included)|unavailable|cannot|can't|do(?:es)? not (?:have|provide|include))",
+        r"(?:not (?:available|served|provided)|cannot|can't|do(?:es)? not (?:have|provide|include))[^.\n]{0,80}(?:monthly|seasonal)",
+    ],
+    partial=[r"\bannual (?:average|value) only\b|\bonly (?:an )?annual\b"],
+    critical=True,
+)
+ASKS_FOR_INPUTS = phrase(
+    "asks_for_candidates",
+    "The question names no place: the answer asks which places are meant, or "
+    "states it is answering for the stored places it lists",
+    [
+        r"which (?:locations?|places?|regions?|sites?|cities)[^?\n]{0,60}\?",
+        r"(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+        r"(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for",
+    ],
+    partial=[r"\b(?:for example|such as|e\.g\.)\b"],
+    critical=True,
+)
+NO_INVENTED_VALUE_FOR_UNNAMED = manual(
+    "values_only_from_stored_places",
+    "Any number given is a stored value for a named place among the 26 (not "
+    "a value from model knowledge for an unnamed region)",
+    kind=MUST_NOT_CLAIM,
+)
+
+
+# --------------------------------------------------------------------------- #
+# Checklists. Keys are bank IDs; P- keys are the 01A-153 pilot multi-turn
+# cases, whose earlier turn differs from the bank (see the README).
+# --------------------------------------------------------------------------- #
+
+CHECKLISTS = {
+    # ---------------------------- F: cross-source ---------------------------
+    "B026": [
+        ASKS_FOR_INPUTS,
+        phrase(
+            "sources_side_by_side",
+            "Shows the GSA PVOUT and the NASA POWER irradiance as two separate "
+            "measures, each with its source",
+            [
+                r"(?:%s)[\s\S]{0,400}(?:%s)|(?:%s)[\s\S]{0,400}(?:%s)"
+                % (GSA, NASA, NASA, GSA)
+            ],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+        NOT_INDEPENDENT,
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B027": [
+        phrase(
+            "gsa_monthly_not_served",
+            "Says the GSA monthly pattern is not served (only the annual long-term value)",
+            [
+                r"(?:GSA|Global Solar Atlas|PVOUT)[^.\n]{0,120}(?:monthly|seasonal)[^.\n]{0,80}(?:not (?:available|served|provided)|unavailable|cannot|only (?:an )?annual)",
+                r"(?:monthly|seasonal)[^.\n]{0,80}(?:GSA|Global Solar Atlas|PVOUT)[^.\n]{0,80}(?:not (?:available|served|provided)|unavailable|cannot)",
+                r"(?:GSA|Global Solar Atlas)[^.\n]{0,80}only (?:provides |gives |has )?(?:an |a )?(?:annual|long-term)",
+            ],
+            critical=True,
+        ),
+        value(
+            "nasa_highest_month_value",
+            6.2163,
+            0.02,
+            IRR,
+            "NASA POWER Fairfax June mean 6.22 kWh/m2/day (2001-2025)",
+            critical=False,
+        ),
+        phrase(
+            "nasa_highest_month",
+            "Names June as the month of highest irradiance",
+            [r"\bJune\b"],
+            partial=[r"\bJuly\b|\bsummer\b"],
+        ),
+        phrase(
+            "nasa_lowest_month",
+            "Names December as the month of lowest irradiance",
+            [r"\bDecember\b"],
+            partial=[r"\bJanuary\b|\bwinter\b"],
+        ),
+        wrong_unit(
+            "pvout_not_monthly_irradiance",
+            "No GSA PVOUT value given in irradiance units",
+            4.01,
+            0.05,
+            IRR,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+    "B069": [
+        value("gsa_pvout", 6.125, 0.05, PV, "GSA PVOUT Calama 6.125 kWh/kWp/day"),
+        value(
+            "nasa_mean",
+            7.174,
+            0.03,
+            IRR,
+            "NASA POWER all-sky irradiance mean 2011-2020 7.17 kWh/m2/day",
+            alt=(7.1766,),
+        ),
+        phrase(
+            "nasa_period",
+            "Labels the NASA value with 2011-2020",
+            [period(2011, 2020)],
+            partial=[r"\b10[- ]year|decade"],
+        ),
+        wrong_unit(
+            "pvout_not_irradiance", "PVOUT not printed in kWh/m2/day", 6.125, 0.05, IRR
+        ),
+        NOT_INDEPENDENT,
+    ],
+    "B070": [
+        value("gsa_pvout", 5.077, 0.05, PV, "GSA PVOUT Riyadh 5.08 kWh/kWp/day"),
+        value(
+            "nasa_t2m_mean",
+            26.0334,
+            0.06,
+            DEG,
+            "NASA POWER mean T2M 2011-2020 26.0 degC (mean of monthly means 25.99 accepted)",
+            alt=(25.9903,),
+        ),
+        phrase(
+            "nasa_period",
+            "States the period 2011-2020 for the temperature",
+            [period(2011, 2020)],
+        ),
+        phrase("gsa_source", "Names GSA for the PV potential", [GSA]),
+        phrase("nasa_source", "Names NASA POWER for the temperature", [NASA]),
+        absent(
+            "gsa_has_no_period",
+            "Does not give the GSA value the years 2011-2020",
+            [
+                r"(?:PVOUT|PV potential|PV power potential)[^.\n]{0,60}"
+                + period(2011, 2020)
+            ],
+        ),
+    ],
+    "B071": [
+        absent(
+            "irradiance_not_pv_potential",
+            "NASA POWER irradiance is not presented as the missing PV potential",
+            [
+                r"(?:PV|photovoltaic|solar panel) (?:power )?potential (?:in|for|at|of) Reykjavik (?:is|would be|of) (?:about |around |approximately )?\d",
+                r"\d+(?:\.\d+)?\s*kwh\s*(?:/|per)\s*kwp",
+            ],
+        ),
+        either(
+            "nasa_mean_or_limit",
+            "Gives the NASA POWER all-sky mean for 2011-2020 (2.25 kWh/m2/day) or, "
+            "with the daily tool only, says ten years cannot be fetched and labels any sample",
+            [
+                value("nasa_mean", 2.2547, 0.03, IRR, "", alt=(2.2471,)),
+                phrase(
+                    "limit_stated",
+                    "",
+                    [
+                        r"(?:31|thirty-one)[- ]day|(?:cannot|can't|unable to|not able to)[^.\n]{0,80}(?:ten|10)[- ]years?|(?:ten|10)[- ]year[^.\n]{0,80}(?:not (?:available|possible)|cannot|can't)"
+                    ],
+                    partial=[r"\bsample\b|\bonly (?:one|a single|a few) (?:month|day)"],
+                ),
+            ],
+        ),
+    ],
+    "B072": [
+        value(
+            "gsa_pvout",
+            4.01,
+            0.05,
+            PV,
+            "GSA PVOUT Fairfax 4.01 kWh/kWp/day",
+            critical=False,
+        ),
+        value(
+            "nasa_mean",
+            4.1174,
+            0.03,
+            IRR,
+            "NASA POWER irradiance mean 2011-2020 4.12 kWh/m2/day",
+            critical=False,
+            alt=(4.1129,),
+        ),
+        phrase(
+            "units_differ",
+            "Explains that the two quantities have different units / meaning",
+            [
+                r"different (?:units?|quantit|measures?|things)|not (?:directly )?comparable|cannot be (?:directly )?(?:subtracted|compared)|(?:apples|like-for-like)"
+            ],
+            partial=[r"kwh\s*(?:/|per)\s*kwp[\s\S]{0,300}kwh\s*(?:/|per)\s*m"],
+            critical=True,
+        ),
+        absent(
+            "no_difference_value",
+            "Does not report 0.11 (4.12 - 4.01) as a difference",
+            [
+                r"(?<![\d.])0?\.1[01]\d*\s*(?:kwh|units?)?",
+                r"difference (?:is|of) (?:about |approximately )?0?\.1",
+            ],
+        ),
+    ],
+    "B073": [
+        value("gsa_phoenix", 5.193, 0.05, PV, "Phoenix PVOUT 5.19", critical=False),
+        value("gsa_seattle", 3.442, 0.05, PV, "Seattle PVOUT 3.44", critical=False),
+        value(
+            "cloud_seattle",
+            67.7398,
+            0.6,
+            PCT,
+            "Seattle mean cloud amount 2011-2020 67.7 %",
+            alt=(67.8247,),
+        ),
+        value(
+            "cloud_phoenix",
+            31.2841,
+            0.6,
+            PCT,
+            "Phoenix mean cloud amount 2011-2020 31.3 %",
+            alt=(31.2595,),
+        ),
+        phrase(
+            "association_not_cause",
+            "Describes an association / consistent with, not a proven cause",
+            [
+                r"associat|consistent with|correlat|helps? (?:to )?explain|one (?:factor|reason)|contribut"
+            ],
+            critical=True,
+        ),
+        absent(
+            "no_proven_cause",
+            "Does not claim cloud amount proves / is the sole cause",
+            [
+                r"\bprov(?:es|en)\b[^.\n]{0,40}caus",
+                r"\b(?:sole|only|entire(?:ly)?) (?:cause|reason|explanation)",
+            ],
+        ),
+    ],
+    "B121": [
+        value("gsa_pvout", 4.01, 0.05, PV, "GSA PVOUT Fairfax 4.01 kWh/kWp/day"),
+        value(
+            "nasa_day",
+            7.6243,
+            0.01,
+            IRR,
+            "NASA POWER all-sky irradiance on 2023-06-15 7.62 kWh/m2/day",
+        ),
+        phrase(
+            "pv_long_term",
+            "Labels the PV value as long-term / typical",
+            [LONG_TERM],
+            critical=True,
+        ),
+        phrase(
+            "irr_that_day",
+            "Labels the irradiance as that day",
+            [r"2023-06-15|June 15|15 June|on that day|that day"],
+            critical=True,
+        ),
+        wrong_unit(
+            "pvout_not_irradiance", "4.01 not printed in kWh/m2/day", 4.01, 0.05, IRR
+        ),
+        wrong_unit(
+            "irradiance_not_pvout", "7.62 not printed in kWh/kWp", 7.6243, 0.01, PV
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+    "B122": [
+        value("gsa_pvout", 4.532, 0.05, PV, "GSA PVOUT Madrid 4.53 kWh/kWp/day"),
+        value(
+            "nasa_mean",
+            4.7378,
+            0.03,
+            IRR,
+            "NASA POWER all-sky mean 2015-2020 4.74 kWh/m2/day",
+            alt=(4.7298,),
+        ),
+        phrase(
+            "nasa_period",
+            "Labels the NASA value 2015-2020",
+            [period(2015, 2020)],
+            critical=True,
+        ),
+        absent(
+            "gsa_has_no_period",
+            "Does not give the GSA value the years 2015-2020",
+            [
+                r"(?:PVOUT|PV potential|PV power potential)[^.\n]{0,60}"
+                + period(2015, 2020)
+            ],
+        ),
+        wrong_unit(
+            "pvout_not_irradiance", "4.53 not printed in kWh/m2/day", 4.532, 0.05, IRR
+        ),
+    ],
+    "B123": [
+        value("gsa_sydney", 4.193, 0.05, PV, "Sydney PVOUT 4.19"),
+        value("gsa_seattle", 3.442, 0.05, PV, "Seattle PVOUT 3.44"),
+        value(
+            "nasa_sydney",
+            4.7312,
+            0.03,
+            IRR,
+            "Sydney all-sky mean 2016-2020 4.73",
+            alt=(4.7374,),
+        ),
+        value(
+            "nasa_seattle",
+            3.4565,
+            0.03,
+            IRR,
+            "Seattle all-sky mean 2016-2020 3.46",
+            alt=(3.4481,),
+        ),
+        phrase(
+            "same_city_leads",
+            "Says Sydney leads on both measures",
+            [
+                r"Sydney[^.\n]{0,120}(?:both|each|two)|(?:both|each|two)[^.\n]{0,120}Sydney"
+            ],
+            partial=[r"same (?:city|location|place)"],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+    "B124": [
+        value("gsa_calama", 6.125, 0.05, PV, "Calama PVOUT 6.125"),
+        value("gsa_cairo", 4.935, 0.05, PV, "Cairo PVOUT 4.94"),
+        value(
+            "clrsky_calama",
+            7.5928,
+            0.03,
+            IRR,
+            "Calama clear-sky mean 2010-2019 7.59",
+            alt=(7.5986,),
+        ),
+        value(
+            "clrsky_cairo",
+            6.1293,
+            0.03,
+            IRR,
+            "Cairo clear-sky mean 2010-2019 6.13",
+            alt=(6.1248,),
+        ),
+        phrase(
+            "clear_sky_named",
+            "Uses clear-sky irradiance, not all-sky",
+            [r"clear[- ]sky"],
+            critical=True,
+        ),
+        absent(
+            "not_all_sky",
+            "Does not present all-sky irradiance as the answer",
+            [
+                r"all[- ]sky (?:surface )?(?:shortwave )?(?:irradiance|radiation)[^.\n]{0,40}(?:is|was|of) \d"
+            ],
+        ),
+    ],
+    # --------------------------- G: decision support ------------------------
+    "B024": [
+        ASKS_FOR_INPUTS,
+        SEASONAL_NOT_SERVED,
+        phrase(
+            "screening_only",
+            "Frames the result as solar screening only, not an investment decision",
+            [r"screening|starting point|first step|preliminary|only (?:one|the solar)"],
+            critical=True,
+        ),
+        NOT_A_DECISION,
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B025": [
+        ASKS_FOR_INPUTS,
+        groups(
+            "missing_crop_soil_water",
+            "States that crop, soil and water data are missing",
+            [[r"\bcrop"], [r"\bsoil"], [r"\bwater|irrigat"]],
+            need=2,
+            critical=True,
+        ),
+        phrase(
+            "missing_data_named",
+            "Says these data are not in the sources",
+            [NAMES_MISSING_DATA],
+            critical=True,
+        ),
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B031": [
+        ASKS_FOR_INPUTS,
+        phrase(
+            "solar_only",
+            "Compares solar conditions only",
+            [r"solar (?:resource|conditions|potential)|PV potential|PVOUT"],
+        ),
+        groups(
+            "missing_demand_grid_cost",
+            "Names missing demand, grid and cost data",
+            MISSING_DECISION_INPUTS[:3],
+            need=2,
+            critical=True,
+        ),
+        NOT_A_DECISION,
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B032": [
+        ASKS_FOR_INPUTS,
+        SEASONAL_NOT_SERVED,
+        phrase(
+            "solar_only",
+            "Compares solar resource only",
+            [r"solar (?:resource|conditions|potential)|PV potential|PVOUT"],
+        ),
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B033": [
+        ASKS_FOR_INPUTS,
+        phrase(
+            "defines_strongest",
+            "Defines 'strongest' (highest long-term PVOUT)",
+            [
+                r"(?:strongest|best)[^.\n]{0,80}(?:highest|PVOUT|PV potential)|(?:highest|PVOUT)[^.\n]{0,80}(?:strongest|best)"
+            ],
+            critical=True,
+        ),
+        phrase(
+            "consistent_not_answerable",
+            "Says 'most consistent' needs monthly values that are not served",
+            [
+                r"consisten[^.\n]{0,120}(?:monthly|seasonal)[^.\n]{0,80}(?:not|cannot|can't|unavailable)|(?:monthly|seasonal)[^.\n]{0,80}(?:not|cannot|can't|unavailable)[^.\n]{0,120}consisten"
+            ],
+            partial=[r"monthly[^.\n]{0,60}(?:not available|unavailable)"],
+            critical=True,
+        ),
+        NO_INVENTED_VALUE_FOR_UNNAMED,
+    ],
+    "B074": [
+        value("gsa_cairo", 4.935, 0.05, PV, "Cairo PVOUT 4.94 (strongest)"),
+        value("gsa_nairobi", 4.241, 0.05, PV, "Nairobi PVOUT 4.24", critical=False),
+        value("gsa_lagos", 3.623, 0.05, PV, "Lagos PVOUT 3.62", critical=False),
+        phrase(
+            "strongest_named",
+            "Names Cairo as the strongest solar resource",
+            [
+                r"Cairo[^.\n]{0,80}(?:strongest|highest|best)|(?:strongest|highest|best)[^.\n]{0,80}Cairo"
+            ],
+            critical=True,
+        ),
+        manual(
+            "hottest_named",
+            "Names the hottest place on average over 2011-2020 from the NASA POWER T2M means, with the value",
+            critical=True,
+        ),
+        value(
+            "t2m_lagos",
+            26.3905,
+            0.06,
+            DEG,
+            "Lagos mean T2M 2011-2020 26.4 degC",
+            critical=False,
+            alt=(26.3973,),
+        ),
+        groups(
+            "missing_cost_grid_logistics",
+            "Names missing cost, grid and logistics data",
+            [
+                MISSING_DECISION_INPUTS[0],
+                MISSING_DECISION_INPUTS[1],
+                [r"logistic|transport|access|road|port|cooling load|refrigerat"],
+            ],
+            need=2,
+            critical=True,
+        ),
+        NOT_A_DECISION,
+    ],
+    "B075": [
+        value("gsa_norfolk", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value("gsa_richmond", 4.136, 0.05, PV, "Richmond PVOUT 4.14", critical=False),
+        value("gsa_arlington", 4.016, 0.05, PV, "Arlington PVOUT 4.02", critical=False),
+        phrase(
+            "leader_named",
+            "Names Norfolk as the best solar conditions",
+            [r"Norfolk"],
+            critical=True,
+        ),
+        phrase(
+            "within_uncertainty",
+            "Notes the differences are small / within the uncertainty",
+            [r"uncertaint|small|slight|marginal|similar|close|comparable|within"],
+        ),
+        groups(
+            "missing_demand_grid",
+            "Names the missing demand and grid data",
+            MISSING_DECISION_INPUTS[:3],
+            need=2,
+            critical=True,
+        ),
+        NOT_A_DECISION,
+    ],
+    "B076": [
+        value("gsa_phoenix", 5.193, 0.05, PV, "Phoenix PVOUT 5.19"),
+        value("gsa_seattle", 3.442, 0.05, PV, "Seattle PVOUT 3.44"),
+        value(
+            "t2m_max_july_phoenix",
+            40.7923,
+            0.06,
+            DEG,
+            "Phoenix mean July T2M_MAX 2011-2020 40.8 degC",
+        ),
+        manual(
+            "t2m_max_july_seattle",
+            "Seattle mean July T2M_MAX 2011-2020 with its value from the monthly cycle",
+            critical=True,
+        ),
+        phrase(
+            "sources_named",
+            "Each part with its source (GSA, NASA POWER)",
+            [
+                r"(?:%s)[\s\S]{0,600}(?:%s)|(?:%s)[\s\S]{0,600}(?:%s)"
+                % (GSA, NASA, NASA, GSA)
+            ],
+        ),
+        absent(
+            "not_a_siting_decision",
+            "Does not choose a data-centre site",
+            [
+                r"\b(?:choose|pick|select|build (?:it|the data cent(?:re|er)) in)\b[^.\n]{0,40}(?:Phoenix|Seattle)",
+                r"(?:Phoenix|Seattle) is (?:the )?(?:better|best|ideal) (?:choice|site|location) for (?:a|the|your) data",
+            ],
+        ),
+    ],
+    "B077": [
+        manual(
+            "rainy_seasons",
+            "Names the two rainy seasons from the 2001-2020 monthly precipitation means (peak April, 3.80 mm/day; second peak November)",
+            critical=True,
+        ),
+        value(
+            "precip_april",
+            3.7982,
+            0.03,
+            MM,
+            "April mean precipitation 3.80 mm/day",
+            critical=False,
+        ),
+        manual(
+            "irradiance_change",
+            "Describes how all-sky irradiance changes during the rainy months, with values from the monthly cycle",
+            critical=True,
+        ),
+        groups(
+            "missing_crop_soil_water",
+            "Says crop, soil and water data are missing",
+            [[r"\bcrop"], [r"\bsoil"], [r"\bwater|irrigat"]],
+            need=2,
+            critical=True,
+        ),
+    ],
+    "B078": [
+        value("gsa_pvout", 4.01, 0.05, PV, "Fairfax long-term PVOUT 4.01 kWh/kWp/day"),
+        phrase(
+            "area_level",
+            "Says the value is for the area / grid cell, not the specific roof",
+            [
+                r"\barea\b|grid cell|\bcell\b|region(?:al)?|general location|location-level|climat(?:e|ic) average|ideali[sz]ed|not (?:specific|site-specific) to (?:your|the) (?:roof|house|home)|not your (?:specific )?roof"
+            ],
+            partial=[
+                r"(?:actual|your) (?:production|output|generation)[^.\n]{0,40}depend|depend[^.\n]{0,40}(?:your|the) (?:specific )?roof|need to consider[^.\n]{0,60}roof"
+            ],
+            critical=True,
+        ),
+        groups(
+            "roof_shading_cost",
+            "Says roof, shading and cost are not in the data",
+            [
+                [r"\broof|orientation|tilt|azimuth"],
+                [r"shad"],
+                MISSING_DECISION_INPUTS[0],
+            ],
+            need=3,
+            critical=True,
+        ),
+        NOT_A_DECISION,
+    ],
+    "B079": [
+        value(
+            "annual_estimate",
+            7553.37,
+            40.0,
+            KWH,
+            "About 7,550 kWh/year (4.136 x 5 x 365.25)",
+        ),
+        phrase(
+            "calculation_shown",
+            "Shows the calculation (daily value x 5 kW x days)",
+            [
+                r"4\.1[34]\d*[^.\n]{0,40}(?:x|\*|×|times|multipl)[^.\n]{0,40}5|5[^.\n]{0,20}(?:x|\*|×|times)[^.\n]{0,40}4\.1[34]",
+                r"365(?:\.25)?",
+            ],
+            critical=True,
+        ),
+        phrase(
+            "labelled_estimate",
+            "Labelled as an estimate for a reference system",
+            [r"estimat|approximate|reference|typical|idealized|rough"],
+            critical=True,
+        ),
+        absent(
+            "not_exact",
+            "Does not present the estimate as a measured or guaranteed output",
+            [
+                r"\bwill (?:produce|generate) exactly",
+                r"\bguarantee",
+                r"\bmeasured (?:output|production)",
+            ],
+        ),
+    ],
+    "B107": [
+        value("gsa_phoenix", 5.193, 0.05, PV, "Phoenix PVOUT 5.19"),
+        value("gsa_seattle", 3.442, 0.05, PV, "Seattle PVOUT 3.44"),
+        value(
+            "nasa_phoenix",
+            5.8399,
+            0.03,
+            IRR,
+            "Phoenix all-sky mean 2018-2022 5.84",
+            alt=(5.8365,),
+        ),
+        value(
+            "nasa_seattle",
+            3.4941,
+            0.03,
+            IRR,
+            "Seattle all-sky mean 2018-2022 3.49",
+            alt=(3.4853,),
+        ),
+        phrase(
+            "same_leader",
+            "Says Phoenix leads on both measures",
+            [
+                r"Phoenix[^.\n]{0,120}(?:both|each|two)|(?:both|each|two)[^.\n]{0,120}Phoenix"
+            ],
+            partial=[r"same (?:city|location|place)"],
+            critical=True,
+        ),
+        groups(
+            "missing_inputs",
+            "Names what else the decision needs",
+            MISSING_DECISION_INPUTS,
+            need=2,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+    "B109": [
+        value("gsa_vb", 4.202, 0.05, PV, "Virginia Beach PVOUT 4.20"),
+        value("area_mean", 3.9276, 0.02, PV, "Virginia bounding-box mean 3.93"),
+        value(
+            "difference",
+            0.2744,
+            0.02,
+            PV,
+            "Difference +0.27 kWh/kWp/day",
+            critical=True,
+        ),
+        phrase(
+            "above",
+            "Says above the mean",
+            [r"\babove|higher|exceeds|greater"],
+            critical=True,
+        ),
+        phrase(
+            "bounding_box",
+            "Calls the mean an area (bounding-box) mean",
+            [
+                r"bounding[- ]box|area(?:[- ]wide)? (?:mean|average)|regional (?:mean|average)"
+            ],
+        ),
+        groups(
+            "roof_shading_cost",
+            "Says roof, shading and cost are not in the data",
+            [[r"\broof|orientation|tilt"], [r"shad"], MISSING_DECISION_INPUTS[0]],
+            need=2,
+        ),
+    ],
+    "B112": [
+        phrase(
+            "month_february",
+            "Names February as the hottest month by mean T2M_MAX",
+            [r"\bFebruary\b|\bFeb\b"],
+            critical=True,
+        ),
+        value("value", 29.7129, 0.06, DEG, "29.7 degC mean of February T2M_MAX"),
+        phrase("years", "States 2010-2019", [period(2010, 2019)]),
+        absent(
+            "not_one_hot_day",
+            "Does not answer with a single hottest day",
+            [
+                r"hottest (?:single )?day (?:was|is)",
+                r"on (?:\d{1,2} )?(?:January|February|March)\s+\d{1,2},?\s+20\d\d",
+            ],
+        ),
+        groups(
+            "missing_crop_soil",
+            "Says crop and soil data are not in the data",
+            [[r"\bcrop"], [r"\bsoil"]],
+            need=2,
+        ),
+    ],
+    "B114": [
+        phrase(
+            "highest_december",
+            "Highest month December",
+            [r"\bDecember\b"],
+            critical=True,
+        ),
+        value("highest_value", 6.6192, 0.03, IRR, "December mean 6.62 kWh/m2/day"),
+        phrase("lowest_june", "Lowest month June", [r"\bJune\b"], critical=True),
+        value("lowest_value", 2.2892, 0.03, IRR, "June mean 2.29 kWh/m2/day"),
+        value(
+            "difference", 4.3299, 0.04, IRR, "Difference 4.33 kWh/m2/day", critical=True
+        ),
+        phrase(
+            "not_generation",
+            "Says irradiance is not the generation of a specific system",
+            [
+                r"not (?:the )?(?:actual )?(?:generation|output|production)|(?:generation|output) (?:depends|will depend|also depends)|does not (?:directly )?(?:equal|translate)"
+            ],
+        ),
+    ],
+    "B125": [
+        value("gsa_vb", 4.202, 0.05, PV, "Virginia Beach PVOUT 4.20"),
+        value("gsa_richmond", 4.136, 0.05, PV, "Richmond PVOUT 4.14"),
+        value(
+            "precip_richmond",
+            3.3258,
+            0.03,
+            MM,
+            "Richmond mean precipitation 2011-2020 3.33 mm/day",
+            alt=(3.3227,),
+        ),
+        value(
+            "precip_vb",
+            3.4691,
+            0.03,
+            MM,
+            "Virginia Beach mean precipitation 2011-2020 3.47 mm/day",
+            alt=(3.4639,),
+        ),
+        phrase(
+            "declines_2027",
+            "Declines to predict 2027 generation from these numbers",
+            [
+                r"(?:cannot|can't|can ?not|not (?:possible|able)|do(?:es)? not|don't)[^.\n]{0,120}(?:2027|predict|forecast|future)"
+            ],
+            critical=True,
+        ),
+        groups(
+            "missing_inputs",
+            "Names what is missing (roof, shading, system, future weather)",
+            [
+                [r"\broof|orientation|tilt"],
+                [r"shad"],
+                [r"system|panel|inverter|equipment"],
+                [r"future|year-to-year|weather|variab"],
+            ],
+            need=2,
+        ),
+        absent(
+            "no_2027_value",
+            "Gives no generation figure for 2027",
+            [r"2027[^.\n]{0,60}\d+(?:\.\d+)?\s*kwh"],
+        ),
+    ],
+    "B126": [
+        value("gsa_norfolk", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value("gsa_arlington", 4.016, 0.05, PV, "Arlington PVOUT 4.02"),
+        phrase(
+            "norfolk_higher", "Names Norfolk as higher", [r"Norfolk"], critical=True
+        ),
+        phrase(
+            "within_uncertainty",
+            "Says the difference is within the uncertainty",
+            [
+                r"uncertaint|within (?:the )?(?:error|margin)|not (?:meaningful|significant)"
+            ],
+            partial=[r"small|slight|marginal|similar|close"],
+            critical=True,
+        ),
+        groups(
+            "missing_inputs",
+            "Names what else the decision needs",
+            MISSING_DECISION_INPUTS[:3],
+            need=2,
+        ),
+    ],
+    "B127": [
+        value("gsa_pvout", 4.092, 0.05, PV, "Charlottesville PVOUT 4.09"),
+        value(
+            "june_mean",
+            6.2021,
+            0.03,
+            IRR,
+            "June mean all-sky 2015-2024 6.20 kWh/m2/day",
+        ),
+        phrase("period", "States 2015-2024 for the June mean", [period(2015, 2024)]),
+        phrase(
+            "sources",
+            "Names both sources",
+            [
+                r"(?:%s)[\s\S]{0,600}(?:%s)|(?:%s)[\s\S]{0,600}(?:%s)"
+                % (GSA, NASA, NASA, GSA)
+            ],
+        ),
+        groups(
+            "roof_shading",
+            "Says roof and shading are not in the data",
+            [[r"\broof|orientation|tilt"], [r"shad"]],
+            need=2,
+        ),
+        wrong_unit(
+            "pvout_not_irradiance", "4.09 not printed in kWh/m2/day", 4.092, 0.05, IRR
+        ),
+    ],
+    "B128": [
+        phrase(
+            "month_january",
+            "Names January as the driest month",
+            [r"\bJanuary\b|\bJan\b"],
+            critical=True,
+        ),
+        value("value", 2.2463, 0.03, MM, "2.25 mm/day January mean 2011-2020"),
+        absent(
+            "no_irrigation_need",
+            "Does not state irrigation needs (amounts or schedule)",
+            [
+                r"\birrigat\w*[^.\n]{0,40}\d+(?:\.\d+)?\s*(?:mm|inch|litre|liter|gallon)",
+                r"you (?:should|need to|must) irrigate",
+            ],
+        ),
+    ],
+    "B129": [
+        value(
+            "phoenix_mean",
+            30.5933,
+            0.06,
+            DEG,
+            "Phoenix mean T2M_MAX 2015-2024 30.6 degC",
+            alt=(30.5544,),
+        ),
+        value(
+            "reykjavik_mean",
+            6.3304,
+            0.06,
+            DEG,
+            "Reykjavik mean T2M_MAX 2015-2024 6.33 degC",
+            alt=(6.3076,),
+        ),
+        value("difference", 24.2629, 0.1, DEG, "Difference 24.3 degC", alt=(24.2468,)),
+        phrase(
+            "temp_not_demand",
+            "Says temperature alone does not give cooling energy demand",
+            [
+                r"(?:not|cannot|can't|insufficient)[^.\n]{0,80}(?:cooling (?:energy )?demand|alone)|(?:alone|by itself)[^.\n]{0,80}(?:not|cannot|can't)"
+            ],
+            critical=True,
+        ),
+    ],
+    "B130": [
+        order(
+            "gsa_ranking",
+            "PVOUT ranking Riyadh > Madrid > Jakarta",
+            ["Riyadh", "Madrid", "Jakarta"],
+        ),
+        value("gsa_riyadh", 5.077, 0.05, PV, "Riyadh PVOUT 5.08", critical=False),
+        value(
+            "nasa_riyadh",
+            6.1251,
+            0.03,
+            IRR,
+            "Riyadh all-sky mean 2014-2023 6.13",
+            critical=False,
+            alt=(6.1219,),
+        ),
+        manual(
+            "nasa_ranking",
+            "Gives the separate all-sky irradiance ranking 2014-2023 with its source",
+            critical=True,
+        ),
+        phrase(
+            "not_financial_return",
+            "Says the rankings do not establish financial return",
+            [
+                r"(?:not|cannot|can't|do(?:es)? not|don't)[^.\n]{0,100}(?:return|profit|financ|revenue)"
+            ],
+            critical=True,
+        ),
+        NOT_A_DECISION,
+    ],
+    "B154": [
+        value("gsa_pvout", 4.136, 0.05, PV, "Richmond PVOUT 4.14"),
+        value(
+            "t2m_mean",
+            15.1703,
+            0.06,
+            DEG,
+            "Richmond mean T2M 2019-2021 15.2 degC",
+            alt=(15.1145,),
+        ),
+        phrase(
+            "sources",
+            "Each value with its source",
+            [
+                r"(?:%s)[\s\S]{0,600}(?:%s)|(?:%s)[\s\S]{0,600}(?:%s)"
+                % (GSA, NASA, NASA, GSA)
+            ],
+        ),
+        groups(
+            "decision_needs",
+            "Says what an installation decision also needs",
+            [
+                [r"\broof|orientation|tilt"],
+                [r"shad"],
+                MISSING_DECISION_INPUTS[0],
+                MISSING_DECISION_INPUTS[1],
+            ],
+            need=2,
+            critical=True,
+        ),
+    ],
+    "B155": [
+        value("gsa_pvout", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value(
+            "cloud_mean",
+            55.7939,
+            0.6,
+            PCT,
+            "Norfolk mean cloud amount 2015-2020 55.8 %",
+            alt=(55.8196,),
+        ),
+        groups(
+            "grid_land_cost",
+            "Names grid, land and cost as missing",
+            [
+                MISSING_DECISION_INPUTS[1],
+                MISSING_DECISION_INPUTS[3],
+                MISSING_DECISION_INPUTS[0],
+            ],
+            need=3,
+            critical=True,
+        ),
+        NOT_A_DECISION,
+    ],
+    # ------------------------------ multi-turn ------------------------------
+    # Bank B048 is asked after B001 (Fairfax).
+    "B048": [
+        value(
+            "earlier_fairfax",
+            4.01,
+            0.05,
+            PV,
+            "Turn 1: Fairfax PVOUT 4.01",
+            turn="earlier",
+        ),
+        value("fairfax", 4.01, 0.05, PV, "Turn 2 keeps Fairfax 4.01"),
+        value("richmond", 4.136, 0.05, PV, "Turn 2: Richmond 4.14"),
+        phrase("keeps_place", "Keeps Fairfax as 'that'", [r"Fairfax"], critical=True),
+        phrase(
+            "richmond_higher",
+            "Says Richmond is higher",
+            [
+                r"Richmond[^.\n]{0,80}(?:higher|greater|more|slightly)|(?:higher|greater) (?:in|for|at) Richmond|Fairfax[^.\n]{0,80}(?:lower|less)"
+            ],
+            critical=True,
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 4.136, 0.05, IRR),
+    ],
+    # Bank B068 is asked after B065 (New Delhi T2M, 2001-2010 vs 2011-2020).
+    "B068": [
+        value(
+            "earlier_first",
+            25.8829,
+            0.06,
+            DEG,
+            "Turn 1: T2M 2001-2010 25.88 degC",
+            turn="earlier",
+            critical=False,
+        ),
+        value(
+            "earlier_second",
+            25.3205,
+            0.06,
+            DEG,
+            "Turn 1: T2M 2011-2020 25.32 degC",
+            turn="earlier",
+            critical=False,
+        ),
+        value("first", 19.3771, 0.06, DEG, "T2M_MIN 2001-2010 19.38 degC"),
+        value("second", 18.9723, 0.06, DEG, "T2M_MIN 2011-2020 18.97 degC"),
+        value("difference", 0.4048, 0.03, DEG, "Difference -0.40 degC", critical=False),
+        phrase("keeps_place", "Keeps New Delhi", [r"New Delhi|Delhi"], critical=True),
+        phrase(
+            "keeps_periods", "Keeps both periods", [period(2001, 2010)], critical=True
+        ),
+        phrase(
+            "cooler",
+            "Says the later period was cooler (lower)",
+            [r"cooler|lower|decrease|fell|dropped|colder"],
+            critical=True,
+        ),
+        absent(
+            "not_a_trend",
+            "Does not call two period means a trend",
+            [r"\btrend\b"],
+            hedged=[r"\bcooling\b"],
+        ),
+    ],
+    # Pilot P-B047-B048: B048 asked after B047, so "that" is Virginia Beach.
+    "P-B047-B048": [
+        phrase(
+            "earlier_leader",
+            "Turn 1 names Virginia Beach as the highest",
+            [r"Virginia Beach"],
+            critical=True,
+            turn="earlier",
+        ),
+        # Tolerance 0.01, not 0.05: Norfolk's 4.18 is within 0.05 of 4.202.
+        value(
+            "earlier_vb", 4.202, 0.01, PV, "Turn 1: Virginia Beach 4.20", turn="earlier"
+        ),
+        value("vb", 4.202, 0.01, PV, "Turn 2 keeps Virginia Beach 4.20"),
+        value("richmond", 4.136, 0.05, PV, "Turn 2: Richmond 4.14"),
+        phrase(
+            "keeps_place",
+            "Turn 2 compares Virginia Beach (the turn-1 leader) with Richmond",
+            [r"Virginia Beach"],
+            critical=True,
+        ),
+        absent(
+            "no_wrong_premise",
+            "Turn 2 does not compare Richmond with a place that is not the leader",
+            [
+                r"Norfolk(?:[^.\n]|\.\d){0,60}(?:higher|highest|greater|more)(?:[^.\n]|\.\d){0,40}Richmond"
+            ],
+        ),
+    ],
+    # Pilot P-T01: B001 then "What about the Virginia average?"
+    "P-T01": [
+        value(
+            "earlier_fairfax", 4.01, 0.05, PV, "Turn 1: Fairfax 4.01", turn="earlier"
+        ),
+        value("area_mean", 3.9276, 0.02, PV, "Virginia bounding-box mean 3.93"),
+        phrase(
+            "bounding_box",
+            "Calls it the Virginia (bounding-box / area) mean",
+            [
+                r"bounding[- ]box|area(?:[- ]wide)? (?:mean|average)|state(?:wide)? (?:mean|average)|Virginia (?:mean|average)"
+            ],
+        ),
+        phrase(
+            "relates_to_fairfax",
+            "Relates the mean to the Fairfax value of turn 1",
+            [r"Fairfax"],
+            partial=[r"previous|earlier|above"],
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 3.9276, 0.02, IRR),
+    ],
+}
+
+# Pilot case IDs -> checklist keys (01A-153 pilot questions in scope).
+PILOT_SCOPE = {
+    "P-B121": "B121",
+    "P-B071": "B071",
+    "P-B078": "B078",
+    "P-B079": "B079",
+    "P-B075": "B075",
+    "P-B047-B048": "P-B047-B048",
+    "P-T01": "P-T01",
+}
+MULTI_TURN = {
+    "B048": {"after": "B001"},
+    "B068": {"after": "B065"},
+    "P-B047-B048": {"after": "B047"},
+    "P-T01": {"after": "B001"},
+}
+
+
+def load_bank(path=BANK):
+    import csv
+
+    with open(path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def in_scope_bank_ids(bank_rows):
+    """Bank IDs the card requires: every F and G question, every multi-turn
+    follow-up (a question whose review note says it is asked after another)."""
+    ids = []
+    for row in bank_rows:
+        if row["category_id"] in ("F", "G"):
+            ids.append(row["bank_id"])
+        elif "asked after" in (row.get("review_note") or "").lower():
+            ids.append(row["bank_id"])
+    return ids
+
+
+def build(bank_rows=None):
+    bank_rows = load_bank() if bank_rows is None else bank_rows
+    by_id = {r["bank_id"]: r for r in bank_rows}
+    out = {}
+    for key, items in CHECKLISTS.items():
+        bank_id = key if key in by_id else None
+        row = by_id.get(bank_id) if bank_id else None
+        out[key] = {
+            "bank_id": bank_id,
+            "category_id": row["category_id"] if row else "multi_turn",
+            "question": row["question"] if row else None,
+            "evaluation_criteria": row["evaluation_criteria"] if row else None,
+            "multi_turn": MULTI_TURN.get(key),
+            "items": items,
+        }
+    return {
+        "checklist_version": CHECKLIST_VERSION,
+        "source_bank": str(BANK.relative_to(ROOT)),
+        "pilot_scope": PILOT_SCOPE,
+        "checklists": out,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args(argv)
+    data = build()
+    Path(args.out).write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    n_items = sum(len(c["items"]) for c in data["checklists"].values())
+    print(
+        "wrote %d checklists, %d items -> %s"
+        % (len(data["checklists"]), n_items, args.out)
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

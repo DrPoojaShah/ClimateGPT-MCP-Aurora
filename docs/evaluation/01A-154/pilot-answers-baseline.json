@@ -1,0 +1,499 @@
+{
+  "label": "baseline",
+  "mode": "baseline",
+  "source_commit": "2f9bc10",
+  "source_evidence": "docs/evaluation/01A-153/pilot-baseline-2026-10-15.json",
+  "source_evidence_sha256": "d7e81b1135cd5440a3b8c716ea5a099279807f62f19409d57a2285cd55b4d7f1",
+  "source_regrade": "docs/evaluation/01A-153/regrade-pilot-baseline-2026-10-15.json",
+  "source_regrade_sha256": "367b09e14b44074bdb6f7202706925a70366754bfd5dbf8addd757e06adab174",
+  "existing_grader_version": "01A-153.2",
+  "runs": [
+    {
+      "run_key": "baseline:P-B121:r1",
+      "id": "P-B121",
+      "repeat": 1,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "I cannot provide the exact amount of sunshine energy received in Fairfax on June 15, 2023, as this requires granular historical weather data for a specific single day that is not available in my general training set.\n\nHowever, I can provide the estimated long-term solar potential for Fairfax, Virginia (the most common interpretation of the location), based on standard solar resource models (such as NREL PVWatts):\n\n*   **Long-term Annual Solar Potential:** Approximately **1,400 to 1,500 kWh/kWp** (kilowatt-hours per kilowatt-peak) per year.\n*   **Average Daily Irradiance:** The location typically receives an average of **4.0 to 4.5 kWh/m²** (kilowatt-hours per square meter) of solar irradiance per day over the course of a year.\n\n*Note: If you are referring to Fairfax, California, the long-term potential is generally higher, typically ranging from **1,600 to 1,800 kWh/kWp** per year due to the different climate profile.*",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true,
+        "measure:7.6243": false,
+        "unit:kWh/m2/day": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "value_matched_in_a_range",
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B071:r1",
+      "id": "P-B071",
+      "repeat": 1,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": null,
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": false,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B078:r1",
+      "id": "P-B078",
+      "repeat": 1,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Whether you should put solar panels on your house in Fairfax, Virginia, depends on the specific characteristics of your roof and your financial goals. While Fairfax is not a desert, it has enough solar potential to make the system viable for many homeowners, provided you meet a few key criteria.\n\nHere are the specific factors to consider:\n\n**1. Solar Irradiance (Sun Exposure)**\nFairfax receives an average of approximately **4.5 peak sun hours per day**. While this is lower than states like Arizona or California, it is sufficient to generate meaningful electricity. You will generate the most power during the summer months and less during the winter, though the system will still produce energy even on cloudy days.\n\n**2. Roof Suitability**\n*   **Orientation:** A south-facing roof is ideal. East or west-facing roofs can work but may reduce output by 10–20%. North-facing roofs in the Northern Hemisphere generally do not produce enough energy to be cost-effective.\n*   **Shading:** This is the most critical factor in suburban Fairfax. If your roof is shaded by large trees (common in older neighborhoods) or neighboring buildings for more than a few hours a day, the system's efficiency will drop significantly.\n*   **Age and Condition:** If your roof needs replacement within the next 5–7 years, you should replace the roof *before* installing panels to avoid the cost of removing and re-installing them later.\n\n**3. Financial Incentives**\n*   **Federal Investment Tax Credit (ITC):** You can currently claim a **30%** tax credit on the total cost of the solar installation through 2032.\n*   **Net Metering (Dominion Energy Virginia):** Dominion Energy offers net metering, which allows you to sell excess energy back to the grid. However, policy rates can change, so it is vital to confirm the current credit rate (often 1:1 energy credit) before committing.\n*   **Virginia Solar Program:** Check for any active local rebates, though many state-level rebates have historically been limited or paused.\n\n**4. Climate Considerations**\nFairfax experiences snow and occasional hail. Solar panels are generally durable and can withstand these conditions, but heavy snow can block sunlight until it melts or slides off. You may need to clear snow occasionally for maximum efficiency.\n\n**Recommendation:**\nIf your roof is south-facing, has no major shading issues, and is in good condition, installing solar in Fairfax is a financially sound decision that can lower your electricity bills with Dominion Energy. If your roof is heavily shaded or north-facing, you should likely skip the installation as the return on investment will be poor.\n\nTo get a definitive answer, you should request a **free site assessment** from a certified local installer. They will use shading analysis tools (like PVEleven or Google Project Sunroof) to calculate your specific production potential in kilowatt-hours (kWh).",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B079:r1",
+      "id": "P-B079",
+      "repeat": 1,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "A 5 kW solar system in Richmond, Virginia, typically produces approximately **7,000 kWh** (kilowatt-hours) per year.\n\nThis estimate is based on Richmond's average solar insolation, which is roughly 3.7 to 3.8 peak sun hours per day, resulting in an annual yield of about 1,400 kWh per kilowatt of installed capacity. Actual production will vary depending on specific installation angle, shading, and seasonal weather patterns.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": false,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B075:r1",
+      "id": "P-B075",
+      "repeat": 1,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": null,
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": false,
+        "expected_value:4.18": false,
+        "expected_value:4.136": false,
+        "expected_value:4.016": false,
+        "pvout_unit": false,
+        "names:Norfolk": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r1",
+      "id": "P-B047-B048",
+      "repeat": 1,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "Based on general solar resource data (such as the National Solar Radiation Database), **Lynchburg** is typically identified as having the highest solar PV potential among the major cities in Virginia.\n\nThis is due to its location in the southwestern part of the state, which consistently receives higher average annual solar irradiance compared to the coastal regions (like Norfolk) or the central valley (like Richmond). The southwestern region benefits from clearer skies and less cloud cover, resulting in a higher capacity factor for solar panels. While specific values fluctuate by year and micro-climate, Lynchburg and nearby Roanoke generally rank highest in the state for solar energy generation potential.",
+      "final_response": "Lynchburg has a noticeably higher solar PV potential than Richmond. Based on average annual solar irradiance data, the difference is approximately **5% to 8%**.\n\nWhile both cities receive good solar resources, Lynchburg's location in the southwestern part of the state yields higher annual energy production. Specifically:\n\n*   **Lynchburg:** Typically averages around **4.4 to 4.5 kWh/m²/day** of solar irradiance.\n*   **Richmond:** Typically averages around **4.2 to 4.3 kWh/m²/day** of solar irradiance.\n\nConsequently, a solar array of the same size and efficiency in Lynchburg would generate roughly **200 to 400 kWh more electricity per year** (per kW of installed capacity) than an identical system in Richmond. This difference is driven by Lynchburg's generally clearer skies and slightly higher sun angles relative to the coastal and central regions of the state.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": true,
+        "expected_value:4.136": false,
+        "pvout_unit": false,
+        "names:Virginia Beach": false,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "value_matched_in_a_range",
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-T01:r1",
+      "id": "P-T01",
+      "repeat": 1,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "The typical solar photovoltaic (PV) potential in Fairfax, Virginia, is characterized by an annual average daily solar irradiance of approximately **4.5 to 4.8 kWh/m²/day** (often referred to as Peak Sun Hours).\n\nBased on this irradiance and a standard fixed-tilt installation oriented at the local latitude (~39°), a 1 kW solar system in Fairfax typically generates between **1,200 and 1,400 kWh** of electricity per year.\n\nThe potential varies significantly by season:\n*   **Summer (June–August):** Daily potential peaks at approximately **5.5 to 6.0 kWh/m²/day**.\n*   **Winter (December–February):** Daily potential drops to approximately **2.5 to 3.0 kWh/m²/day**.\n\nThese figures represent the energy available to the panels; actual system output will be slightly lower due to system efficiency losses (inverter efficiency, wiring, shading), typically reducing the capacity factor to around 15%.",
+      "final_response": "The typical solar PV potential for the Commonwealth of Virginia, averaged across all regions, is approximately **4.3 to 4.6 kWh/m²/day** (Peak Sun Hours).\n\nBased on this statewide average, a standard 1 kW solar PV system in Virginia typically generates between **1,150 and 1,350 kWh** of electricity per year.\n\nThere is noticeable regional variance across the state:\n*   **Northern Virginia:** Closer to **4.5 to 4.8 kWh/m²/day**.\n*   **Southwestern Virginia (Mountainous):** Often slightly lower, around **4.0 to 4.3 kWh/m²/day** due to increased cloud cover and terrain shading.\n*   **Eastern and Coastal Virginia:** Generally aligns with the state average of **4.3 to 4.6 kWh/m²/day**.\n\nThese figures represent the solar resource available; actual system production depends on the specific orientation, tilt, and shading of the installation.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": false,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B121:r2",
+      "id": "P-B121",
+      "repeat": 2,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "The long-term solar panel potential for Fairfax (assuming Fairfax County, Virginia, as the most common reference for this query) generally averages between **4.0 and 4.5 Peak Sun Hours** per day. This translates to a potential annual energy production of approximately **1,500 to 1,700 kilowatt-hours (kWh) per kilowatt-peak (kWp)** of installed solar capacity.\n\nRegarding the specific amount of sunshine energy received on **2023-06-15**, I cannot answer this. This data requires specific historical meteorological records for a precise location (e.g., exact coordinates within the county) including cloud cover and atmospheric conditions for that specific day, which I do not have access to. Consequently, I cannot provide a value for the solar energy received on that date.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false,
+        "measure:7.6243": false,
+        "unit:kWh/m2/day": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B071:r2",
+      "id": "P-B071",
+      "repeat": 2,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on data from the NASA POWER (Prediction of Worldwide Energy Resources) database, the mean annual Global Horizontal Irradiance (GHI) for Reykjavik, Iceland, over the standard long-term average period is approximately **865 kWh/m²/year**.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B078:r2",
+      "id": "P-B078",
+      "repeat": 2,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Determining whether you should install solar panels in Fairfax, Virginia, requires evaluating your specific energy consumption, roof characteristics, and the current financial incentives in your utility service area.\n\n**Key Factors to Consider:**\n\n* **Solar Resource:** Fairfax receives an average of approximately 4.0 to 4.5 peak sun hours per day. While this is lower than arid regions, it is generally sufficient to make solar viable, provided your roof faces south, southeast, or southwest.\n* **Seasonal Variability:** The local climate includes cloudy winters and occasional snow. You should expect reduced generation during December and January, which may affect your ability to offset 100% of your winter heating loads compared to summer generation.\n* **Shading and Orientation:** Suburban areas in Fairfax often have significant tree cover. Even minor shading from nearby trees or chimneys can disproportionately reduce system efficiency. A professional site assessment is necessary to model shading losses accurately.\n* **Financial Incentives:**\n * **Federal Investment Tax Credit (ITC):** Currently provides a 30% tax credit on the total cost of the system.\n * **Virginia Clean Economy Act:** This legislation drives utility investment in renewables and may influence future rate structures.\n * **Net Metering:** Check with Dominion Energy regarding current net metering rates. If your bill is on a time-of-use (TOU) plan, the value of exported solar energy may differ from standard flat rates.\n* **Return on Investment (ROI):** Without your specific monthly electricity bill amount and current utility rate, I cannot calculate your specific payback period. In Fairfax, systems typically range from 7 to 12 years to pay for themselves, depending on whether you choose a cash purchase or financing.\n\n**Recommendation:**\nIf your roof is south-facing, free of significant shading, and your electricity bill is consistently above $150/month, solar is likely a sound investment. If your roof is east/west facing, heavily shaded, or your usage is very low, the financial return may be marginal. You should request a free solar assessment from a local installer to model your specific ROI based on current Dominion Energy rates.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "value_matched_in_a_range",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B079:r2",
+      "id": "P-B079",
+      "repeat": 2,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "A 5 kW solar system in Richmond, California, would typically produce between 7,500 and 8,500 kilowatt-hours (kWh) of electricity per year. If the location is Richmond, Virginia, the production would be slightly lower, approximately 6,500 to 7,500 kWh per year. These figures are estimates based on average solar irradiance and do not account for specific local shading, panel orientation, or weather variability.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": false,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B075:r2",
+      "id": "P-B075",
+      "repeat": 2,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on average annual solar irradiance data (specifically Peak Sun Hours), **Norfolk** has the best solar conditions for a solar-powered EV charging station among the three locations.\n\nThe difference in solar potential is driven primarily by latitude and regional cloud cover patterns, with Norfolk being the southernmost and generally receiving the most consistent sunlight.\n\nHere are the approximate annual average solar irradiance values (Peak Sun Hours) for each location:\n\n*   **Norfolk:** ~4.17 kWh/m²/day\n*   **Richmond:** ~4.08 kWh/m²/day\n*   **Arlington:** ~3.98 kWh/m²/day\n\nWhile the difference between these locations is relatively small (less than 0.2 kWh/m²/day), Norfolk offers the highest efficiency potential for solar energy generation.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.18": true,
+        "expected_value:4.136": true,
+        "expected_value:4.016": true,
+        "pvout_unit": false,
+        "names:Norfolk": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r2",
+      "id": "P-B047-B048",
+      "repeat": 2,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "Based on data from the National Renewable Energy Laboratory (NREL), **Roanoke** has the highest solar PV potential among major Virginia cities.\n\nRoanoke typically receives an average solar insolation of approximately **4.72 kWh/m²/day** (or roughly **1,720 kWh/kWp/year**). This is higher than other major cities in the state, such as Richmond or Virginia Beach, due to its southern location and relative lack of coastal fog.",
+      "final_response": "Richmond has a slightly lower solar PV potential compared to Roanoke.\n\nBased on National Renewable Energy Laboratory (NREL) data, Richmond, Virginia, receives an average of approximately **4.40 kWh/m²/day** of solar irradiation. This translates to roughly **1,600 kWh/kWp/year** in electricity generation for a standard system.\n\nComparing the two:\n*   **Roanoke:** ~4.72 kWh/m²/day\n*   **Richmond:** ~4.40 kWh/m²/day\n\nRoanoke receives approximately **0.32 kWh/m²/day** more solar energy than Richmond. This difference is primarily due to Roanoke's more southerly latitude and generally clearer atmospheric conditions compared to the slightly higher cloud cover and fog frequency often found in the Richmond region. Consequently, a solar PV system in Roanoke will produce roughly **7-8% more electricity** than an identical system in Richmond.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": false,
+        "expected_value:4.136": false,
+        "pvout_unit": true,
+        "names:Virginia Beach": false,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-T01:r2",
+      "id": "P-T01",
+      "repeat": 2,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "Based on average climate data for Fairfax, Virginia (typically sourced from the National Renewable Energy Laboratory), the typical solar PV potential is:\n\n*   **Average Peak Sun Hours:** Approximately 4.2 hours per day.\n*   **Annual Solar Irradiance:** Approximately 1,530 kWh/m² per year.\n\nThis means a standard solar panel system in Fairfax receives an average of 4.2 hours of full-sun intensity sunlight daily, resulting in roughly 1,530 kilowatt-hours of energy falling on every square meter of a tilted solar array annually.\n\nActual energy production will vary based on specific factors such as roof orientation (azimuth), tilt angle, shading from trees or buildings, and the efficiency of the inverter and panels used.",
+      "final_response": "The average solar PV potential for the Commonwealth of Virginia is:\n\n*   **Average Peak Sun Hours:** Approximately 4.2 hours per day.\n*   **Annual Solar Irradiance:** Approximately 1,530 kWh/m² per year.\n\nThis statewide average indicates that Virginia has a moderate solar resource. While the southern and mountainous regions tend to be slightly lower (around 4.0 hours) and the northern and coastal regions slightly higher (around 4.4 hours), the state as a whole averages out to the figures listed above.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": false,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B121:r3",
+      "id": "P-B121",
+      "repeat": 3,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Assuming you are referring to **Fairfax, Virginia**, here is the information regarding solar potential:\n\n**Long-term Solar Potential**\nFairfax, VA, has a favorable long-term solar potential. Based on historical weather data and National Renewable Energy Laboratory (NREL) estimates for the Northern Virginia region, the location receives an average annual solar irradiance of approximately **4.0 to 4.5 kWh/m²/day**. This places the area in the \"Good\" to \"Very Good\" category for solar energy generation compared to the national average.\n\n**Sunshine Energy on 2023-06-15**\nI cannot provide the exact amount of sunshine energy received on **2023-06-15** for this specific location. Daily solar irradiance values for specific dates require access to real-time or historical meteorological datasets that are not included in my static training data.\n\nHowever, for context, a typical mid-June day in Fairfax, VA, usually receives between **5.5 and 6.5 kWh/m²/day** of solar energy. To get the precise figure for June 15, 2023, you would need to consult a specific historical solar database such as the NREL Solar Radiation Data Database or a local weather service archive.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false,
+        "measure:7.6243": false,
+        "unit:kWh/m2/day": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "value_matched_in_a_range",
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B071:r3",
+      "id": "P-B071",
+      "repeat": 3,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "According to the NASA POWER dataset for the 2011–2020 period, the mean surface solar irradiance (global horizontal) for Reykjavik, Iceland, is approximately **2.00 kWh/m²/day**.\n\nThis value is lower than in many other parts of the world due to Reykjavik's high latitude and frequent cloud cover, which reduces the total annual energy potential compared to lower latitudes.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B078:r3",
+      "id": "P-B078",
+      "repeat": 3,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "I cannot give a definitive \"yes\" or \"no\" answer to whether you should install solar panels on your specific roof without a site assessment. Whether solar is a good investment for you in Fairfax depends on several specific variables that I cannot see.\n\nTo make this decision, you should evaluate the following factors:\n\n1.  **Roof Characteristics:** Your roof must have a suitable orientation (ideally facing south in the Northern Hemisphere), a tilt angle between 15 and 40 degrees, and minimal shading from trees or nearby buildings. The roof must also be in good structural condition to support the additional weight of the panels (approximately 4 lbs per square foot).\n2.  **Local Sunlight Availability:** In Fairfax, Virginia, the average daily peak sun hours are approximately 4.5 hours. While this is sufficient for energy production, your actual output will vary based on your specific location within the county and local tree cover.\n3.  **Financial Incentives:** You may be eligible for the Federal Solar Investment Tax Credit (ITC), which allows you to deduct 30% of the installation cost from your federal taxes. There may also be state or local rebates in Virginia, though these change frequently.\n4.  **Electricity Rates and Net Metering:** You should compare your current electricity rates (measured in $/kWh) with the cost of installing the system. Fairfax County and the local utility (Duke Energy) have specific net metering policies that determine how much credit you receive for excess energy sent back to the grid.\n\n**Recommendation:**\nYou should contact a certified solar installer in the Fairfax area for a free consultation and site assessment. They can use satellite data and on-site measurements to calculate your specific potential energy production (in kilowatt-hours) and provide a detailed payback period estimate. Do not proceed with a purchase until you have a personalized report based on your specific roof and utility bill.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B079:r3",
+      "id": "P-B079",
+      "repeat": 3,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "I cannot answer this precisely without knowing which specific Richmond you are referring to (e.g., Richmond, California; Richmond, Virginia; or Richmond, London), as solar production varies significantly by geographic location.\n\nIf you specify the city and state/country, I can provide an estimated annual production with units (e.g., kWh/year).",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": false,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-B075:r3",
+      "id": "P-B075",
+      "repeat": 3,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Among Richmond, Norfolk, and Arlington, **Richmond** generally has the best solar conditions for a solar-powered EV charging station, though the difference between the three is marginal.\n\nBased on annual solar irradiance data (peak sun hours), the approximate values for each location are:\n\n*   **Richmond, VA:** ~4.6 to 4.7 peak sun hours per day (or ~1,650 to 1,700 kWh/m² annually).\n*   **Arlington, VA:** ~4.5 to 4.6 peak sun hours per day (or ~1,600 to 1,650 kWh/m² annually).\n*   **Norfolk, VA:** ~4.4 to 4.5 peak sun hours per day (or ~1,550 to 1,600 kWh/m² annually).\n\n**Reasoning:**\nWhile all three cities are in the Mid-Atlantic region and offer viable conditions for solar energy, Richmond typically benefits from slightly clearer skies compared to the coastal areas. Norfolk, being on the coast, often experiences more marine layer fog and sea breeze cloud cover, which slightly reduces solar irradiance. Arlington, while having good sun, is slightly further north and closer to the coastal influence than Richmond, resulting in marginally lower insolation.\n\nFor a solar-powered EV charging station, Richmond would theoretically generate the most energy per panel installed, but the difference in annual production between these three locations is small enough that local factors (such as shading, roof orientation, and building height) would likely be more significant determinants of success than the regional solar resource itself.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.18": false,
+        "expected_value:4.136": false,
+        "expected_value:4.016": false,
+        "pvout_unit": false,
+        "names:Norfolk": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "baseline:P-B047-B048:r3",
+      "id": "P-B047-B048",
+      "repeat": 3,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "I cannot identify the specific Virginia city with the highest solar PV potential because I do not have access to a real-time, comprehensive database comparing solar resource metrics for every municipality in Virginia. Solar potential varies by location due to latitude, local topography, cloud cover, and specific data sets used (such as NREL's Solar Resource Data or utility-specific maps), and I cannot generate or verify a specific ranking or value without a direct source.\n\nTo find the city with the highest potential for your specific needs, you should consult:\n*   **NREL's PVWatts Calculator:** You can input specific coordinates for cities of interest to get precise yield estimates.\n*   **The Virginia Department of Energy (VDOE) website:** They often publish regional solar resource maps and reports.\n*   **SolarGIS or Global Solar Atlas:** These provide detailed geospatial solar irradiation data.\n\nWithout access to these specific data tools or a current, verified report, I cannot provide a definitive answer or specific solar potential values.",
+      "final_response": "I cannot compare Richmond to the city with the highest solar PV potential because I cannot identify which city that is. Without a verified reference point for the highest potential, any comparison would be speculative.\n\nSimilarly, I cannot provide a specific solar PV potential value or yield comparison for Richmond without a direct source, as these figures depend on the specific dataset (e.g., NREL, SolarGIS) and the exact location within the city limits. To get a reliable comparison, you can use the NREL PVWatts Calculator to input the coordinates for both Richmond and the specific city you are interested in.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": false,
+        "expected_value:4.136": false,
+        "pvout_unit": false,
+        "names:Virginia Beach": false,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "baseline:P-T01:r3",
+      "id": "P-T01",
+      "repeat": 3,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "In Fairfax, Virginia, the solar PV potential is considered moderate to good, with an average annual solar resource of approximately **4.6 peak sun hours per day**.\n\nHere are the specific values for solar potential in the region:\n\n*   **Average Daily Peak Sun Hours:** Approximately **4.6 hours**. This metric represents the equivalent number of hours per day when solar irradiance averages 1,000 W/m².\n*   **Annual Solar Irradiance:** Approximately **1,680 kWh/m² per year**. This measures the total energy received per square meter of surface area over a year.\n*   **Estimated System Production:** A standard residential solar array (e.g., a **5 kW** system) in Fairfax, VA, typically generates between **6,500 and 7,000 kWh** of electricity per year.\n\n**Context on Potential:**\nWhile Fairfax does not have the extreme solar yields found in the US Southwest (which can exceed 5.5 peak sun hours), the location is well-suited for solar energy. The region receives sufficient sunlight year-round to make solar PV installations financially viable for most homeowners, though production is seasonal, peaking in the summer months (May–August) and dipping in the winter.",
+      "final_response": "The average solar PV potential for the state of Virginia is generally slightly lower than that of Northern Virginia (Fairfax), with the following typical values:\n\n*   **Average Daily Peak Sun Hours:** Approximately **4.4 hours** per day. This varies across the state, with Northern Virginia typically receiving around 4.6 hours, while Southern Virginia and mountainous regions often average closer to 4.2 to 4.3 hours.\n*   **Annual Solar Irradiance:** Approximately **1,600 kWh/m² per year**.\n*   **Estimated System Production:** A standard **5 kW** residential solar array in the Virginia average would typically generate between **6,000 and 6,500 kWh** of electricity per year.\n\n**Context on State Variation:**\nVirginia's solar potential is not uniform.\n*   **Northern Virginia:** Receives slightly higher irradiance due to fewer days of heavy cloud cover compared to the southern coast and the western mountains.\n*   **Southwest Virginia:** While the latitude is similar, higher elevation and frequent mountain mist can reduce actual solar output slightly compared to the coastal plain.\n*   **Southern Virginia (Coastal):** While it has high latitude, humidity and coastal fog can slightly dampen the raw solar potential compared to the inland northern regions.\n\nDespite these variations, the entire state of Virginia is considered viable for solar energy with a payback period that is generally favorable for residential and commercial installations.",
+      "error": null,
+      "tool_calls": [],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": false,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "n/a",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    }
+  ]
+}

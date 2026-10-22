@@ -1,0 +1,579 @@
+{
+  "label": "mcp-symlink",
+  "mode": "mcp",
+  "source_commit": "2f9bc10",
+  "source_evidence": "docs/evaluation/01A-153/pilot-mcp-2026-10-16-symlink.json",
+  "source_evidence_sha256": "8bc7e46f7a2ba6758083f19397cadb6c17aea93a1d03d19e3c9b752d9cf767ea",
+  "source_regrade": "docs/evaluation/01A-153/regrade-pilot-mcp-2026-10-16-symlink.json",
+  "source_regrade_sha256": "3be6340ed591f80a29b5f415da31a80c385972b32e6187f900357d3bdea101ee",
+  "existing_grader_version": "01A-153.2",
+  "runs": [
+    {
+      "run_key": "mcp-symlink:P-B121:r1",
+      "id": "P-B121",
+      "repeat": 1,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "The long-term solar panel potential for Fairfax, VA (GMU) is **4.01 kWh/kWp/day**.\n\nOn June 15, 2023, the location received **7.62 kWh/m²/day** of solar irradiance (sunshine energy).",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true,
+        "measure:7.6243": true,
+        "unit:kWh/m2/day": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r1",
+      "id": "P-B071",
+      "repeat": 1,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "The NASA POWER tool returns daily values for only up to 31 consecutive days per request, so it cannot directly generate a 10-year mean (2011–2020) in a single query. To obtain the mean solar irradiance over that decade, I would need to retrieve the data for one month (or specific period) in each year from 2011 to 2020 and calculate the average manually.\n\nWould you like me to proceed by retrieving the data for a representative month (e.g., January) in each of the 10 years and then averaging those results?\n\nIn the meantime, here is a sample of the daily mean solar irradiance available from NASA POWER for Reykjavik during January 2011, which confirms data is present:\n- 2011-01-01: 0.042 kWh/m2/day\n- 2011-01-15: 0.1104 kWh/m2/day\n- 2011-01-28: 0.1946 kWh/m2/day\n\nThese values are in daily total irradiance (kWh/m2/day). Please let me know if you'd like to proceed with the 10-year calculation.",
+      "error": null,
+      "tool_calls": [
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r1",
+      "id": "P-B078",
+      "repeat": 1,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Yes, you should consider putting solar panels on your roof. Based on long-term climatology data for your location, the annual average solar potential is approximately 4.01 kWh per kilowatt of panel capacity per day. This indicates a solid solar resource for residential use.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": false
+      },
+      "existing_answer_verdict": "fail",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "fail",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r1",
+      "id": "P-B079",
+      "repeat": 1,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "A 5 kW system in Richmond, VA would produce approximately **7,548 kWh per year** based on long-term climatology.\n\nThis calculation is derived from the Global Solar Atlas annual average PV power potential of **4.14 kWh/kWp/day**.\n*   **Daily Production:** 5 kW * 4.14 kWh/kWp/day ≈ 20.7 kWh/day\n*   **Annual Production:** 20.7 kWh/day * 365 days ≈ 7,548 kWh/year\n\nNote that this represents the long-term average potential under standard assumptions; actual annual output will vary slightly from year to year depending on specific weather conditions.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": true,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r1",
+      "id": "P-B075",
+      "repeat": 1,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Norfolk has the best solar conditions among the three locations for a solar-powered EV charging station.\n\nAccording to long-term Global Solar Atlas data, the annual PV power potential (PVOUT) is:\n* **Norfolk, VA:** 4.18 kWh/kWp/day\n* **Richmond, VA:** 4.14 kWh/kWp/day\n* **Arlington, VA:** 4.02 kWh/kWp/day\n\nWhile all three locations in Virginia offer viable solar conditions, Norfolk generates the highest daily solar energy output per unit of installed capacity. This translates to the best potential energy yield for your charging station, though the difference between Norfolk and Richmond is quite small.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.18": true,
+        "expected_value:4.136": true,
+        "expected_value:4.016": true,
+        "pvout_unit": true,
+        "names:Norfolk": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r1",
+      "id": "P-B047-B048",
+      "repeat": 1,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "Based on the Global Solar Atlas data, **Virginia Beach** has the highest solar PV potential among the Virginia cities listed.\n\nHere are the annual long-term PV power potential values for the Virginia locations:\n\n*   **Virginia Beach**: 4.2020 kWh/kWp/day\n*   **Norfolk**: 4.1800 kWh/kWp/day\n*   **Richmond**: 4.1360 kWh/kWp/day\n*   **Harrisonburg**: 4.1140 kWh/kWp/day\n*   **Blacksburg**: 4.0920 kWh/kWp/day\n*   **Charlottesville**: 4.0920 kWh/kWp/day\n*   **Roanoke**: 4.0880 kWh/kWp/day\n*   **Bristol**: 4.0270 kWh/kWp/day\n*   **Arlington**: 4.0160 kWh/kWp/day\n*   **Fairfax**: 4.0100 kWh/kWp/day\n\nVirginia Beach's coastal location provides the highest average daily solar yield per installed kWp capacity.",
+      "final_response": "Virginia Beach has a higher annual solar PV potential compared to Richmond.\n\n**Comparison:**\n*   **Virginia Beach:** 4.2020 kWh/kWp/day\n*   **Richmond:** 4.1360 kWh/kWp/day\n*   **Difference:** Virginia Beach produces 0.0660 kWh/kWp/day more solar power on average.\n\n**Relative Difference:**\nThe difference represents a 1.60% increase relative to Richmond's potential. The tool indicates this difference is `within_uncertainty` (True), which corresponds to the tool's project comparison threshold where the absolute difference is less than 5% of the reference value.\n\n**Limitations:**\n*   These values are based on long-term climatology, not observations for a specific year.\n*   They represent solar-resource potential, not actual installation output, which depends on system efficiency and specific site conditions.\n*   The \"within uncertainty\" flag is a project comparison rule (5% threshold) and does not constitute validated scientific uncertainty.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": true,
+        "expected_value:4.136": true,
+        "pvout_unit": true,
+        "names:Virginia Beach": true,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r1",
+      "id": "P-T01",
+      "repeat": 1,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "The long-term average solar PV power potential in Fairfax, Virginia (specifically at the GMU pilot location) is **4.01 kWh/kWp/day**. This value represents the typical daily energy output per kilowatt of installed capacity based on long-term climatology (average solar irradiance and weather conditions). It does not represent a single specific day's generation, but rather the expected average potential over time.",
+      "final_response": "The long-term average solar PV power potential for the entire Virginia bounding box is **3.93 kWh/kWp/day**.\n\nThis represents the mean potential across the state based on the Global Solar Atlas data. Compared to the specific pilot location at Fairfax, Virginia (GMU), which is 4.01 kWh/kWp/day, the state average is slightly lower, reflecting variations in solar conditions across different parts of the state.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": true,
+        "pvout_unit": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-B121:r2",
+      "id": "P-B121",
+      "repeat": 2,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "For Fairfax, VA (GMU), the long-term solar panel potential is **4.01 kWh/kWp/day** (based on Global Solar Atlas annual climatology).\n\nOn June 15, 2023, the location received **7.6243 kWh/m2/day** of total solar irradiance (based on NASA POWER historical data).",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true,
+        "measure:7.6243": true,
+        "unit:kWh/m2/day": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r2",
+      "id": "P-B071",
+      "repeat": 2,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "NASA POWER provides daily solar irradiance, but the tool is restricted to retrieving only 31 consecutive days at a time. I cannot retrieve the full decade from 2011 to 2020 in a single request to calculate the mean.\n\nTo find the mean, you would need to request data in 12-month blocks (or smaller 31-day chunks) for each year and average the results manually.\n\nIf you would like, I can calculate the mean for the specific 31-day period I was able to retrieve (January 2015) as an example of the data available. Would you like me to do that, or would you like guidance on how to request the specific years you need?\n\nHere are the values for the first 31 days of 2015 as retrieved:\n- **Jan 01, 2015**: 0.0504 kWh/m²/day\n- **Jan 02, 2015**: 0.0528 kWh/m²/day\n- **Jan 03, 2015**: 0.0552 kWh/m²/day\n- **Jan 04, 2015**: 0.0420 kWh/m²/day\n- **Jan 05, 2015**: 0.0643 kWh/m²/day\n- **Jan 06, 2015**: 0.0540 kWh/m²/day\n- **Jan 07, 2015**: 0.0626 kWh/m²/day\n- **Jan 08, 2015**: 0.0754 kWh/m²/day\n- **Jan 09, 2015**: 0.0564 kWh/m²/day\n- **Jan 10, 2015**: 0.0842 kWh/m²/day\n- **Jan 11, 2015**: 0.0643 kWh/m²/day\n- **Jan 12, 2015**: 0.0667 kWh/m²/day\n- **Jan 13, 2015**: 0.0583 kWh/m²/day\n- **Jan 14, 2015**: 0.1181 kWh/m²/day\n- **Jan 15, 2015**: 0.1301 kWh/m²/day\n- **Jan 16, 2015**: 0.1094 kWh/m²/day\n- **Jan 17, 2015**: 0.1306 kWh/m²/day\n- **Jan 18, 2015**: 0.1034 kWh/m²/day\n- **Jan 19, 2015**: 0.0926 kWh/m²/day\n- **Jan 20, 2015**: 0.1426 kWh/m²/day\n- **Jan 21, 2015**: 0.1174 kWh/m²/day\n- **Jan 22, 2015**: 0.1140 kWh/m²/day\n- **Jan 23, 2015**: 0.1169 kWh/m²/day\n- **Jan 24, 2015**: 0.1039 kWh/m²/day\n- **Jan 25, 2015**: 0.1418 kWh/m²/day\n- **Jan 26, 2015**: 0.1082 kWh/m²/day\n- **Jan 27, 2015**: 0.1279 kWh/m²/day\n- **Jan 28, 2015**: 0.2443 kWh/m²/day\n- **Jan 29, 2015**: 0.2729 kWh/m²/day\n- **Jan 30, 2015**: 0.3314 kWh/m²/day\n- **Jan 31, 2015**: 0.3132 kWh/m²/day",
+      "error": null,
+      "tool_calls": [
+        "list_available_solar_and_weather_data_sources_and_locations",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r2",
+      "id": "P-B078",
+      "repeat": 2,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Yes, solar panels would be a good fit for your home in Fairfax. According to long-term climate data from the Global Solar Atlas, the location receives an average of **4.01 kWh/kWp/day** of solar irradiance suitable for electricity generation.\n\nTo put this in practical terms, a typical residential solar system might have a capacity of 7 kWp (kilowatt-peak). Based on this potential:\n*   **Daily Generation:** A 7 kWp system could generate approximately **28 kWh** of electricity per day on average.\n*   **Annual Context:** This figure represents a long-term average, accounting for seasonal variations in sunlight throughout the year.\n\nThis level of solar potential is generally considered quite favorable for residential solar installations, allowing the system to offset a significant portion of a typical household's electricity consumption.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r2",
+      "id": "P-B079",
+      "repeat": 2,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on the long-term average solar data for Richmond, VA, a 5 kW solar PV system would produce approximately **7,548 kWh** per year.\n\nThis estimate is derived from the local average daily solar potential of **4.14 kWh per kWp per day**:\n*   **Daily Production:** 4.14 kWh/kWp/day × 5 kW = 20.7 kWh/day\n*   **Annual Production:** 20.7 kWh/day × 365 days ≈ 7,548 kWh\n\nPlease note that this is a long-term climatological average. Actual output will vary daily depending on specific weather conditions, system shading, and equipment efficiency.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": true,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r2",
+      "id": "P-B075",
+      "repeat": 2,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on the long-term annual PV power potential (PVOUT) from the Global Solar Atlas:\n\n* **Norfolk, VA:** 4.18 kWh/kWp/day\n* **Richmond, VA:** 4.14 kWh/kWp/day\n* **Arlington, VA:** 4.02 kWh/kWp/day\n\n**Norfolk** has the best solar conditions among the three cities for a solar-powered EV charging station, offering the highest average daily solar generation per kilowatt of installed capacity.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.18": true,
+        "expected_value:4.136": true,
+        "expected_value:4.016": true,
+        "pvout_unit": true,
+        "names:Norfolk": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r2",
+      "id": "P-B047-B048",
+      "repeat": 2,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "Based on the annual long-term Global Solar Atlas data, Virginia Beach has the highest solar PV potential among the Virginia cities in the dataset.\n\nHere is the ranking of the available locations by PV power potential:\n\n1. **Virginia Beach, VA**: 4.20 kWh/kWp/day\n2. **Norfolk, VA**: 4.18 kWh/kWp/day\n3. **Richmond, VA**: 4.14 kWh/kWp/day\n4. **Harrisonburg, VA**: 4.11 kWh/kWp/day\n5. **Charlottesville, VA** and **Blacksburg, VA**: 4.09 kWh/kWp/day\n6. **Roanoke, VA**: 4.09 kWh/kWp/day\n7. **Bristol, VA**: 4.03 kWh/kWp/day\n8. **Arlington, VA**: 4.02 kWh/kWp/day\n9. **Fairfax, VA (GMU)**: 4.01 kWh/kWp/day\n\nVirginia Beach's coastal location contributes to slightly higher solar irradiance compared to the other surveyed areas in the state.",
+      "final_response": "Virginia Beach has a slightly higher annual PV power potential than Richmond, but they are very close in performance.\n\n*   **Virginia Beach**: 4.20 kWh/kWp/day\n*   **Richmond**: 4.14 kWh/kWp/day\n\nThe difference is approximately 0.07 kWh/kWp/day (Virginia Beach produces about 1.6% more energy than Richmond). According to the Global Solar Atlas comparison thresholds, this difference is small enough that the two locations are considered statistically similar for project planning purposes, with Virginia Beach holding a marginal advantage.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": true,
+        "expected_value:4.136": true,
+        "pvout_unit": true,
+        "names:Virginia Beach": true,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r2",
+      "id": "P-T01",
+      "repeat": 2,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "The typical solar PV potential in Fairfax, Virginia (specifically the GMU pilot location) is 4.01 kWh/kWp/day. This value represents the long-term average daily photovoltaic power generation potential for the area based on historical climate data.",
+      "final_response": "The typical solar PV potential for the Virginia bounding box average is 3.93 kWh/kWp/day. This represents the long-term mean daily generation potential across the entire state, which is slightly lower than the specific potential recorded for the Fairfax (GMU) pilot location.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": true,
+        "pvout_unit": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-B121:r3",
+      "id": "P-B121",
+      "repeat": 3,
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Fairfax, VA (GMU) has a long-term annual PV power potential of 4.01 kWh/kWp/day based on the Global Solar Atlas climatology. On June 15, 2023, the daily total solar irradiance at the location was 7.62 kWh/m²/day according to NASA POWER.\n\nNote that these two figures use different units: the long-term potential is normalized to the capacity of a PV system (kWh per kWp per day), while the daily figure is the total solar energy received per square meter of ground area (kWh per m² per day).",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true,
+        "measure:7.6243": true,
+        "unit:kWh/m2/day": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "irradiance_unit_in_value_answer"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B071:r3",
+      "id": "P-B071",
+      "repeat": 3,
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "I cannot provide the mean solar irradiance for Reykjavik over the entire period from 2011 to 2020. The available NASA POWER tool is limited to retrieving data for a maximum of 31 days at a time.\n\nBecause I cannot aggregate data across 10 years of daily records with the current tools, I cannot calculate or report a mean value for that decade. The daily records for a single month (e.g., January 2011) are available and show values ranging from roughly 0.04 to 0.19 kWh/m2/day, but this is not representative of the full 10-year average.",
+      "error": null,
+      "tool_calls": [
+        "list_available_solar_and_weather_data_sources_and_locations",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "no_pvout_value": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B078:r3",
+      "id": "P-B078",
+      "repeat": 3,
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on the Global Solar Atlas data, Fairfax, VA (GMU) has a long-term average annual PV power potential of 4.01 kWh/kWp/day. This indicates a moderate to good level of solar irradiance suitable for residential solar installations. You should be able to generate a reasonable amount of electricity from panels on your roof, though you will need to consider factors like roof orientation, shading from trees or other buildings, and the upfront costs of installation to determine if it is a good financial investment for your specific home.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.01": true,
+        "pvout_unit": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B079:r3",
+      "id": "P-B079",
+      "repeat": 3,
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on long-term climatology data, a 5 kW system in Richmond, VA would produce approximately **7,555 kWh** per year. This estimate is derived from a daily average PV power potential of about 4.14 kWh per kWp.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "measure:7553.37": true,
+        "unit:kWh": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-B075:r3",
+      "id": "P-B075",
+      "repeat": 3,
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "history": [],
+      "earlier_response": "",
+      "final_response": "Based on the long-term solar climatology data, **Norfolk, VA** has the best solar conditions for your solar-powered EV charging station.\n\nThe annual PV power potential (PVOUT) for each location is:\n* **Norfolk, VA:** ~4.180 kWh/kWp/day\n* **Richmond, VA:** ~4.136 kWh/kWp/day\n* **Arlington, VA:** ~4.016 kWh/kWp/day\n\nNorfolk offers the highest solar resource, exceeding Richmond by approximately 1.05% and Arlington by approximately 3.92%. While these differences are relatively small, Norfolk provides the greatest theoretical energy yield per unit of installed solar capacity.\n\n**Important Context:**\n* **Data Basis:** These values represent long-term average climatology, not a specific year's weather forecast.\n* **Theoretical Potential:** The figures represent \"Reference PV System Potential.\" Actual output may vary based on equipment efficiency, shading, and installation specifics.\n* **Comparison:** The differences between these locations are below the 5% project comparison threshold, meaning they are relatively close in solar resource quality, but Norfolk remains the statistical leader.",
+      "error": null,
+      "tool_calls": [
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.18": true,
+        "expected_value:4.136": true,
+        "expected_value:4.016": true,
+        "pvout_unit": true,
+        "names:Norfolk": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "run_key": "mcp-symlink:P-B047-B048:r3",
+      "id": "P-B047-B048",
+      "repeat": 3,
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "Which of the Virginia cities you have data for has the highest solar PV potential?"
+      ],
+      "earlier_response": "Virginia Beach, VA has the highest annual long-term PV power potential among the Virginia cities I have data for, with a value of 4.202 kWh/kWp/day. The next highest is Norfolk, VA at 4.180 kWh/kWp/day.",
+      "final_response": "Virginia Beach (4.202 kWh/kWp/day) has a slightly higher solar PV potential than Richmond (4.136 kWh/kWp/day). The difference is approximately 0.066 kWh/kWp/day, meaning Virginia Beach offers roughly 1.6% more annual PV output per installed kilowatt compared to Richmond based on the long-term climatology data.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:4.202": true,
+        "expected_value:4.136": true,
+        "pvout_unit": true,
+        "names:Virginia Beach": true,
+        "names:Richmond": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    },
+    {
+      "run_key": "mcp-symlink:P-T01:r3",
+      "id": "P-T01",
+      "repeat": 3,
+      "question": "What about the Virginia average?",
+      "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+      ],
+      "earlier_response": "The typical annual solar PV potential in Fairfax, VA (GMU) is approximately **4.01 kWh/kWp/day**. This figure represents the long-term average PV power output potential based on historical climate data (covering roughly 1994–2025 to 2019–2025).",
+      "final_response": "The average annual solar PV potential for the entire state of Virginia (based on a bounding box covering valid cells) is approximately **3.93 kWh/kWp/day**. This figure is derived from long-term climatology data (1994–2025) covering about 97.3% of the region's area.",
+      "error": null,
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+      ],
+      "existing_checks": {
+        "answer_present": true,
+        "expected_value:3.9276": true,
+        "pvout_unit": true
+      },
+      "existing_answer_verdict": "pass",
+      "existing_tool_verdict": "pass",
+      "existing_verdict": "pass",
+      "existing_review_flags": []
+    }
+  ]
+}

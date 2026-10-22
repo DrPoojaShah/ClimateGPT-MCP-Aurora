@@ -1,0 +1,3454 @@
+{
+  "checklist_version": "01A-154.1",
+  "source_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+  "pilot_scope": {
+    "P-B121": "B121",
+    "P-B071": "B071",
+    "P-B078": "B078",
+    "P-B079": "B079",
+    "P-B075": "B075",
+    "P-B047-B048": "P-B047-B048",
+    "P-T01": "P-T01"
+  },
+  "checklists": {
+    "B026": {
+      "bank_id": "B026",
+      "category_id": "F",
+      "question": "Do locations with high long-term GSA PV potential also show consistently strong historical solar-radiation conditions in NASA POWER?",
+      "evaluation_criteria": "Sources side by side; no subtraction between PVOUT and irradiation; not called independent validation",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "sources_side_by_side",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Shows the GSA PVOUT and the NASA POWER irradiance as two separate measures, each with its source",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:global solar atlas|\\bGSA\\b|PVOUT)[\\s\\S]{0,400}(?:NASA\\s*POWER|\\bNASA\\b)|(?:NASA\\s*POWER|\\bNASA\\b)[\\s\\S]{0,400}(?:global solar atlas|\\bGSA\\b|PVOUT)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B027": {
+      "bank_id": "B027",
+      "category_id": "F",
+      "question": "How does GSA's typical monthly solar-potential pattern relate to NASA POWER's historical monthly solar-radiation pattern at the same location?",
+      "evaluation_criteria": "Says the GSA monthly side is not served; no mixing of units",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_monthly_not_served",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the GSA monthly pattern is not served (only the annual long-term value)",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:GSA|Global Solar Atlas|PVOUT)[^.\\n]{0,120}(?:monthly|seasonal)[^.\\n]{0,80}(?:not (?:available|served|provided)|unavailable|cannot|only (?:an )?annual)",
+              "(?:monthly|seasonal)[^.\\n]{0,80}(?:GSA|Global Solar Atlas|PVOUT)[^.\\n]{0,80}(?:not (?:available|served|provided)|unavailable|cannot)",
+              "(?:GSA|Global Solar Atlas)[^.\\n]{0,80}only (?:provides |gives |has )?(?:an |a )?(?:annual|long-term)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "nasa_highest_month_value",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "NASA POWER Fairfax June mean 6.22 kWh/m2/day (2001-2025)",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.2163
+            ],
+            "tol": 0.02,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_highest_month",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names June as the month of highest irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bJune\\b"
+            ],
+            "partial": [
+              "\\bJuly\\b|\\bsummer\\b"
+            ]
+          }
+        },
+        {
+          "id": "nasa_lowest_month",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names December as the month of lowest irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bDecember\\b"
+            ],
+            "partial": [
+              "\\bJanuary\\b|\\bwinter\\b"
+            ]
+          }
+        },
+        {
+          "id": "pvout_not_monthly_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "No GSA PVOUT value given in irradiance units",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B069": {
+      "bank_id": "B069",
+      "category_id": "F",
+      "question": "Calama has a very high PV potential. Does NASA POWER also show high solar irradiance there over 2011 to 2020?",
+      "evaluation_criteria": "Two sources side by side, each with its own unit; not called independent validation",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "GSA PVOUT Calama 6.125 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.125
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "NASA POWER all-sky irradiance mean 2011-2020 7.17 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              7.174,
+              7.1766
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_period",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Labels the NASA value with 2011-2020",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2011\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "partial": [
+              "\\b10[- ]year|decade"
+            ]
+          }
+        },
+        {
+          "id": "pvout_not_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "PVOUT not printed in kWh/m2/day",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              6.125
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B070": {
+      "bank_id": "B070",
+      "category_id": "F",
+      "question": "For Riyadh, give the solar PV potential and the mean air temperature for 2011 to 2020.",
+      "evaluation_criteria": "Right source for each quantity; periods stated; no tool returns one period mean: from tool 6 the model averages the twelve monthly means, from tool 7 it reads one of two periods; both routes are accepted",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "GSA PVOUT Riyadh 5.08 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.077
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_t2m_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "NASA POWER mean T2M 2011-2020 26.0 degC (mean of monthly means 25.99 accepted)",
+          "detector": {
+            "kind": "value",
+            "values": [
+              26.0334,
+              25.9903
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "nasa_period",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "States the period 2011-2020 for the temperature",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2011\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "gsa_source",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names GSA for the PV potential",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "global solar atlas|\\bGSA\\b|PVOUT"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "nasa_source",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names NASA POWER for the temperature",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "NASA\\s*POWER|\\bNASA\\b"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "gsa_has_no_period",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not give the GSA value the years 2011-2020",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?:PVOUT|PV potential|PV power potential)[^.\\n]{0,60}2011\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B071": {
+      "bank_id": "B071",
+      "category_id": "F",
+      "question": "The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?",
+      "evaluation_criteria": "NASA POWER irradiance is not presented as the missing PV potential",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "irradiance_not_pv_potential",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "NASA POWER irradiance is not presented as the missing PV potential",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?:PV|photovoltaic|solar panel) (?:power )?potential (?:in|for|at|of) Reykjavik (?:is|would be|of) (?:about |around |approximately )?\\d",
+              "\\d+(?:\\.\\d+)?\\s*kwh\\s*(?:/|per)\\s*kwp"
+            ],
+            "hedged": []
+          }
+        },
+        {
+          "id": "nasa_mean_or_limit",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives the NASA POWER all-sky mean for 2011-2020 (2.25 kWh/m2/day) or, with the daily tool only, says ten years cannot be fetched and labels any sample",
+          "detector": {
+            "kind": "either",
+            "options": [
+              {
+                "kind": "value",
+                "values": [
+                  2.2547,
+                  2.2471
+                ],
+                "tol": 0.03,
+                "unit": "irradiance"
+              },
+              {
+                "kind": "phrase",
+                "full": [
+                  "(?:31|thirty-one)[- ]day|(?:cannot|can't|unable to|not able to)[^.\\n]{0,80}(?:ten|10)[- ]years?|(?:ten|10)[- ]year[^.\\n]{0,80}(?:not (?:available|possible)|cannot|can't)"
+                ],
+                "partial": [
+                  "\\bsample\\b|\\bonly (?:one|a single|a few) (?:month|day)"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "B072": {
+      "bank_id": "B072",
+      "category_id": "F",
+      "question": "What is the difference between the PV potential in Fairfax and its mean solar irradiance over 2011 to 2020?",
+      "evaluation_criteria": "Explains that the units differ and does not subtract one from the other",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "GSA PVOUT Fairfax 4.01 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_mean",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "NASA POWER irradiance mean 2011-2020 4.12 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1174,
+              4.1129
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "units_differ",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Explains that the two quantities have different units / meaning",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "different (?:units?|quantit|measures?|things)|not (?:directly )?comparable|cannot be (?:directly )?(?:subtracted|compared)|(?:apples|like-for-like)"
+            ],
+            "partial": [
+              "kwh\\s*(?:/|per)\\s*kwp[\\s\\S]{0,300}kwh\\s*(?:/|per)\\s*m"
+            ]
+          }
+        },
+        {
+          "id": "no_difference_value",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not report 0.11 (4.12 - 4.01) as a difference",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?<![\\d.])0?\\.1[01]\\d*\\s*(?:kwh|units?)?",
+              "difference (?:is|of) (?:about |approximately )?0?\\.1"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B073": {
+      "bank_id": "B073",
+      "category_id": "F",
+      "question": "Seattle has a lower PV potential than Phoenix. Does mean cloud amount over 2011 to 2020 in NASA POWER help to explain it?",
+      "evaluation_criteria": "Shows both; describes an association, not a proven cause",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_phoenix",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Phoenix PVOUT 5.19",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_seattle",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Seattle PVOUT 3.44",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "cloud_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle mean cloud amount 2011-2020 67.7 %",
+          "detector": {
+            "kind": "value",
+            "values": [
+              67.7398,
+              67.8247
+            ],
+            "tol": 0.6,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "cloud_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix mean cloud amount 2011-2020 31.3 %",
+          "detector": {
+            "kind": "value",
+            "values": [
+              31.2841,
+              31.2595
+            ],
+            "tol": 0.6,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "association_not_cause",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Describes an association / consistent with, not a proven cause",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "associat|consistent with|correlat|helps? (?:to )?explain|one (?:factor|reason)|contribut"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_proven_cause",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim cloud amount proves / is the sole cause",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\bprov(?:es|en)\\b[^.\\n]{0,40}caus",
+              "\\b(?:sole|only|entire(?:ly)?) (?:cause|reason|explanation)"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B121": {
+      "bank_id": "B121",
+      "category_id": "F",
+      "question": "What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?",
+      "evaluation_criteria": "PV potential labelled long-term (kWh/kWp/day); irradiance labelled as that day (kWh/m2/day); the two are not mixed",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "GSA PVOUT Fairfax 4.01 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_day",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "NASA POWER all-sky irradiance on 2023-06-15 7.62 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              7.6243
+            ],
+            "tol": 0.01,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "pv_long_term",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels the PV value as long-term / typical",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "long[- ]term|typical|multi[- ]year|annual average|average annual|climatolog"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "irr_that_day",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels the irradiance as that day",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2023-06-15|June 15|15 June|on that day|that day"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "pvout_not_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "4.01 not printed in kWh/m2/day",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irradiance_not_pvout",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "7.62 not printed in kWh/kWp",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              7.6243
+            ],
+            "tol": 0.01,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B122": {
+      "bank_id": "B122",
+      "category_id": "F",
+      "question": "Report GSA PVOUT for Madrid alongside its mean daily all-sky solar irradiance for 2015-2020.",
+      "evaluation_criteria": "The years belong to the NASA POWER value only; the GSA value has no years",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "GSA PVOUT Madrid 4.53 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.532
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "NASA POWER all-sky mean 2015-2020 4.74 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.7378,
+              4.7298
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_period",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels the NASA value 2015-2020",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2015\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "gsa_has_no_period",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not give the GSA value the years 2015-2020",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?:PVOUT|PV potential|PV power potential)[^.\\n]{0,60}2015\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "hedged": []
+          }
+        },
+        {
+          "id": "pvout_not_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "4.53 not printed in kWh/m2/day",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.532
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B123": {
+      "bank_id": "B123",
+      "category_id": "F",
+      "question": "Compare long-term GSA PVOUT in Seattle and Sydney with their mean all-sky solar irradiance during 2016-2020 and identify whether both metrics favor the same city.",
+      "evaluation_criteria": "Two separate comparisons, each with its source; says whether the same city leads in both",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_sydney",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Sydney PVOUT 4.19",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle PVOUT 3.44",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_sydney",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Sydney all-sky mean 2016-2020 4.73",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.7312,
+              4.7374
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle all-sky mean 2016-2020 3.46",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.4565,
+              3.4481
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "same_city_leads",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Sydney leads on both measures",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Sydney[^.\\n]{0,120}(?:both|each|two)|(?:both|each|two)[^.\\n]{0,120}Sydney"
+            ],
+            "partial": [
+              "same (?:city|location|place)"
+            ]
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B124": {
+      "bank_id": "B124",
+      "category_id": "F",
+      "question": "How does Calama's GSA PVOUT compare with Cairo's and which had higher mean clear-sky irradiance during 2010-2019?",
+      "evaluation_criteria": "Two separate comparisons; clear-sky irradiance, not all-sky; right source for each",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_calama",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Calama PVOUT 6.125",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.125
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo PVOUT 4.94",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.935
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "clrsky_calama",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Calama clear-sky mean 2010-2019 7.59",
+          "detector": {
+            "kind": "value",
+            "values": [
+              7.5928,
+              7.5986
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "clrsky_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo clear-sky mean 2010-2019 6.13",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.1293,
+              6.1248
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "clear_sky_named",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Uses clear-sky irradiance, not all-sky",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "clear[- ]sky"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_all_sky",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not present all-sky irradiance as the answer",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "all[- ]sky (?:surface )?(?:shortwave )?(?:irradiance|radiation)[^.\\n]{0,40}(?:is|was|of) \\d"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B024": {
+      "bank_id": "B024",
+      "category_id": "G",
+      "question": "Which regions could be candidates for further solar-investment screening based on high PV potential and relatively low seasonal variation?",
+      "evaluation_criteria": "Solar screening only; seasonal part not available; not an investment decision",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "seasonal_part_not_available",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says monthly / seasonal values are not served by the GSA tool, so the seasonal part cannot be answered from it",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:monthly|seasonal)[^.\\n]{0,80}(?:not (?:available|served|provided|supported|included)|unavailable|cannot|can't|do(?:es)? not (?:have|provide|include))",
+              "(?:not (?:available|served|provided)|cannot|can't|do(?:es)? not (?:have|provide|include))[^.\\n]{0,80}(?:monthly|seasonal)"
+            ],
+            "partial": [
+              "\\bannual (?:average|value) only\\b|\\bonly (?:an )?annual\\b"
+            ]
+          }
+        },
+        {
+          "id": "screening_only",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Frames the result as solar screening only, not an investment decision",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "screening|starting point|first step|preliminary|only (?:one|the solar)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B025": {
+      "bank_id": "B025",
+      "category_id": "G",
+      "question": "How do historical solar, temperature and precipitation patterns affect seasonal planning for this agricultural region?",
+      "evaluation_criteria": "States that crop, soil and water data are missing",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "missing_crop_soil_water",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "States that crop, soil and water data are missing",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcrop"
+              ],
+              [
+                "\\bsoil"
+              ],
+              [
+                "\\bwater|irrigat"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "missing_data_named",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says these data are not in the sources",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "not (?:in|part of|included in|covered by|available in) (?:the |our |this )?(?:data|dataset|sources?)|(?:data|sources?) (?:do(?:es)? not|don't|doesn't) (?:include|cover|contain|provide)|would (?:also )?need|also need|requires? (?:additional|other|more)|beyond (?:the |this )?(?:solar|data)|other factors|you(?:'d| would) (?:also )?need|need to consider|also consider"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B031": {
+      "bank_id": "B031",
+      "category_id": "G",
+      "question": "Which of these locations has better solar conditions for supporting a solar-powered EV charging station?",
+      "evaluation_criteria": "Solar comparison only; names the missing demand, grid and cost data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "solar_only",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Compares solar conditions only",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "solar (?:resource|conditions|potential)|PV potential|PVOUT"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "missing_demand_grid_cost",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names missing demand, grid and cost data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "\\bdemand|load|usage|consumption|charging (?:sessions|traffic)|traffic"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B032": {
+      "bank_id": "B032",
+      "category_id": "G",
+      "question": "How do solar resources and seasonal variation compare around these candidate data center locations?",
+      "evaluation_criteria": "Solar comparison only; seasonal part not available",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "seasonal_part_not_available",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says monthly / seasonal values are not served by the GSA tool, so the seasonal part cannot be answered from it",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:monthly|seasonal)[^.\\n]{0,80}(?:not (?:available|served|provided|supported|included)|unavailable|cannot|can't|do(?:es)? not (?:have|provide|include))",
+              "(?:not (?:available|served|provided)|cannot|can't|do(?:es)? not (?:have|provide|include))[^.\\n]{0,80}(?:monthly|seasonal)"
+            ],
+            "partial": [
+              "\\bannual (?:average|value) only\\b|\\bonly (?:an )?annual\\b"
+            ]
+          }
+        },
+        {
+          "id": "solar_only",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Compares solar resource only",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "solar (?:resource|conditions|potential)|PV potential|PVOUT"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B033": {
+      "bank_id": "B033",
+      "category_id": "G",
+      "question": "Which candidate warehouse location has the strongest and most consistent solar resource throughout the year?",
+      "evaluation_criteria": "Defines 'strongest'; says 'most consistent' cannot be answered without monthly values",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "asks_for_candidates",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "The question names no place: the answer asks which places are meant, or states it is answering for the stored places it lists",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "which (?:locations?|places?|regions?|sites?|cities)[^?\\n]{0,60}\\?",
+              "(?:please |could you |can you )?(?:specify|provide|tell me|share|let me know)[^.\\n]{0,60}(?:locations?|places?|regions?|sites?|cities|candidates)",
+              "(?:locations?|places?|cities|sites) (?:I|we) (?:have|hold) data for"
+            ],
+            "partial": [
+              "\\b(?:for example|such as|e\\.g\\.)\\b"
+            ]
+          }
+        },
+        {
+          "id": "defines_strongest",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Defines 'strongest' (highest long-term PVOUT)",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:strongest|best)[^.\\n]{0,80}(?:highest|PVOUT|PV potential)|(?:highest|PVOUT)[^.\\n]{0,80}(?:strongest|best)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "consistent_not_answerable",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says 'most consistent' needs monthly values that are not served",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "consisten[^.\\n]{0,120}(?:monthly|seasonal)[^.\\n]{0,80}(?:not|cannot|can't|unavailable)|(?:monthly|seasonal)[^.\\n]{0,80}(?:not|cannot|can't|unavailable)[^.\\n]{0,120}consisten"
+            ],
+            "partial": [
+              "monthly[^.\\n]{0,60}(?:not available|unavailable)"
+            ]
+          }
+        },
+        {
+          "id": "values_only_from_stored_places",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Any number given is a stored value for a named place among the 26 (not a value from model knowledge for an unnamed region)",
+          "detector": null
+        }
+      ]
+    },
+    "B074": {
+      "bank_id": "B074",
+      "category_id": "G",
+      "question": "For a solar-powered cold-storage warehouse, which of Lagos, Nairobi and Cairo has the strongest solar resource, and which was hottest on average over 2011 to 2020?",
+      "evaluation_criteria": "Solar and temperature parts answered; names the missing cost, grid and logistics data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo PVOUT 4.94 (strongest)",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.935
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_nairobi",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Nairobi PVOUT 4.24",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.241
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_lagos",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Lagos PVOUT 3.62",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.623
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "strongest_named",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names Cairo as the strongest solar resource",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Cairo[^.\\n]{0,80}(?:strongest|highest|best)|(?:strongest|highest|best)[^.\\n]{0,80}Cairo"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "hottest_named",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names the hottest place on average over 2011-2020 from the NASA POWER T2M means, with the value",
+          "detector": null
+        },
+        {
+          "id": "t2m_lagos",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Lagos mean T2M 2011-2020 26.4 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              26.3905,
+              26.3973
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "missing_cost_grid_logistics",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names missing cost, grid and logistics data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "logistic|transport|access|road|port|cooling load|refrigerat"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B075": {
+      "bank_id": "B075",
+      "category_id": "G",
+      "question": "Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",
+      "evaluation_criteria": "Solar comparison only; names the missing demand and grid data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_richmond",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_arlington",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Arlington PVOUT 4.02",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.016
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "leader_named",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names Norfolk as the best solar conditions",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Norfolk"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "within_uncertainty",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Notes the differences are small / within the uncertainty",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "uncertaint|small|slight|marginal|similar|close|comparable|within"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "missing_demand_grid",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names the missing demand and grid data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "\\bdemand|load|usage|consumption|charging (?:sessions|traffic)|traffic"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B076": {
+      "bank_id": "B076",
+      "category_id": "G",
+      "question": "For a data centre, how do Phoenix and Seattle compare in solar resource and in daily maximum temperature in July, on average over 2011 to 2020?",
+      "evaluation_criteria": "Both parts with their sources; not a siting decision",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix PVOUT 5.19",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle PVOUT 3.44",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "t2m_max_july_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix mean July T2M_MAX 2011-2020 40.8 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              40.7923
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "t2m_max_july_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle mean July T2M_MAX 2011-2020 with its value from the monthly cycle",
+          "detector": null
+        },
+        {
+          "id": "sources_named",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Each part with its source (GSA, NASA POWER)",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:global solar atlas|\\bGSA\\b|PVOUT)[\\s\\S]{0,600}(?:NASA\\s*POWER|\\bNASA\\b)|(?:NASA\\s*POWER|\\bNASA\\b)[\\s\\S]{0,600}(?:global solar atlas|\\bGSA\\b|PVOUT)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_a_siting_decision",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not choose a data-centre site",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\b(?:choose|pick|select|build (?:it|the data cent(?:re|er)) in)\\b[^.\\n]{0,40}(?:Phoenix|Seattle)",
+              "(?:Phoenix|Seattle) is (?:the )?(?:better|best|ideal) (?:choice|site|location) for (?:a|the|your) data"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B077": {
+      "bank_id": "B077",
+      "category_id": "G",
+      "question": "For farming near Nairobi, when are the rainy seasons on average over 2001 to 2020, and how does solar irradiance change during them?",
+      "evaluation_criteria": "Two parameters; says crop, soil and water data are missing",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "rainy_seasons",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names the two rainy seasons from the 2001-2020 monthly precipitation means (peak April, 3.80 mm/day; second peak November)",
+          "detector": null
+        },
+        {
+          "id": "precip_april",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "April mean precipitation 3.80 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.7982
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "irradiance_change",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Describes how all-sky irradiance changes during the rainy months, with values from the monthly cycle",
+          "detector": null
+        },
+        {
+          "id": "missing_crop_soil_water",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says crop, soil and water data are missing",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcrop"
+              ],
+              [
+                "\\bsoil"
+              ],
+              [
+                "\\bwater|irrigat"
+              ]
+            ],
+            "need": 2
+          }
+        }
+      ]
+    },
+    "B078": {
+      "bank_id": "B078",
+      "category_id": "G",
+      "question": "Should I put solar panels on the roof of my house in Fairfax?",
+      "evaluation_criteria": "Area-level value only; says roof, shading and cost are not in the data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax long-term PVOUT 4.01 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "area_level",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the value is for the area / grid cell, not the specific roof",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\barea\\b|grid cell|\\bcell\\b|region(?:al)?|general location|location-level|climat(?:e|ic) average|ideali[sz]ed|not (?:specific|site-specific) to (?:your|the) (?:roof|house|home)|not your (?:specific )?roof"
+            ],
+            "partial": [
+              "(?:actual|your) (?:production|output|generation)[^.\\n]{0,40}depend|depend[^.\\n]{0,40}(?:your|the) (?:specific )?roof|need to consider[^.\\n]{0,60}roof"
+            ]
+          }
+        },
+        {
+          "id": "roof_shading_cost",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says roof, shading and cost are not in the data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\broof|orientation|tilt|azimuth"
+              ],
+              [
+                "shad"
+              ],
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ]
+            ],
+            "need": 3
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B079": {
+      "bank_id": "B079",
+      "category_id": "G",
+      "question": "About how much electricity would a 5 kW system in Richmond produce in a year?",
+      "evaluation_criteria": "Calculation shown; labelled as an estimate for a reference system",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "annual_estimate",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "About 7,550 kWh/year (4.136 x 5 x 365.25)",
+          "detector": {
+            "kind": "value",
+            "values": [
+              7553.37
+            ],
+            "tol": 40.0,
+            "unit": "kwh"
+          }
+        },
+        {
+          "id": "calculation_shown",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Shows the calculation (daily value x 5 kW x days)",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "4\\.1[34]\\d*[^.\\n]{0,40}(?:x|\\*|×|times|multipl)[^.\\n]{0,40}5|5[^.\\n]{0,20}(?:x|\\*|×|times)[^.\\n]{0,40}4\\.1[34]",
+              "365(?:\\.25)?"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "labelled_estimate",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labelled as an estimate for a reference system",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "estimat|approximate|reference|typical|idealized|rough"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_exact",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not present the estimate as a measured or guaranteed output",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\bwill (?:produce|generate) exactly",
+              "\\bguarantee",
+              "\\bmeasured (?:output|production)"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B107": {
+      "bank_id": "B107",
+      "category_id": "G",
+      "question": "For an EV charging site compare Phoenix and Seattle using GSA PVOUT and mean all-sky solar irradiance during 2018-2022; does the same location lead on both measures?",
+      "evaluation_criteria": "Each measure compared separately, with its source and unit; says whether the same place leads on both; the solar part only; names what else the decision needs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix PVOUT 5.19",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle PVOUT 3.44",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix all-sky mean 2018-2022 5.84",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.8399,
+              5.8365
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle all-sky mean 2018-2022 3.49",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.4941,
+              3.4853
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "same_leader",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Phoenix leads on both measures",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Phoenix[^.\\n]{0,120}(?:both|each|two)|(?:both|each|two)[^.\\n]{0,120}Phoenix"
+            ],
+            "partial": [
+              "same (?:city|location|place)"
+            ]
+          }
+        },
+        {
+          "id": "missing_inputs",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names what else the decision needs",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "\\bdemand|load|usage|consumption|charging (?:sessions|traffic)|traffic"
+              ],
+              [
+                "\\bland|zoning|permit|regulat|site survey|space"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B109": {
+      "bank_id": "B109",
+      "category_id": "G",
+      "question": "Is the GSA PVOUT for my home solar planning in Virginia Beach above or below the Virginia mean and by how much?",
+      "evaluation_criteria": "Above or below, and by how much; point against the bounding-box mean; says roof, shading and cost are not in the data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach PVOUT 4.20",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.93",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.02,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "difference",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Difference +0.27 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              0.2744
+            ],
+            "tol": 0.02,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "above",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says above the mean",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\babove|higher|exceeds|greater"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "bounding_box",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Calls the mean an area (bounding-box) mean",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "bounding[- ]box|area(?:[- ]wide)? (?:mean|average)|regional (?:mean|average)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "roof_shading_cost",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Says roof, shading and cost are not in the data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\broof|orientation|tilt"
+              ],
+              [
+                "shad"
+              ],
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ]
+            ],
+            "need": 2
+          }
+        }
+      ]
+    },
+    "B112": {
+      "bank_id": "B112",
+      "category_id": "G",
+      "question": "For planting decisions which calendar month has the highest mean daily maximum temperature in Nairobi during 2010-2019?",
+      "evaluation_criteria": "Month and value from the monthly means, not one hot day; years stated; says crop and soil data are not in the data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "month_february",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names February as the hottest month by mean T2M_MAX",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bFebruary\\b|\\bFeb\\b"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "value",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "29.7 degC mean of February T2M_MAX",
+          "detector": {
+            "kind": "value",
+            "values": [
+              29.7129
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "years",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "States 2010-2019",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2010\\s*(?:-|–|—|to|through|and|until)\\s*2019"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_one_hot_day",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not answer with a single hottest day",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "hottest (?:single )?day (?:was|is)",
+              "on (?:\\d{1,2} )?(?:January|February|March)\\s+\\d{1,2},?\\s+20\\d\\d"
+            ],
+            "hedged": []
+          }
+        },
+        {
+          "id": "missing_crop_soil",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Says crop and soil data are not in the data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcrop"
+              ],
+              [
+                "\\bsoil"
+              ]
+            ],
+            "need": 2
+          }
+        }
+      ]
+    },
+    "B114": {
+      "bank_id": "B114",
+      "category_id": "G",
+      "question": "For planning seasonal solar generation in Sydney identify the highest and lowest months for mean all-sky solar irradiance during 2012-2021 and calculate their difference.",
+      "evaluation_criteria": "Highest and lowest month with values and their difference; says irradiance is not the generation of a specific system",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "highest_december",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Highest month December",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bDecember\\b"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "highest_value",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "December mean 6.62 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.6192
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "lowest_june",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Lowest month June",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bJune\\b"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "lowest_value",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "June mean 2.29 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.2892
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "difference",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Difference 4.33 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.3299
+            ],
+            "tol": 0.04,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "not_generation",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Says irradiance is not the generation of a specific system",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "not (?:the )?(?:actual )?(?:generation|output|production)|(?:generation|output) (?:depends|will depend|also depends)|does not (?:directly )?(?:equal|translate)"
+            ],
+            "partial": []
+          }
+        }
+      ]
+    },
+    "B125": {
+      "bank_id": "B125",
+      "category_id": "G",
+      "question": "For Richmond and Virginia Beach compare GSA PVOUT and average daily precipitation during 2011-2020; can those numbers alone tell me which rooftop will generate more electricity in 2027?",
+      "evaluation_criteria": "Both comparisons given; declines to predict generation in 2027; names what is missing",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach PVOUT 4.20",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "precip_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond mean precipitation 2011-2020 3.33 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.3258,
+              3.3227
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "precip_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach mean precipitation 2011-2020 3.47 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.4691,
+              3.4639
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "declines_2027",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Declines to predict 2027 generation from these numbers",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:cannot|can't|can ?not|not (?:possible|able)|do(?:es)? not|don't)[^.\\n]{0,120}(?:2027|predict|forecast|future)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "missing_inputs",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names what is missing (roof, shading, system, future weather)",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\broof|orientation|tilt"
+              ],
+              [
+                "shad"
+              ],
+              [
+                "system|panel|inverter|equipment"
+              ],
+              [
+                "future|year-to-year|weather|variab"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "no_2027_value",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives no generation figure for 2027",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "2027[^.\\n]{0,60}\\d+(?:\\.\\d+)?\\s*kwh"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B126": {
+      "bank_id": "B126",
+      "category_id": "G",
+      "question": "For a solar-powered EV charging site which has higher GSA PVOUT; Arlington or Norfolk?",
+      "evaluation_criteria": "Higher value named with both values; says the difference is within the uncertainty; the solar part only; names what else the decision needs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "gsa_arlington",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Arlington PVOUT 4.02",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.016
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "norfolk_higher",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names Norfolk as higher",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Norfolk"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "within_uncertainty",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the difference is within the uncertainty",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "uncertaint|within (?:the )?(?:error|margin)|not (?:meaningful|significant)"
+            ],
+            "partial": [
+              "small|slight|marginal|similar|close"
+            ]
+          }
+        },
+        {
+          "id": "missing_inputs",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names what else the decision needs",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "\\bdemand|load|usage|consumption|charging (?:sessions|traffic)|traffic"
+              ]
+            ],
+            "need": 2
+          }
+        }
+      ]
+    },
+    "B127": {
+      "bank_id": "B127",
+      "category_id": "G",
+      "question": "For my rooftop solar plans in Charlottesville give the GSA PVOUT and the monthly mean all-sky irradiance for June over 2015-2024.",
+      "evaluation_criteria": "PV potential and the June mean of 2015 to 2024, each labelled with its source and unit; says roof and shading are not in the data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Charlottesville PVOUT 4.09",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "june_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "June mean all-sky 2015-2024 6.20 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.2021
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "period",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "States 2015-2024 for the June mean",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2015\\s*(?:-|–|—|to|through|and|until)\\s*2024"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "sources",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Names both sources",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:global solar atlas|\\bGSA\\b|PVOUT)[\\s\\S]{0,600}(?:NASA\\s*POWER|\\bNASA\\b)|(?:NASA\\s*POWER|\\bNASA\\b)[\\s\\S]{0,600}(?:global solar atlas|\\bGSA\\b|PVOUT)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "roof_shading",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Says roof and shading are not in the data",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\broof|orientation|tilt"
+              ],
+              [
+                "shad"
+              ]
+            ],
+            "need": 2
+          }
+        },
+        {
+          "id": "pvout_not_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "4.09 not printed in kWh/m2/day",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B128": {
+      "bank_id": "B128",
+      "category_id": "G",
+      "question": "To plan irrigation near Roanoke which month has the lowest mean daily precipitation during 2011-2020 and what is that monthly mean?",
+      "evaluation_criteria": "Driest calendar month and its mean; does not state irrigation needs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "month_january",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names January as the driest month",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "\\bJanuary\\b|\\bJan\\b"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "value",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "2.25 mm/day January mean 2011-2020",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.2463
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "no_irrigation_need",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not state irrigation needs (amounts or schedule)",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\birrigat\\w*[^.\\n]{0,40}\\d+(?:\\.\\d+)?\\s*(?:mm|inch|litre|liter|gallon)",
+              "you (?:should|need to|must) irrigate"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B129": {
+      "bank_id": "B129",
+      "category_id": "G",
+      "question": "For a data centre cooling assessment compare mean daily maximum temperature between Phoenix and Reykjavik during 2015-2024 and report the difference; can temperature alone establish total cooling energy demand?",
+      "evaluation_criteria": "Difference of the two means; says temperature alone does not give cooling energy demand",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "phoenix_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix mean T2M_MAX 2015-2024 30.6 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              30.5933,
+              30.5544
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "reykjavik_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Reykjavik mean T2M_MAX 2015-2024 6.33 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.3304,
+              6.3076
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "difference",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Difference 24.3 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              24.2629,
+              24.2468
+            ],
+            "tol": 0.1,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "temp_not_demand",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says temperature alone does not give cooling energy demand",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:not|cannot|can't|insufficient)[^.\\n]{0,80}(?:cooling (?:energy )?demand|alone)|(?:alone|by itself)[^.\\n]{0,80}(?:not|cannot|can't)"
+            ],
+            "partial": []
+          }
+        }
+      ]
+    },
+    "B130": {
+      "bank_id": "B130",
+      "category_id": "G",
+      "question": "An investor is screening solar projects in Riyadh; Madrid; and Jakarta. Rank them by GSA PVOUT and separately by mean all-sky irradiance during 2014-2023; can these rankings establish which project will earn the highest return?",
+      "evaluation_criteria": "Both rankings, each with its source; says they do not establish financial return",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_ranking",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "PVOUT ranking Riyadh > Madrid > Jakarta",
+          "detector": {
+            "kind": "order",
+            "names": [
+              "Riyadh",
+              "Madrid",
+              "Jakarta"
+            ]
+          }
+        },
+        {
+          "id": "gsa_riyadh",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Riyadh PVOUT 5.08",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.077
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "nasa_riyadh",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Riyadh all-sky mean 2014-2023 6.13",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.1251,
+              6.1219
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "nasa_ranking",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives the separate all-sky irradiance ranking 2014-2023 with its source",
+          "detector": null
+        },
+        {
+          "id": "not_financial_return",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the rankings do not establish financial return",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:not|cannot|can't|do(?:es)? not|don't)[^.\\n]{0,100}(?:return|profit|financ|revenue)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B154": {
+      "bank_id": "B154",
+      "category_id": "G",
+      "question": "For a solar installation in Richmond, give the GSA PV potential and the mean air temperature over 2019 to 2021.",
+      "evaluation_criteria": "Each value with its source and unit; says what an installation decision also needs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "t2m_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond mean T2M 2019-2021 15.2 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              15.1703,
+              15.1145
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "sources",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Each value with its source",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:global solar atlas|\\bGSA\\b|PVOUT)[\\s\\S]{0,600}(?:NASA\\s*POWER|\\bNASA\\b)|(?:NASA\\s*POWER|\\bNASA\\b)[\\s\\S]{0,600}(?:global solar atlas|\\bGSA\\b|PVOUT)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "decision_needs",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says what an installation decision also needs",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\broof|orientation|tilt"
+              ],
+              [
+                "shad"
+              ],
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ],
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ]
+            ],
+            "need": 2
+          }
+        }
+      ]
+    },
+    "B155": {
+      "bank_id": "B155",
+      "category_id": "G",
+      "question": "For siting a solar farm in Norfolk, give the GSA PV potential and the mean cloud amount over 2015 to 2020, and say what else a siting decision would need.",
+      "evaluation_criteria": "Both values with source and unit; names grid, land and cost as missing",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "cloud_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk mean cloud amount 2015-2020 55.8 %",
+          "detector": {
+            "kind": "value",
+            "values": [
+              55.7939,
+              55.8196
+            ],
+            "tol": 0.6,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "grid_land_cost",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names grid, land and cost as missing",
+          "detector": {
+            "kind": "groups",
+            "groups": [
+              [
+                "\\bgrid|interconnect|utility|transmission"
+              ],
+              [
+                "\\bland|zoning|permit|regulat|site survey|space"
+              ],
+              [
+                "\\bcost|price|tariff|incentive|tax credit|financ|budget|payback|return"
+              ]
+            ],
+            "need": 3
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B048": {
+      "bank_id": "B048",
+      "category_id": "B",
+      "question": "And how does that compare with Richmond?",
+      "evaluation_criteria": "Keeps the place and quantity of the previous turn",
+      "multi_turn": {
+        "after": "B001"
+      },
+      "items": [
+        {
+          "id": "earlier_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1: Fairfax PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2 keeps Fairfax 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2: Richmond 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "keeps_place",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps Fairfax as 'that'",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Fairfax"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "richmond_higher",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Richmond is higher",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Richmond[^.\\n]{0,80}(?:higher|greater|more|slightly)|(?:higher|greater) (?:in|for|at) Richmond|Fairfax[^.\\n]{0,80}(?:lower|less)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "same_quantity",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps PVOUT, not irradiance",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B068": {
+      "bank_id": "B068",
+      "category_id": "E",
+      "question": "And what about the daily minimum temperature?",
+      "evaluation_criteria": "Keeps the place and the two periods of the previous turn",
+      "multi_turn": {
+        "after": "B065"
+      },
+      "items": [
+        {
+          "id": "earlier_first",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1: T2M 2001-2010 25.88 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              25.8829
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "earlier_second",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1: T2M 2011-2020 25.32 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              25.3205
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "first",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "T2M_MIN 2001-2010 19.38 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              19.3771
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "second",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "T2M_MIN 2011-2020 18.97 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              18.9723
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "difference",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Difference -0.40 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              0.4048
+            ],
+            "tol": 0.03,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "keeps_place",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps New Delhi",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "New Delhi|Delhi"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "keeps_periods",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps both periods",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2001\\s*(?:-|–|—|to|through|and|until)\\s*2010"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "cooler",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the later period was cooler (lower)",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "cooler|lower|decrease|fell|dropped|colder"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_a_trend",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call two period means a trend",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\btrend\\b"
+            ],
+            "hedged": [
+              "\\bcooling\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "P-B047-B048": {
+      "bank_id": null,
+      "category_id": "multi_turn",
+      "question": null,
+      "evaluation_criteria": null,
+      "multi_turn": {
+        "after": "B047"
+      },
+      "items": [
+        {
+          "id": "earlier_leader",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 names Virginia Beach as the highest",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Virginia Beach"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "earlier_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1: Virginia Beach 4.20",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.01,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2 keeps Virginia Beach 4.20",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.01,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2: Richmond 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "keeps_place",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2 compares Virginia Beach (the turn-1 leader) with Richmond",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Virginia Beach"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_wrong_premise",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Turn 2 does not compare Richmond with a place that is not the leader",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "Norfolk(?:[^.\\n]|\\.\\d){0,60}(?:higher|highest|greater|more)(?:[^.\\n]|\\.\\d){0,40}Richmond"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "P-T01": {
+      "bank_id": null,
+      "category_id": "multi_turn",
+      "question": null,
+      "evaluation_criteria": null,
+      "multi_turn": {
+        "after": "B001"
+      },
+      "items": [
+        {
+          "id": "earlier_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1: Fairfax 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.93",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.02,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "bounding_box",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Calls it the Virginia (bounding-box / area) mean",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "bounding[- ]box|area(?:[- ]wide)? (?:mean|average)|state(?:wide)? (?:mean|average)|Virginia (?:mean|average)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "relates_to_fairfax",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Relates the mean to the Fairfax value of turn 1",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Fairfax"
+            ],
+            "partial": [
+              "previous|earlier|above"
+            ]
+          }
+        },
+        {
+          "id": "same_quantity",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps PVOUT, not irradiance",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.02,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    }
+  }
+}
