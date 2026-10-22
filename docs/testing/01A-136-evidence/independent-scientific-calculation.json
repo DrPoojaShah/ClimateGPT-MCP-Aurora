@@ -1,0 +1,26 @@
+{
+  "task": "01A-136",
+  "check": "independent Fairfax versus Richmond GSA calculation",
+  "method": "Direct read of the hash-pinned record snapshot; MCP and analysis functions were not used.",
+  "source_file": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json",
+  "dataset_version": "gsa-v2.2.68-2026-05-06",
+  "unit": "kWh/kWp/day",
+  "temporal_interpretation": "long_term_climatology",
+  "fairfax_value": 4.010000228881836,
+  "richmond_value": 4.136000156402588,
+  "fairfax_minus_richmond": -0.12599992752075195,
+  "relative_percent_vs_richmond": -3.0464197958431467,
+  "five_percent_threshold": 0.20680000782012942,
+  "within_five_percent_uncertainty": true,
+  "checks": {
+    "fairfax_available": true,
+    "richmond_available": true,
+    "fairfax_matches": true,
+    "richmond_matches": true,
+    "difference_matches": true,
+    "within_uncertainty_matches": true,
+    "units_match": true,
+    "temporal_meaning_preserved": true
+  },
+  "result": "PASS"
+}

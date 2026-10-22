@@ -1,0 +1,12 @@
+Validated: /home/ppotnuru/202670-001-Team-Aurora/docs/testing/01A-134-detailed-test-cases/detailed_test_cases.csv
+Total cases: 162
+Verified ground truth: 147
+Pending ground truth: 15
+Sprint 3 component: 69
+Sprint 4 end-to-end: 93
+Multi-turn: 2
+Categories: 8
+Difficulties: {'easy': 51, 'intermediate': 63, 'challenging': 48}
+Statuses: {'available': 121, 'unsupported': 28, 'unavailable': 3, 'error': 6, 'blocked_by_decision': 3, 'insufficient_data': 1}
+01A-134 validation: PASS
+CATALOGUE VALIDATION EXIT CODE: 0

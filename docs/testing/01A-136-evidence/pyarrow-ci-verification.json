@@ -1,0 +1,20 @@
+{
+  "task": "01A-136",
+  "test_id": "tests/unit/test_output_record_schema.py::test_parquet_has_typed_nulls_and_same_records",
+  "classification": "passed_in_supported_ci_environment",
+  "expected": "Parquet output has typed nulls and represents the same records as the JSON output.",
+  "supported_environment": {
+    "python_version": "3.12",
+    "required_dependency": "pyarrow==21.0.0",
+    "ci_context": "team-aurora/local-ci",
+    "ci_commit": "6ce2f66",
+    "result": "PASS"
+  },
+  "manual_environment_note": {
+    "python_version": "3.14.4",
+    "result": "NOT EXECUTED",
+    "reason": "The manual VM virtual environment did not contain the repository-pinned PyArrow dependency. Python 3.14 is not the supported CI environment for this dependency."
+  },
+  "disposition": "Requirement passed in the supported Python 3.12 CI environment. The Python 3.14 manual result is retained only as an environment note.",
+  "hidden": false
+}

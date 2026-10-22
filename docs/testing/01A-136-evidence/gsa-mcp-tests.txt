@@ -1,0 +1,16 @@
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+=============================== warnings summary ===============================
+tests/unit/test_gsa_validation_reference.py: 18 warnings
+  /home/ppotnuru/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+
+tests/mcp/test_connection.py::test_reference_connection[legacy]
+  /home/ppotnuru/202670-001-Team-Aurora/scripts/mcp_validation/probe.py:170: MCPDeprecationWarning: ping is removed as of 2026-07-28; the method only works under mode='legacy'.
+    await client.send_ping()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+274 passed, 19 warnings in 59.14s
+GSA/MCP TEST EXIT CODE: 0

@@ -1,0 +1,13 @@
+requirements: 96 (01A-74: 75)
+matrix rows: 116; distinct automated tests: 110
+  existing             requirements:  69   rows:  75
+  executed_recorded    requirements:   7   rows:  12
+  planned_sprint_3     requirements:   8   rows:   8
+  planned_sprint_4     requirements:   8   rows:  17
+  no_test_documented   requirements:   4   rows:   4
+rows by level: {'Unit': 61, 'Component integration': 5, 'System': 33, 'Acceptance rehearsal': 2, 'Acceptance': 11, 'None': 4}
+negative tests: 30
+requirements with an existing test that covers only part: 9
+  R-A4, R-F2, R-G10, R-G7, R-M2, R-S3, R-S5, R-S6, R-U2
+RESULT: PASS
+TRACEABILITY VALIDATION EXIT CODE: 0

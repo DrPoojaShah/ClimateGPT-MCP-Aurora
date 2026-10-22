@@ -1,0 +1,3 @@
+....ssssss                                                               [100%]
+4 passed, 6 skipped in 0.21s
+ACQUISITION/INTEGRATION EXIT CODE: 0
