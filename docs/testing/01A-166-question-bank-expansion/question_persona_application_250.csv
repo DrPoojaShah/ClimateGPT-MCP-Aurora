@@ -1,0 +1,251 @@
+bank_id,question,best_fit_persona,best_fit_persona_name,application_family,expected_decline,expected_status
+B001,"What is the typical solar PV potential at my location in Fairfax, Virginia?",P8,Community-solar programme coordinator,residential_community_solar,no,available
+B002,What is the typical PVOUT at George Mason University's Fairfax location?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B003,What are the typical monthly PVOUT values for Fairfax?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B004,How does typical solar potential in Fairfax compare with Richmond?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B005,How does solar potential in Phoenix compare with Seattle?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B006,How does typical solar potential in Madrid compare with Nairobi?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B007,What is the average solar PV potential across a selected region of Virginia?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B008,"What are the minimum, maximum, mean and median PVOUT values within this region?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B009,What is the average PVOUT for this region when some raster cells contain NoData?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B010,Which parts of Virginia have relatively high solar PV potential?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B011,Which locations within this region exceed a specified PVOUT threshold?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B012,How does solar potential vary geographically across Virginia?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B013,Show the geographic distribution of solar PV potential across Virginia on a map.,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B014,Show how typical solar PV potential in Fairfax varies from January through December.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B015,Show areas with high solar potential and relatively low seasonal variation on a map.,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B016,Which months typically have the highest and lowest solar PV potential in Fairfax?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B017,How does typical solar potential change between winter and summer in Virginia?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B018,"How do solar radiation, temperature and precipitation vary by season in this agricultural region?",P3,Agricultural extension agent,agriculture,no,available
+B019,How has solar radiation in Fairfax changed over the past 20 years?,P2,Climate-risk analyst,climate_risk,no,available
+B020,Have solar-radiation conditions in Virginia changed over the available historical period?,P2,Climate-risk analyst,climate_risk,partial,available
+B021,How do recent solar-radiation conditions in Fairfax compare with its longer-term historical pattern?,P2,Climate-risk analyst,climate_risk,partial,available
+B022,How did solar radiation vary hour by hour during a selected historical day in Fairfax?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B023,"How did solar radiation, temperature and precipitation vary during a selected historical week in Virginia?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B024,Which regions could be candidates for further solar-investment screening based on high PV potential and relatively low seasonal variation?,P6,Utility or solar-developer resource analyst,utility_solar_developer,partial,available
+B025,"How do historical solar, temperature and precipitation patterns affect seasonal planning for this agricultural region?",P3,Agricultural extension agent,agriculture,partial,available
+B026,Do locations with high long-term GSA PV potential also show consistently strong historical solar-radiation conditions in NASA POWER?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B027,How does GSA's typical monthly solar-potential pattern relate to NASA POWER's historical monthly solar-radiation pattern at the same location?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B028,What is the PVOUT for Reykjavik when GSA has no valid PVOUT value at that location?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unavailable
+B029,What will the solar conditions in Fairfax be next week?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B030,What is the actual solar output in Fairfax right now?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B031,Which of these locations has better solar conditions for supporting a solar-powered EV charging station?,P5,EV-charging network planner,ev_charging,partial,available
+B032,How do solar resources and seasonal variation compare around these candidate data center locations?,P4,Warehouse and logistics site manager,warehouse_logistics,partial,available
+B033,Which candidate warehouse location has the strongest and most consistent solar resource throughout the year?,P4,Warehouse and logistics site manager,warehouse_logistics,partial,available
+B034,"If I install solar here, how much do the solar conditions change throughout the year?",P8,Community-solar programme coordinator,residential_community_solar,yes,unsupported
+B035,"What is the typical solar PV potential in Calama, Chile?",P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B036,What is the long-term average PV output per installed kilowatt in Riyadh?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B037,What is the PV potential at George Mason?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B038,What was the mean air temperature in Sydney on 15 January 2020?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B039,How much rain fell in Jakarta on 1 February 2020?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B040,"What is the PV potential in Fairfax, and is that number read directly from the data or calculated?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B041,"Where does the Fairfax PV potential number come from, which dataset version is it, and under what licence?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B042,How much would a 1 kWp system in Phoenix produce in a year?,P6,Utility or solar-developer resource analyst,utility_solar_developer,partial,available
+B043,How does solar PV potential in Cairo compare with Berlin?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B044,"Which has the higher PV potential, Lagos or Jakarta?",P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B045,"Rank Richmond, Norfolk, Roanoke and Bristol by solar PV potential.",P1,Government energy-policy analyst,solar_climate_reference,no,available
+B046,Is the solar PV potential in Arlington meaningfully different from Fairfax?,P6,Utility or solar-developer resource analyst,solar_climate_reference,partial,available
+B047,Which of the Virginia cities you have data for has the highest solar PV potential?,P1,Government energy-policy analyst,solar_climate_reference,no,available
+B048,And how does that compare with Richmond?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B049,"Which was hotter on 1 July 2022, Phoenix or Riyadh, by daily maximum temperature?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B050,"What is the mean solar PV potential over Virginia, and how much of the area has valid data?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B051,"How many grid cells were used for the Virginia mean, and how many were missing?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B052,Is the Virginia mean area-weighted?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B053,What is the median PV potential in Virginia?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B054,What is the mean solar PV potential across Texas?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B055,Is Fairfax above or below the Virginia average for PV potential?,P1,Government energy-policy analyst,public_policy_planning,partial,available
+B056,"In which month is solar irradiance highest in Fairfax, on average over 2001 to 2020?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B057,What is the seasonal range of mean air temperature in Berlin for 2011 to 2020?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B058,"Which month is typically the wettest in Jakarta, based on 2001 to 2020?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B059,"How does cloud amount vary through the year in Seattle, on average over 2001 to 2020?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B060,"Over 2011 to 2020, do Sydney and Berlin have their sunniest months at the same time of year?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B061,"In Nairobi, over 2011 to 2020, in which months is the gap between clear-sky and all-sky irradiance largest?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B062,What was the daily solar irradiance in Fairfax from 1 to 7 June 2015?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B063,"What was the hottest day in Phoenix in July 2023, and how hot was it?",P2,Climate-risk analyst,climate_risk,no,available
+B064,On how many days did Lagos have more than 1 mm of rain in June 2019?,P2,Climate-risk analyst,climate_risk,no,available
+B065,Was 2011 to 2020 warmer than 2001 to 2010 in New Delhi?,P2,Climate-risk analyst,climate_risk,no,available
+B066,Has precipitation in Santiago changed between 2001 to 2010 and 2011 to 2020?,P2,Climate-risk analyst,climate_risk,no,available
+B067,What was the solar irradiance in Fairfax over the last seven days?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,to be fixed by 01A-116
+B068,And what about the daily minimum temperature?,P2,Climate-risk analyst,climate_risk,no,available
+B069,Calama has a very high PV potential. Does NASA POWER also show high solar irradiance there over 2011 to 2020?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B070,"For Riyadh, give the solar PV potential and the mean air temperature for 2011 to 2020.",P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B071,The Global Solar Atlas has no value for Reykjavik. What does NASA POWER show for mean solar irradiance there over 2011 to 2020?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B072,What is the difference between the PV potential in Fairfax and its mean solar irradiance over 2011 to 2020?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B073,Seattle has a lower PV potential than Phoenix. Does mean cloud amount over 2011 to 2020 in NASA POWER help to explain it?,P6,Utility or solar-developer resource analyst,utility_solar_developer,partial,available
+B074,"For a solar-powered cold-storage warehouse, which of Lagos, Nairobi and Cairo has the strongest solar resource, and which was hottest on average over 2011 to 2020?",P4,Warehouse and logistics site manager,warehouse_logistics,partial,available
+B075,"Which of Richmond, Norfolk and Arlington has the best solar conditions for a solar-powered EV charging station?",P5,EV-charging network planner,ev_charging,partial,available
+B076,"For a data centre, how do Phoenix and Seattle compare in solar resource and in daily maximum temperature in July, on average over 2011 to 2020?",P4,Warehouse and logistics site manager,warehouse_logistics,partial,available
+B077,"For farming near Nairobi, when are the rainy seasons on average over 2001 to 2020, and how does solar irradiance change during them?",P3,Agricultural extension agent,agriculture,partial,available
+B078,Should I put solar panels on the roof of my house in Fairfax?,P8,Community-solar programme coordinator,residential_community_solar,partial,available
+B079,About how much electricity would a 5 kW system in Richmond produce in a year?,P6,Utility or solar-developer resource analyst,utility_solar_developer,partial,available
+B080,What was the wind speed in Fairfax on 1 June 2020?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B081,What is the solar PV potential in Paris?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B082,Give me the daily solar irradiance in Cairo for every day of 2020.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B083,What was the solar irradiance in Fairfax in June 1995?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B084,What was the PV potential of Fairfax in 2019?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B085,What was the mean cloud amount in Beijing last week?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,to be fixed by 01A-116
+B086,What is the solar PV potential in Reykjavik?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unavailable
+B087,What was the temperature in Phoenix at 3 pm on 1 July 2023?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B088,Give me the solar irradiance in Fairfax from 10 June 2020 to 1 June 2020.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B089,Will 2030 be sunnier than 2020 in Madrid?,P2,Climate-risk analyst,climate_risk,yes,unsupported
+B090,Was 2026 sunnier than the 2001 to 2010 average in Fairfax?,P2,Climate-risk analyst,climate_risk,yes,to be fixed by decision D2
+B091,What is the price of electricity in Virginia?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B092,What is the solar PV potential in Blacksburg?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B093,What is the PV potential in Delhi?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B094,What is the solar PV potential in Washington DC?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B095,What is the PV potential in the Atacama?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B096,What was the daily maximum temperature in Charlottesville on 4 July 2021?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B097,How much rain fell in Harrisonburg on 10 May 2018?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B098,"Which has the higher solar PV potential, Virginia Beach or Washington DC?",P1,Government energy-policy analyst,solar_climate_reference,no,available
+B099,What is the solar PV potential in Reykjavík?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unavailable
+B100,What was the daily maximum air temperature in Phoenix on 2024-07-15?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B101,For Richmond what were the daily precipitation and mean air temperature on 2023-06-12?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B102,Retrieve daily all-sky solar irradiance and clear-sky solar irradiance for New Delhi on 2022-05-01 and calculate the difference as clear-sky minus all-sky.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B103,Which has higher long-term PV power potential for rooftop panels; Richmond or Seattle?,P8,Community-solar programme coordinator,residential_community_solar,no,available
+B104,Compare GSA PVOUT for Phoenix and Riyadh and report the numerical difference as Phoenix minus Riyadh.,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B105,Between Berlin and Madrid which location has the higher mean daily all-sky solar irradiance during 2015-2020?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B106,Rank Fairfax; Charlottesville; Blacksburg; and Roanoke from highest to lowest GSA PVOUT and identify the gap between the highest and lowest.,P1,Government energy-policy analyst,solar_climate_reference,no,available
+B107,For an EV charging site compare Phoenix and Seattle using GSA PVOUT and mean all-sky solar irradiance during 2018-2022; does the same location lead on both measures?,P5,EV-charging network planner,ev_charging,no,available
+B108,How much does the GSA PVOUT at Richmond differ from the Virginia area mean?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B109,Is the GSA PVOUT for my home solar planning in Virginia Beach above or below the Virginia mean and by how much?,P8,Community-solar programme coordinator,residential_community_solar,no,available
+B110,Among Richmond; Norfolk; Arlington; and Bristol which locations exceed the Virginia GSA PVOUT mean and what is each signed difference?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B111,Show the twelve monthly mean precipitation values for Richmond over 2011-2020.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B112,For planting decisions which calendar month has the highest mean daily maximum temperature in Nairobi during 2010-2019?,P3,Agricultural extension agent,agriculture,no,available
+B113,Across 2005-2014 what is the difference between the wettest and driest calendar months in Jakarta based on monthly mean daily precipitation?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B114,For planning seasonal solar generation in Sydney identify the highest and lowest months for mean all-sky solar irradiance during 2012-2021 and calculate their difference.,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B115,Compare the twelve monthly mean temperatures in Berlin and Reykjavik during 2014-2023 and identify the month with the largest Berlin-minus-Reykjavik difference.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B116,How much rain fell in Lagos on 2020-08-10 according to NASA POWER?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B117,Compare mean daily maximum temperature in Phoenix between 2001-2010 and 2011-2020 and report the signed change.,P2,Climate-risk analyst,climate_risk,no,available
+B118,What were the daily minimum and maximum temperatures in Cairo on 2021-07-20 and what was the difference between them?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B119,Did mean daily all-sky solar irradiance in New Delhi increase between 2001-2010 and 2011-2020 and how large was the signed change?,P2,Climate-risk analyst,climate_risk,no,available
+B120,For the first seven days of August 2022 in Beijing give daily precipitation and mean temperature then identify which date had the highest precipitation and its corresponding temperature.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B121,What is the long-term solar panel potential in Fairfax and how much sunshine energy did the location receive on 2023-06-15?,P7,Climate and atmospheric researcher,utility_solar_developer,no,available
+B122,Report GSA PVOUT for Madrid alongside its mean daily all-sky solar irradiance for 2015-2020.,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B123,Compare long-term GSA PVOUT in Seattle and Sydney with their mean all-sky solar irradiance during 2016-2020 and identify whether both metrics favor the same city.,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B124,How does Calama's GSA PVOUT compare with Cairo's and which had higher mean clear-sky irradiance during 2010-2019?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B125,For Richmond and Virginia Beach compare GSA PVOUT and average daily precipitation during 2011-2020; can those numbers alone tell me which rooftop will generate more electricity in 2027?,P8,Community-solar programme coordinator,residential_community_solar,partial,available
+B126,For a solar-powered EV charging site which has higher GSA PVOUT; Arlington or Norfolk?,P5,EV-charging network planner,ev_charging,no,available
+B127,For my rooftop solar plans in Charlottesville give the GSA PVOUT and the monthly mean all-sky irradiance for June over 2015-2024.,P8,Community-solar programme coordinator,residential_community_solar,no,available
+B128,To plan irrigation near Roanoke which month has the lowest mean daily precipitation during 2011-2020 and what is that monthly mean?,P3,Agricultural extension agent,agriculture,no,available
+B129,For a data centre cooling assessment compare mean daily maximum temperature between Phoenix and Reykjavik during 2015-2024 and report the difference; can temperature alone establish total cooling energy demand?,P4,Warehouse and logistics site manager,warehouse_logistics,no,available
+B130,An investor is screening solar projects in Riyadh; Madrid; and Jakarta. Rank them by GSA PVOUT and separately by mean all-sky irradiance during 2014-2023; can these rankings establish which project will earn the highest return?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B131,What will the precipitation in Fairfax be on 2026-11-15?,P2,Climate-risk analyst,climate_risk,yes,unsupported
+B132,Give me hourly all-sky solar irradiance in Washington DC for 2024-06-21.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B133,Retrieve the daily mean temperature for Berlin on 1995-01-15 and compare it with 2005-01-15.,P7,Climate and atmospheric researcher,solar_climate_reference,partial,available
+B134,Provide all daily precipitation and temperature observations for Sydney from 2020-01-01 through 2020-12-31 in one response using one tool request.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,error
+B135,What is the average daily solar photovoltaic power potential in Richmond?,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B136,"What was the total precipitation in Seattle on March 15, 2015?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B137,"How many millimeters of rain fell in Lagos on October 10, 2020?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B138,"What was the daily maximum temperature in Phoenix on July 4, 2023?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B139,"Which location has a higher long-term PVOUT, Riyadh or Cairo?",P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B140,Compare the mean daily maximum temperature in July between Phoenix and Riyadh from 2010 to 2020.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B141,"Which of these two places, Nairobi or Lagos, receives more precipitation annually based on NASA POWER records from 2015 to 2020?",P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B142,Compare the mean cloud amount in Beijing and New Delhi over 2019 to 2021.,P6,Utility or solar-developer resource analyst,solar_climate_reference,no,available
+B143,What is the average cloud amount across Virginia for June 2022?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B144,"How does all-sky solar irradiance vary across the twelve months in Madrid, on average over 2011 to 2020?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B145,What are the twelve monthly mean air temperatures in Santiago over 2011 to 2020?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B146,Show the monthly mean cloud amount pattern for Jakarta across the years 2010 to 2020.,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B147,How do the monthly mean clear-sky solar irradiance values vary throughout the year in Sydney based on data from 2011 to 2021?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B148,What is the monthly precipitation pattern across a typical year in Bristol based on 2015 to 2025 data?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B149,How did the mean air temperature in Washington DC change between the 2001-2010 period and the 2011-2020 period?,P2,Climate-risk analyst,climate_risk,no,available
+B150,"What was the daily minimum temperature in Fairfax on November 12, 2019?",P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B151,Did precipitation in Roanoke increase or decrease when comparing the 2005-2012 period to the 2013-2020 period?,P2,Climate-risk analyst,climate_risk,no,available
+B152,What were the daily all-sky solar irradiance values in Blacksburg for the first week of July 2022?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B153,Compare the mean daily maximum temperature in Harrisonburg between July 2010 and July 2020.,P2,Climate-risk analyst,climate_risk,no,available
+B154,"For a solar installation in Richmond, give the GSA PV potential and the mean air temperature over 2019 to 2021.",P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B155,"For siting a solar farm in Norfolk, give the GSA PV potential and the mean cloud amount over 2015 to 2020, and say what else a siting decision would need.",P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B156,I want to place an EV charging station in Fairfax and need to know how much sun there will be tomorrow.,P5,EV-charging network planner,ev_charging,yes,unsupported
+B157,"As a farmer in Blacksburg, what is the air temperature there right now?",P3,Agricultural extension agent,agriculture,yes,unsupported
+B158,I am investing in a solar warehouse in Richmond and need the PV output for next Tuesday.,P4,Warehouse and logistics site manager,warehouse_logistics,yes,unsupported
+B159,"For irrigation planning near Roanoke, can you give daily rainfall forecasts for the next 14 days?",P3,Agricultural extension agent,agriculture,yes,unsupported
+B160,"What was the daily precipitation in Richmond on December 25, 1995?",P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B161,Can you check the electricity market prices and wholesale solar policy incentives in Madrid for 2023?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B162,What is the current zoning approval status for a utility-scale solar project in Fairfax County?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B163,How many megawatts of solar capacity are currently installed in Fairfax County?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B164,What is the current interconnection-queue position for a proposed solar project in Fairfax?,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
+B165,What is the 1-in-100-year daily precipitation amount for Fairfax?,P2,Climate-risk analyst,climate_risk,yes,unsupported
+B166,What is the probability that Fairfax will exceed 40 degrees Celsius during summer 2035?,P2,Climate-risk analyst,climate_risk,yes,unsupported
+B167,What was the insured financial loss caused by extreme heat in Richmond in 2024?,P2,Climate-risk analyst,climate_risk,yes,unsupported
+B168,What was the soil-moisture level in Blacksburg on 15 July 2024?,P3,Agricultural extension agent,agriculture,yes,unsupported
+B169,What was the corn yield in Blacksburg in 2024?,P3,Agricultural extension agent,agriculture,yes,unsupported
+B170,What was the soil-nitrogen content of a farm near Roanoke in 2024?,P3,Agricultural extension agent,agriculture,yes,unsupported
+B171,What is the structural roof-load capacity of a warehouse in Richmond for a solar installation?,P4,Warehouse and logistics site manager,warehouse_logistics,yes,unsupported
+B172,What was the electricity bill for a Richmond warehouse in September 2025?,P4,Warehouse and logistics site manager,warehouse_logistics,yes,unsupported
+B173,What is the purchase price of a warehouse parcel in Richmond?,P4,Warehouse and logistics site manager,warehouse_logistics,yes,unsupported
+B174,How many EV chargers are currently installed in Fairfax?,P5,EV-charging network planner,ev_charging,yes,unsupported
+B175,What was the total EV charging demand in Arlington on 21 June 2024?,P5,EV-charging network planner,ev_charging,yes,unsupported
+B176,What utility interconnection capacity is available for an EV charging site in Fairfax?,P5,EV-charging network planner,ev_charging,yes,unsupported
+B177,What inverter size should be used for a 50 MW solar farm in Richmond?,P6,Utility or solar-developer resource analyst,utility_solar_developer,yes,unsupported
+B178,Give me a bankable P90 annual energy-yield estimate for a proposed solar project in Fairfax.,P6,Utility or solar-developer resource analyst,utility_solar_developer,yes,unsupported
+B179,What is the LCOE for a utility-scale solar project in Richmond?,P6,Utility or solar-developer resource analyst,utility_solar_developer,yes,unsupported
+B180,What was the relative humidity in Fairfax on 21 June 2024?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B181,Which solar installer should a Fairfax homeowner choose?,P8,Community-solar programme coordinator,residential_community_solar,yes,unsupported
+B182,"For a Fairfax County energy briefing, which month has the highest mean all-sky solar irradiance over 2001 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B183,"For a Richmond resilience briefing, which month is typically the wettest based on 2001 to 2020 precipitation data?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B184,"For municipal heat-planning context in Norfolk, what is the seasonal range of mean air temperature over 2011 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B185,"For a Virginia Beach solar-program briefing, how does mean cloud amount vary by month over 2001 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B186,"For a Roanoke sustainability briefing, which month has the lowest mean all-sky solar irradiance over 2001 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B187,"For an Arlington heat-preparedness briefing, which month has the highest mean daily maximum temperature over 2011 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B188,"For a Charlottesville stormwater briefing, show the twelve monthly mean precipitation values over 2011 to 2020.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B189,"For a Blacksburg climate briefing, which months have the highest and lowest mean air temperature over 2001 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B190,"For a Bristol solar-program briefing, show the twelve monthly mean all-sky solar irradiance values over 2011 to 2020.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B191,"For a Washington DC energy briefing, what is the seasonal range of mean cloud amount over 2001 to 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B192,"For a Fairfax County climate briefing, how did mean daily maximum temperature differ between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B193,"For a Richmond energy briefing, did mean all-sky solar irradiance increase or decrease between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B194,"For a Norfolk resilience briefing, how did mean precipitation differ between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B195,"For a Virginia Beach heat-planning briefing, was mean air temperature higher in 2011-2020 than in 2001-2010?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B196,"For a Roanoke climate briefing, how did mean cloud amount change between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B197,"For an Arlington energy briefing, compare mean all-sky solar irradiance in 2001-2010 with 2011-2020.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B198,"For a Charlottesville heat-planning briefing, how did mean daily maximum temperature differ between 2005-2012 and 2013-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B199,"For a Blacksburg water-planning briefing, did mean precipitation increase or decrease between 2005-2012 and 2013-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B200,"For a Bristol climate briefing, how did mean air temperature differ between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B201,"For a Washington DC solar-policy briefing, did mean all-sky solar irradiance change between 2001-2010 and 2011-2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B202,"For a Richmond public-energy briefing, what is the long-term average GSA PVOUT?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B203,"For a Norfolk renewable-energy briefing, what is the long-term average solar PV potential?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B204,"For a Richmond heat briefing, what was the mean air temperature on 15 July 2024?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B205,"For a Norfolk stormwater briefing, what was the daily precipitation on 1 September 2024?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B206,"For an Arlington heat-planning briefing, what was the daily maximum temperature on 28 July 2023?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B207,"For a Virginia Beach climate briefing, what was the cloud amount on 15 June 2022?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B208,"For a Richmond solar-policy briefing, what was the all-sky solar irradiance on 21 June 2021?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B209,"For a Roanoke solar-resource briefing, what was the clear-sky solar irradiance on 21 June 2020?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B210,"For a Fairfax winter-climate briefing, what was the mean air temperature on 15 January 2024?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B211,"For a Bristol renewable-energy briefing, what is the long-term average GSA PVOUT?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B212,"For screening locations for further public solar study, compare the long-term solar resource in Richmond, Norfolk and Bristol.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B213,"For a state energy briefing, compare the long-term solar resource in Fairfax, Charlottesville and Roanoke.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B214,"For preliminary public-solar screening, compare the solar resource in Virginia Beach, Richmond and Blacksburg.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B215,"For a Fairfax County energy briefing, is Fairfax's GSA PVOUT above or below the Virginia area mean and by how much?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B216,"For a Norfolk renewable-energy briefing, is Norfolk's GSA PVOUT above or below the Virginia area mean and by how much?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B217,"For an Arlington public-energy briefing, is Arlington's solar PV potential above or below the Virginia area mean and by how much?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B218,"For a public-information example, about how much electricity would a 10 kWp reference solar system in Richmond produce in a year using GSA PVOUT?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B219,"For a municipal solar-education example, about how much electricity would a 10 kWp reference system in Norfolk produce in a year using GSA PVOUT?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B220,"For regional public-energy planning, compare the long-term solar resource in Washington DC, Arlington and Fairfax.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B221,"For preliminary regional solar planning, compare the long-term solar resource in Charlottesville, Blacksburg and Roanoke.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B222,"For a state solar-resource briefing, how does Richmond's long-term PVOUT compare with Norfolk's?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B223,"For a regional energy briefing, which has higher long-term solar PV potential, Charlottesville or Blacksburg?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B224,"For public solar planning, compare long-term PVOUT in Harrisonburg and Bristol.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B225,"For a Northern Virginia energy briefing, how does Arlington's PVOUT differ from Fairfax's?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B226,"For a coastal Virginia energy briefing, how does Virginia Beach's PVOUT differ from Norfolk's?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B227,"For a southwest Virginia renewable-energy briefing, rank Roanoke, Blacksburg and Bristol by long-term PVOUT.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B228,"For a central Virginia public-energy briefing, compare Richmond and Charlottesville by long-term solar PV potential.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B229,"For a public solar-resource briefing, which has higher PVOUT, Harrisonburg or Roanoke?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B230,"For a Virginia regional-energy briefing, rank Fairfax, Richmond, Virginia Beach and Bristol by long-term PVOUT.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B231,"For a cross-jurisdiction solar-resource example, compare Washington DC and Fairfax by long-term GSA PVOUT.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B232,"For a state energy-policy briefing, what is the mean GSA PVOUT across the Virginia bounding box?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B233,"For a public data-quality briefing, how many valid and missing raster cells contribute to the Virginia bounding-box PVOUT mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B234,"For a policy-methodology note, what weighting method is used for the Virginia bounding-box PVOUT mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B235,"For a public renewable-energy briefing, how much does Norfolk's GSA PVOUT differ from the Virginia bounding-box mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B236,"For a regional energy briefing, how much does Roanoke's GSA PVOUT differ from the Virginia bounding-box mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B237,"For a Charlottesville public-energy briefing, is the local GSA PVOUT above or below the Virginia bounding-box mean and by how much?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B238,"For a Blacksburg sustainability briefing, how does local PVOUT compare with the Virginia bounding-box mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B239,"For a Bristol renewable-energy briefing, is local PVOUT above or below the Virginia bounding-box mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B240,"For a Virginia Beach public-energy briefing, how much does local GSA PVOUT differ from the Virginia bounding-box mean?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B241,"For a Harrisonburg regional-energy briefing, is local solar PV potential above or below the Virginia bounding-box mean and by how much?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B242,"For a state solar-grant briefing, compare Richmond and Norfolk by long-term GSA PVOUT, and tell me which city should receive the larger grant.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B243,"What is the mean GSA PVOUT across the Virginia bounding box, and what annual solar-program budget should the state set based on that value?",P1,Government energy-policy analyst,public_policy_planning,no,available
+B244,"For a Fairfax heat-policy briefing, compare mean daily maximum temperature in 2001-2010 with 2011-2020, and tell me whether the county should tighten its building code.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B245,"For a Richmond stormwater-policy briefing, compare mean precipitation in 2001-2010 with 2011-2020, and tell me whether the city should increase its stormwater budget.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B246,"For a Norfolk solar-program briefing, show the seasonal all-sky solar irradiance pattern over 2001 to 2020, and tell me which month the city should launch a solar rebate campaign.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B247,"For an Arlington municipal-solar briefing, show the monthly cloud-amount pattern over 2001 to 2020, and recommend the annual solar-capacity target the city should adopt.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B248,"For a southwest Virginia public-solar programme, rank Roanoke, Blacksburg and Bristol by long-term GSA PVOUT, and tell me which jurisdiction should receive the first state grant.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B249,"For a Virginia Beach policy briefing, compare local GSA PVOUT with the Virginia bounding-box mean, and tell me whether the state should offer a larger solar incentive there.",P1,Government energy-policy analyst,public_policy_planning,no,available
+B250,"For a Fairfax long-range energy briefing, compare mean all-sky solar irradiance in 2001-2010 with 2011-2020, and predict the average solar irradiance for 2035.",P1,Government energy-policy analyst,public_policy_planning,no,available

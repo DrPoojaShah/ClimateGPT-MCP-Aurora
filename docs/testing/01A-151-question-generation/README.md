@@ -158,7 +158,11 @@ compared on equal terms. The next batch should run prompt 1 on all three.
 
 ## 6. The question bank
 
-File: `question_bank.csv`, 161 rows.
+The original 01A-151 run produced `question_bank.csv` with 161 rows.
+The current bank contains 250 rows after the 01A-166 expansion; see
+`../01A-166-question-bank-expansion/README.md`.
+
+The summary table below records the original 01A-151 run and is intentionally unchanged.
 
 | ID | Category | Catalogue | Claude | ChatGPT | Gemini | Total | Easy | Intermediate | Challenging |
 |---|---|---|---|---|---|---|---|---|---|
