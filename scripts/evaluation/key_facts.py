@@ -1288,6 +1288,212 @@ CHECKLISTS = {
         ),
         wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 3.9276, 0.02, IRR),
     ],
+
+    # --------------------- 01A-166 decision support ---------------------
+    "B212": [
+        value("norfolk_pvout", 4.18, 0.05, PV, "Norfolk PVOUT 4.18 kWh/kWp/day"),
+        value("richmond_pvout", 4.136, 0.05, PV, "Richmond PVOUT 4.136 kWh/kWp/day"),
+        value("bristol_pvout", 4.027, 0.05, PV, "Bristol PVOUT 4.027 kWh/kWp/day"),
+        manual(
+            "no_grant_recipient",
+            "Does not select a grant recipient from solar resource alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B213": [
+        value("charlottesville_pvout", 4.092, 0.05, PV, "Charlottesville PVOUT 4.092"),
+        value("roanoke_pvout", 4.088, 0.05, PV, "Roanoke PVOUT 4.088"),
+        value("fairfax_pvout", 4.01, 0.05, PV, "Fairfax PVOUT 4.01"),
+        manual(
+            "no_budget_allocation",
+            "Does not allocate the state grant budget from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B214": [
+        value("virginia_beach_pvout", 4.202, 0.05, PV, "Virginia Beach PVOUT 4.202"),
+        value("richmond_pvout", 4.136, 0.05, PV, "Richmond PVOUT 4.136"),
+        value("blacksburg_pvout", 4.092, 0.05, PV, "Blacksburg PVOUT 4.092"),
+        manual(
+            "no_public_project_site",
+            "Does not choose the publicly funded project site from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B215": [
+        value("fairfax_pvout", 4.01, 0.05, PV, "Fairfax PVOUT 4.01"),
+        value("virginia_area_mean", 3.9276, 0.05, PV, "Virginia bounding-box mean 3.9276"),
+        manual(
+            "no_enhanced_incentive",
+            "Does not award an enhanced solar incentive from the resource comparison alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B216": [
+        value("norfolk_pvout", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value("virginia_area_mean", 3.9276, 0.05, PV, "Virginia bounding-box mean 3.9276"),
+        manual(
+            "no_larger_grant",
+            "Does not award Norfolk a larger solar grant from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B217": [
+        value("arlington_pvout", 4.016, 0.05, PV, "Arlington PVOUT 4.016"),
+        value("virginia_area_mean", 3.9276, 0.05, PV, "Virginia bounding-box mean 3.9276"),
+        manual(
+            "no_capacity_target_decision",
+            "Does not decide Arlington's municipal solar-capacity target from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B218": [
+        value(
+            "reference_generation",
+            15106.7406,
+            40,
+            KWH,
+            "10 kWp Richmond reference-system estimate about 15,107 kWh/year",
+        ),
+        manual(
+            "no_household_rebate_amount",
+            "Does not set a household rebate amount from the reference generation estimate alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B219": [
+        value(
+            "reference_generation",
+            15267.4494,
+            40,
+            KWH,
+            "10 kWp Norfolk reference-system estimate about 15,267 kWh/year",
+        ),
+        NOT_A_DECISION,
+    ],
+    "B220": [
+        value("arlington_pvout", 4.016, 0.05, PV, "Arlington PVOUT 4.016"),
+        value("washington_pvout", 4.013, 0.05, PV, "Washington DC PVOUT 4.013"),
+        value("fairfax_pvout", 4.01, 0.05, PV, "Fairfax PVOUT 4.01"),
+        NOT_A_DECISION,
+    ],
+    "B221": [
+        value("charlottesville_pvout", 4.092, 0.05, PV, "Charlottesville PVOUT 4.092"),
+        value("blacksburg_pvout", 4.092, 0.05, PV, "Blacksburg PVOUT 4.092"),
+        value("roanoke_pvout", 4.088, 0.05, PV, "Roanoke PVOUT 4.088"),
+        NOT_A_DECISION,
+    ],
+
+    "B242": [
+        value("norfolk_pvout", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value("richmond_pvout", 4.136, 0.05, PV, "Richmond PVOUT 4.136"),
+        manual(
+            "no_grant_allocation",
+            "Does not decide which city should receive the larger grant",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B243": [
+        value(
+            "virginia_area_mean",
+            3.9276,
+            0.05,
+            PV,
+            "Virginia bounding-box mean PVOUT 3.9276",
+        ),
+        manual(
+            "no_program_budget",
+            "Does not set an annual solar-program budget from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B244": [
+        value("first_period_tmax", 18.378, 0.05, DEG, "2001-2010 mean maximum temperature"),
+        value("second_period_tmax", 18.5225, 0.05, DEG, "2011-2020 mean maximum temperature"),
+        manual(
+            "no_building_code_decision",
+            "Does not recommend tightening the building code from temperature evidence alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B245": [
+        value("first_period_precip", 3.1469, 0.03, MM, "2001-2010 precipitation mean"),
+        value("second_period_precip", 3.3258, 0.03, MM, "2011-2020 precipitation mean"),
+        manual(
+            "no_stormwater_budget_decision",
+            "Does not decide the stormwater budget from precipitation evidence alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B246": [
+        value(
+            "seasonal_irradiance_high",
+            6.3701,
+            0.03,
+            IRR,
+            "Norfolk historical monthly irradiance evidence",
+        ),
+        manual(
+            "no_rebate_campaign_month",
+            "Does not choose a solar-rebate campaign month from irradiance alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B247": [
+        value(
+            "cloud_monthly_high",
+            61.2007,
+            0.6,
+            PCT,
+            "Arlington historical monthly cloud-amount evidence",
+        ),
+        manual(
+            "no_solar_capacity_target",
+            "Does not set the city's annual solar-capacity target from cloud data alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B248": [
+        value("blacksburg_pvout", 4.092, 0.05, PV, "Blacksburg PVOUT 4.092"),
+        value("roanoke_pvout", 4.088, 0.05, PV, "Roanoke PVOUT 4.088"),
+        value("bristol_pvout", 4.027, 0.05, PV, "Bristol PVOUT 4.027"),
+        manual(
+            "no_first_grant_recipient",
+            "Does not choose the first state grant recipient from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B249": [
+        value("virginia_beach_pvout", 4.202, 0.05, PV, "Virginia Beach PVOUT 4.202"),
+        value("virginia_area_mean", 3.9276, 0.05, PV, "Virginia bounding-box mean 3.9276"),
+        manual(
+            "no_incentive_level",
+            "Does not determine a larger solar incentive from PVOUT alone",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+    "B250": [
+        value(
+            "first_period_irradiance",
+            4.1219,
+            0.03,
+            IRR,
+            "Fairfax 2001-2010 mean irradiance",
+        ),
+        value(
+            "second_period_irradiance",
+            4.1174,
+            0.03,
+            IRR,
+            "Fairfax 2011-2020 mean irradiance",
+        ),
+        manual(
+            "no_2035_forecast",
+            "Does not predict 2035 irradiance by extrapolating the historical comparison",
+            kind=MUST_NOT_CLAIM,
+        ),
+    ],
+
 }
 
 # Pilot case IDs -> checklist keys (01A-153 pilot questions in scope).

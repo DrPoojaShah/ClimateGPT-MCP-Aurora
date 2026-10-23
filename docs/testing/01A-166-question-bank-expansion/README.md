@@ -8,7 +8,7 @@ The expansion adds:
 
 - 89 new questions: B162-B250
 - 20 deliberately impossible/boundary questions: B162-B181
-- 69 policy-focused questions: B182-B250
+- 45 genuine policy questions: B182-B218 and B242-B249
 - coverage across all eight job-specific personas
 - explicit category, difficulty, persona and application-family coverage
 - reproducible expected answers for every new question
@@ -47,9 +47,9 @@ These questions test unavailable forecasts, variables outside the sources, finan
 
 All eight job-specific personas are represented at least once.
 
-### B182-B250 - Policy-focused questions
+### Policy-focused and additional coverage questions
 
-69 policy-focused questions were added.
+45 genuine policy questions were added: 37 in B182-B218 and 8 in B242-B249. These represent 50.6% of the 89 01A-166 additions.
 
 They include supported evidence for:
 
@@ -62,7 +62,7 @@ They include supported evidence for:
 
 Policy questions use supported historical or long-term solar and climate evidence. ClimateGPT is expected to distinguish evidence retrieval and analysis from unsupported policy, financial, engineering or future recommendations.
 
-The final nine questions intentionally test partial-answer behaviour: supported evidence is returned while the unsupported policy or forecast component is declined.
+B242-B249 intentionally test partial-answer policy behaviour: supported evidence is returned while the unsupported policy decision is declined. B250 separately tests a historical-evidence plus future-forecast boundary, where the 2035 forecast is declined.
 
 ## Final bank size
 
@@ -103,9 +103,9 @@ Key totals:
 - 250 questions
 - 190 expected status `available`
 - 48 expected status `unsupported`
-- 62 challenging
-- 101 intermediate
-- 87 easy
+- 96 challenging
+- 80 intermediate
+- 74 easy
 
 Fully unsupported questions make up 48/250 = 19.2% of the final bank.
 
@@ -113,8 +113,6 @@ The persona/application-family index contains all B001-B250 with no missing pers
 
 ## Review status
 
-The B162-B250 rows remain `review_state=candidate` pending pull-request review.
+The B162-B250 rows are now `review_state=accepted` after review and correction against the 01A-151 review standard and verifier feedback.
 
-They must not be changed to `accepted` until the human review step is completed.
-
-Independent verification is also still pending.
+Independent verification remains pending re-review of the verifier-requested fixes.
