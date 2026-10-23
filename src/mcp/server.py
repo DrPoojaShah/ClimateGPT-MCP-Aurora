@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import csv
 import json
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from jsonschema import ValidationError, validate
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
+from pydantic import Field
 
+from src.mcp import tool_descriptions as describe
 from src.mcp.gsa_comparison import ComparisonInputError, compare_records
 
 from src.mcp.gsa_pilot_data import (
@@ -38,6 +40,7 @@ from src.mcp.nasa_power_data import (
     resolve_store as resolve_nasa_power_store,
 )
 
+_P = describe.PARAMETERS
 _DATA_ERRORS = (RecordsSourceError, OSError, RuntimeError, KeyError, ValueError)
 
 
@@ -180,11 +183,13 @@ server = TeamAuroraServer(
 )
 
 
-@server.tool()
+@server.tool(description=describe.GSA_AT_LOCATION)
 def get_global_solar_atlas_annual_pv_power_potential_at_location(
-    place: str,
-    date: str | None = None,
-    temporal_resolution: str = "long_term",
+    place: Annotated[str, Field(description=_P["gsa_place"])],
+    date: Annotated[str | None, Field(description=_P["gsa_date"])] = None,
+    temporal_resolution: Annotated[
+        str, Field(description=_P["gsa_temporal_resolution"])
+    ] = "long_term",
 ) -> CallToolResult:
     """Return annual long-term PVOUT for a prepared pilot location.
 
@@ -220,9 +225,11 @@ def get_global_solar_atlas_annual_pv_power_potential_at_location(
         )
 
 
-@server.tool()
+@server.tool(description=describe.GSA_AREA_MEAN)
 def get_global_solar_atlas_annual_pv_power_potential_area_mean(
-    area_name: str = "Virginia bounding box",
+    area_name: Annotated[
+        str, Field(description=_P["area_name"])
+    ] = "Virginia bounding box",
 ) -> CallToolResult:
     """Return the area statistic record for a prepared area, unchanged.
 
@@ -241,9 +248,12 @@ def get_global_solar_atlas_annual_pv_power_potential_area_mean(
         )
 
 
-@server.tool()
+@server.tool(description=describe.DISCOVERY)
 def list_available_solar_and_weather_data_sources_and_locations(
-    source: Literal["global_solar_atlas", "nasa_power"] | None = None,
+    source: Annotated[
+        Literal["global_solar_atlas", "nasa_power"] | None,
+        Field(description=_P["source"]),
+    ] = None,
 ) -> CallToolResult:
     """Describe available solar/weather sources, locations and limitations.
 
@@ -379,13 +389,16 @@ def list_available_solar_and_weather_data_sources_and_locations(
         )
 
 
-@server.tool()
+@server.tool(description=describe.NASA_POWER_DAILY)
 def get_nasa_power_daily_solar_and_weather_at_location(
-    place: str,
-    parameters: list[str],
-    start_date: str,
-    end_date: str,
-    temporal_resolution: Literal["daily", "hourly", "monthly"] = "daily",
+    place: Annotated[str, Field(description=_P["nasa_place"])],
+    parameters: Annotated[list[str], Field(description=_P["nasa_parameters"])],
+    start_date: Annotated[str, Field(description=_P["start_date"])],
+    end_date: Annotated[str, Field(description=_P["end_date"])],
+    temporal_resolution: Annotated[
+        Literal["daily", "hourly", "monthly"],
+        Field(description=_P["nasa_temporal_resolution"]),
+    ] = "daily",
 ) -> CallToolResult:
     """Return bounded NASA POWER daily solar and weather values.
 
@@ -453,9 +466,9 @@ def get_nasa_power_daily_solar_and_weather_at_location(
         )
 
 
-@server.tool()
+@server.tool(description=describe.GSA_COMPARE)
 def compare_global_solar_atlas_pv_power_potential_between_locations(
-    places: list[str],
+    places: Annotated[list[str], Field(description=_P["places"])],
 ) -> CallToolResult:
     """Compare annual long-term GSA PVOUT for exactly two distinct pilot places.
 

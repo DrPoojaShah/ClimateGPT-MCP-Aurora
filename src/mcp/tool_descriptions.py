@@ -1,0 +1,132 @@
+"""Model-facing tool and parameter descriptions (01A-115).
+
+Everything ClimateGPT reads about a tool is kept here so it can be reviewed
+in one place. Each tool description states the source, the operation, the
+unit and temporal meaning, the result statuses and one example of each kind
+of response. Parameter descriptions say what a valid value is and where to
+find valid places. Valid place and area names are not repeated here: the
+server adds them to the schema as an ``enum`` generated from the prepared
+data, so the text and the data cannot drift apart.
+"""
+
+DISCOVERY_TOOL = "list_available_solar_and_weather_data_sources_and_locations"
+
+_PLACE_RULE = (
+    "Exact label from the allowed values, with state or country (for example "
+    "'Madrid, Spain', not 'Madrid'); if the place is ambiguous or not listed, "
+    f"call {DISCOVERY_TOOL} instead of substituting another place."
+)
+
+GSA_AT_LOCATION = """\
+Global Solar Atlas (GSA) PV power potential (PVOUT) at one prepared place, in \
+kWh/kWp/day.
+
+The value is the long-term average daily output of a reference 1 kWp fixed, \
+optimally tilted crystalline-silicon PV system (a multi-year climatology). It \
+is not a value for a specific year or day, not current or forecast \
+generation, and not an estimate for a specific roof. A yearly figure is value \
+x 365. For two places use \
+compare_global_solar_atlas_pv_power_potential_between_locations; for dated \
+sunlight or weather use get_nasa_power_daily_solar_and_weather_at_location. \
+NASA irradiance (kWh/m2/day) is not PVOUT.
+
+Status: available (value set); unavailable (value null, for example \
+masked_in_bounds = no GSA data there; say so, do not estimate); unsupported / \
+temporal_not_available (any date or non-long-term request); error / \
+invalid_parameter (place not prepared).
+
+Examples: {"place": "Fairfax, VA (GMU)"} -> available, 4.01 kWh/kWp/day; \
+{"place": "Reykjavik, Iceland"} -> unavailable, masked_in_bounds; adding \
+"date": "2024-06-01" -> unsupported, temporal_not_available."""
+
+GSA_AREA_MEAN = """\
+Global Solar Atlas (GSA) PV power potential (PVOUT) averaged over a prepared \
+area, in kWh/kWp/day, with the same long-term meaning as the point tool.
+
+A statistic calculated by Team Aurora, not a stored GSA value: the mean of the \
+valid ~1 km cells, NoData excluded. The record gives expected, valid and \
+missing cell counts and coverage; report a partial area as partial. The only \
+area, 'Virginia bounding box', is a rectangle, not the state border.
+
+Status: available; error / invalid_parameter (area not prepared).
+
+Example: {"area_name": "Virginia bounding box"} -> available, 3.93 \
+kWh/kWp/day, with cell counts and coverage."""
+
+DISCOVERY = """\
+List what the Team Aurora tools can answer: metadata only, never data values.
+
+For Global Solar Atlas and NASA POWER it returns the provider, dataset \
+version, exact place labels and area names, parameters with units and \
+temporal meaning, the available period, licence, required attribution and \
+unsupported request types.
+
+Call it when a place name is ambiguous or not accepted, when the user asks \
+what is available, or to cite licence and attribution. Forecasts, live or \
+current generation, hourly data and arbitrary coordinates are outside every \
+tool: say the data is not available, without calling a tool.
+
+Example: {} -> both sources; {"source": "nasa_power"} -> NASA POWER only."""
+
+NASA_POWER_DAILY = """\
+NASA POWER daily solar and weather values at one prepared place, for 1 to 3 \
+parameters and at most 31 days.
+
+Values are satellite- and model-based estimates for a coarse grid cell (about \
+1 degree for solar, 0.5 x 0.625 degrees for weather), not ground measurements \
+or forecasts. Recent days can be provisional (provisional: true) and revised. \
+Irradiance is sunlight on a horizontal surface, not PV output: never report \
+or compare it as GSA PVOUT.
+
+Status: success (daily records and a limitations list); unsupported / \
+temporal_not_available (hourly or monthly, before 2001-01-01, or after the \
+latest stored day; the message gives the range); error / invalid_parameter \
+(over 31 days or 3 parameters, unknown place or parameter, malformed date).
+
+Examples: {"place": "Richmond, VA", "parameters": ["solar_irradiance_all_sky", \
+"air_temperature_mean"], "start_date": "2026-07-01", "end_date": \
+"2026-07-07"} -> 14 daily records; "temporal_resolution": "monthly" -> \
+unsupported, temporal_not_available; a 2-month range -> invalid_parameter."""
+
+GSA_COMPARE = """\
+Compare Global Solar Atlas (GSA) PV power potential (PVOUT) between exactly \
+two prepared places, in kWh/kWp/day, long-term climatology.
+
+Returns both stored records (A = places[0], B = places[1]) and a comparison \
+calculated by Team Aurora: value = A minus B (positive means A is higher) and \
+within_uncertainty, true when |A - B| / B < 0.05. That is a project threshold \
+for "about the same", not scientific uncertainty, and null when B is 0. Use \
+it instead of calling the point tool twice. It does not rank more than two \
+places, use NASA POWER values or make a siting recommendation.
+
+Status: available (both values, difference, explanation, limitations); \
+unavailable (one place has no GSA value, difference null; do not estimate); \
+error / invalid_parameter (not two distinct prepared places).
+
+Example: {"places": ["Madrid, Spain", "Nairobi, Kenya"]} -> Madrid 4.53, \
+Nairobi 4.24, value 0.29 kWh/kWp/day."""
+
+PARAMETERS = {
+    "gsa_place": "One prepared place. " + _PLACE_RULE,
+    "gsa_date": "Leave unset; GSA PVOUT has no dated values.",
+    "gsa_temporal_resolution": "Leave as 'long_term'.",
+    "area_name": "Prepared area name; the only one is 'Virginia bounding box'.",
+    "source": ("Optional: 'global_solar_atlas' or 'nasa_power'; unset for both."),
+    "nasa_place": "One prepared place. " + _PLACE_RULE,
+    "nasa_parameters": (
+        "1 to 3 distinct names: solar_irradiance_all_sky and "
+        "solar_irradiance_clear_sky (kWh/m2/day), cloud_amount (%), "
+        "air_temperature_mean, air_temperature_daily_maximum and "
+        "air_temperature_daily_minimum (degC), precipitation (mm/day)."
+    ),
+    "start_date": "First day, YYYY-MM-DD, inclusive; earliest 2001-01-01.",
+    "end_date": (
+        "Last day, YYYY-MM-DD, inclusive. The range is at most 31 days and "
+        f"ends no later than the latest stored day (see {DISCOVERY_TOOL})."
+    ),
+    "nasa_temporal_resolution": "Leave as 'daily'.",
+    "places": (
+        "Exactly two distinct prepared places, [A, B]; value is A minus B. "
+        + _PLACE_RULE
+    ),
+}

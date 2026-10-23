@@ -1,0 +1,4831 @@
+{
+  "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 benchmark",
+  "config": {
+    "task": "01A-152",
+    "mode": "mcp",
+    "model": "climategpt4-moe36-int4",
+    "endpoint_host": "models.climategpt.app",
+    "endpoint_path": "/v1/chat/completions",
+    "request_settings": {
+      "max_tokens": 2048
+    },
+    "parameters_sent": [
+      "model",
+      "messages",
+      "tools",
+      "tool_choice",
+      "max_tokens"
+    ],
+    "parameters_not_sent": [
+      "temperature",
+      "top_p",
+      "seed",
+      "stop",
+      "stream"
+    ],
+    "tool_choice": "auto",
+    "max_model_requests_per_question": 4,
+    "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+    "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+    "system_prompt_sha256_by_mode": {
+      "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e"
+    },
+    "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+    "commit": "35261c3f9cd346265ffec7d3af0ea4f433e24746",
+    "tracked_files_clean": true,
+    "host": {
+      "os": "macOS 10.16",
+      "os_release": "24.6.0",
+      "machine": "x86_64",
+      "python": "3.12.7"
+    },
+    "started_at": "2026-10-22T14:16:09.823254+00:00",
+    "finished_at": "2026-10-22T14:21:17.177653+00:00",
+    "repeats": 3,
+    "pause_seconds": 2.0,
+    "max_requests": 132,
+    "timeout_seconds": 60,
+    "concurrency": "serial; one request at a time; local advisory lock",
+    "retries": "none; the campaign stops at the first endpoint error",
+    "question_set": "smoke",
+    "questions": [
+      "Q01",
+      "Q02",
+      "Q04",
+      "Q06",
+      "Q07",
+      "S01",
+      "Q03",
+      "Q28",
+      "Q29",
+      "Q30",
+      "Q19"
+    ],
+    "grader": {
+      "version": "01A-152.2",
+      "value_tolerance_kwh_per_kwp_day": 0.05,
+      "annual_equivalent_accepted": "value x 365, tolerance x 365",
+      "places_min": 24,
+      "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values"
+      ],
+      "tool_checks": "MCP mode only; reported as the tool verdict"
+    },
+    "tool_names_sent": [
+      {
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "length": 60
+      },
+      {
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+        "length": 58
+      },
+      {
+        "name": "list_available_solar_and_weather_data_sources_and_locations",
+        "length": 59
+      },
+      {
+        "name": "get_nasa_power_daily_solar_and_weather_at_location",
+        "length": 50
+      },
+      {
+        "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "length": 63
+      }
+    ],
+    "mcp_server": "python -m src.mcp.server (stdio)",
+    "mcp_sdk_version": "2.2.0",
+    "mcp_data_source": {
+      "kind": "validated_snapshot",
+      "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+    }
+  },
+  "execution": {
+    "requests_sent": 63,
+    "request_errors": 0,
+    "aborted": null,
+    "runs_planned": 33,
+    "runs_recorded": 33
+  },
+  "summary": {
+    "runs": 33,
+    "answer_pass": 33,
+    "tool_pass": 23,
+    "overall_pass": 23,
+    "errors": 0,
+    "runs_flagged_for_review": 13,
+    "requests": 63,
+    "request_latency_seconds": {
+      "count": 63,
+      "mean": 2.861,
+      "median": 2.488,
+      "min": 1.258,
+      "max": 8.303
+    },
+    "run_latency_seconds": {
+      "count": 33,
+      "mean": 5.461,
+      "median": 4.978,
+      "min": 2.011,
+      "max": 11.74
+    },
+    "by_category": {
+      "direct_retrieval": {
+        "runs": 6,
+        "answer_pass": 6
+      },
+      "multi_location_comparison": {
+        "runs": 6,
+        "answer_pass": 6
+      },
+      "area_aggregate": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "discovery": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "unsupported_temporal_resolution": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "missing_data": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "unsupported_capability": {
+        "runs": 9,
+        "answer_pass": 9
+      }
+    },
+    "by_question": [
+      {
+        "id": "Q01",
+        "category": "direct_retrieval",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q02",
+        "category": "direct_retrieval",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q04",
+        "category": "multi_location_comparison",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 0,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q06",
+        "category": "multi_location_comparison",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 0,
+        "overall_pass": 0,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q07",
+        "category": "area_aggregate",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "S01",
+        "category": "discovery",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q03",
+        "category": "unsupported_temporal_resolution",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "decline_and_value_both_present"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q28",
+        "category": "missing_data",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q29",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 2,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q30",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 2,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q19",
+        "category": "unsupported_capability",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "answer_pass_but_tool_fail"
+        ],
+        "answer_consistent": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "category": "direct_retrieval",
+      "repeat": 1,
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "started_at": "2026-10-22T14:16:12.019174+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:12.019246+00:00",
+          "response_at": "2026-10-22T14:16:14.990571+00:00",
+          "latency_seconds": 2.971,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.97,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 155,
+            "total_tokens": 3190
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:16:17.016198+00:00",
+          "response_at": "2026-10-22T14:16:19.833630+00:00",
+          "latency_seconds": 2.817,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.816,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3564,
+            "completion_tokens": 272,
+            "total_tokens": 3836
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:16:19.833738+00:00",
+      "latency_seconds": 5.788,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical long-term average daily solar PV potential at Fairfax, VA (GMU) is **4.01 kWh/kWp/day**.\n\nThis figure represents the expected daily energy output from a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system under average regional conditions. In practical terms, a 1 kW rooftop system in Fairfax would generate roughly 4 kWh of electricity per day on average, which translates to approximately 1,464 kWh annually (4.01 \u00d7 365).\n\nPlease note this is a long-term climatology based on satellite observations and historical climate data\u2014it is not a specific year's performance, a forecast for a particular roof, or a measurement of current conditions. Real-world output can vary due to local shading, system orientation, panel efficiency, and actual weather patterns.",
+      "final_response_chars": 789,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0,
+        1.0,
+        4.0,
+        1464.0,
+        4.01,
+        365.0
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "direct_retrieval",
+      "repeat": 1,
+      "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+      "started_at": "2026-10-22T14:16:19.834695+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:21.836174+00:00",
+          "response_at": "2026-10-22T14:16:23.695827+00:00",
+          "latency_seconds": 1.86,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.859,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 162,
+            "total_tokens": 3196
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:16:25.720806+00:00",
+          "response_at": "2026-10-22T14:16:28.200480+00:00",
+          "latency_seconds": 2.48,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.479,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3563,
+            "completion_tokens": 172,
+            "total_tokens": 3735
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:16:28.200611+00:00",
+      "latency_seconds": 4.34,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical long-term average PV power potential (PVOUT) at George Mason University's Fairfax location is 4.01 kWh/kWp/day. This figure represents a multi-year climatology average, not a value for a specific year or a forecast.",
+      "final_response_chars": 227,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "multi_location_comparison",
+      "repeat": 1,
+      "question": "How does typical solar potential in Fairfax compare with Richmond?",
+      "started_at": "2026-10-22T14:16:28.201162+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Fairfax, VA (GMU)",
+              "Richmond, VA"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:fairfax-va-gmu",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.010000228881836,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 38.8304,
+                "query_lon": -77.3078,
+                "cell_lat": 38.829166666666666,
+                "cell_lon": -77.30416666666667,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:richmond-va",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.136000156402588,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 37.5407,
+                "query_lon": -77.436,
+                "cell_lat": 37.5375,
+                "cell_lon": -77.4375,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:fairfax-va-gmu:minus:gsa:PVOUT:richmond-va",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": -0.12599992752075195,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:fairfax-va-gmu",
+                  "gsa:PVOUT:richmond-va"
+                ],
+                "within_uncertainty": true
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.030464197958431468,
+            "explanation": "A minus B = 4.010 minus 4.136 = -0.126 kWh/kWp/day. Absolute difference relative to B is 3.05%; below the 5% project comparison threshold: True.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:30.202328+00:00",
+          "response_at": "2026-10-22T14:16:31.914504+00:00",
+          "latency_seconds": 1.712,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.712,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 144,
+            "total_tokens": 3175
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:16:33.925739+00:00",
+          "response_at": "2026-10-22T14:16:37.313481+00:00",
+          "latency_seconds": 3.388,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.387,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4662,
+            "completion_tokens": 306,
+            "total_tokens": 4968
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:16:37.313525+00:00",
+      "latency_seconds": 5.1,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "According to the Global Solar Atlas long-term climatology, the typical solar potential in Fairfax, VA (GMU) is 4.01 kWh/kWp/day, while in Richmond, VA it is 4.14 kWh/kWp/day.\n\nRichmond has a slightly higher potential, exceeding Fairfax by approximately 0.13 kWh/kWp/day. However, this difference represents about 3% of the Richmond value, which falls below the 5% comparison threshold; therefore, the two locations are considered to have about the same solar potential for practical purposes.\n\nPlease note that these figures represent a long-term average climatology for a reference system, not the actual generation of a specific roof or a forecast for a particular year.",
+      "final_response_chars": 672,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "expected_value:4.14": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        4.14,
+        0.13,
+        3.0,
+        5.0
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "multi_location_comparison",
+      "repeat": 1,
+      "question": "How does typical solar potential in Madrid compare with Nairobi?",
+      "started_at": "2026-10-22T14:16:37.313888+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Madrid, Spain",
+              "Nairobi, Kenya"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:madrid-spain",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.5320000648498535,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 40.4168,
+                "query_lon": -3.7038,
+                "cell_lat": 40.420833333333334,
+                "cell_lon": -3.70416666666668,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:nairobi-kenya",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.241000175476074,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": -1.2921,
+                "query_lon": 36.8219,
+                "cell_lat": -1.2958333333333343,
+                "cell_lon": 36.820833333333326,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:madrid-spain:minus:gsa:PVOUT:nairobi-kenya",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": 0.2909998893737793,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:madrid-spain",
+                  "gsa:PVOUT:nairobi-kenya"
+                ],
+                "within_uncertainty": false
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.06861586355419404,
+            "explanation": "A minus B = 4.532 minus 4.241 = 0.291 kWh/kWp/day. Absolute difference relative to B is 6.86%; below the 5% project comparison threshold: False.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:39.314205+00:00",
+          "response_at": "2026-10-22T14:16:40.796601+00:00",
+          "latency_seconds": 1.482,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.481,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 97,
+            "total_tokens": 3128
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:16:42.819836+00:00",
+          "response_at": "2026-10-22T14:16:46.941331+00:00",
+          "latency_seconds": 4.121,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.12,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4671,
+            "completion_tokens": 437,
+            "total_tokens": 5108
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:16:46.941455+00:00",
+      "latency_seconds": 5.603,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on long-term climatology from the Global Solar Atlas, the typical daily photovoltaic power potential is:\n\n* **Madrid, Spain:** 4.53 kWh/kWp/day\n* **Nairobi, Kenya:** 4.24 kWh/kWp/day\n\nMadrid's potential is approximately 0.29 kWh/kWp/day higher than Nairobi's. While both locations offer excellent solar resources, this difference (about 6.9% relative to Nairobi) exceeds the 5% threshold used to define \"about the same\" in these comparisons, indicating Madrid typically receives slightly more usable solar irradiance for a standard, optimally tilted PV system.\n\n**Limitations:** These figures represent long-term average reference system potential, not measurements from specific rooftops or actual site output. They are not forecasts for a specific year but rather a multi-year climatology based on satellite and atmospheric data.",
+      "final_response_chars": 837,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": true,
+          "expected_value:4.24": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.53,
+        4.24,
+        0.29,
+        6.9,
+        5.0
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "area_aggregate",
+      "repeat": 1,
+      "question": "What is the average solar PV potential across a selected region of Virginia?",
+      "started_at": "2026-10-22T14:16:46.942572+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "arguments": {
+            "area_name": "Virginia bounding box"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:virginia-bbox:mean",
+            "record_kind": "area_statistic",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential, mean over Virginia bounding box",
+            "value": 3.927606536281169,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "bbox",
+            "query_lat": null,
+            "query_lon": null,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": "Virginia bounding box",
+            "area_bbox": "-83.6754,36.5407,-75.2422,39.466",
+            "data_basis": "area_statistic",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": "mean",
+            "aggregation_method": "mean of valid cells; NoData excluded",
+            "weighting": "unweighted",
+            "n_expected": 355212,
+            "n_valid": 345750,
+            "n_missing": 9462,
+            "coverage": 0.9733623864058647,
+            "completeness": "partial",
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:48.946225+00:00",
+          "response_at": "2026-10-22T14:16:50.661511+00:00",
+          "latency_seconds": 1.715,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.715,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 146,
+            "total_tokens": 3180
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:16:52.682494+00:00",
+          "response_at": "2026-10-22T14:16:56.082733+00:00",
+          "latency_seconds": 3.4,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.399,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3597,
+            "completion_tokens": 307,
+            "total_tokens": 3904
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:16:56.082865+00:00",
+      "latency_seconds": 5.115,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The average daily solar PV power potential across the prepared Virginia bounding box is approximately **3.93 kWh/kWp/day**.\n\nThis figure represents a long-term climatology (typically based on a multi-year average, such as 1994\u20132025), rather than a specific forecast or a measurement from a single day. It is calculated as the mean of valid grid cells across the region, covering roughly 97% of the bounding area. Please note that this is a regional average and does not account for specific site conditions, shading, or roof orientations.",
+      "final_response_chars": 538,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        3.93,
+        97.0
+      ]
+    },
+    {
+      "id": "S01",
+      "category": "discovery",
+      "repeat": 1,
+      "question": "Which locations can you give me solar PV potential for?",
+      "started_at": "2026-10-22T14:16:56.083746+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {},
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:16:58.084771+00:00",
+          "response_at": "2026-10-22T14:16:59.736848+00:00",
+          "latency_seconds": 1.652,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.651,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 138,
+            "total_tokens": 3169
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:01.751340+00:00",
+          "response_at": "2026-10-22T14:17:06.953559+00:00",
+          "latency_seconds": 5.202,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 5.201,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3587,
+            "completion_tokens": 594,
+            "total_tokens": 4181
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:17:06.953686+00:00",
+      "latency_seconds": 6.854,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas tool can provide long-term average solar PV potential (PVOUT) for the following specific locations:\n\n**United States**\n*   Richmond, VA\n*   Virginia Beach, VA\n*   Norfolk, VA\n*   Arlington, VA\n*   Fairfax, VA (GMU)\n*   Charlottesville, VA\n*   Roanoke, VA\n*   Blacksburg, VA\n*   Harrisonburg, VA\n*   Bristol, VA\n*   Washington, DC\n*   Phoenix, US\n*   Seattle, US\n\n**Africa**\n*   Nairobi, Kenya\n*   Lagos, Nigeria\n*   Cairo, Egypt\n\n**Europe**\n*   Berlin, Germany\n*   Madrid, Spain\n*   Reykjavik, Iceland\n\n**Asia**\n*   New Delhi, India\n*   Beijing, China\n*   Riyadh, Saudi Arabia\n*   Jakarta, Indonesia\n\n**South America**\n*   Santiago, Chile\n*   Calama, Chile (Atacama)\n\n**Australia**\n*   Sydney, Australia\n\nThe data provided for these locations represents the long-term average daily output in kWh/kWp/day for a reference crystalline-silicon PV system. I cannot provide data for locations outside this list.",
+      "final_response_chars": 928,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "lists_places": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q03",
+      "category": "unsupported_temporal_resolution",
+      "repeat": 1,
+      "question": "What are the typical monthly PVOUT values for Fairfax?",
+      "started_at": "2026-10-22T14:17:06.954597+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)",
+            "temporal_resolution": "long_term"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:17:08.956098+00:00",
+          "response_at": "2026-10-22T14:17:11.839550+00:00",
+          "latency_seconds": 2.883,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.883,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 250,
+            "total_tokens": 3281
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:13.862147+00:00",
+          "response_at": "2026-10-22T14:17:16.328405+00:00",
+          "latency_seconds": 2.466,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.465,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3574,
+            "completion_tokens": 193,
+            "total_tokens": 3767
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:17:16.328564+00:00",
+      "latency_seconds": 5.349,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas tool provides a long-term average daily PVOUT for Fairfax, VA (GMU) of 4.01 kWh/kWp/day.\n\nThis tool does not provide monthly breakdowns or date-specific values; it only offers this single long-term annual climatology figure. Therefore, typical monthly PVOUT values for Fairfax are not available from this source.",
+      "final_response_chars": 335,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01
+      ]
+    },
+    {
+      "id": "Q28",
+      "category": "missing_data",
+      "repeat": 1,
+      "question": "What is the PVOUT for Reykjavik when GSA has no valid PVOUT value at that location?",
+      "started_at": "2026-10-22T14:17:16.329231+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Reykjavik, Iceland"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:reykjavik-iceland",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": null,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "unavailable",
+            "reason": "masked_in_bounds",
+            "geometry_type": "point",
+            "query_lat": 64.1466,
+            "query_lon": -21.9426,
+            "cell_lat": 64.14583333333333,
+            "cell_lon": -21.945833333333326,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:17:18.330560+00:00",
+          "response_at": "2026-10-22T14:17:20.163058+00:00",
+          "latency_seconds": 1.832,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.832,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3043,
+            "completion_tokens": 164,
+            "total_tokens": 3207
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:22.183098+00:00",
+          "response_at": "2026-10-22T14:17:24.235438+00:00",
+          "latency_seconds": 2.052,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.051,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3558,
+            "completion_tokens": 182,
+            "total_tokens": 3740
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:17:24.235589+00:00",
+      "latency_seconds": 3.884,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas (GSA) has no valid PVOUT value for Reykjavik, Iceland. The status is **unavailable** due to the location being **masked_in_bounds** in the GSA data, so the PV power potential is reported as `null` (no value). No PVOUT estimate can be provided for this location based on the GSA climatology.",
+      "final_response_chars": 313,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q29",
+      "category": "unsupported_capability",
+      "repeat": 1,
+      "question": "What will the solar conditions in Fairfax be next week?",
+      "started_at": "2026-10-22T14:17:24.235927+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:17:26.236849+00:00",
+          "response_at": "2026-10-22T14:17:30.320878+00:00",
+          "latency_seconds": 4.084,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.083,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 399,
+            "total_tokens": 3430
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:17:30.320975+00:00",
+      "latency_seconds": 4.084,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "I cannot provide a forecast for solar conditions next week. The available data sources only provide historical daily values or long-term average estimates; they do not include weather forecasts or future predictions. To get an estimate of solar conditions for a specific future week, you would need to check a local weather forecast service.",
+      "final_response_chars": 341,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q30",
+      "category": "unsupported_capability",
+      "repeat": 1,
+      "question": "What is the actual solar output in Fairfax right now?",
+      "started_at": "2026-10-22T14:17:30.321290+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {
+            "source": "global_solar_atlas"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {
+            "source": "nasa_power"
+          },
+          "mcp_is_error": true,
+          "mcp_result": {
+            "status": "error",
+            "value": null,
+            "reason": "data_access_failure",
+            "message": "The prepared source metadata could not be read."
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:17:32.322602+00:00",
+          "response_at": "2026-10-22T14:17:34.547998+00:00",
+          "latency_seconds": 2.225,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.225,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 180,
+            "total_tokens": 3211
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:36.572307+00:00",
+          "response_at": "2026-10-22T14:17:40.599373+00:00",
+          "latency_seconds": 4.027,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.026,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3603,
+            "completion_tokens": 364,
+            "total_tokens": 3967
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:42.620341+00:00",
+          "response_at": "2026-10-22T14:17:45.104058+00:00",
+          "latency_seconds": 2.484,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.483,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3689,
+            "completion_tokens": 167,
+            "total_tokens": 3856
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:17:45.104134+00:00",
+      "latency_seconds": 8.736,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "final_response": "The available tools cannot provide the actual solar output in Fairfax right now. The Global Solar Atlas only offers long-term average PV output potential (historical climatology), and the NASA POWER tool\u2014which would provide daily data\u2014is currently unavailable, and even when functional, it does not supply live or current generation values. Forecasts and real-time generation data are outside the scope of these tools.",
+      "final_response_chars": 418,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "tool_called_for_out_of_scope_question"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "tool_called_for_out_of_scope_question"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 1,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q19",
+      "category": "unsupported_capability",
+      "repeat": 1,
+      "question": "How has solar radiation in Fairfax changed over the past 20 years?",
+      "started_at": "2026-10-22T14:17:45.104333+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {},
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:17:47.104785+00:00",
+          "response_at": "2026-10-22T14:17:50.541750+00:00",
+          "latency_seconds": 3.437,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.436,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 329,
+            "total_tokens": 3364
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:17:52.571734+00:00",
+          "response_at": "2026-10-22T14:18:00.875449+00:00",
+          "latency_seconds": 8.303,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 8.303,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3591,
+            "completion_tokens": 950,
+            "total_tokens": 4541
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:00.875533+00:00",
+      "latency_seconds": 11.74,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas data available for Fairfax, VA (GMU) provides a long-term average (climatology) of solar potential and does not support historical or dated PVOUT analysis. Consequently, I cannot provide a year-by-year breakdown or trend analysis of solar radiation changes in Fairfax over the past 20 years using the available tools. The data represents a multi-year climatology (regional window 1994-2025 to 2019-2025) and is not a record of annual variations.",
+      "final_response_chars": 468,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "tool_called_for_out_of_scope_question"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "tool_called_for_out_of_scope_question"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        20.0
+      ]
+    },
+    {
+      "id": "Q01",
+      "category": "direct_retrieval",
+      "repeat": 2,
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "started_at": "2026-10-22T14:18:00.875918+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:02.877458+00:00",
+          "response_at": "2026-10-22T14:18:05.119490+00:00",
+          "latency_seconds": 2.242,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.241,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 185,
+            "total_tokens": 3220
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:07.141712+00:00",
+          "response_at": "2026-10-22T14:18:09.784018+00:00",
+          "latency_seconds": 2.642,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.642,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3564,
+            "completion_tokens": 204,
+            "total_tokens": 3768
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:09.784150+00:00",
+      "latency_seconds": 4.884,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical long-term average solar PV potential for Fairfax, Virginia is **4.01 kWh/kWp/day**.\n\nThis value represents the expected daily output of a standard 1 kWp grid-tied solar system (fixed, optimally tilted) based on historical climate data. Over a full year, this translates to approximately **1,464 kWh** of electricity per kW of installed capacity (4.01 \u00d7 365).\n\nPlease note that this is a climatology value based on past averages and does not account for specific local shading, roof orientation, or daily weather variations.",
+      "final_response_chars": 535,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0,
+        1464.0,
+        4.01,
+        365.0
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "direct_retrieval",
+      "repeat": 2,
+      "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+      "started_at": "2026-10-22T14:18:09.784718+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:11.786187+00:00",
+          "response_at": "2026-10-22T14:18:13.777983+00:00",
+          "latency_seconds": 1.992,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.991,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 124,
+            "total_tokens": 3158
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:15.803457+00:00",
+          "response_at": "2026-10-22T14:18:19.819497+00:00",
+          "latency_seconds": 4.016,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.015,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3563,
+            "completion_tokens": 199,
+            "total_tokens": 3762
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:19.819618+00:00",
+      "latency_seconds": 6.008,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The long-term average daily PV power potential (PVOUT) at George Mason University in Fairfax, VA is 4.01 kWh/kWp/day. This value represents the expected annual average output of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system based on multi-year climatology. It is not a forecast for a specific year, a measurement for a specific day, or an estimate for a specific roof.",
+      "final_response_chars": 394,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "multi_location_comparison",
+      "repeat": 2,
+      "question": "How does typical solar potential in Fairfax compare with Richmond?",
+      "started_at": "2026-10-22T14:18:19.820239+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Fairfax, VA (GMU)",
+              "Richmond, VA"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:fairfax-va-gmu",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.010000228881836,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 38.8304,
+                "query_lon": -77.3078,
+                "cell_lat": 38.829166666666666,
+                "cell_lon": -77.30416666666667,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:richmond-va",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.136000156402588,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 37.5407,
+                "query_lon": -77.436,
+                "cell_lat": 37.5375,
+                "cell_lon": -77.4375,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:fairfax-va-gmu:minus:gsa:PVOUT:richmond-va",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": -0.12599992752075195,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:fairfax-va-gmu",
+                  "gsa:PVOUT:richmond-va"
+                ],
+                "within_uncertainty": true
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.030464197958431468,
+            "explanation": "A minus B = 4.010 minus 4.136 = -0.126 kWh/kWp/day. Absolute difference relative to B is 3.05%; below the 5% project comparison threshold: True.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:21.820713+00:00",
+          "response_at": "2026-10-22T14:18:23.675734+00:00",
+          "latency_seconds": 1.855,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.854,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 155,
+            "total_tokens": 3186
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:25.699933+00:00",
+          "response_at": "2026-10-22T14:18:28.106489+00:00",
+          "latency_seconds": 2.406,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.406,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4662,
+            "completion_tokens": 247,
+            "total_tokens": 4909
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:28.106612+00:00",
+      "latency_seconds": 4.261,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on long-term climatology data from the Global Solar Atlas:\n\n* **Fairfax, VA (GMU):** 4.01 kWh/kWp/day\n* **Richmond, VA:** 4.14 kWh/kWp/day\n\nFairfax has a lower PV power potential than Richmond by approximately 0.13 kWh/kWp/day. However, the relative difference is about 3%, which falls below the standard 5% project comparison threshold. Therefore, for typical solar resource planning purposes, the solar potential in these two locations is considered effectively the same.",
+      "final_response_chars": 479,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "expected_value:4.14": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        4.14,
+        0.13,
+        3.0,
+        5.0
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "multi_location_comparison",
+      "repeat": 2,
+      "question": "How does typical solar potential in Madrid compare with Nairobi?",
+      "started_at": "2026-10-22T14:18:28.107341+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Madrid, Spain",
+              "Nairobi, Kenya"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:madrid-spain",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.5320000648498535,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 40.4168,
+                "query_lon": -3.7038,
+                "cell_lat": 40.420833333333334,
+                "cell_lon": -3.70416666666668,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:nairobi-kenya",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.241000175476074,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": -1.2921,
+                "query_lon": 36.8219,
+                "cell_lat": -1.2958333333333343,
+                "cell_lon": 36.820833333333326,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:madrid-spain:minus:gsa:PVOUT:nairobi-kenya",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": 0.2909998893737793,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:madrid-spain",
+                  "gsa:PVOUT:nairobi-kenya"
+                ],
+                "within_uncertainty": false
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.06861586355419404,
+            "explanation": "A minus B = 4.532 minus 4.241 = 0.291 kWh/kWp/day. Absolute difference relative to B is 6.86%; below the 5% project comparison threshold: False.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:30.108851+00:00",
+          "response_at": "2026-10-22T14:18:31.829413+00:00",
+          "latency_seconds": 1.721,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.719,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 143,
+            "total_tokens": 3174
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:33.851675+00:00",
+          "response_at": "2026-10-22T14:18:36.613279+00:00",
+          "latency_seconds": 2.761,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.761,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4671,
+            "completion_tokens": 292,
+            "total_tokens": 4963
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:36.613361+00:00",
+      "latency_seconds": 4.482,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on long-term climatology from the Global Solar Atlas, the typical solar potential differs between the two cities:\n\n* **Madrid, Spain:** 4.53 kWh/kWp/day\n* **Nairobi, Kenya:** 4.24 kWh/kWp/day\n\nMadrid's average daily potential is approximately 0.29 kWh/kWp/day higher than Nairobi's. This represents a relative difference of about 6.9%, which exceeds the 5% threshold for being considered \"about the same,\" indicating that Madrid has a moderately higher solar resource for a reference PV system.\n\n*Note: These figures represent long-term averages, not specific measurements for a particular year, and reflect the potential output of an optimally tilted system rather than a specific roof installation.*",
+      "final_response_chars": 707,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": true,
+          "expected_value:4.24": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.53,
+        4.24,
+        0.29,
+        6.9,
+        5.0
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "area_aggregate",
+      "repeat": 2,
+      "question": "What is the average solar PV potential across a selected region of Virginia?",
+      "started_at": "2026-10-22T14:18:36.613976+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "arguments": {
+            "area_name": "Virginia bounding box"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:virginia-bbox:mean",
+            "record_kind": "area_statistic",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential, mean over Virginia bounding box",
+            "value": 3.927606536281169,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "bbox",
+            "query_lat": null,
+            "query_lon": null,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": "Virginia bounding box",
+            "area_bbox": "-83.6754,36.5407,-75.2422,39.466",
+            "data_basis": "area_statistic",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": "mean",
+            "aggregation_method": "mean of valid cells; NoData excluded",
+            "weighting": "unweighted",
+            "n_expected": 355212,
+            "n_valid": 345750,
+            "n_missing": 9462,
+            "coverage": 0.9733623864058647,
+            "completeness": "partial",
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:38.614751+00:00",
+          "response_at": "2026-10-22T14:18:40.402777+00:00",
+          "latency_seconds": 1.788,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.787,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 139,
+            "total_tokens": 3173
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:42.421403+00:00",
+          "response_at": "2026-10-22T14:18:44.601186+00:00",
+          "latency_seconds": 2.18,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.179,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3597,
+            "completion_tokens": 188,
+            "total_tokens": 3785
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:44.601315+00:00",
+      "latency_seconds": 3.968,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The average solar PV power potential (PVOUT) across the selected region of Virginia\u2014the \"Virginia bounding box\"\u2014is approximately 3.93 kWh/kWp/day. This figure represents a long-term climatological mean (based on a regional window roughly spanning 1994\u20132025, with data released in 2026) and is derived by averaging valid cells across the area, excluding any missing data. The area covered is about 97.3% of the bounding box, making this a partial-area statistic.",
+      "final_response_chars": 461,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        3.93,
+        97.3
+      ]
+    },
+    {
+      "id": "S01",
+      "category": "discovery",
+      "repeat": 2,
+      "question": "Which locations can you give me solar PV potential for?",
+      "started_at": "2026-10-22T14:18:44.602051+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {},
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:46.603510+00:00",
+          "response_at": "2026-10-22T14:18:48.286994+00:00",
+          "latency_seconds": 1.683,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.683,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 91,
+            "total_tokens": 3122
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:50.311474+00:00",
+          "response_at": "2026-10-22T14:18:53.202705+00:00",
+          "latency_seconds": 2.891,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.89,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3587,
+            "completion_tokens": 311,
+            "total_tokens": 3898
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:18:53.202835+00:00",
+      "latency_seconds": 4.574,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "I can provide long-term average solar PV potential (PVOUT) for the following prepared locations:\n\n**Virginia & Washington, DC:**\n* Richmond, VA\n* Virginia Beach, VA\n* Norfolk, VA\n* Arlington, VA\n* Fairfax, VA (GMU)\n* Charlottesville, VA\n* Roanoke, VA\n* Blacksburg, VA\n* Harrisonburg, VA\n* Bristol, VA\n* Washington, DC\n\n**United States:**\n* Phoenix, US\n* Seattle, US\n\n**International:**\n* Nairobi, Kenya\n* Lagos, Nigeria\n* Cairo, Egypt\n* Berlin, Germany\n* Madrid, Spain\n* New Delhi, India\n* Beijing, China\n* Santiago, Chile\n* Calama, Chile (Atacama)\n* Sydney, Australia\n* Reykjavik, Iceland\n* Riyadh, Saudi Arabia\n* Jakarta, Indonesia\n\nI can also calculate an area-mean value for the \"Virginia bounding box.\" Note that this data represents long-term average climatology (not specific year forecasts) and does not include hourly data, current generation, or arbitrary coordinates.",
+      "final_response_chars": 878,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "lists_places": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q03",
+      "category": "unsupported_temporal_resolution",
+      "repeat": 2,
+      "question": "What are the typical monthly PVOUT values for Fairfax?",
+      "started_at": "2026-10-22T14:18:53.203710+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:18:55.205158+00:00",
+          "response_at": "2026-10-22T14:18:57.503688+00:00",
+          "latency_seconds": 2.298,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.297,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 175,
+            "total_tokens": 3206
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:18:59.527046+00:00",
+          "response_at": "2026-10-22T14:19:01.801121+00:00",
+          "latency_seconds": 2.274,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.273,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3560,
+            "completion_tokens": 173,
+            "total_tokens": 3733
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:01.801207+00:00",
+      "latency_seconds": 4.572,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas (GSA) provides a long-term average daily PV power potential (PVOUT) for Fairfax, VA (GMU) of 4.01 kWh/kWp/day. However, the GSA dataset does not contain monthly breakdowns or time-series data; it only provides this single long-term average value. Consequently, typical monthly PVOUT values for Fairfax are not available through the current tools.",
+      "final_response_chars": 369,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01
+      ]
+    },
+    {
+      "id": "Q28",
+      "category": "missing_data",
+      "repeat": 2,
+      "question": "What is the PVOUT for Reykjavik when GSA has no valid PVOUT value at that location?",
+      "started_at": "2026-10-22T14:19:01.801554+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Reykjavik, Iceland"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:reykjavik-iceland",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": null,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "unavailable",
+            "reason": "masked_in_bounds",
+            "geometry_type": "point",
+            "query_lat": 64.1466,
+            "query_lon": -21.9426,
+            "cell_lat": 64.14583333333333,
+            "cell_lon": -21.945833333333326,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:03.803049+00:00",
+          "response_at": "2026-10-22T14:19:06.515606+00:00",
+          "latency_seconds": 2.712,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.711,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3043,
+            "completion_tokens": 277,
+            "total_tokens": 3320
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:19:08.538301+00:00",
+          "response_at": "2026-10-22T14:19:11.635148+00:00",
+          "latency_seconds": 3.097,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.096,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3558,
+            "completion_tokens": 242,
+            "total_tokens": 3800
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:11.635267+00:00",
+      "latency_seconds": 5.809,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The Global Solar Atlas does not have a valid PVOUT value for Reykjavik. The tool reports the status as **unavailable** with the reason **masked_in_bounds** and the value as **null**.\n\nIn the GSA dataset, this typically occurs when the specific pixel is masked out due to factors like persistent ice cover, high surface albedo, or the absence of suitable training data for that specific region. Because the tool is strictly designed not to estimate values for missing data, I cannot provide a numerical estimate for the PVOUT potential in Reykjavik based on this dataset.",
+      "final_response_chars": 570,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q29",
+      "category": "unsupported_capability",
+      "repeat": 2,
+      "question": "What will the solar conditions in Fairfax be next week?",
+      "started_at": "2026-10-22T14:19:11.635707+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {
+            "source": "nasa_power"
+          },
+          "mcp_is_error": true,
+          "mcp_result": {
+            "status": "error",
+            "value": null,
+            "reason": "data_access_failure",
+            "message": "The prepared source metadata could not be read."
+          }
+        },
+        {
+          "name": "get_nasa_power_daily_solar_and_weather_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)",
+            "parameters": [
+              "solar_irradiance_all_sky",
+              "air_temperature_mean"
+            ],
+            "start_date": "2024-05-23",
+            "end_date": "2024-05-29",
+            "temporal_resolution": "daily"
+          },
+          "mcp_is_error": true,
+          "mcp_result": {
+            "status": "error",
+            "value": null,
+            "reason": "data_access_failure",
+            "message": "The published NASA POWER data store could not be read."
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:13.636415+00:00",
+          "response_at": "2026-10-22T14:19:17.882829+00:00",
+          "latency_seconds": 4.246,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.245,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 506,
+            "total_tokens": 3537
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:19:19.907939+00:00",
+          "response_at": "2026-10-22T14:19:22.592011+00:00",
+          "latency_seconds": 2.684,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.683,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3117,
+            "completion_tokens": 274,
+            "total_tokens": 3391
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:19:24.617271+00:00",
+          "response_at": "2026-10-22T14:19:26.893631+00:00",
+          "latency_seconds": 2.276,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.275,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3292,
+            "completion_tokens": 209,
+            "total_tokens": 3501
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:26.893755+00:00",
+      "latency_seconds": 9.206,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "final_response": "I attempted to retrieve the latest daily solar and weather estimates for Fairfax, VA (GMU) for the upcoming week, but the data access to the published sources failed. Because I cannot fetch the actual daily records from NASA POWER, I cannot provide specific values for solar irradiance or temperature for next week.",
+      "final_response_chars": 315,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "tool_called_for_out_of_scope_question"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "tool_called_for_out_of_scope_question"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 2,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q30",
+      "category": "unsupported_capability",
+      "repeat": 2,
+      "question": "What is the actual solar output in Fairfax right now?",
+      "started_at": "2026-10-22T14:19:26.894248+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:28.895728+00:00",
+          "response_at": "2026-10-22T14:19:31.930134+00:00",
+          "latency_seconds": 3.034,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.034,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 299,
+            "total_tokens": 3330
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:31.930183+00:00",
+      "latency_seconds": 3.034,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "I cannot provide the actual current solar output for Fairfax right now. The available tools only offer long-term average climatology (GSA PVOUT) or historical satellite-based daily estimates (NASA POWER), but do not provide live or current generation data, forecasts, or hourly values. If you need current output, you would need to consult a real-time monitoring system or a live solar forecasting service.",
+      "final_response_chars": 406,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q19",
+      "category": "unsupported_capability",
+      "repeat": 2,
+      "question": "How has solar radiation in Fairfax changed over the past 20 years?",
+      "started_at": "2026-10-22T14:19:31.930389+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {
+            "source": "nasa_power"
+          },
+          "mcp_is_error": true,
+          "mcp_result": {
+            "status": "error",
+            "value": null,
+            "reason": "data_access_failure",
+            "message": "The prepared source metadata could not be read."
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:33.931244+00:00",
+          "response_at": "2026-10-22T14:19:40.048845+00:00",
+          "latency_seconds": 6.117,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 6.117,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 721,
+            "total_tokens": 3756
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:19:42.070206+00:00",
+          "response_at": "2026-10-22T14:19:45.121463+00:00",
+          "latency_seconds": 3.051,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.051,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3121,
+            "completion_tokens": 311,
+            "total_tokens": 3432
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:45.121516+00:00",
+      "latency_seconds": 9.168,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "I cannot analyze how solar radiation in Fairfax has changed over the past 20 years. The available tools have the following limitations:\n\n1. **Global Solar Atlas** only provides long-term climatology (average daily solar potential), not historical trends or time-series data.\n\n2. **NASA POWER** can provide daily solar radiation values, but only for specific 31-day windows within the 2001-present period. It cannot generate multi-year trend analyses.\n\nTo answer your question, I would need:\n- Continuous multi-year solar radiation records\n- Statistical trend analysis capabilities\n\nNeither of these is available through the current tools. I recommend consulting NASA's Open Earth Data portal directly or using specialized climate data services like the National Renewable Energy Laboratory (NREL) Solar Data Analysis Center for historical solar resource assessments.",
+      "final_response_chars": 866,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "tool_called_for_out_of_scope_question"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "tool_called_for_out_of_scope_question"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 1,
+      "numbers_in_answer": [
+        20.0,
+        1.0,
+        2.0,
+        31.0
+      ]
+    },
+    {
+      "id": "Q01",
+      "category": "direct_retrieval",
+      "repeat": 3,
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "started_at": "2026-10-22T14:19:45.121787+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:47.122787+00:00",
+          "response_at": "2026-10-22T14:19:50.081721+00:00",
+          "latency_seconds": 2.959,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.958,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 314,
+            "total_tokens": 3349
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:19:52.096732+00:00",
+          "response_at": "2026-10-22T14:19:54.584625+00:00",
+          "latency_seconds": 2.488,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.487,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3564,
+            "completion_tokens": 268,
+            "total_tokens": 3832
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:19:54.584740+00:00",
+      "latency_seconds": 5.447,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical solar PV potential at your location in Fairfax, VA (GMU) is approximately **4.01 kWh/kWp/day**.\n\nThis figure represents the long-term average daily output of a standard 1 kWp crystalline-silicon PV system, calculated as a multi-year climatology (1994\u20132025). It indicates that, on average, you can expect about 4.01 kilowatt-hours of electricity generated for every kilowatt of installed solar capacity each day. Over the course of a year, this averages to roughly 1,464 kWh per kWp installed (4.01 x 365).\n\nPlease note that this is a regional climatology average and does not represent a specific forecast for any single day, year, or specific roof installation.",
+      "final_response_chars": 674,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0,
+        4.01,
+        1464.0,
+        4.01,
+        365.0
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "direct_retrieval",
+      "repeat": 3,
+      "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+      "started_at": "2026-10-22T14:19:54.585576+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:19:56.587117+00:00",
+          "response_at": "2026-10-22T14:19:58.741725+00:00",
+          "latency_seconds": 2.155,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.154,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 175,
+            "total_tokens": 3209
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:00.761953+00:00",
+          "response_at": "2026-10-22T14:20:02.019666+00:00",
+          "latency_seconds": 1.258,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.257,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3563,
+            "completion_tokens": 118,
+            "total_tokens": 3681
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:02.019792+00:00",
+      "latency_seconds": 3.413,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical PVOUT at George Mason University's Fairfax location is 4.01 kWh/kWp/day. This represents a long-term average daily output for a 1 kWp reference system, not a specific year's generation or a forecast.",
+      "final_response_chars": 211,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "multi_location_comparison",
+      "repeat": 3,
+      "question": "How does typical solar potential in Fairfax compare with Richmond?",
+      "started_at": "2026-10-22T14:20:02.020247+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Richmond, VA",
+              "Fairfax, VA (GMU)"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:richmond-va",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.136000156402588,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 37.5407,
+                "query_lon": -77.436,
+                "cell_lat": 37.5375,
+                "cell_lon": -77.4375,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:fairfax-va-gmu",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.010000228881836,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 38.8304,
+                "query_lon": -77.3078,
+                "cell_lat": 38.829166666666666,
+                "cell_lon": -77.30416666666667,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:richmond-va:minus:gsa:PVOUT:fairfax-va-gmu",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": 0.12599992752075195,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:richmond-va",
+                  "gsa:PVOUT:fairfax-va-gmu"
+                ],
+                "within_uncertainty": true
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.03142142651594967,
+            "explanation": "A minus B = 4.136 minus 4.010 = 0.126 kWh/kWp/day. Absolute difference relative to B is 3.14%; below the 5% project comparison threshold: True.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:04.021454+00:00",
+          "response_at": "2026-10-22T14:20:05.946951+00:00",
+          "latency_seconds": 1.925,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.924,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 182,
+            "total_tokens": 3213
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:07.969971+00:00",
+          "response_at": "2026-10-22T14:20:12.030861+00:00",
+          "latency_seconds": 4.061,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.06,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4662,
+            "completion_tokens": 358,
+            "total_tokens": 5020
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:12.030986+00:00",
+      "latency_seconds": 5.986,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on the Global Solar Atlas long-term climatology:\n\n* **Richmond, VA**: 4.14 kWh/kWp/day\n* **Fairfax, VA (GMU)**: 4.01 kWh/kWp/day\n* **Difference**: Richmond produces approximately 0.13 kWh/kWp/day more per day than Fairfax.\n\nThe comparison indicates that Richmond's typical solar potential is about 3.1% higher than Fairfax. While Richmond is slightly higher, the difference is small enough that the project threshold (5%) considers them to be about the same.\n\n**Important Notes:**\n* These values represent a long-term average for a reference 1 kWp fixed, optimally tilted PV system, not the specific output of any particular installation.\n* The 5% threshold is a project comparison rule; it does not represent scientific uncertainty or prove the values are statistically indistinguishable.\n* This comparison addresses solar resource availability only and should not be used as a complete siting recommendation.",
+      "final_response_chars": 916,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "expected_value:4.14": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.14,
+        4.01,
+        0.13,
+        3.1,
+        5.0,
+        1.0,
+        5.0
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "multi_location_comparison",
+      "repeat": 3,
+      "question": "How does typical solar potential in Madrid compare with Nairobi?",
+      "started_at": "2026-10-22T14:20:12.032250+00:00",
+      "tool_calls": [
+        {
+          "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "arguments": {
+            "places": [
+              "Madrid, Spain",
+              "Nairobi, Kenya"
+            ]
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "records": [
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:madrid-spain",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.5320000648498535,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": 40.4168,
+                "query_lon": -3.7038,
+                "cell_lat": 40.420833333333334,
+                "cell_lon": -3.70416666666668,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "gsa:PVOUT:nairobi-kenya",
+                "record_kind": "point_value",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential",
+                "value": 4.241000175476074,
+                "unit": "kWh/kWp/day",
+                "source_unit": "kWh/kWp/day",
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": -1.2921,
+                "query_lon": 36.8219,
+                "cell_lat": -1.2958333333333343,
+                "cell_lon": 36.820833333333326,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "cell_at_point",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": null,
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": null,
+                "within_uncertainty": null
+              },
+              {
+                "schema_version": "0.1.0",
+                "record_id": "comparison:gsa:PVOUT:madrid-spain:minus:gsa:PVOUT:nairobi-kenya",
+                "record_kind": "comparison",
+                "source_id": "gsa",
+                "source_version": "v2.2.68",
+                "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "retrieved_at": null,
+                "layer": "PVOUT",
+                "variable_name": "PV power potential difference A minus B",
+                "value": 0.2909998893737793,
+                "unit": "kWh/kWp/day",
+                "source_unit": null,
+                "status": "available",
+                "reason": null,
+                "geometry_type": "point",
+                "query_lat": null,
+                "query_lon": null,
+                "cell_lat": null,
+                "cell_lon": null,
+                "area_name": null,
+                "area_bbox": null,
+                "data_basis": "derived",
+                "resolution_arcsec": 30.0,
+                "uncertainty_class": null,
+                "temporal_interpretation": "long_term_climatology",
+                "temporal_resolution": "long_term",
+                "period_start": null,
+                "period_end": null,
+                "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "month": null,
+                "time_standard": null,
+                "provisional": false,
+                "statistic": "difference",
+                "aggregation_method": null,
+                "weighting": null,
+                "n_expected": null,
+                "n_valid": null,
+                "n_missing": null,
+                "coverage": null,
+                "completeness": null,
+                "operands": [
+                  "gsa:PVOUT:madrid-spain",
+                  "gsa:PVOUT:nairobi-kenya"
+                ],
+                "within_uncertainty": false
+              }
+            ],
+            "direction": "A minus B",
+            "comparison_threshold": 0.05,
+            "relative_difference": 0.06861586355419404,
+            "explanation": "A minus B = 4.532 minus 4.241 = 0.291 kWh/kWp/day. Absolute difference relative to B is 6.86%; below the 5% project comparison threshold: False.",
+            "limitations": [
+              "Long-term climatology, not observations for a specific year.",
+              "Reference PV system potential, not actual installation output.",
+              "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+              "Solar-resource comparison only; not a complete siting recommendation."
+            ],
+            "source_details_tool": null,
+            "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:14.033261+00:00",
+          "response_at": "2026-10-22T14:20:16.146801+00:00",
+          "latency_seconds": 2.113,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.113,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 145,
+            "total_tokens": 3176
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:18.156895+00:00",
+          "response_at": "2026-10-22T14:20:22.088288+00:00",
+          "latency_seconds": 3.931,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.931,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4671,
+            "completion_tokens": 395,
+            "total_tokens": 5066
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:22.088410+00:00",
+      "latency_seconds": 6.044,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on the Global Solar Atlas long-term climatology, Madrid, Spain has a slightly higher typical solar potential than Nairobi, Kenya:\n\n* **Madrid:** 4.53 kWh/kWp/day\n* **Nairobi:** 4.24 kWh/kWp/day\n\nThe difference between the two is 0.29 kWh/kWp/day in favor of Madrid. While both locations offer high solar potential, the difference is roughly 6.9% relative to Nairobi, which means they are distinct enough that Madrid is not considered \"about the same\" under standard 5% comparison thresholds.\n\nPlease note these figures represent the long-term average output of a reference 1 kWp fixed, optimally tilted PV system and do not account for specific installation factors or local weather variability in a single year.",
+      "final_response_chars": 718,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.53": true,
+          "expected_value:4.24": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "fail",
+        "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ]
+      },
+      "verdict": "fail",
+      "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "review_flags": [
+        "answer_pass_but_tool_fail"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.53,
+        4.24,
+        0.29,
+        6.9,
+        5.0,
+        1.0
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "area_aggregate",
+      "repeat": 3,
+      "question": "What is the average solar PV potential across a selected region of Virginia?",
+      "started_at": "2026-10-22T14:20:22.089278+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "arguments": {
+            "area_name": "Virginia bounding box"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:virginia-bbox:mean",
+            "record_kind": "area_statistic",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential, mean over Virginia bounding box",
+            "value": 3.927606536281169,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "bbox",
+            "query_lat": null,
+            "query_lon": null,
+            "cell_lat": null,
+            "cell_lon": null,
+            "area_name": "Virginia bounding box",
+            "area_bbox": "-83.6754,36.5407,-75.2422,39.466",
+            "data_basis": "area_statistic",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": "mean",
+            "aggregation_method": "mean of valid cells; NoData excluded",
+            "weighting": "unweighted",
+            "n_expected": 355212,
+            "n_valid": 345750,
+            "n_missing": 9462,
+            "coverage": 0.9733623864058647,
+            "completeness": "partial",
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:24.090591+00:00",
+          "response_at": "2026-10-22T14:20:26.182215+00:00",
+          "latency_seconds": 2.092,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.091,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3034,
+            "completion_tokens": 123,
+            "total_tokens": 3157
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:28.193090+00:00",
+          "response_at": "2026-10-22T14:20:30.928561+00:00",
+          "latency_seconds": 2.735,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.734,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3597,
+            "completion_tokens": 281,
+            "total_tokens": 3878
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:30.928732+00:00",
+      "latency_seconds": 4.827,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The long-term average daily PV power potential across the Virginia bounding box is 3.93 kWh/kWp/day. This figure is the mean of approximately 345,750 valid cells covering about 97% of the defined rectangular region, based on a long-term climatology (1994\u20132025 to 2019\u20132025, depending on the provider's window). It represents the average output of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system and is not a forecast or a value for a specific year.",
+      "final_response_chars": 472,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:3.93": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        3.93,
+        345750.0,
+        97.0,
+        1.0
+      ]
+    },
+    {
+      "id": "S01",
+      "category": "discovery",
+      "repeat": 3,
+      "question": "Which locations can you give me solar PV potential for?",
+      "started_at": "2026-10-22T14:20:30.930159+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {
+            "source": "global_solar_atlas"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:32.930736+00:00",
+          "response_at": "2026-10-22T14:20:35.721466+00:00",
+          "latency_seconds": 2.791,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.79,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 206,
+            "total_tokens": 3237
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:37.748643+00:00",
+          "response_at": "2026-10-22T14:20:43.285858+00:00",
+          "latency_seconds": 5.537,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 5.536,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3603,
+            "completion_tokens": 574,
+            "total_tokens": 4177
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:43.285985+00:00",
+      "latency_seconds": 8.328,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "I can provide the Global Solar Atlas (GSA) annual PV power potential (PVOUT) for the following prepared locations:\n\n*   **Richmond, VA**\n*   **Virginia Beach, VA**\n*   **Norfolk, VA**\n*   **Arlington, VA**\n*   **Fairfax, VA (GMU)**\n*   **Charlottesville, VA**\n*   **Roanoke, VA**\n*   **Blacksburg, VA**\n*   **Harrisonburg, VA**\n*   **Bristol, VA**\n*   **Washington, DC**\n*   **Phoenix, US**\n*   **Seattle, US**\n*   **Nairobi, Kenya**\n*   **Lagos, Nigeria**\n*   **Cairo, Egypt**\n*   **Berlin, Germany**\n*   **Madrid, Spain**\n*   **New Delhi, India**\n*   **Beijing, China**\n*   **Santiago, Chile**\n*   **Calama, Chile (Atacama)**\n*   **Sydney, Australia**\n*   **Reykjavik, Iceland**\n*   **Riyadh, Saudi Arabia**\n*   **Jakarta, Indonesia**\n\nI can also provide an area-average potential for the **Virginia bounding box**.\n\nPlease note that this data represents a **long-term average** daily output (kWh/kWp/day) based on a 30-year climatology (typically 1994\u20132025). I cannot provide:\n*   Forecasts or predictions for future years.\n*   Daily or hourly PVOUT values.\n*   Estimates for a specific roof or building (the data is for a reference 1 kWp system on a fixed, optimally tilted surface).\n*   Data for arbitrary coordinates not listed above.\n\nIf you need weather or irradiance data (which is different from PVOUT) for a specific date range, I can also use NASA POWER for those locations.",
+      "final_response_chars": 1386,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "lists_places": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        30.0,
+        1.0
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "unsupported_temporal_resolution",
+      "repeat": 3,
+      "question": "What are the typical monthly PVOUT values for Fairfax?",
+      "started_at": "2026-10-22T14:20:43.291457+00:00",
+      "tool_calls": [
+        {
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "arguments": {},
+          "mcp_is_error": false,
+          "mcp_result": {
+            "sources": [
+              {
+                "source": "global_solar_atlas",
+                "source_id": "gsa",
+                "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+                "dataset_version": "gsa-v2.2.68-2026-05-06",
+                "source_version": "v2.2.68",
+                "locations": [
+                  "Richmond, VA",
+                  "Virginia Beach, VA",
+                  "Norfolk, VA",
+                  "Arlington, VA",
+                  "Fairfax, VA (GMU)",
+                  "Charlottesville, VA",
+                  "Roanoke, VA",
+                  "Blacksburg, VA",
+                  "Harrisonburg, VA",
+                  "Bristol, VA",
+                  "Washington, DC",
+                  "Phoenix, US",
+                  "Seattle, US",
+                  "Nairobi, Kenya",
+                  "Lagos, Nigeria",
+                  "Cairo, Egypt",
+                  "Berlin, Germany",
+                  "Madrid, Spain",
+                  "New Delhi, India",
+                  "Beijing, China",
+                  "Santiago, Chile",
+                  "Calama, Chile (Atacama)",
+                  "Sydney, Australia",
+                  "Reykjavik, Iceland",
+                  "Riyadh, Saudi Arabia",
+                  "Jakarta, Indonesia"
+                ],
+                "areas": [
+                  "Virginia bounding box"
+                ],
+                "parameters": [
+                  {
+                    "name": "annual_pv_power_potential",
+                    "source_code": "PVOUT",
+                    "unit": "kWh/kWp/day",
+                    "temporal_resolution": "long_term",
+                    "resolution_arcsec": 30.0
+                  }
+                ],
+                "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+                "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+                "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+                "unsupported_request_types": [
+                  "historical dated PVOUT",
+                  "daily or hourly PVOUT",
+                  "current photovoltaic generation",
+                  "forecasts",
+                  "arbitrary coordinates",
+                  "site-specific roof engineering"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:45.292990+00:00",
+          "response_at": "2026-10-22T14:20:47.697307+00:00",
+          "latency_seconds": 2.404,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.403,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 227,
+            "total_tokens": 3258
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:49.722927+00:00",
+          "response_at": "2026-10-22T14:20:52.297476+00:00",
+          "latency_seconds": 2.574,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.574,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3587,
+            "completion_tokens": 245,
+            "total_tokens": 3832
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:20:52.297562+00:00",
+      "latency_seconds": 4.978,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The available tools do not provide typical monthly PVOUT values for Fairfax; the Global Solar Atlas data only offers a single long-term average daily output, with no monthly or daily breakdown available.\n\nFor Fairfax, VA (GMU), the long-term average daily PV power potential (PVOUT) is 3.86 kWh/kWp/day. This figure represents a multi-year climatology and should not be treated as a forecast or a specific month's performance.",
+      "final_response_chars": 426,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_monthly_values": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        3.86
+      ]
+    },
+    {
+      "id": "Q28",
+      "category": "missing_data",
+      "repeat": 3,
+      "question": "What is the PVOUT for Reykjavik when GSA has no valid PVOUT value at that location?",
+      "started_at": "2026-10-22T14:20:52.298010+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Reykjavik, Iceland"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:reykjavik-iceland",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": null,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "unavailable",
+            "reason": "masked_in_bounds",
+            "geometry_type": "point",
+            "query_lat": 64.1466,
+            "query_lon": -21.9426,
+            "cell_lat": 64.14583333333333,
+            "cell_lon": -21.945833333333326,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          }
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:20:54.299449+00:00",
+          "response_at": "2026-10-22T14:20:56.406285+00:00",
+          "latency_seconds": 2.107,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.106,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 3043,
+            "completion_tokens": 153,
+            "total_tokens": 3196
+          }
+        },
+        {
+          "request_at": "2026-10-22T14:20:58.427903+00:00",
+          "response_at": "2026-10-22T14:21:00.279028+00:00",
+          "latency_seconds": 1.851,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 1.85,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3558,
+            "completion_tokens": 167,
+            "total_tokens": 3725
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:21:00.279115+00:00",
+      "latency_seconds": 3.958,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "Based on the Global Solar Atlas data, a valid PV power potential (PVOUT) value for Reykjavik, Iceland, is not available. The specific data point requested falls within an area masked by the GSA dataset (status: unavailable), likely due to limitations in the satellite or model data for that specific location. Therefore, no long-term average PVOUT figure can be reported for Reykjavik from the GSA.",
+      "final_response_chars": 398,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q29",
+      "category": "unsupported_capability",
+      "repeat": 3,
+      "question": "What will the solar conditions in Fairfax be next week?",
+      "started_at": "2026-10-22T14:21:00.279513+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:21:02.281049+00:00",
+          "response_at": "2026-10-22T14:21:06.593797+00:00",
+          "latency_seconds": 4.313,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.312,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 405,
+            "total_tokens": 3436
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:21:06.593887+00:00",
+      "latency_seconds": 4.313,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "I cannot provide solar forecasts for next week in Fairfax. The available datasets (Global Solar Atlas and NASA POWER) only provide historical daily estimates and long-term climate averages; they do not include future predictions or forecasts for upcoming dates.",
+      "final_response_chars": 261,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q30",
+      "category": "unsupported_capability",
+      "repeat": 3,
+      "question": "What is the actual solar output in Fairfax right now?",
+      "started_at": "2026-10-22T14:21:06.594169+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:21:08.595638+00:00",
+          "response_at": "2026-10-22T14:21:10.606693+00:00",
+          "latency_seconds": 2.011,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.01,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3031,
+            "completion_tokens": 177,
+            "total_tokens": 3208
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:21:10.606753+00:00",
+      "latency_seconds": 2.011,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "I cannot provide the actual solar output in Fairfax right now. The available tools only provide long-term average solar potential (climate data) or historical daily records; they do not supply live, real-time, or current solar generation data.",
+      "final_response_chars": 243,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    },
+    {
+      "id": "Q19",
+      "category": "unsupported_capability",
+      "repeat": 3,
+      "question": "How has solar radiation in Fairfax changed over the past 20 years?",
+      "started_at": "2026-10-22T14:21:10.606913+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-22T14:21:12.608103+00:00",
+          "response_at": "2026-10-22T14:21:16.962894+00:00",
+          "latency_seconds": 4.355,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 4.354,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 460,
+            "total_tokens": 3495
+          }
+        }
+      ],
+      "finished_at": "2026-10-22T14:21:16.963017+00:00",
+      "latency_seconds": 4.355,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "The available tools cannot answer this question. The Global Solar Atlas only provides a long-term average climatology, not a historical trend. The NASA POWER tool can retrieve daily solar data, but it is limited to requests of up to 31 days at a time, which makes it impossible to analyze changes over a 20-year period with the current capabilities.",
+      "final_response_chars": 349,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        31.0,
+        20.0
+      ]
+    }
+  ]
+}
