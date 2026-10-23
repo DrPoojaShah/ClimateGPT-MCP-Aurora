@@ -59,7 +59,7 @@ Every field appears on every record, as `null` when not applicable. Types:
 |---|---|---|---|---|
 | `schema_version` | str | no | e.g. `0.1.0` | Lets consumers detect schema changes (R-N5) |
 | `record_id` | str | no | `<source>:<layer>:<place/area>[:<period>]` | Stable join key (R-N4); operands of comparisons |
-| `record_kind` | str | no | `point_value`, `area_statistic`, `comparison` | Point lookup, area aggregation and comparison in one schema (01A-76 criterion 5) |
+| `record_kind` | str | no | `point_value`, `area_statistic`, `comparison`, `derived_statistic` | Point lookup, area aggregation, comparison and per-place calculated statistics in one schema (01A-76 criterion 5; `derived_statistic` added by 01A-128) |
 | `source_id` | str | no | `gsa`, `nasa_power` | Source identity (R-P1); sources never blended (R-A6, R-G11) |
 | `source_version` | str | no | GSA model `v2.2.68`; POWER API `v2.10.0` | R-P1; 01A-93 update detection |
 | `source_product` | str | no | GSA archive name; POWER endpoint + underlying source (`SYN1DEG`) + community | R-P1, R-W1; traceable to `docs/provenance/gsa_manifest.json` |
@@ -88,7 +88,7 @@ Every field appears on every record, as `null` when not applicable. Types:
 | `provisional` | bool | no | | Recent data that may be revised (R-T7, R-W7) |
 | `statistic` | str | yes | `mean`, `median`, `min`, `max`, `difference`, … | R-G1 |
 | `aggregation_method` | str | yes | text, e.g. "mean of valid cells; NoData excluded" | R-G1, R-G3 |
-| `weighting` | str | yes | `unweighted`, `area_weighted`, `day_weighted_365_25` | R-G7, R-G9 |
+| `weighting` | str | yes | `unweighted`, `area_weighted`, `day_weighted_365_25`, `day_weighted_calendar` | R-G7, R-G9; `day_weighted_calendar` (actual leap-aware calendar days) added by 01A-128 because it reproduces the POWER annual value (01A-127 section 7) |
 | `n_expected`, `n_valid`, `n_missing` | int | yes | counts of cells or periods | R-G1; `n_valid + n_missing = n_expected` is enforced |
 | `coverage` | float | yes | 0–1, = `n_valid / n_expected` | R-G2 |
 | `completeness` | str | yes | `complete`, `partial`, `unavailable` | R-G2 (01A-68 statistics statuses) |
@@ -147,6 +147,33 @@ These checks apply to all statuses. They validate metadata consistency;
 they do not resolve operand IDs or verify the comparison calculation.
 The comparison convention is subject to agreement through pull-request review.
 
+### Derived statistics (01A-128)
+
+A calculated value for one place over a stated period, such as a monthly
+climatological mean, a seasonal range or a multi-year period mean (metrics M2
+and M3 of 01A-127), is neither a stored `point_value` nor a pairwise
+`comparison`. It uses `record_kind = derived_statistic`:
+
+- `data_basis = derived`; `geometry_type = point` with `query_lat` and `query_lon`
+  of the place.
+- `statistic`, `aggregation_method`, `weighting`, `n_expected`, `n_valid`,
+  `n_missing`, `coverage` and `completeness` are all populated;
+  `n_valid + n_missing = n_expected`, `coverage = n_valid / n_expected`, and zero
+  valid inputs cannot be `available` (R-G4). The counts are in the unit of the
+  inputs named by `aggregation_method` and `period_description` (days for a
+  monthly mean or a seasonal range, years for a period mean).
+- `operands` and `within_uncertainty` are null: the inputs are the source
+  records of the stated period, not two named records. A difference between
+  two derived statistics is a `comparison` whose operands are their record IDs,
+  exactly as for two `point_value` records.
+- `period_start` and `period_end` bound the input period; `month` is set for a
+  monthly climatological mean. `provisional` is true when any input day is
+  provisional, and `temporal_interpretation` is then `recent_provisional`.
+
+The analysis tools (`docs/mcp/01A-128-evidence-aware-analysis.md`) build these
+records and return them with their source identity, so that a consumer can
+always tell a calculated value from a stored one (01A-111).
+
 ### NoData across serialisations
 
 | Format | Missing value | Status carried by |
@@ -181,6 +208,7 @@ The samples hold **13 records, all real values**. The mean and counts show 3 dec
 **How the schema supports each question type** (no LLM-specific fields):
 - **Point lookup:** one `point_value` record.
 - **Comparison:** two `point_value` records plus one `comparison` record whose `operands` name them.
+- **Derived statistic:** one `derived_statistic` record (Fairfax 2015-2019 period mean of all-sky irradiance, from the 01A-127 validation) with its counts in years.
 - **Area aggregation:** one `area_statistic` record with counts and coverage.
 
 Plain-language explanations and limitation sentences for the LLM are added by the MCP layer (R-L3, R-A4), not stored in the schema.
@@ -215,7 +243,7 @@ Rules:
 | Change | Version bump | Example |
 |---|---|---|
 | Wording, documentation or sample regeneration only; no change to fields or allowed values | **Patch** (0.1.0 → 0.1.1) | Clarifying a justification |
-| Backward-compatible addition | **Minor** (0.1.0 → 0.2.0) | A new nullable field; a new allowed `reason`, `unit` or `temporal_interpretation`; a new POWER parameter |
+| Backward-compatible addition | **Minor** (0.1.0 → 0.2.0) | A new nullable field; a new allowed `reason`, `unit` or `temporal_interpretation`; a new POWER parameter. Applied: 0.2.0 adds `record_kind = derived_statistic` and `weighting = day_weighted_calendar` (01A-128); records written as 0.1.0 remain valid |
 | Breaking change | **Major** (0.x → 1.0.0, then 1.x → 2.0.0) | Renaming or removing a field; changing a field's type or meaning; changing a unit without a new field |
 
 Rules:

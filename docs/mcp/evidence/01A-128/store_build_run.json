@@ -1,0 +1,350 @@
+{
+  "run_id": "r20261022T173759068056Z",
+  "task": "01A-99",
+  "started_at": "2026-10-22T17:37:59Z",
+  "source": {
+    "name": "NASA POWER Daily API",
+    "endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+    "time_standard": "LST",
+    "format": "JSON"
+  },
+  "parameters": {
+    "ALLSKY_SFC_SW_DWN": "RE",
+    "CLRSKY_SFC_SW_DWN": "RE",
+    "CLOUD_AMT": "RE",
+    "T2M": "RE",
+    "T2M_MAX": "RE",
+    "T2M_MIN": "RE",
+    "PRECTOTCORR": "RE"
+  },
+  "refresh_days": 0,
+  "previous_version": null,
+  "requests": [
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20150101&end=20151231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20150101",
+      "end": "20151231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44253,
+      "sha256": "d0efd77d8e6b1bb68b2c6396567ce63f58f5e3c74a26dca5dca2d5837f2ebc9e",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20160101&end=20161231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20160101",
+      "end": "20161231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44346,
+      "sha256": "b6499194c692930abd12a05fd474fcaabf9320d37eb6121bec82fa2922450448",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20170101&end=20171231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20170101",
+      "end": "20171231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44228,
+      "sha256": "fab284fcda912be2755d473bd664fb5f207fca3f7fe4e154da178a5c581a7c58",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20180101&end=20181231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20180101",
+      "end": "20181231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44254,
+      "sha256": "ac2d5efdf2e49fadd71b0daa2d33195fd1d437d150faf7fb519f73ea96b133ca",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20190101&end=20191231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20190101",
+      "end": "20191231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44221,
+      "sha256": "86719de08f6adcf720ddfcd527d591e1123bbea219fb57f418c95f3d169910d0",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20200101&end=20201231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20200101",
+      "end": "20201231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44311,
+      "sha256": "6e05d1969dc6e751fa7330491d9651aceeef20716d03988512acb32a97e0f9eb",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20210101&end=20211231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20210101",
+      "end": "20211231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44203,
+      "sha256": "5d15ea5a57ad428c6f630594c24cb389b22ca71e675b8eb9602bf88391ac27bf",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20220101&end=20221231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20220101",
+      "end": "20221231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44175,
+      "sha256": "a0fe485d2a96f3b237e3958b625ee9abcc52a9381a5138d95b92d3579aec4895",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20230101&end=20231231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20230101",
+      "end": "20231231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44136,
+      "sha256": "3c8fcf2f0ba65fbd17f3dbc6472bc80e9138f50720c21bbb7125b89087020948",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,CLOUD_AMT,T2M,T2M_MAX,T2M_MIN,PRECTOTCORR&community=RE&longitude=-77.3078&latitude=38.8304&start=20240101&end=20241231&format=JSON&time-standard=LST",
+      "community": "RE",
+      "parameters": [
+        "ALLSKY_SFC_SW_DWN",
+        "CLRSKY_SFC_SW_DWN",
+        "CLOUD_AMT",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "PRECTOTCORR"
+      ],
+      "start": "20240101",
+      "end": "20241231",
+      "retrieved_at": "2026-10-22T17:37:59Z",
+      "http_status": 200,
+      "bytes": 44301,
+      "sha256": "60c6f4d210423207e455c1e2a8b9d23a4f0a502e8fe05aae2a547f3593c571e0",
+      "validation": "passed",
+      "problems": [],
+      "api_version": "v2.10.1",
+      "sources": [
+        "MERRA2",
+        "SYN1DEG",
+        "POWER"
+      ]
+    }
+  ],
+  "validation_status": "passed",
+  "outcome": "published",
+  "latest_validated_date_before": {
+    "ALLSKY_SFC_SW_DWN": null,
+    "CLRSKY_SFC_SW_DWN": null,
+    "CLOUD_AMT": null,
+    "T2M": null,
+    "T2M_MAX": null,
+    "T2M_MIN": null,
+    "PRECTOTCORR": null
+  },
+  "places": 1,
+  "requested_range": {
+    "start": "20150101",
+    "end": "20241231"
+  },
+  "requested_range_by_community": {
+    "RE": {
+      "start": "20150101",
+      "end": "20241231"
+    }
+  },
+  "counts": {
+    "fetched": 25571,
+    "new": 25571,
+    "duplicates_skipped": 0,
+    "revised": 0,
+    "not_yet_published": 0,
+    "unavailable_stored": 0,
+    "revision_ignored": 0,
+    "revision_ignored_keys": []
+  },
+  "new_version": "nasa-power-daily-20241231-r20261022T173759068056Z",
+  "dataset_sha256": "eed4c9aa93691ec524e6107c46fdd58803538328e4bfb9030afc00fb133f3884",
+  "dataset_rows": 25571,
+  "latest_validated_date_after": {
+    "ALLSKY_SFC_SW_DWN": "2024-12-31",
+    "CLRSKY_SFC_SW_DWN": "2024-12-31",
+    "CLOUD_AMT": "2024-12-31",
+    "T2M": "2024-12-31",
+    "T2M_MAX": "2024-12-31",
+    "T2M_MIN": "2024-12-31",
+    "PRECTOTCORR": "2024-12-31"
+  },
+  "current_version": "nasa-power-daily-20241231-r20261022T173759068056Z",
+  "finished_at": "2026-10-22T17:37:59Z"
+}

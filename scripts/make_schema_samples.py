@@ -237,7 +237,59 @@ def build_records():
             (7.6505, 7.2986, 7.596, 4.9625, 7.2607, 7.0483, 6.6912), start=1
         )
     ]
-    return [fairfax, fairfax_july, richmond, reykjavik, comparison, virginia, *power]
+    # Derived per-place statistic (01A-128): Fairfax all-sky irradiance,
+    # 2015-2019 period mean from calendar-day-weighted annual means of monthly
+    # means; value from the 01A-127 validation (docs/analysis/evidence).
+    period_mean = _base(
+        record_id="power:ALLSKY_SFC_SW_DWN:fairfax:2015-2019:mean",
+        record_kind="derived_statistic",
+        source_id="nasa_power",
+        source_version="v2.10.0",
+        source_product="POWER Daily API; source SYN1DEG; community RE",
+        dataset_version=POWER_VERSION,
+        retrieved_at="2026-09-25T14:28:32Z",
+        layer="ALLSKY_SFC_SW_DWN",
+        variable_name=(
+            "All Sky Surface Shortwave Downward Irradiance, "
+            "2015-2019 period mean (Fairfax, VA)"
+        ),
+        value=4.1268,
+        unit="kWh/m2/day",
+        source_unit="kW-hr/m^2/day",
+        status="available",
+        geometry_type="point",
+        query_lat=38.8304,
+        query_lon=-77.3078,
+        data_basis="derived",
+        resolution_arcsec=3600.0,
+        temporal_interpretation="historical_dated",
+        temporal_resolution="daily",
+        period_start="2015-01-01",
+        period_end="2019-12-31",
+        period_description="mean of complete calendar years 2015-2019",
+        time_standard="LST",
+        statistic="mean",
+        aggregation_method=(
+            "annual mean = calendar-day-weighted mean of the 12 monthly means "
+            "of valid daily values; period mean = mean of complete years"
+        ),
+        weighting="day_weighted_calendar",
+        n_expected=5,
+        n_valid=5,
+        n_missing=0,
+        coverage=1.0,
+        completeness="complete",
+    )
+    return [
+        fairfax,
+        fairfax_july,
+        richmond,
+        reykjavik,
+        comparison,
+        virginia,
+        *power,
+        period_mean,
+    ]
 
 
 def response_examples():

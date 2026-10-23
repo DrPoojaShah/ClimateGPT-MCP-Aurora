@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "crs": "EPSG:4326",
     "adr": "docs/adr/0002-generic-output-schema.md",
     "requirements": "docs/requirements/01A-74-consumer-output-requirements.md",
@@ -30,7 +30,7 @@
   },
   "records": [
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT:fairfax",
       "record_kind": "point_value",
       "source_id": "gsa",
@@ -75,7 +75,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT_07:fairfax",
       "record_kind": "point_value",
       "source_id": "gsa",
@@ -120,7 +120,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT:richmond",
       "record_kind": "point_value",
       "source_id": "gsa",
@@ -165,7 +165,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT:reykjavik",
       "record_kind": "point_value",
       "source_id": "gsa",
@@ -210,7 +210,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT:fairfax-minus-richmond",
       "record_kind": "comparison",
       "source_id": "gsa",
@@ -258,7 +258,7 @@
       "within_uncertainty": true
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "gsa:PVOUT:virginia-bbox:mean",
       "record_kind": "area_statistic",
       "source_id": "gsa",
@@ -303,7 +303,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-01",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -348,7 +348,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-02",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -393,7 +393,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-03",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -438,7 +438,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-04",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -483,7 +483,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-05",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -528,7 +528,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-06",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -573,7 +573,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2024-07-07",
       "record_kind": "point_value",
       "source_id": "nasa_power",
@@ -616,11 +616,56 @@
       "completeness": null,
       "operands": null,
       "within_uncertainty": null
+    },
+    {
+      "schema_version": "0.2.0",
+      "record_id": "power:ALLSKY_SFC_SW_DWN:fairfax:2015-2019:mean",
+      "record_kind": "derived_statistic",
+      "source_id": "nasa_power",
+      "source_version": "v2.10.0",
+      "source_product": "POWER Daily API; source SYN1DEG; community RE",
+      "dataset_version": "power-daily-v2.10.0-2026-09-25",
+      "retrieved_at": "2026-09-25T14:28:32Z",
+      "layer": "ALLSKY_SFC_SW_DWN",
+      "variable_name": "All Sky Surface Shortwave Downward Irradiance, 2015-2019 period mean (Fairfax, VA)",
+      "value": 4.1268,
+      "unit": "kWh/m2/day",
+      "source_unit": "kW-hr/m^2/day",
+      "status": "available",
+      "reason": null,
+      "geometry_type": "point",
+      "query_lat": 38.8304,
+      "query_lon": -77.3078,
+      "cell_lat": null,
+      "cell_lon": null,
+      "area_name": null,
+      "area_bbox": null,
+      "data_basis": "derived",
+      "resolution_arcsec": 3600.0,
+      "uncertainty_class": null,
+      "temporal_interpretation": "historical_dated",
+      "temporal_resolution": "daily",
+      "period_start": "2015-01-01",
+      "period_end": "2019-12-31",
+      "period_description": "mean of complete calendar years 2015-2019",
+      "month": null,
+      "time_standard": "LST",
+      "provisional": false,
+      "statistic": "mean",
+      "aggregation_method": "annual mean = calendar-day-weighted mean of the 12 monthly means of valid daily values; period mean = mean of complete years",
+      "weighting": "day_weighted_calendar",
+      "n_expected": 5,
+      "n_valid": 5,
+      "n_missing": 0,
+      "coverage": 1.0,
+      "completeness": "complete",
+      "operands": null,
+      "within_uncertainty": null
     }
   ],
   "response_examples": [
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "response:gsa:PVOUT:fairfax:last-week",
       "record_kind": "point_value",
       "source_id": "gsa",
@@ -665,7 +710,7 @@
       "within_uncertainty": null
     },
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "record_id": "response:gsa:PVOUT:lat-100",
       "record_kind": "point_value",
       "source_id": "gsa",

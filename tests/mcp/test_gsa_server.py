@@ -36,6 +36,8 @@ TOOLS = {
     "get_global_solar_atlas_annual_pv_power_potential_area_mean",
     "list_available_solar_and_weather_data_sources_and_locations",
     "get_nasa_power_daily_solar_and_weather_at_location",
+    "get_nasa_power_seasonal_cycle_at_location",
+    "compare_nasa_power_periods_at_location",
 }
 
 
@@ -102,6 +104,30 @@ def test_discovery_advertises_closed_schemas():
     )
     assert get.input_schema["required"] == ["place"]
     assert get.input_schema["properties"]["place"]["type"] == "string"
+    # 01A-128: the analysis tools advertise closed place and parameter lists
+    # and whole calendar years as bounded integers.
+    for name in (
+        "get_nasa_power_seasonal_cycle_at_location",
+        "compare_nasa_power_periods_at_location",
+    ):
+        tool = next(t for t in discovery.tools if t.name == name)
+        properties = tool.input_schema["properties"]
+        assert "enum" in properties["place"]
+        assert properties["parameter"]["enum"] == [
+            "solar_irradiance_all_sky",
+            "solar_irradiance_clear_sky",
+            "cloud_amount",
+            "air_temperature_mean",
+            "air_temperature_daily_maximum",
+            "air_temperature_daily_minimum",
+            "precipitation",
+        ]
+        years = [n for n in properties if n.endswith("year")]
+        assert years and all(
+            (properties[n]["type"], properties[n]["minimum"], properties[n]["maximum"])
+            == ("integer", 2001, 2100)
+            for n in years
+        )
 
 
 def test_all_26_points_are_served_unchanged_from_the_validated_release():

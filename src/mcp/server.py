@@ -28,6 +28,7 @@ from src.mcp.gsa_pilot_data import (
     list_area_names,
     list_pilot_places,
 )
+from src.mcp.nasa_power_analysis import period_comparison, seasonal_cycle
 from src.mcp.nasa_power_data import (
     NasaPowerDataError,
     NasaPowerRequestError,
@@ -134,6 +135,17 @@ class TeamAuroraServer(MCPServer):
                     date_pattern = r"^\d{4}-\d{2}-\d{2}$"
                     properties["start_date"]["pattern"] = date_pattern
                     properties["end_date"]["pattern"] = date_pattern
+                elif tool.name in (
+                    "get_nasa_power_seasonal_cycle_at_location",
+                    "compare_nasa_power_periods_at_location",
+                ):
+                    properties["place"]["enum"] = list_nasa_power_places()
+                    properties["parameter"]["enum"] = list_parameter_names()
+                    for name, definition in properties.items():
+                        if name.endswith("year"):
+                            definition.update(
+                                type="integer", minimum=2001, maximum=2100
+                            )
                 elif tool.name == (
                     "compare_global_solar_atlas_pv_power_potential_between_locations"
                 ):
@@ -172,10 +184,12 @@ class TeamAuroraServer(MCPServer):
 
 server = TeamAuroraServer(
     "Team Aurora Solar and Weather MCP Server",
-    version="0.3.0",
+    version="0.4.0",
     instructions=(
         "Provides long-term Global Solar Atlas PV power potential and stored "
-        "daily NASA POWER solar and weather data for prepared locations. "
+        "daily NASA POWER solar and weather data for prepared locations, with "
+        "two calculated summaries of the stored NASA POWER days (seasonal "
+        "cycle and period comparison) that are labelled as derived. "
         "The sources retain separate scientific meanings and units. The "
         "server does not provide forecasts, current generation, arbitrary "
         "coordinates or query-time source API access."
@@ -500,6 +514,88 @@ def compare_global_solar_atlas_pv_power_potential_between_locations(
             "data_access_failure",
             "The prepared GSA data or provenance metadata could not be read.",
         )
+
+
+def _analysis_limits_response(exc: Exception) -> CallToolResult | None:
+    """Map analysis exceptions to the explicit non-numeric envelopes."""
+    if isinstance(exc, NasaPowerRequestError):
+        return _error_response("invalid_parameter", str(exc))
+    if isinstance(exc, NasaPowerTemporalError):
+        return _success_response(
+            _status_response("unsupported", "temporal_not_available", str(exc))
+        )
+    if isinstance(exc, NasaPowerDataError):
+        return _error_response(
+            "data_access_failure",
+            "The published NASA POWER data store could not be read.",
+        )
+    return None
+
+
+@server.tool(description=describe.NASA_SEASONAL_CYCLE)
+def get_nasa_power_seasonal_cycle_at_location(
+    place: Annotated[str, Field(description=_P["analysis_place"])],
+    parameter: Annotated[str, Field(description=_P["analysis_parameter"])],
+    start_year: Annotated[int, Field(description=_P["start_year"])],
+    end_year: Annotated[int, Field(description=_P["end_year"])],
+) -> CallToolResult:
+    """Return the mean annual cycle of one NASA POWER parameter at one place.
+
+    Calculated from the stored daily values over whole calendar years
+    start_year..end_year (at most 30): twelve monthly climatological means,
+    the highest and lowest month, their range and, for non-negative
+    parameters only, the lowest-to-highest ratio. Every value is a derived
+    record (data_basis derived) with its counts and coverage; a month needs
+    at least three valid years and the window at least 80 % valid days,
+    otherwise insufficient_data is returned with no value. Typical values for
+    the stated years, not observations of one year, not a forecast.
+    """
+    try:
+        return _success_response(seasonal_cycle(place, parameter, start_year, end_year))
+    except (
+        NasaPowerRequestError,
+        NasaPowerTemporalError,
+        NasaPowerDataError,
+    ) as exc:
+        return _analysis_limits_response(exc)
+
+
+@server.tool(description=describe.NASA_PERIOD_COMPARE)
+def compare_nasa_power_periods_at_location(
+    place: Annotated[str, Field(description=_P["analysis_place"])],
+    parameter: Annotated[str, Field(description=_P["analysis_parameter"])],
+    period_1_start_year: Annotated[int, Field(description=_P["period_1_start_year"])],
+    period_1_end_year: Annotated[int, Field(description=_P["period_1_end_year"])],
+    period_2_start_year: Annotated[int, Field(description=_P["period_2_start_year"])],
+    period_2_end_year: Annotated[int, Field(description=_P["period_2_end_year"])],
+) -> CallToolResult:
+    """Compare two multi-year periods of one NASA POWER parameter at one place.
+
+    Period 2 minus period 1, from calendar-day-weighted annual means of monthly
+    means of the stored daily values; periods are whole calendar years, do not
+    overlap, and period 1 comes first. Returns the two period-mean records
+    (derived) and one comparison record, with the year-to-year spread over all
+    complete years and the difference in units of that spread. A percentage
+    change is given for non-negative parameters only, never for temperature.
+    Each period needs at least three complete years, otherwise
+    insufficient_data with no value. A comparison of two means: not a trend,
+    not a projection, not a significance test.
+    """
+    try:
+        return _success_response(
+            period_comparison(
+                place,
+                parameter,
+                (period_1_start_year, period_1_end_year),
+                (period_2_start_year, period_2_end_year),
+            )
+        )
+    except (
+        NasaPowerRequestError,
+        NasaPowerTemporalError,
+        NasaPowerDataError,
+    ) as exc:
+        return _analysis_limits_response(exc)
 
 
 if __name__ == "__main__":

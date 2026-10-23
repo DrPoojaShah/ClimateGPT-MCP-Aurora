@@ -29,6 +29,8 @@ AREA_MEAN = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
 DISCOVERY = "list_available_solar_and_weather_data_sources_and_locations"
 NASA_DAILY = "get_nasa_power_daily_solar_and_weather_at_location"
 COMPARE = "compare_global_solar_atlas_pv_power_potential_between_locations"
+SEASONAL = "get_nasa_power_seasonal_cycle_at_location"
+PERIODS = "compare_nasa_power_periods_at_location"
 
 # Words each description must contain: source, unit and temporal meaning.
 REQUIRED_TERMS = {
@@ -37,11 +39,15 @@ REQUIRED_TERMS = {
     DISCOVERY: ["Global Solar Atlas", "NASA POWER", "licence", "attribution"],
     NASA_DAILY: ["NASA POWER", "31 days", "provisional", "not PV output"],
     COMPARE: ["Global Solar Atlas", "kWh/kWp/day", "long-term", "0.05"],
+    SEASONAL: ["NASA POWER", "derived", "insufficient_data", "not a forecast"],
+    PERIODS: ["NASA POWER", "period 2 minus period 1", "not a trend", "never"],
 }
 PLACE_PARAMETERS = [
     (AT_LOCATION, "place"),
     (NASA_DAILY, "place"),
     (COMPARE, "places"),
+    (SEASONAL, "place"),
+    (PERIODS, "place"),
 ]
 
 

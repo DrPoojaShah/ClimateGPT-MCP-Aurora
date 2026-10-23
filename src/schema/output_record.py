@@ -9,7 +9,7 @@ Requirement IDs (R-...) refer to docs/requirements/01A-74-consumer-output-requir
 
 import math
 
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"
 
 STATUSES = ("available", "unavailable", "unsupported", "insufficient_data", "error")
 
@@ -42,7 +42,7 @@ REASONS = {
     ),
 }
 
-RECORD_KINDS = ("point_value", "area_statistic", "comparison")
+RECORD_KINDS = ("point_value", "area_statistic", "comparison", "derived_statistic")
 SOURCES = ("gsa", "nasa_power")
 DATA_BASES = ("cell_at_point", "area_statistic", "grid_cell", "derived")
 GEOMETRY_TYPES = ("point", "bbox")
@@ -57,7 +57,12 @@ TEMPORAL_INTERPRETATIONS = (
 )
 TEMPORAL_RESOLUTIONS = ("long_term", "monthly", "daily", "hourly")
 TIME_STANDARDS = ("LST", "UTC")
-WEIGHTINGS = ("unweighted", "area_weighted", "day_weighted_365_25")
+WEIGHTINGS = (
+    "unweighted",
+    "area_weighted",
+    "day_weighted_365_25",
+    "day_weighted_calendar",
+)
 COMPLETENESS = ("complete", "partial", "unavailable")
 UNCERTAINTY_CLASSES = ("typical", "elevated")
 
@@ -218,6 +223,35 @@ def _check_kind(record):
             problems.append("comparison needs data_basis derived")
         if record["aggregation_method"] is not None:
             problems.append("comparison must have aggregation_method null")
+    elif kind == "derived_statistic":
+        # 01A-128: one calculated value for one place over a stated period
+        # (monthly mean, seasonal range, period mean). The inputs are the
+        # source records of that period, named by period_description; the
+        # record is not a pairwise comparison, so operands stay null.
+        if record["data_basis"] != "derived":
+            problems.append("derived_statistic needs data_basis derived")
+        if record["geometry_type"] != "point":
+            problems.append("derived_statistic needs geometry_type point")
+        if record["query_lat"] is None or record["query_lon"] is None:
+            problems.append("derived_statistic needs query_lat and query_lon")
+        needed = ("statistic", "aggregation_method", "weighting", "n_expected")
+        needed += ("n_valid", "n_missing", "coverage", "completeness")
+        problems += [
+            f"derived_statistic needs {n}" for n in needed if record[n] is None
+        ]
+        if record["operands"] is not None:
+            problems.append("derived_statistic must have operands null")
+        if record["within_uncertainty"] is not None:
+            problems.append("derived_statistic must have within_uncertainty null")
+        if None not in (record["n_expected"], record["n_valid"], record["n_missing"]):
+            if record["n_valid"] + record["n_missing"] != record["n_expected"]:
+                problems.append("n_valid + n_missing must equal n_expected")
+            elif record["n_expected"] and record["coverage"] is not None:
+                ratio = record["n_valid"] / record["n_expected"]
+                if abs(ratio - record["coverage"]) > 1e-6:
+                    problems.append("coverage must equal n_valid / n_expected")
+            if record["n_valid"] == 0 and record["status"] == "available":
+                problems.append("zero valid inputs cannot be available (R-G4)")
 
     if kind == "area_statistic":
         needed = ("statistic", "aggregation_method", "weighting", "n_expected")

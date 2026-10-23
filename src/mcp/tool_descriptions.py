@@ -106,6 +106,51 @@ error / invalid_parameter (not two distinct prepared places).
 Example: {"places": ["Madrid, Spain", "Nairobi, Kenya"]} -> Madrid 4.53, \
 Nairobi 4.24, value 0.29 kWh/kWp/day."""
 
+NASA_SEASONAL_CYCLE = """\
+NASA POWER seasonal cycle at one prepared place: the mean value of one \
+parameter for each calendar month over whole years start_year to end_year \
+(at most 30), in the parameter's unit.
+
+A statistic calculated by Team Aurora from the stored daily values, not a \
+stored NASA POWER value: every record has data_basis derived, with counts and \
+coverage. It also returns the highest and lowest month, their range and, for \
+non-negative parameters only, the lowest-to-highest ratio. These are typical \
+values for the stated years, not one year's observations and not a forecast. \
+Irradiance is sunlight on a horizontal surface, not GSA PVOUT.
+
+Status: available (13 derived records and a limitations list); \
+insufficient_data / too_few_periods (a month has fewer than 3 valid years or \
+the window under 80 % valid days; value null, do not estimate); unsupported / \
+temporal_not_available (years outside the stored days); error / \
+invalid_parameter (unknown place or parameter, over 30 years, end before start).
+
+Example: {"place": "Fairfax, VA (GMU)", "parameter": \
+"solar_irradiance_all_sky", "start_year": 2015, "end_year": 2024} -> highest \
+June, lowest December, range 4.378 kWh/m2/day."""
+
+NASA_PERIOD_COMPARE = """\
+Compare two multi-year periods of one NASA POWER parameter at one prepared \
+place: period 2 minus period 1, in the parameter's unit.
+
+Calculated by Team Aurora from the stored daily values: each period mean is \
+a calendar-day-weighted annual mean of monthly means over whole years. \
+Returns the two period-mean records and one comparison record (operands, \
+direction, unit), the year-to-year spread over all complete years and the \
+difference in units of that spread. A percentage is given for non-negative \
+parameters only, never for temperature. Periods must not overlap and period \
+1 comes first. A comparison of two means: not a trend, not a projection, not \
+a significance test.
+
+Status: available; insufficient_data / too_few_periods (a period has fewer \
+than 3 complete years; value null, do not estimate); unsupported / \
+temporal_not_available (years outside the stored days); error / \
+invalid_parameter (unknown place or parameter, overlapping or reversed \
+periods, over 30 years).
+
+Examples: Fairfax, VA (GMU), solar_irradiance_all_sky, 2015-2019 vs \
+2020-2024 -> 4.127 and 4.169, value +0.042 kWh/m2/day (+1.0 %); 2015-2016 vs \
+2023-2024 -> insufficient_data, too_few_periods."""
+
 PARAMETERS = {
     "gsa_place": "One prepared place. " + _PLACE_RULE,
     "gsa_date": "Leave unset; GSA PVOUT has no dated values.",
@@ -125,6 +170,17 @@ PARAMETERS = {
         f"ends no later than the latest stored day (see {DISCOVERY_TOOL})."
     ),
     "nasa_temporal_resolution": "Leave as 'daily'.",
+    "analysis_place": "One prepared NASA POWER place. " + _PLACE_RULE,
+    "analysis_parameter": (
+        "One NASA POWER parameter name, as listed for "
+        "get_nasa_power_daily_solar_and_weather_at_location."
+    ),
+    "start_year": "First whole calendar year, inclusive; 2001 or later.",
+    "end_year": "Last whole calendar year, inclusive; at most 30 years in total.",
+    "period_1_start_year": "First year of period 1, inclusive.",
+    "period_1_end_year": "Last year of period 1; period 1 ends before period 2 starts.",
+    "period_2_start_year": "First year of period 2, inclusive.",
+    "period_2_end_year": "Last year of period 2; each period needs 3 complete years.",
     "places": (
         "Exactly two distinct prepared places, [A, B]; value is A minus B. "
         + _PLACE_RULE

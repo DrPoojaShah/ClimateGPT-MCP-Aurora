@@ -16,9 +16,9 @@ What the Sprint 2 release contains (01A-77 pipeline, `src/preprocessing/raster_p
 
 | Field | Type | Nullable | Meaning, and the value for Global Solar Atlas records |
 |---|---|---|---|
-| schema_version | str | no | Version of the record schema, `0.1.0` for the current ADR 0002 implementation. A consumer refuses a record whose major version it does not know. |
+| schema_version | str | no | Version of the record schema, `0.2.0` for the current ADR 0002 implementation (0.2.0 added the `derived_statistic` record kind and the `day_weighted_calendar` weighting, task 01A-128; records written as 0.1.0 remain valid). A consumer refuses a record whose major version it does not know. |
 | record_id | str | no | `<source>:<layer>:<place or area>[:<statistic>]`, unique within one dataset_version. Point records use the pilot place name in lower case, spaces as hyphens, commas and brackets removed: `gsa:PVOUT:fairfax-va-gmu`, `gsa:PVOUT:reykjavik-iceland`. The area statistic is `gsa:PVOUT:virginia-bbox:mean`. |
-| record_kind | str | no | `point_value` (one raster cell at a point), `area_statistic` (a statistic over the cells in a bounding box), `comparison` (a derived record comparing two operands; see `operands`). Sprint 2 produces point values and one area statistic. |
+| record_kind | str | no | `point_value` (one raster cell at a point), `area_statistic` (a statistic over the cells in a bounding box), `comparison` (a derived record comparing two operands; see `operands`), `derived_statistic` (a calculated value for one place over a stated period, such as a monthly climatological mean, a seasonal range or a multi-year period mean; `data_basis` is `derived`, the aggregation fields are populated with counts in the unit named by `aggregation_method`, `operands` and `within_uncertainty` are null). Sprint 2 produces point values and one area statistic; the NASA POWER analysis tools (01A-128) produce derived statistics. |
 | source_id | str | no | `gsa` for this release. The shared schema also supports `nasa_power`; this dictionary covers the GSA release only. |
 | source_version | str | no | Provider model version, `v2.2.68` as printed in the provider's metadata PDF (the XML edition tag says "version 1" and is not the model version). |
 | source_product | str | no | The GSA archive name for the record's layer, as mapped in `docs/provenance/gsa_manifest.json`: `World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF` for yearly PVOUT. |
@@ -53,7 +53,7 @@ What the Sprint 2 release contains (01A-77 pipeline, `src/preprocessing/raster_p
 | cell_lon | float | yes | Null when no cell was read. Longitude of that cell centre. |
 | area_name | str | yes | Null for point records. Name of the area: `Virginia bounding box` in the Sprint 2 release. |
 | area_bbox | str | yes | Null for point records. `min_lon,min_lat,max_lon,max_lat` in WGS84 degrees: `-83.6754,36.5407,-75.2422,39.466` for the Virginia bounding box. |
-| data_basis | str | no | `cell_at_point` (the single cell containing the query point), `area_statistic` (computed over the cells in `area_bbox`), `grid_cell` (a whole native cell, for grid exports), `derived` (computed from other records, for example a comparison). A consumer only compares records with the same data_basis. |
+| data_basis | str | no | `cell_at_point` (the single cell containing the query point), `area_statistic` (computed over the cells in `area_bbox`), `grid_cell` (a whole native cell, for grid exports), `derived` (computed from other records, for example a comparison or a derived statistic). A consumer only compares records with the same data_basis. |
 | resolution_arcsec | float | no | Native resolution of the layer read: 30 for PVOUT, PVOUT_01 to PVOUT_12, TEMP and ELE; 9 for GHI, DNI, DIF and GTI; 120 for OPTA. |
 | uncertainty_class | str | yes | Null until the rule is implemented. `typical` (about +/-4 % on irradiation) or `elevated` (up to +/-8 %: latitude above 50 degrees, humid tropics, coasts, high-aerosol and mountain regions). Null in Sprint 2 for every record, because the rule that assigns it is not implemented yet (see D3 below). |
 
@@ -74,9 +74,9 @@ What the Sprint 2 release contains (01A-77 pipeline, `src/preprocessing/raster_p
 
 | Field | Type | Nullable | Meaning, and the value for Global Solar Atlas records |
 |---|---|---|---|
-| statistic | str | yes | Null for point values. The statistic an `area_statistic` record holds: `mean` in the Sprint 2 release. Null for `point_value` records, which hold the cell value itself. |
+| statistic | str | yes | Null for point values. The statistic an `area_statistic` record holds: `mean` in the Sprint 2 release. A `derived_statistic` record holds `mean` or `range`; a `comparison` record holds `difference`. Null for `point_value` records, which hold the cell value itself. |
 | aggregation_method | str | yes | Null for point values. How the cells were combined; describes the computation, not the weighting: `mean of valid cells; NoData excluded` in the Sprint 2 release. |
-| weighting | str | yes | Null for point values. `unweighted` (every valid cell counts once; the Sprint 2 area statistic), `area_weighted` (cells weighted by their area, which shrinks with latitude), `day_weighted_365_25` (months weighted by their length, used when a yearly figure is derived from the twelve monthly layers). |
+| weighting | str | yes | Null for point values. `unweighted` (every valid cell counts once; the Sprint 2 area statistic), `area_weighted` (cells weighted by their area, which shrinks with latitude), `day_weighted_365_25` (months weighted by their length, used when a yearly figure is derived from the twelve monthly layers), `day_weighted_calendar` (actual leap-aware calendar days; used by the NASA POWER period means, because it reproduces the provider's annual value). |
 | n_expected | int | yes | Null for point values. Number of cells (or periods) the statistic should have used: 355,212 for the Virginia bounding box. |
 | n_valid | int | yes | Null for point values. Number that held a finite value and were used: 345,750 for the Virginia bounding box. |
 | n_missing | int | yes | Null for point values. `n_expected - n_valid` (9,462 for the Virginia bounding box). NoData cells are never counted as 0 and never imputed. |
@@ -87,7 +87,7 @@ What the Sprint 2 release contains (01A-77 pipeline, `src/preprocessing/raster_p
 
 | Field | Type | Nullable | Meaning, and the value for Global Solar Atlas records |
 |---|---|---|---|
-| operands | list | yes | Null unless record_kind is `comparison`. The `record_id` values a comparison was computed from, ordered A then B: a native list in JSON and GeoJSON, joined with `;` in CSV (ADR 0002). Null in every Sprint 2 record. |
+| operands | list | yes | Null unless record_kind is `comparison`. The `record_id` values a comparison was computed from, ordered A then B: a native list in JSON and GeoJSON, joined with `;` in CSV (ADR 0002). Null in every Sprint 2 record and in every `derived_statistic` record, whose inputs are the source records of the period named in `period_description`. |
 | within_uncertainty | bool | yes | Nullable pending an agreed, validated comparison method for the source and statistic. Do not infer this flag from a universal 4% or 5% PVOUT threshold. The historical ADR example is not validation of such a method. |
 
 ## Metadata block

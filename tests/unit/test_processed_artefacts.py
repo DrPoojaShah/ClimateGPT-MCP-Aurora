@@ -321,7 +321,7 @@ def test_dictionary_rejects_semantic_drift():
             "| retrieved_at | datetime | no |",
             "retrieved_at",
         ),
-        ("`0.1.0`", "`1.0`", "schema_version"),
+        ("`0.2.0`", "`1.0`", "schema_version"),
     ]:
         assert old in DICTIONARY_TEXT
         assert any(

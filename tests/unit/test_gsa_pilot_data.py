@@ -162,9 +162,27 @@ def test_mcp_server_registers_bounded_tools_with_closed_schemas():
         "list_available_solar_and_weather_data_sources_and_locations",
         "get_nasa_power_daily_solar_and_weather_at_location",
         "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "get_nasa_power_seasonal_cycle_at_location",
+        "compare_nasa_power_periods_at_location",
     }
     for tool in tools:
         assert tool.input_schema["additionalProperties"] is False
+    # 01A-128: the analysis tools take closed place and parameter lists and
+    # whole calendar years as bounded integers.
+    by_name = {tool.name: tool for tool in tools}
+    for name in (
+        "get_nasa_power_seasonal_cycle_at_location",
+        "compare_nasa_power_periods_at_location",
+    ):
+        properties = by_name[name].input_schema["properties"]
+        assert properties["place"]["enum"]
+        assert properties["parameter"]["enum"]
+        years = [key for key in properties if key.endswith("year")]
+        assert years
+        for key in years:
+            assert properties[key]["type"] == "integer"
+            assert properties[key]["minimum"] == 2001
+            assert properties[key]["maximum"] == 2100
 
 
 def test_mcp_tool_returns_structured_real_data():

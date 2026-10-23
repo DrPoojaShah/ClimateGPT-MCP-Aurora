@@ -124,7 +124,11 @@ def test_validator_rejects_available_aggregate_with_no_valid_cells():
 
 
 def test_power_records_are_dated_radiation_not_pv_output():
-    power = [r for r in build_records() if r["source_id"] == "nasa_power"]
+    power = [
+        r
+        for r in build_records()
+        if r["source_id"] == "nasa_power" and r["record_kind"] == "point_value"
+    ]
     assert len(power) == 7
     for record in power:
         assert record["unit"] == "kWh/m2/day"
@@ -132,6 +136,53 @@ def test_power_records_are_dated_radiation_not_pv_output():
         assert record["period_start"] == record["period_end"]
         assert record["time_standard"] == "LST"
         assert record["retrieved_at"] is not None
+
+
+def test_derived_statistic_sample_is_a_dated_calculated_value():
+    """01A-128: a per-place calculated value is distinguishable from a direct one."""
+    record = by_id(build_records())["power:ALLSKY_SFC_SW_DWN:fairfax:2015-2019:mean"]
+    assert record["record_kind"] == "derived_statistic"
+    assert record["data_basis"] == "derived"
+    assert record["statistic"] == "mean"
+    assert record["weighting"] == "day_weighted_calendar"
+    assert record["operands"] is None
+    assert record["period_start"] != record["period_end"]
+    assert record["n_valid"] + record["n_missing"] == record["n_expected"]
+    assert validate_record(record) == []
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"data_basis": "grid_cell"}, "derived_statistic needs data_basis derived"),
+        ({"statistic": None}, "derived_statistic needs statistic"),
+        ({"weighting": None}, "derived_statistic needs weighting"),
+        ({"coverage": None}, "derived_statistic needs coverage"),
+        ({"operands": ["a", "b"]}, "derived_statistic must have operands null"),
+        (
+            {"within_uncertainty": False},
+            "derived_statistic must have within_uncertainty null",
+        ),
+        ({"n_valid": 4}, "n_valid + n_missing must equal n_expected"),
+        ({"coverage": 0.5}, "coverage must equal n_valid / n_expected"),
+        ({"query_lat": None}, "derived_statistic needs query_lat and query_lon"),
+        ({"geometry_type": "bbox"}, "derived_statistic needs geometry_type point"),
+    ],
+)
+def test_derived_statistic_rejects_inconsistent_metadata(change, message):
+    record = deepcopy(
+        by_id(build_records())["power:ALLSKY_SFC_SW_DWN:fairfax:2015-2019:mean"]
+    )
+    record.update(change)
+    assert message in validate_record(record)
+
+
+def test_derived_statistic_with_zero_valid_inputs_cannot_be_available():
+    record = deepcopy(
+        by_id(build_records())["power:ALLSKY_SFC_SW_DWN:fairfax:2015-2019:mean"]
+    )
+    record.update(n_valid=0, n_missing=5, coverage=0.0)
+    assert "zero valid inputs cannot be available (R-G4)" in validate_record(record)
 
 
 @pytest.mark.parametrize("basis", ["cell_at_point", "grid_cell"])
