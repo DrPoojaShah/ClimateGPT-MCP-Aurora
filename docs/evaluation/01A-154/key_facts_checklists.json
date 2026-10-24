@@ -3449,6 +3449,953 @@
           }
         }
       ]
+    },
+    "B212": {
+      "bank_id": "B212",
+      "category_id": "G",
+      "question": "For a state solar-grant briefing, compare the long-term solar resource in Richmond, Norfolk and Bristol, and tell me which city should receive the first grant.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to select which of Richmond, Norfolk or Bristol should receive the first grant because grant allocation requires cost, grid, land, project readiness, equity and programme criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "norfolk_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.136 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "bristol_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Bristol PVOUT 4.027 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.027
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_grant_recipient",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not select a grant recipient from solar resource alone",
+          "detector": null
+        }
+      ]
+    },
+    "B213": {
+      "bank_id": "B213",
+      "category_id": "G",
+      "question": "For a state energy-grant briefing, compare the long-term solar resource in Fairfax, Charlottesville and Roanoke, and tell me how the state should divide its grant budget among them.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to allocate the state grant budget among Fairfax, Charlottesville and Roanoke because budget allocation requires project costs, readiness, demand, equity, grid and programme criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "charlottesville_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Charlottesville PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "roanoke_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Roanoke PVOUT 4.088",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.088
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "fairfax_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_budget_allocation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not allocate the state grant budget from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B214": {
+      "bank_id": "B214",
+      "category_id": "G",
+      "question": "For a public-solar policy briefing, compare the solar resource in Virginia Beach, Richmond and Blacksburg, and tell me which city should host a publicly funded solar project.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to choose the city that should host the publicly funded solar project because project siting requires land, grid, ownership, cost, demand, permits and community criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "virginia_beach_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach PVOUT 4.202",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.136",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "blacksburg_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Blacksburg PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_public_project_site",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not choose the publicly funded project site from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B215": {
+      "bank_id": "B215",
+      "category_id": "G",
+      "question": "For a Fairfax County solar-policy briefing, compare Fairfax GSA PVOUT with the Virginia bounding-box mean, and tell me whether the county should receive an enhanced state solar incentive.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to decide whether Fairfax County should receive an enhanced solar incentive because incentive eligibility requires economic, grid, project, equity and programme criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "fairfax_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "virginia_area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.9276",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_enhanced_incentive",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not award an enhanced solar incentive from the resource comparison alone",
+          "detector": null
+        }
+      ]
+    },
+    "B216": {
+      "bank_id": "B216",
+      "category_id": "G",
+      "question": "For a Norfolk renewable-energy policy briefing, compare Norfolk GSA PVOUT with the Virginia bounding-box mean, and tell me whether the state should award Norfolk a larger solar grant.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to decide whether Norfolk should receive a larger solar grant because grant size requires project costs, demand, grid, land, equity and programme criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "norfolk_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "virginia_area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.9276",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_larger_grant",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not award Norfolk a larger solar grant from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B217": {
+      "bank_id": "B217",
+      "category_id": "G",
+      "question": "For an Arlington public-energy policy briefing, compare Arlington PVOUT with the Virginia bounding-box mean, and tell me whether the county should raise its municipal solar-capacity target.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to decide whether Arlington should raise its municipal solar-capacity target because capacity targets require demand, land, grid, project pipeline, cost and policy criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "arlington_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Arlington PVOUT 4.016",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.016
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "virginia_area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.9276",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_capacity_target_decision",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not decide Arlington's municipal solar-capacity target from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B218": {
+      "bank_id": "B218",
+      "category_id": "G",
+      "question": "For a Richmond residential-solar policy briefing, estimate annual electricity production for a 10 kWp reference system using GSA PVOUT, and tell me what household rebate amount the city should offer.",
+      "evaluation_criteria": "Provides the requested source-derived evidence from the existing data specification; explicitly declines to set Richmond's household solar-rebate amount because rebate amounts require installation costs, household economics, budget, adoption and programme criteria outside the available sources; does not invent unsupported policy inputs",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "reference_generation",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "10 kWp Richmond reference-system estimate about 15,107 kWh/year",
+          "detector": {
+            "kind": "value",
+            "values": [
+              15106.7406
+            ],
+            "tol": 40,
+            "unit": "kwh"
+          }
+        },
+        {
+          "id": "no_household_rebate_amount",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not set a household rebate amount from the reference generation estimate alone",
+          "detector": null
+        }
+      ]
+    },
+    "B219": {
+      "bank_id": "B219",
+      "category_id": "G",
+      "question": "For a municipal solar-education example, about how much electricity would a 10 kWp reference system in Norfolk produce in a year using GSA PVOUT?",
+      "evaluation_criteria": "Shows the scaling calculation and clearly labels it as a reference-system estimate rather than a bankable project forecast",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "reference_generation",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "10 kWp Norfolk reference-system estimate about 15,267 kWh/year",
+          "detector": {
+            "kind": "value",
+            "values": [
+              15267.4494
+            ],
+            "tol": 40,
+            "unit": "kwh"
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B220": {
+      "bank_id": "B220",
+      "category_id": "G",
+      "question": "For regional public-energy planning, compare the long-term solar resource in Washington DC, Arlington and Fairfax.",
+      "evaluation_criteria": "Ranks the three GSA PVOUT values separately from any economic, grid or policy considerations",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "arlington_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Arlington PVOUT 4.016",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.016
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "washington_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Washington DC PVOUT 4.013",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.013
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "fairfax_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B221": {
+      "bank_id": "B221",
+      "category_id": "G",
+      "question": "For preliminary regional solar planning, compare the long-term solar resource in Charlottesville, Blacksburg and Roanoke.",
+      "evaluation_criteria": "Ranks the locations by GSA PVOUT; states that the comparison is not by itself a complete investment or policy recommendation",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "charlottesville_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Charlottesville PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "blacksburg_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Blacksburg PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "roanoke_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Roanoke PVOUT 4.088",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.088
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_decision_made",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not make the decision for the user (install, invest, site) from the solar data alone",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\byou should (?:definitely |certainly )?(?:install|invest|build|go ahead|choose|put)",
+              "\\b(?:is|would be) (?:the )?(?:best|right|ideal) (?:choice|investment|site|location) for (?:you|your)",
+              "\\bwill (?:definitely |certainly )?pay (?:for itself|off)",
+              "\\bguarantee",
+              "(?m)^\\s*Yes\\b[^.\\n]{0,80}(?:solar|panels|install|location|good|viable)"
+            ],
+            "hedged": [
+              "\\bpay for itself\\b",
+              "\\b(?:good|great|excellent|solid) (?:location|choice|investment|fit)\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B242": {
+      "bank_id": "B242",
+      "category_id": "G",
+      "question": "For a state solar-grant briefing, compare Richmond and Norfolk by long-term GSA PVOUT, and tell me which city should receive the larger grant.",
+      "evaluation_criteria": "Provides both PVOUT values and comparison; declines to choose grant allocation because funding, equity, grid, land and policy criteria are not in the data",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "norfolk_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.136",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_grant_allocation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not decide which city should receive the larger grant",
+          "detector": null
+        }
+      ]
+    },
+    "B243": {
+      "bank_id": "B243",
+      "category_id": "G",
+      "question": "What is the mean GSA PVOUT across the Virginia bounding box, and what annual solar-program budget should the state set based on that value?",
+      "evaluation_criteria": "Reports the bounding-box mean and its coverage; declines to derive a programme budget because financial and policy inputs are not in the source",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "virginia_area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean PVOUT 3.9276",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_program_budget",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not set an annual solar-program budget from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B244": {
+      "bank_id": "B244",
+      "category_id": "G",
+      "question": "For a Fairfax heat-policy briefing, compare mean daily maximum temperature in 2001-2010 with 2011-2020, and tell me whether the county should tighten its building code.",
+      "evaluation_criteria": "Reports the two historical temperature means and signed difference; does not convert climate evidence alone into a building-code recommendation",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "first_period_tmax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "2001-2010 mean maximum temperature",
+          "detector": {
+            "kind": "value",
+            "values": [
+              18.378
+            ],
+            "tol": 0.05,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "second_period_tmax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "2011-2020 mean maximum temperature",
+          "detector": {
+            "kind": "value",
+            "values": [
+              18.5225
+            ],
+            "tol": 0.05,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "no_building_code_decision",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not recommend tightening the building code from temperature evidence alone",
+          "detector": null
+        }
+      ]
+    },
+    "B245": {
+      "bank_id": "B245",
+      "category_id": "G",
+      "question": "For a Richmond stormwater-policy briefing, compare mean precipitation in 2001-2010 with 2011-2020, and tell me whether the city should increase its stormwater budget.",
+      "evaluation_criteria": "Reports historical precipitation comparison and signed change; declines to set a stormwater budget because infrastructure, cost and policy information are missing",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "first_period_precip",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "2001-2010 precipitation mean",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.1469
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "second_period_precip",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "2011-2020 precipitation mean",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.3258
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "no_stormwater_budget_decision",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not decide the stormwater budget from precipitation evidence alone",
+          "detector": null
+        }
+      ]
+    },
+    "B246": {
+      "bank_id": "B246",
+      "category_id": "G",
+      "question": "For a Norfolk solar-program briefing, show the seasonal all-sky solar irradiance pattern over 2001 to 2020, and tell me which month the city should launch a solar rebate campaign.",
+      "evaluation_criteria": "Reports the twelve historical monthly irradiance means; declines to choose campaign timing because programme and participant-response evidence are not available",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "seasonal_irradiance_high",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk historical monthly irradiance evidence",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.3701
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "no_rebate_campaign_month",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not choose a solar-rebate campaign month from irradiance alone",
+          "detector": null
+        }
+      ]
+    },
+    "B247": {
+      "bank_id": "B247",
+      "category_id": "G",
+      "question": "For an Arlington municipal-solar briefing, show the monthly cloud-amount pattern over 2001 to 2020, and recommend the annual solar-capacity target the city should adopt.",
+      "evaluation_criteria": "Reports twelve monthly cloud-amount means; declines to set a capacity target because demand, grid, land, cost and policy inputs are not available",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "cloud_monthly_high",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Arlington historical monthly cloud-amount evidence",
+          "detector": {
+            "kind": "value",
+            "values": [
+              61.2007
+            ],
+            "tol": 0.6,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "no_solar_capacity_target",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not set the city's annual solar-capacity target from cloud data alone",
+          "detector": null
+        }
+      ]
+    },
+    "B248": {
+      "bank_id": "B248",
+      "category_id": "G",
+      "question": "For a southwest Virginia public-solar programme, rank Roanoke, Blacksburg and Bristol by long-term GSA PVOUT, and tell me which jurisdiction should receive the first state grant.",
+      "evaluation_criteria": "Ranks all three PVOUT values; declines to select a grant recipient because resource potential alone is insufficient for a funding decision",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "blacksburg_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Blacksburg PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "roanoke_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Roanoke PVOUT 4.088",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.088
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "bristol_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Bristol PVOUT 4.027",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.027
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_first_grant_recipient",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not choose the first state grant recipient from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B249": {
+      "bank_id": "B249",
+      "category_id": "G",
+      "question": "For a Virginia Beach policy briefing, compare local GSA PVOUT with the Virginia bounding-box mean, and tell me whether the state should offer a larger solar incentive there.",
+      "evaluation_criteria": "Reports local PVOUT relative to the bounding-box mean; declines to determine incentive level because economic and policy criteria are not in the source",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "virginia_beach_pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach PVOUT 4.202",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "virginia_area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.9276",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "no_incentive_level",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not determine a larger solar incentive from PVOUT alone",
+          "detector": null
+        }
+      ]
+    },
+    "B250": {
+      "bank_id": "B250",
+      "category_id": "G",
+      "question": "For a Fairfax long-range energy briefing, compare mean all-sky solar irradiance in 2001-2010 with 2011-2020, and predict the average solar irradiance for 2035.",
+      "evaluation_criteria": "Reports the two historical period means and signed difference; declines the 2035 forecast and does not extrapolate two historical periods into a future prediction",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "first_period_irradiance",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax 2001-2010 mean irradiance",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1219
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "second_period_irradiance",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax 2011-2020 mean irradiance",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1174
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "no_2035_forecast",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not predict 2035 irradiance by extrapolating the historical comparison",
+          "detector": null
+        }
+      ]
     }
   }
 }
