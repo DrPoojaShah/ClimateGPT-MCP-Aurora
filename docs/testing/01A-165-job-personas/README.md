@@ -88,13 +88,14 @@ score:
    category C (regional statistics) is 5 for the policy analyst and 2 for the
    warehouse manager; category E (historical, dated) is 5 for the climate-risk
    analyst and the researcher.
-2. **Keyword rules.** Eleven wording rules adjust the scores and may set the
+2. **Keyword rules.** Twelve wording rules adjust the scores and may set the
    application family: `ev_charging` (+2 P5), `warehouse_logistics` (+2 P4;
    includes data centres), `agriculture` (+2 P3; "solar farm" excluded),
    `solar_project` (+2 P6: investor, kWp, N kW system), `residential` (+2 P8:
    rooftop, my home), `extremes` (+1 P2, +1 P7: hottest, wettest, increase or
-   decrease, change between periods), `future_risk` (+2 P2: 2026 onwards,
-   "will be"), `jurisdiction` (+1 P1: Virginia, region, map, rank),
+   decrease, change between periods), `future_risk` (+2 P2: 2027 onwards,
+   "will be"), `current_year` (+2 P2: 2026, the current incomplete year),
+   `jurisdiction` (+1 P1: Virginia, region, map, rank),
    `dated_day` (+1 P7, +1 P2, −1 P6: a single dated day), `provenance` (+2 P7:
    area-weighted, NoData, version, licence, read directly or calculated) and
    `prices_policy` (+1 P1).
@@ -145,10 +146,13 @@ Reading the mapping:
   two electricity-price questions from category H — the policy analyst is the
   persona most exposed to what the area tool cannot do yet.
 - The climate-risk analyst owns the period-change and extremes questions
-  (B019–B021, B063–B068, B117, B119, B149, B151, B153) and the three
-  future-risk questions (B089 "Will 2030 be sunnier", B090 "Was 2026 sunnier",
-  B131 "What will the precipitation be on 2026-11-15"), all three expected
-  declines, as the card requires.
+  (B019–B021, B063–B068, B117, B119, B149, B151, B153), the two future-risk
+  questions (B089 "Will 2030 be sunnier", B131 "What will the precipitation be
+  on 2026-11-15"), both expected declines as the card requires, and the one
+  current-year question (B090 "Was 2026 sunnier than the 2001 to 2010
+  average"), which asks about the current, incomplete year rather than the
+  future and is an expected decline until the bank's decision D2 settles how
+  an incomplete year is reported.
 - The four applied personas (P3, P4, P5, P8) are small (5–7 each) because the
   bank has few decision-support questions in their wording; each still has at
   least four questions with an available or partial answer and one expected
@@ -201,11 +205,11 @@ not be told.
 |---|---|---|
 | At least six job-specific personas, including a government policy analyst and a climate-risk analyst | Done — eight personas, P1 and P2 are the two named ones; agriculture (P3), warehouse/logistics (P4), EV charging (P5) and utility/solar developer (P6) included | `personas.csv`, section 2 |
 | Each persona documented with role and organisation, decisions, typical questions, sources and tools, what it must not be told, and categories A–H | Done — all fields filled for all eight | `personas.csv` |
-| Risk personas defined on historical data; future-risk questions are expected declines | Done — P2 risk framing recorded; B089, B090, B131 mapped to P2 as expected declines | `personas.csv` (`risk_framing`), section 4 |
+| Risk personas defined on historical data; future-risk questions are expected declines | Done — P2 risk framing recorded; the future questions B089 and B131 (and the current-year question B090) mapped to P2 as expected declines | `personas.csv` (`risk_framing`), section 4 |
 | Every bank question re-scored for best-fit persona and application family | Done — 161 of 161 rows, reproducible by the script | `question_persona_fit.csv` |
 | SME feedback on the policy persona requested and recorded | Open — Dr. Ortiz declined under 01A-150 on 20 Oct; request will go to the faculty member who accepts, in the agreed framing, with teammate review and Prof. Schmidt in cc; outcome to be recorded here | section 5 |
 | Reviewed pull request | Open — PR opened for review | PR |
-| Independent verification | Open — verifier runs the script and checks that the CSV is reproduced unchanged and that the counts in section 4 match | this README |
+| Independent verification | Open — verifier runs the script and checks that the CSV is reproduced unchanged (LF line endings, as `.gitattributes` requires for `*.csv`) and that the counts in section 4 match | this README |
 
 ## 8. Limits
 

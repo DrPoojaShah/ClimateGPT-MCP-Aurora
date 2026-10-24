@@ -87,7 +87,16 @@ KEYWORDS = [
     ),
     (
         "future_risk",
-        r"\b20(?:2[6-9]|[3-9]\d)\b|will be|projection|in future|get worse",
+        r"\b20(?:2[7-9]|[3-9]\d)\b|will be|will [^?]* be on|projection|in future|"
+        r"get worse",
+        {"P2": +2},
+        "climate_risk",
+    ),
+    (
+        "current_year",
+        # The current, incomplete year (2026): a risk-analyst comparison, not a
+        # future question; the bank expects a decline until the year is complete.
+        r"\b2026\b",
         {"P2": +2},
         "climate_risk",
     ),
@@ -227,8 +236,11 @@ def main() -> None:
         out["rules_fired"] = result["rules"]
         out["previous_customer_persona"] = row["customer_persona"]
         out_rows.append(out)
+    # LF line endings: .gitattributes sets *.csv eol=lf, and csv writes CRLF by default.
     with OUT.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(out_rows[0]))
+        writer = csv.DictWriter(
+            handle, fieldnames=list(out_rows[0]), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(out_rows)
     by_persona = Counter(r["best_fit_persona"] for r in out_rows)
