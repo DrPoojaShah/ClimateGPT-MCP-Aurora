@@ -6,7 +6,7 @@
 | Task | 01A-137 - Create the Sprint 4 Comprehensive End-to-End Test Plan |
 | Owner | Pooja Shah |
 | Inputs | Testing methodology (01A-133), traceability matrix (01A-132), question categories (01A-149), question bank (01A-151), detailed test cases (01A-134), negative tests (01A-135), NASA POWER store (01A-110), NASA POWER tool (01A-116), location comparison tool (01A-146), baseline runner (01A-152), evaluation pilot and capacity (01A-153), tool design (ADR-0003) |
-| Written | 19 October 2026, `main` at `452c3b5`; pilot figures from the 01A-153 branch (in review). Revised 20 October 2026 after the partner and professor feedback (section 14) |
+| Written | 19 October 2026, `main` at `452c3b5`; pilot figures from the 01A-153 branch (in review). Revised 20 October 2026 after the partner and professor feedback (section 14). Status updated 24 October 2026: 01A-128, 01A-153, 01A-154, 01A-155, 01A-165 and 01A-166 are merged |
 
 ## 1. Purpose
 
@@ -25,14 +25,14 @@ questions three times each, with and without our tools, on 15 and 16 October.
 
 | Needed | From | State on 19 October | Effect if late |
 |---|---|---|---|
-| Question bank with verified expected answers | 01A-151 | Done: 161 questions, 147 with a specification | None |
+| Question bank with verified expected answers | 01A-151, 01A-166 | Done: 161 questions (147 with a specification), expanded to 250 by 01A-166 (236 with a specification, 0 failed) | None |
 | Formal test cases | 01A-134 | Done: 162 cases (93 marked Sprint 4 end-to-end) | None |
 | Methodology: levels, pass rules, scoring | 01A-133 | Done | None |
-| Runner with baseline mode, repeats and regrading | 01A-152, 01A-153 | 01A-152 merged; 01A-153 changes in review | Campaign cannot start without the 01A-153 runner changes |
-| Measured capacity | 01A-153 | Pilot run; in review | Section 7 uses its figures; they are final once reviewed |
+| Runner with baseline mode, repeats and regrading | 01A-152, 01A-153 | Both merged | None |
+| Measured capacity | 01A-153 | Merged | None; section 7 uses its figures |
 | Shared NASA POWER store, updated daily | 01A-110 | Done; automatic update since 16 October | None |
 | NASA POWER daily tool (4) and comparison tool (5) | 01A-116, 01A-146 | Merged | None |
-| Seasonal cycle tool (6) and period comparison tool (7) | 01A-128 | In review (branch `01A-128-analytical-responses`) | 48 questions are `tool_not_available` until merged |
+| Seasonal cycle tool (6) and period comparison tool (7) | 01A-128 | Merged | None; the 48 questions that need them can run |
 | Partner's agreement to an unattended run window | Partner | Asked | Runs stay supervised and shorter (section 7.4) |
 | Decision D2 and the status of unpublished days | ADR-0002, 01A-116 | Open | 3 questions are `blocked_by_decision` |
 | Expert review of the bank | 01A-150 | In review; persona review stands in | Bank labelled "expert review pending" |
@@ -189,10 +189,10 @@ approved; the partner has agreed the run window.
 | Need | Provided by |
 |---|---|
 | Sends each question, offers the tools, carries tool calls; baseline and MCP modes; repeats; pause between requests; request cap | `scripts/integration/climategpt_mcp_nl.py` (01A-121, 01A-152, 01A-153) |
-| Continues after a context-length error (HTTP 400 or 413) on one question; stops on throttling, server errors and timeouts | `--continue-on-client-error` (01A-153, PR #84, not yet on `main`) |
+| Continues after a context-length error (HTTP 400 or 413) on one question; stops on throttling, server errors and timeouts | `--continue-on-client-error` (01A-153) |
 | Evidence per mode: configuration, commit, tool list, per-request timing and tokens, tool calls with arguments and results, final answer, verdicts | One JSON file per mode |
-| Answer verdict (both modes), tool verdict (MCP), overall verdict, review flags, error kind | Grader `01A-153.2` (PR #84, not yet on `main`; `main` has `01A-152.2`); `--regrade` re-scores stored evidence offline |
-| Per-category figures and capacity | `summary.by_category`; `scripts/evaluation/pilot_capacity.py` (01A-153, PR #84, not yet on `main`) |
+| Answer verdict (both modes), tool verdict (MCP), overall verdict, review flags, error kind | Grader `01A-153.2`; `--regrade` re-scores stored evidence offline |
+| Per-category figures and capacity | `summary.by_category`; `scripts/evaluation/pilot_capacity.py` (01A-153) |
 
 Evidence goes under `docs/evaluation/01A-137/`. If a campaign is too large
 for the repository, the summary, regrades and checksums are committed and the
@@ -455,16 +455,15 @@ The last eight criteria were added to the card after the 20 October feedback
 
 ## 13. Open points
 
-- The pilot figures are from the 01A-153 pull request, which is in review. If
-  the review changes them, section 7 is updated.
 - The partner has not yet agreed an unattended run window.
-- Tools 6 and 7 (01A-128) are in review; section 5 shows the effect if they
-  are late.
 - The regression gate thresholds are proposals until the second campaign
   shows the normal variation.
-- The answer checklists and validated judge (01A-154), the failure diagnosis
-  (01A-155) and the persona-based questions (01A-156) are Sprint 4 cards; this plan uses
-  them from the second campaign if they are not ready for the first.
+- The answer checklists and judge (01A-154), the failure diagnosis (01A-155),
+  the job-specific personas (01A-165) and the 250-question bank (01A-166) were
+  completed before the end of Sprint 3, so the first campaign can use them.
+  Section 7.4 still sizes about 200 questions per 12-hour window; with 250
+  questions, the core set plus a stratified sample applies unless the partner
+  agrees a longer window.
 
 ## 14. Feedback of 20 October 2026 and how this plan answers it
 
