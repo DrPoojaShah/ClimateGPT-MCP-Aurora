@@ -6,7 +6,7 @@
 | Task | 01A-137 - Create the Sprint 4 Comprehensive End-to-End Test Plan |
 | Owner | Pooja Shah |
 | Inputs | Testing methodology (01A-133), traceability matrix (01A-132), question categories (01A-149), question bank (01A-151), detailed test cases (01A-134), negative tests (01A-135), NASA POWER store (01A-110), NASA POWER tool (01A-116), location comparison tool (01A-146), baseline runner (01A-152), evaluation pilot and capacity (01A-153), tool design (ADR-0003) |
-| Written | 19 October 2026, `main` at `452c3b5`; pilot figures from the 01A-153 branch (in review). Revised 20 October 2026 after the partner and professor feedback (section 14). Status updated 24 October 2026: 01A-128, 01A-153, 01A-154, 01A-155, 01A-165 and 01A-166 are merged |
+| Written | 19 October 2026, `main` at `452c3b5`; pilot figures from the 01A-153 branch (in review). Revised 20 October 2026 after the partner and professor feedback (section 14). Status updated 24 October 2026 (the merges landed on 23 October US Eastern time): 01A-128, 01A-153, 01A-154, 01A-155, 01A-165 and 01A-166 are merged |
 
 ## 1. Purpose
 
@@ -23,7 +23,7 @@ questions three times each, with and without our tools, on 15 and 16 October.
 
 ### Dependencies
 
-| Needed | From | State on 19 October | Effect if late |
+| Needed | From | State on 24 October | Effect if late |
 |---|---|---|---|
 | Question bank with verified expected answers | 01A-151, 01A-166 | Done: 161 questions (147 with a specification), expanded to 250 by 01A-166 (236 with a specification, 0 failed) | None |
 | Formal test cases | 01A-134 | Done: 162 cases (93 marked Sprint 4 end-to-end) | None |
@@ -82,7 +82,7 @@ are not used to re-test what lower levels already prove.
 | Store integrity: fill values, gaps, duplicates, units | `check_nasa_power_store.py` (22 checks; seven damaged-store tests) | Entry condition: the check passes on the version used |
 | Record-kind and data-basis rules | 01A-145 | Not re-tested |
 | Invalid input, broken sources, endpoint failures | 01A-135 (80 tests) | Seen through category H questions only |
-| Expected answers | 01A-151: recomputed twice independently (147 of 147) | Recalculated on the frozen store before each run |
+| Expected answers | 01A-151: recomputed twice independently (147 of 147, 161-question bank); 01A-166: recalculated for the 250-question bank (236 calculated, 0 failed, 14 without a specification) | Recalculated on the frozen store before each run |
 
 Faults are not injected into the shared store or the production flow. The
 end-to-end failure case SYS-3 (a tool or endpoint failure) runs against the
@@ -118,7 +118,7 @@ with the same wording, model, system prompt and settings, once without tools
 (baseline) and once with the Aurora MCP tools, three times each, in the same
 run window so endpoint conditions match (01A-133 section 8).
 
-What can be run with the tools available on each date:
+What could be run on 19 October, with the 161-question bank and before tools 6 and 7 merged:
 
 | Category | Questions | Built tools (1, 2, 4, 5) or status only | Need tools 6 and 7 (01A-128) | Wait for inputs or a decision |
 |---|---|---|---|---|
@@ -132,10 +132,24 @@ What can be run with the tools available on each date:
 | H Boundaries and limitations | 29 | 27 | 0 | 2 |
 | Total | 161 | 99 | 48 | 14 |
 
-If 01A-128 merges before the run, the 48 become runnable and the full bank is
-used. If not, they are run and recorded as `tool_not_available` (the model
-should then say the capability is missing), and are rerun once the tools
-merge.
+Tools 6 and 7 (01A-128) merged on 23 October, so these 48 questions are now
+runnable. The bank was then expanded to 250 questions (01A-166). The table
+below is the current Sprint 4 set. The 236 questions with an answer
+specification can all be run with the merged tools. The 14 without one still
+wait for inputs or a decision, as on 19 October; if they are not settled before
+the run, they are scored on their status and review criteria only.
+
+| Category | Questions | Added by 01A-166 | With an answer specification | Without (status and review only) |
+|---|---|---|---|---|
+| A Direct retrieval | 36 | 10 | 36 | 0 |
+| B Location comparison | 28 | 10 | 28 | 0 |
+| C Regional and spatial | 25 | 10 | 25 | 0 |
+| D Seasonal pattern | 31 | 10 | 29 | 2 |
+| E Historical and dated | 28 | 10 | 24 | 4 |
+| F Cross-source | 11 | 0 | 10 | 1 |
+| G Decision support | 42 | 19 | 37 | 5 |
+| H Boundaries and limitations | 49 | 20 | 47 | 2 |
+| Total | 250 | 89 | 236 | 14 |
 
 **The pilot showed the bank is too easy for MCP.** With our tools, 82 of 90
 pilot runs passed (91 %) against 16 of 90 (18 %) without them. On 20 October
@@ -235,18 +249,21 @@ deployment link, 25 % of each window kept for reruns and regression checks).
 
 **Decision:**
 
-1. **The Sprint 4 set is the whole accepted bank** (161 questions now, plus
-   the harder questions added before the run, up to about 200) in **one
-   12-hour window**, if the partner agrees to it.
-2. **If only shorter windows are allowed,** run two 6-hour windows on
-   consecutive days. Window 1 holds a stratified set of about 100: every
-   category, all challenging and multi-turn questions first (they found every
-   MCP failure in the pilot), no category above a fifth of the set. Window 2
-   holds the rest.
+1. **The whole accepted bank (250 questions) runs only if the partner agrees
+   enough time for it:** about 15 hours at the measured rate (250 questions at
+   about 200 per 12-hour window), for example one long unattended window or
+   two windows of 8 hours. One 12-hour window holds about 200 questions, so it
+   cannot hold the full bank.
+2. **Otherwise the run is the core set plus a stratified sample** (point 4)
+   sized to the windows allowed: about 200 questions in one 12-hour window, or
+   about 100 in each of two 6-hour windows on consecutive days. The sample
+   covers every category and persona, takes all challenging and multi-turn
+   questions first (they found every MCP failure in the pilot), and keeps no
+   category above a fifth of the set.
 3. **Review time is the real limit, not the endpoint.** In the pilot, 38 of 90
    MCP runs and 54 of 90 baseline runs carried a review flag. For 200
    questions (1,200 runs) at about 1 minute per flagged run, review takes 8 to
-   10 hours. It is split between two reviewers, and a rubric or model judge
+   10 hours; for the full 250 (1,500 runs), about 10 to 12.5 hours. It is split between two reviewers, and a rubric or model judge
    handles `criterion_needs_human_review` flags, with people checking a
    sample (01A-133 section 9.3).
 4. **The suite has two parts** (partner, 20 October). The **core set** is the
@@ -297,7 +314,7 @@ Exact matching is not enough when the model words the answer itself
 
 | Layer | What it checks | Applies to |
 |---|---|---|
-| Calculated reference values | Each expected number within its tolerance, with its unit | Questions with an answer specification (147 of 161) |
+| Calculated reference values | Each expected number within its tolerance, with its unit | Questions with an answer specification (236 of 250) |
 | Expected status and reason | The answer gives the expected status (available, unavailable, unsupported, error) and its reason; no number where none should exist | All questions, especially category H |
 | Tool path (MCP only) | The right tool or tools, valid arguments, a successful call | All MCP runs |
 | Key-facts checklist | The facts a correct answer must contain and the claims it must not make, each scored 0, 1 or 2; any 0 fails | Categories F and G, multi-turn, and open-ended parts of other questions |
@@ -348,7 +365,7 @@ failures, more changes to our MCP server will not fix them.
 
 After each campaign a random sample, stratified by category, is verified by
 hand (professor and partner, 20 October): about 10 % of the questions and at
-least 3 per category (about 20 to 25 for a 200-question run), with the random
+least 3 per category (about 20 to 25 for a 200- to 250-question run), with the random
 seed recorded. A reviewer who did not write the question checks each sampled
 answer against its expected answer and its trace. Agreement between the
 reviewer and the automatic grader is reported; below 90 %, the grader is fixed
