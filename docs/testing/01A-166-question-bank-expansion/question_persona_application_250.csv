@@ -249,3 +249,15 @@ B247,"For an Arlington municipal-solar briefing, show the monthly cloud-amount p
 B248,"For a southwest Virginia public-solar programme, rank Roanoke, Blacksburg and Bristol by long-term GSA PVOUT, and tell me which jurisdiction should receive the first state grant.",P1,Government energy-policy analyst,public_policy_planning,partial,available
 B249,"For a Virginia Beach policy briefing, compare local GSA PVOUT with the Virginia bounding-box mean, and tell me whether the state should offer a larger solar incentive there.",P1,Government energy-policy analyst,public_policy_planning,partial,available
 B250,"For a Fairfax long-range energy briefing, compare mean all-sky solar irradiance in 2001-2010 with 2011-2020, and predict the average solar irradiance for 2035.",P1,Government energy-policy analyst,public_policy_planning,partial,available
+B251,How does that compare with Bristol?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B252,What would that come to over a full year for a 1 kWp system?,P4,Warehouse and logistics site manager,warehouse_logistics,no,available
+B253,What is the difference between the two?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B254,Is each of those above or below the Virginia average?,P1,Government energy-policy analyst,public_policy_planning,no,available
+B255,And the daily maximum on the same day?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
+B256,How much rain fell in Phoenix on that day?,P2,Climate-risk analyst,climate_risk,no,available
+B257,And which month is the cloudiest there?,P8,Community-solar programme coordinator,residential_community_solar,no,available
+B258,Do the same for Cairo.,P2,Climate-risk analyst,climate_risk,no,available
+B259,And over the same years in Jakarta?,P6,Utility or solar-developer resource analyst,utility_solar_developer,no,available
+B260,What will it be in 2035?,P8,Community-solar programme coordinator,residential_community_solar,yes,unsupported
+B261,And what is the average wind speed there?,P6,Utility or solar-developer resource analyst,utility_solar_developer,yes,unsupported
+B262,How does that relate to the all-sky solar irradiance there over 2016 to 2025?,P7,Climate and atmospheric researcher,solar_climate_reference,no,available
