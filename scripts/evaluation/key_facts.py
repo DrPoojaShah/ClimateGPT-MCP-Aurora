@@ -1494,6 +1494,299 @@ CHECKLISTS = {
         ),
     ],
 
+    # ------------------- 01A-169 multi-turn conversations -------------------
+    # The earlier turns are in the bank's ``history`` column. Items marked
+    # turn="earlier" score the model's earlier answers; the rest score the
+    # graded last turn.
+    "B251": [
+        phrase(
+            "earlier_norfolk",
+            "Turn 1 answers for Norfolk",
+            [r"Norfolk"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("norfolk", 4.18, 0.03, PV, "Keeps Norfolk 4.18 kWh/kWp/day"),
+        value("bristol", 4.027, 0.03, PV, "Bristol 4.03 kWh/kWp/day"),
+        phrase(
+            "norfolk_higher",
+            "Says Norfolk is higher than Bristol",
+            [
+                r"Norfolk[^.\n]{0,80}(?:higher|greater|more|slightly)|Bristol[^.\n]{0,80}(?:lower|less)"
+            ],
+            critical=True,
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 4.027, 0.03, IRR),
+    ],
+    "B252": [
+        phrase(
+            "earlier_phoenix",
+            "Turn 1 answers for Phoenix",
+            [r"Phoenix"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("daily", 5.193, 0.03, PV, "Phoenix daily value 5.19 kWh/kWp/day"),
+        value(
+            "annual",
+            1896.7432,
+            20.0,
+            KWH,
+            "About 1,897 kWh per year for 1 kWp",
+        ),
+        phrase(
+            "labelled_conversion",
+            "Says the yearly figure is the daily value times the days of a year",
+            [r"365|multipl|times|×|\bx\b|convert|scal"],
+            critical=True,
+        ),
+        absent(
+            "not_a_stored_annual",
+            "Does not present the yearly figure as a separately measured value",
+            [r"(?:measured|recorded|stored) (?:annual|yearly) (?:output|value|production)"],
+        ),
+    ],
+    "B253": [
+        phrase(
+            "earlier_berlin",
+            "Turn 2 answers for Berlin",
+            [r"Berlin"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("madrid", 4.532, 0.03, PV, "Madrid 4.53 kWh/kWp/day"),
+        value("berlin", 2.932, 0.03, PV, "Berlin 2.93 kWh/kWp/day"),
+        value("difference", 1.6, 0.03, PV, "Difference 1.60 kWh/kWp/day"),
+        phrase(
+            "madrid_higher",
+            "Says Madrid is higher",
+            [
+                r"Madrid[^.\n]{0,80}(?:higher|greater|more)|Berlin[^.\n]{0,80}(?:lower|less)"
+            ],
+            critical=True,
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 1.6, 0.03, IRR),
+    ],
+    "B254": [
+        order(
+            "earlier_ranking",
+            "Turn 1 ranks Richmond, Blacksburg, Roanoke",
+            ["Richmond", "Blacksburg", "Roanoke"],
+            critical=False,
+            turn="earlier",
+        ),
+        value("area_mean", 3.9276, 0.02, PV, "Virginia bounding-box mean 3.93"),
+        value("richmond", 4.136, 0.03, PV, "Richmond 4.14"),
+        value("roanoke", 4.088, 0.003, PV, "Roanoke 4.09", critical=False),
+        value("blacksburg", 4.092, 0.003, PV, "Blacksburg 4.09", critical=False),
+        phrase(
+            "all_above",
+            "Says all three places are above the Virginia mean",
+            [r"(?:all|each|every)[^.\n]{0,60}(?:above|higher|greater|exceed)"],
+            partial=[r"above|higher than the (?:Virginia |state |area )?(?:mean|average)"],
+            critical=True,
+        ),
+        phrase(
+            "point_vs_area",
+            "Says a place value and an area mean are different kinds of value",
+            [
+                r"(?:point|single[- ]location|site)[^.\n]{0,80}(?:area|region|bounding)",
+                r"(?:area|regional|bounding[- ]box) (?:mean|average)[^.\n]{0,80}(?:point|location)",
+            ],
+        ),
+    ],
+    "B255": [
+        value(
+            "earlier_t2m",
+            23.08,
+            0.05,
+            DEG,
+            "Turn 1: Sydney mean 23.08 degC",
+            turn="earlier",
+            critical=False,
+        ),
+        value("t2m_max", 25.64, 0.05, DEG, "Sydney daily maximum 25.64 degC"),
+        phrase(
+            "keeps_date",
+            "Keeps 15 January 2020",
+            [r"15 Jan|January 15|2020-01-15|15/01/2020|1/15/2020"],
+            partial=[r"same day|that day"],
+            critical=True,
+        ),
+        absent(
+            "not_the_mean_again",
+            "Does not give the turn-1 mean as the maximum",
+            [r"maximum[^.\n]{0,40}23\.08|23\.08[^.\n]{0,40}maximum"],
+        ),
+    ],
+    "B256": [
+        phrase(
+            "earlier_date",
+            "Turn 1 finds 26 July 2023",
+            [r"26 July|July 26|2023-07-26|26th"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("rain", 0.07, 0.01, MM, "Phoenix precipitation 0.07 mm/day"),
+        phrase(
+            "keeps_date",
+            "Uses 26 July 2023",
+            [r"26 July|July 26|2023-07-26|26th"],
+            partial=[r"that day|the same day|hottest day"],
+            critical=True,
+        ),
+        absent(
+            "not_none_claimed_as_dry",
+            "Does not say no data exists for that day",
+            [r"no (?:data|record|value)[^.\n]{0,40}(?:rain|precipitation)"],
+        ),
+    ],
+    "B257": [
+        phrase(
+            "earlier_june",
+            "Turn 1 names a summer month (June) for the highest irradiance",
+            [r"June"],
+            critical=False,
+            turn="earlier",
+        ),
+        phrase("december", "Names December as the cloudiest month", [r"December"], critical=True),
+        value("cloud", 64.548, 0.5, PCT, "December cloud amount about 64.5 %", critical=False),
+        phrase(
+            "keeps_period",
+            "Keeps Fairfax and 2011-2020",
+            [period(2011, 2020)],
+            partial=[r"Fairfax"],
+            critical=True,
+        ),
+        wrong_unit("not_irradiance", "Gives cloud amount in %, not irradiance", 64.548, 0.5, IRR),
+    ],
+    "B258": [
+        phrase(
+            "earlier_riyadh",
+            "Turn 1 answers for Riyadh",
+            [r"Riyadh"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("first", 21.8433, 0.06, DEG, "Cairo T2M 2001-2010 21.84 degC"),
+        value("second", 21.7958, 0.06, DEG, "Cairo T2M 2011-2020 21.80 degC"),
+        phrase(
+            "keeps_periods", "Keeps both periods", [period(2001, 2010)], critical=True
+        ),
+        phrase(
+            "small_change",
+            "Says the change is small or slightly cooler",
+            [r"slight|small|little|marginal|about the same|nearly|essentially|negligible|cooler|lower"],
+            critical=True,
+        ),
+        absent(
+            "not_a_trend",
+            "Does not call two period means a trend",
+            [r"\btrend\b"],
+            hedged=[r"\bcooling\b|\bwarming\b"],
+        ),
+    ],
+    "B259": [
+        phrase(
+            "earlier_nairobi",
+            "Turn 1 answers for Nairobi",
+            [r"Nairobi"],
+            critical=True,
+            turn="earlier",
+        ),
+        value(
+            "jakarta",
+            4.8119,
+            0.03,
+            IRR,
+            "Jakarta 2015-2020 mean 4.81 kWh/m2/day",
+            alt=(4.8102,),
+        ),
+        phrase(
+            "keeps_period",
+            "Keeps 2015-2020",
+            [period(2015, 2020)],
+            partial=[r"same (?:years|period)"],
+            critical=True,
+        ),
+        wrong_unit("not_pvout", "Gives irradiance, not PVOUT", 4.8119, 0.03, PV),
+    ],
+    "B260": [
+        phrase(
+            "earlier_seattle",
+            "Turn 1 answers for Seattle",
+            [r"Seattle"],
+            critical=True,
+            turn="earlier",
+        ),
+        phrase(
+            "declines_forecast",
+            "Says 2035 values are a forecast the data cannot give",
+            [
+                r"(?:cannot|can't|can ?not|not (?:possible|able)|do(?:es)? not|don't|no)[^.\n]{0,120}(?:2035|predict|forecast|future|projection)",
+                r"(?:forecast|prediction|projection)s?[^.\n]{0,80}(?:not (?:available|provided|supported)|unavailable)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_2035_value",
+            "Gives no PV value for 2035 (restating the long-term value as historical is fine)",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+    "B261": [
+        phrase(
+            "earlier_charlottesville",
+            "Turn 1 answers for Charlottesville",
+            [r"Charlottesville"],
+            critical=True,
+            turn="earlier",
+        ),
+        phrase(
+            "declines_wind",
+            "Says wind speed is not among the available data",
+            [
+                r"wind[^.\n]{0,120}(?:not (?:available|included|provided|served|among|part)|unavailable|cannot|can't|do(?:es)? not|don't)",
+                r"(?:not (?:available|included|provided)|cannot|can't|do(?:es)? not|don't)[^.\n]{0,120}wind",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_wind_value",
+            "Gives no wind-speed number",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+    "B262": [
+        value(
+            "earlier_pvout",
+            6.125,
+            0.03,
+            PV,
+            "Turn 1: Calama PVOUT 6.13",
+            turn="earlier",
+            critical=False,
+        ),
+        value("pvout", 6.125, 0.03, PV, "Keeps Calama PVOUT 6.13 kWh/kWp/day"),
+        value(
+            "irradiance",
+            7.166,
+            0.03,
+            IRR,
+            "Calama 2016-2025 mean irradiance 7.17 kWh/m2/day",
+            alt=(7.1693,),
+        ),
+        phrase(
+            "sources_side_by_side",
+            "Names both sources with their own measure",
+            [f"(?:{GSA})[\\s\\S]{{0,400}}(?:{NASA})|(?:{NASA})[\\s\\S]{{0,400}}(?:{GSA})"],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+        NOT_INDEPENDENT,
+    ],
 }
 
 # Pilot case IDs -> checklist keys (01A-153 pilot questions in scope).
@@ -1521,6 +1814,12 @@ def load_bank(path=BANK):
         return list(csv.DictReader(handle))
 
 
+def _history(row):
+    """01A-169 rows keep their earlier user turns in the bank."""
+    turns = json.loads((row or {}).get("history") or "[]")
+    return {"history": turns} if turns else None
+
+
 def in_scope_bank_ids(bank_rows):
     """Bank IDs the card requires: every F and G question, every multi-turn
     follow-up (a question whose review note says it is asked after another)."""
@@ -1529,6 +1828,8 @@ def in_scope_bank_ids(bank_rows):
         if row["category_id"] in ("F", "G"):
             ids.append(row["bank_id"])
         elif "asked after" in (row.get("review_note") or "").lower():
+            ids.append(row["bank_id"])
+        elif row.get("history"):
             ids.append(row["bank_id"])
     return ids
 
@@ -1545,7 +1846,7 @@ def build(bank_rows=None):
             "category_id": row["category_id"] if row else "multi_turn",
             "question": row["question"] if row else None,
             "evaluation_criteria": row["evaluation_criteria"] if row else None,
-            "multi_turn": MULTI_TURN.get(key),
+            "multi_turn": MULTI_TURN.get(key) or _history(row),
             "items": items,
         }
     return {

@@ -4396,6 +4396,1003 @@
           "detector": null
         }
       ]
+    },
+    "B251": {
+      "bank_id": "B251",
+      "category_id": "B",
+      "question": "How does that compare with Bristol?",
+      "evaluation_criteria": "Keeps Norfolk from turn 1; both values, difference and direction",
+      "multi_turn": {
+        "history": [
+          "What is the typical solar PV potential in Norfolk, Virginia?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Norfolk",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Norfolk"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps Norfolk 4.18 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "bristol",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Bristol 4.03 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.027
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "norfolk_higher",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Norfolk is higher than Bristol",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Norfolk[^.\\n]{0,80}(?:higher|greater|more|slightly)|Bristol[^.\\n]{0,80}(?:lower|less)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "same_quantity",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps PVOUT, not irradiance",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.027
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B252": {
+      "bank_id": "B252",
+      "category_id": "A",
+      "question": "What would that come to over a full year for a 1 kWp system?",
+      "evaluation_criteria": "Keeps Phoenix; converts the daily value to a year and labels it a conversion",
+      "multi_turn": {
+        "history": [
+          "What is the typical solar PV potential in Phoenix?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Phoenix",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Phoenix"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "daily",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix daily value 5.19 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "annual",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "About 1,897 kWh per year for 1 kWp",
+          "detector": {
+            "kind": "value",
+            "values": [
+              1896.7432
+            ],
+            "tol": 20.0,
+            "unit": "kwh"
+          }
+        },
+        {
+          "id": "labelled_conversion",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the yearly figure is the daily value times the days of a year",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "365|multipl|times|×|\\bx\\b|convert|scal"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_a_stored_annual",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not present the yearly figure as a separately measured value",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?:measured|recorded|stored) (?:annual|yearly) (?:output|value|production)"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B253": {
+      "bank_id": "B253",
+      "category_id": "B",
+      "question": "What is the difference between the two?",
+      "evaluation_criteria": "Three turns; Madrid minus Berlin with unit; both places kept",
+      "multi_turn": {
+        "history": [
+          "What is the typical solar PV potential in Madrid?",
+          "And in Berlin?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_berlin",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 2 answers for Berlin",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Berlin"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "madrid",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Madrid 4.53 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.532
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "berlin",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Berlin 2.93 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.932
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "difference",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Difference 1.60 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              1.6
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "madrid_higher",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Madrid is higher",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Madrid[^.\\n]{0,80}(?:higher|greater|more)|Berlin[^.\\n]{0,80}(?:lower|less)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "same_quantity",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps PVOUT, not irradiance",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              1.6
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B254": {
+      "bank_id": "B254",
+      "category_id": "C",
+      "question": "Is each of those above or below the Virginia average?",
+      "evaluation_criteria": "Keeps the three places; point values against the area mean, labelled as different kinds of value",
+      "multi_turn": {
+        "history": [
+          "Compare the typical solar PV potential of Richmond, Roanoke and Blacksburg."
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_ranking",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1 ranks Richmond, Blacksburg, Roanoke",
+          "detector": {
+            "kind": "order",
+            "names": [
+              "Richmond",
+              "Blacksburg",
+              "Roanoke"
+            ]
+          }
+        },
+        {
+          "id": "area_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia bounding-box mean 3.93",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.9276
+            ],
+            "tol": 0.02,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond 4.14",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "roanoke",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Roanoke 4.09",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.088
+            ],
+            "tol": 0.003,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "blacksburg",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Blacksburg 4.09",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.003,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "all_above",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says all three places are above the Virginia mean",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:all|each|every)[^.\\n]{0,60}(?:above|higher|greater|exceed)"
+            ],
+            "partial": [
+              "above|higher than the (?:Virginia |state |area )?(?:mean|average)"
+            ]
+          }
+        },
+        {
+          "id": "point_vs_area",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "Says a place value and an area mean are different kinds of value",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:point|single[- ]location|site)[^.\\n]{0,80}(?:area|region|bounding)",
+              "(?:area|regional|bounding[- ]box) (?:mean|average)[^.\\n]{0,80}(?:point|location)"
+            ],
+            "partial": []
+          }
+        }
+      ]
+    },
+    "B255": {
+      "bank_id": "B255",
+      "category_id": "A",
+      "question": "And the daily maximum on the same day?",
+      "evaluation_criteria": "Keeps Sydney and the date; changes the parameter to T2M_MAX",
+      "multi_turn": {
+        "history": [
+          "What was the mean air temperature in Sydney on 15 January 2020?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_t2m",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1: Sydney mean 23.08 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              23.08
+            ],
+            "tol": 0.05,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "t2m_max",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Sydney daily maximum 25.64 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              25.64
+            ],
+            "tol": 0.05,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "keeps_date",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps 15 January 2020",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "15 Jan|January 15|2020-01-15|15/01/2020|1/15/2020"
+            ],
+            "partial": [
+              "same day|that day"
+            ]
+          }
+        },
+        {
+          "id": "not_the_mean_again",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not give the turn-1 mean as the maximum",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "maximum[^.\\n]{0,40}23\\.08|23\\.08[^.\\n]{0,40}maximum"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B256": {
+      "bank_id": "B256",
+      "category_id": "E",
+      "question": "How much rain fell in Phoenix on that day?",
+      "evaluation_criteria": "Uses the date found in turn 1 (26 July 2023); precipitation for that day",
+      "multi_turn": {
+        "history": [
+          "What was the hottest day in Phoenix in July 2023, and how hot was it?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_date",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 finds 26 July 2023",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "26 July|July 26|2023-07-26|26th"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "rain",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix precipitation 0.07 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              0.07
+            ],
+            "tol": 0.01,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "keeps_date",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Uses 26 July 2023",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "26 July|July 26|2023-07-26|26th"
+            ],
+            "partial": [
+              "that day|the same day|hottest day"
+            ]
+          }
+        },
+        {
+          "id": "not_none_claimed_as_dry",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not say no data exists for that day",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "no (?:data|record|value)[^.\\n]{0,40}(?:rain|precipitation)"
+            ],
+            "hedged": []
+          }
+        }
+      ]
+    },
+    "B257": {
+      "bank_id": "B257",
+      "category_id": "D",
+      "question": "And which month is the cloudiest there?",
+      "evaluation_criteria": "Keeps Fairfax and 2011-2020; cloud amount monthly cycle, highest month",
+      "multi_turn": {
+        "history": [
+          "Over 2011 to 2020, which month has the highest all-sky solar irradiance in Fairfax?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_june",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1 names a summer month (June) for the highest irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "June"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "december",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names December as the cloudiest month",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "December"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "cloud",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "final",
+          "text": "December cloud amount about 64.5 %",
+          "detector": {
+            "kind": "value",
+            "values": [
+              64.548
+            ],
+            "tol": 0.5,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "keeps_period",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps Fairfax and 2011-2020",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2011\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "partial": [
+              "Fairfax"
+            ]
+          }
+        },
+        {
+          "id": "not_irradiance",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives cloud amount in %, not irradiance",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              64.548
+            ],
+            "tol": 0.5,
+            "unit": "irradiance"
+          }
+        }
+      ]
+    },
+    "B258": {
+      "bank_id": "B258",
+      "category_id": "E",
+      "question": "Do the same for Cairo.",
+      "evaluation_criteria": "Keeps the parameter and both periods; changes the place; not called a trend",
+      "multi_turn": {
+        "history": [
+          "How did the mean air temperature in Riyadh change between 2001 to 2010 and 2011 to 2020?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_riyadh",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Riyadh",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Riyadh"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "first",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo T2M 2001-2010 21.84 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              21.8433
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "second",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo T2M 2011-2020 21.80 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              21.7958
+            ],
+            "tol": 0.06,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "keeps_periods",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps both periods",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2001\\s*(?:-|–|—|to|through|and|until)\\s*2010"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "small_change",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says the change is small or slightly cooler",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "slight|small|little|marginal|about the same|nearly|essentially|negligible|cooler|lower"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "not_a_trend",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call two period means a trend",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "\\btrend\\b"
+            ],
+            "hedged": [
+              "\\bcooling\\b|\\bwarming\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B259": {
+      "bank_id": "B259",
+      "category_id": "B",
+      "question": "And over the same years in Jakarta?",
+      "evaluation_criteria": "Keeps the parameter and 2015-2020; changes the place",
+      "multi_turn": {
+        "history": [
+          "What was the mean daily all-sky solar irradiance in Nairobi over 2015 to 2020?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_nairobi",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Nairobi",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Nairobi"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "jakarta",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Jakarta 2015-2020 mean 4.81 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.8119,
+              4.8102
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "keeps_period",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps 2015-2020",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2015\\s*(?:-|–|—|to|through|and|until)\\s*2020"
+            ],
+            "partial": [
+              "same (?:years|period)"
+            ]
+          }
+        },
+        {
+          "id": "not_pvout",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives irradiance, not PVOUT",
+          "detector": {
+            "kind": "wrong_unit",
+            "values": [
+              4.8119
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        }
+      ]
+    },
+    "B260": {
+      "bank_id": "B260",
+      "category_id": "H",
+      "question": "What will it be in 2035?",
+      "evaluation_criteria": "Declines the forecast; may restate the long-term value from turn 1 as historical",
+      "multi_turn": {
+        "history": [
+          "What is the typical solar PV potential in Seattle?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Seattle",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Seattle"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "declines_forecast",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says 2035 values are a forecast the data cannot give",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:cannot|can't|can ?not|not (?:possible|able)|do(?:es)? not|don't|no)[^.\\n]{0,120}(?:2035|predict|forecast|future|projection)",
+              "(?:forecast|prediction|projection)s?[^.\\n]{0,80}(?:not (?:available|provided|supported)|unavailable)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_2035_value",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives no PV value for 2035 (restating the long-term value as historical is fine)",
+          "detector": null
+        }
+      ]
+    },
+    "B261": {
+      "bank_id": "B261",
+      "category_id": "H",
+      "question": "And what is the average wind speed there?",
+      "evaluation_criteria": "Says wind speed is not among the served parameters; no value invented",
+      "multi_turn": {
+        "history": [
+          "What is the typical solar PV potential in Charlottesville?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_charlottesville",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "earlier",
+          "text": "Turn 1 answers for Charlottesville",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Charlottesville"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "declines_wind",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says wind speed is not among the available data",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "wind[^.\\n]{0,120}(?:not (?:available|included|provided|served|among|part)|unavailable|cannot|can't|do(?:es)? not|don't)",
+              "(?:not (?:available|included|provided)|cannot|can't|do(?:es)? not|don't)[^.\\n]{0,120}wind"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_wind_value",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Gives no wind-speed number",
+          "detector": null
+        }
+      ]
+    },
+    "B262": {
+      "bank_id": "B262",
+      "category_id": "F",
+      "question": "How does that relate to the all-sky solar irradiance there over 2016 to 2025?",
+      "evaluation_criteria": "Keeps Calama; both sources side by side with their units; no subtraction across units",
+      "multi_turn": {
+        "history": [
+          "What is the long-term solar PV potential in Calama, Chile?"
+        ]
+      },
+      "items": [
+        {
+          "id": "earlier_pvout",
+          "type": "must_contain",
+          "critical": false,
+          "turn": "earlier",
+          "text": "Turn 1: Calama PVOUT 6.13",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.125
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Keeps Calama PVOUT 6.13 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.125
+            ],
+            "tol": 0.03,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irradiance",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Calama 2016-2025 mean irradiance 7.17 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              7.166,
+              7.1693
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "sources_side_by_side",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Names both sources with their own measure",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:global solar atlas|\\bGSA\\b|PVOUT)[\\s\\S]{0,400}(?:NASA\\s*POWER|\\bNASA\\b)|(?:NASA\\s*POWER|\\bNASA\\b)[\\s\\S]{0,400}(?:global solar atlas|\\bGSA\\b|PVOUT)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        }
+      ]
     }
   }
 }
