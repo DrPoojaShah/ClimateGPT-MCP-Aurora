@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "description": "End-to-end evaluation record for the ClimateGPT + Team Aurora MCP workflow. One object per question in `records`. The runner fills the recorded steps (1, 3, 5, 7, 10); reviewers fill every `human_evaluation` block. Step numbers follow the Team Aurora workflow figure adapted from Venkata (2025).",
+  "run": {
+    "run_id": "e2e-YYYYMMDD-NN",
+    "started_at": "YYYY-MM-DDTHH:MM:SSZ",
+    "finished_at": "YYYY-MM-DDTHH:MM:SSZ",
+    "git_commit": "",
+    "question_bank": "docs/testing/01A-166-question-bank-expansion/question_persona_application_250.csv",
+    "model": "climategpt4-moe36-int4",
+    "endpoint": "https://models.climategpt.app/v1/chat/completions",
+    "request_settings": { "tool_choice": "auto", "max_tokens": 2048, "max_tool_rounds": 4 },
+    "mcp_server": "python -m src.mcp.server (stdio)",
+    "operator": "",
+    "notes": "Requests are sent one at a time (single shared ClimateGPT instance). No API keys, headers or tool-call IDs are stored."
+  },
+  "records": [
+    {
+      "question_id": "B001",
+      "repeat": 1,
+      "persona": "P8",
+      "application_family": "residential_community_solar",
+      "expected": {
+        "decline": false,
+        "status": "available",
+        "tools": ["get_global_solar_atlas_annual_pv_power_potential_at_location"],
+        "answer": "Value/range from the answer bank (expected answer CSV)"
+      },
+
+      "step_1_user_query": {
+        "text": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+        "timestamp": "YYYY-MM-DDTHH:MM:SSZ"
+      },
+
+      "step_3_tools_list": {
+        "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
+        "available_count": 7,
+        "expected_count": 7,
+        "count_label": "7/7",
+        "tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "list_available_solar_and_weather_data_sources_and_locations",
+          "get_nasa_power_daily_solar_and_weather_at_location",
+          "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "get_nasa_power_seasonal_cycle_at_location",
+          "compare_nasa_power_periods_at_location"
+        ]
+      },
+
+      "step_5_tool_selection": {
+        "rounds": [
+          {
+            "round": 1,
+            "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
+            "finish_reason": "tool_calls",
+            "tool_called": true,
+            "calls": [
+              {
+                "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                "arguments": { "latitude": 38.85, "longitude": -77.31 }
+              }
+            ],
+            "model_reasoning": "Copied from the response's `reasoning_content` field: the model's own explanation of why it chose (or did not choose) a tool.",
+            "latency_ms": 0,
+            "tokens": { "prompt": 0, "completion": 0 }
+          }
+        ],
+        "selected_tools": ["get_global_solar_atlas_annual_pv_power_potential_at_location"],
+        "no_tool_called_reason": null
+      },
+
+      "step_7_tool_response": [
+        {
+          "round": 1,
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
+          "is_error": false,
+          "status": "available",
+          "result": { "pvout_kwh_per_kwp_per_year": 0, "source": "Global Solar Atlas", "units": "kWh/kWp/yr" },
+          "latency_ms": 0
+        }
+      ],
+
+      "step_10_final_response": {
+        "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
+        "text": "Final natural-language answer shown to the user.",
+        "finish_reason": "stop",
+        "total_model_requests": 2,
+        "total_latency_ms": 0
+      },
+
+      "automatic_grade": {
+        "tool_verdict": "pass | fail | n/a",
+        "answer_verdict": "pass | fail | needs_review",
+        "notes": "From the existing grader (scripts/integration/climategpt_mcp_nl.py)."
+      },
+
+      "human_evaluation": {
+        "reviewer": "",
+        "reviewed_at": "YYYY-MM-DD",
+        "step_1_user_query":       { "verdict": "pass | fail | n/a", "notes": "Query recorded correctly and unaltered?" },
+        "step_3_tools_list":       { "verdict": "pass | fail | n/a", "notes": "All expected tools available (e.g. 7/7)?" },
+        "step_5_tool_selection":   { "verdict": "pass | fail | n/a", "correct_tool": null, "correct_parameters": null, "reasoning_sound": null, "notes": "Right tool(s)? Right arguments (location, dates, units)? Does the stated reasoning match the choice?" },
+        "step_7_tool_response":    { "verdict": "pass | fail | n/a", "notes": "Tool returned valid data with no error?" },
+        "step_10_final_response":  { "verdict": "pass | fail | n/a", "faithful_to_tool_data": null, "matches_expected_answer": null, "notes": "Answer uses the tool data, matches the answer bank, cites the source, states limits?" },
+        "overall":                 { "verdict": "pass | fail", "failure_step": null, "notes": "" }
+      }
+    }
+  ]
+}
