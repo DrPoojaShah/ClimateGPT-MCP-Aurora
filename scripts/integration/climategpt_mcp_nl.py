@@ -11,11 +11,12 @@ question, and no MCP server is started. Both modes are graded with the same
 answer-level checks. Tool checks apply to the MCP mode only and are reported
 separately ("answer verdict" vs "tool verdict").
 
-01A-167 adds ``--steps-out``. The run also keeps the model's own explanation
+01A-210 adds ``--steps-out``. The run also keeps the model's own explanation
 of each decision (the ``reasoning_content`` field of the reply), the tool names
 it tried to call and which request each tool call came from, then writes the
 per-step record (scripts/evaluation/step_records.py) next to the evidence.
-``--bank`` runs questions from a question-bank CSV.
+``--bank`` runs the 01A-151 question bank and grades it with the expected
+answers calculated for it (01A-210).
 
 Integration-level runner. Keys, headers, call IDs and raw response bodies are
 never persisted. Reasoning is persisted only with ``--steps-out``.
@@ -23,7 +24,6 @@ never persisted. Reasoning is persisted only with ``--steps-out``.
 
 import argparse
 import asyncio
-import csv
 import datetime
 import fcntl
 import hashlib
@@ -775,7 +775,8 @@ def grade_answer(case, answer):
                 "expected_measure_missing:%s" % value,
             )
         )
-    for unit in sorted({m[2] for m in case.get("measures", [])}):
+    # A bank unit without a pattern (e.g. mm/day) is checked by value only.
+    for unit in sorted({m[2] for m in case.get("measures", []) if m[2]}):
         checks.append(
             (
                 "unit:%s" % unit,
@@ -1106,7 +1107,7 @@ def _reasoning(message):
 
 
 def _keep_decision(entry, message):
-    """01A-167: store the reasoning and the tool names the model tried to call."""
+    """01A-210: store the reasoning and the tool names the model tried to call."""
     entry["reasoning"] = _reasoning(message)
     calls = message.get("tool_calls")
     names = []
@@ -1116,6 +1117,22 @@ def _keep_decision(entry, message):
         if isinstance(name, str):
             names.append(name[:200])
     entry["selected_tool_names"] = names
+
+
+def _context(messages):
+    """01A-210: every message as sent, with tool-call IDs replaced by ordinals."""
+    ids = {}
+    saved = []
+    for message in messages:
+        message = json.loads(json.dumps(message))
+        for call in message.get("tool_calls") or []:
+            call["id"] = ids.setdefault(call["id"], "call_%d" % (len(ids) + 1))
+        if "tool_call_id" in message:
+            message["tool_call_id"] = ids.setdefault(
+                message["tool_call_id"], "call_%d" % (len(ids) + 1)
+            )
+        saved.append(message)
+    return saved
 
 
 async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
@@ -1132,11 +1149,11 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
             entry, response = await endpoint.complete(payload)
         except BudgetExhausted:
             record["error"] = "request_budget_exhausted"
-            return record, None
+            break
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
             record["error"] = entry.get("outcome")
-            return record, None
+            break
         message = message_from(response)
         if record_reasoning:
             _keep_decision(entry, message)
@@ -1147,6 +1164,12 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
             record.setdefault("earlier_turns", []).append(
                 {"question": question, "final_response": final}
             )
+    if record.get("error"):
+        final = None
+    if record_reasoning:
+        record["messages"] = _context(
+            messages + ([{"role": "assistant", "content": final}] if final else [])
+        )
     return record, final
 
 
@@ -1174,6 +1197,10 @@ async def _run_mcp_case(
             )
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
+    if record_reasoning:
+        record["messages"] = _context(
+            messages + ([{"role": "assistant", "content": final}] if final else [])
+        )
     return record, final
 
 
@@ -1522,6 +1549,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         config["tool_names_sent"] = [
             {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
         ]
+        if getattr(args, "steps_out", None):
+            # 01A-210: the tool descriptions and schemas exactly as sent.
+            config["tools_sent"] = openai_tools(mcp_tools)
         config["mcp_server"] = "python -m src.mcp.server (stdio)"
         try:
             from importlib.metadata import version
@@ -1625,31 +1655,11 @@ def select_cases(only, question_set="smoke"):
     return list(QUESTION_SETS[question_set])
 
 
-BANK_REVIEW = "no expected-answer spec in the bank yet; a person checks the answer"
-
-
 def load_bank(path):
-    """Cases from a question-bank CSV (01A-166 columns).
+    """Cases from the 01A-151 question bank (scripts/evaluation/bank_cases.py)."""
+    from scripts.evaluation.bank_cases import load_bank as load
 
-    The bank has no expected values or tools yet, so its cases check only the
-    decline behaviour and are flagged for human review.
-    """
-    cases = []
-    with Path(path).open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            decline = (row.get("expected_decline") or "").strip().lower() == "yes"
-            case = {
-                "id": row["bank_id"],
-                "category": row.get("application_family") or None,
-                "persona": row.get("best_fit_persona") or None,
-                "expected_status": row.get("expected_status") or None,
-                "question": row["question"],
-                "review": BANK_REVIEW,
-            }
-            if decline:
-                case.update({"declines": True, "no_value": True})
-            cases.append(case)
-    return cases
+    return load(path)
 
 
 def _bank_path(args):
@@ -1711,7 +1721,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--steps-out",
         type=Path,
-        help="01A-167: also record the model's reasoning and write the per-step "
+        help="01A-210: also record the model's reasoning and write the per-step "
         "record (steps 1, 3, 5, 7, 10) to this path",
     )
     parser.add_argument(

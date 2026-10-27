@@ -1,13 +1,14 @@
-"""01A-167: per-step records of the end-to-end ClimateGPT evaluation.
+"""01A-210: per-step records of the end-to-end ClimateGPT evaluation.
 
 Turns runner evidence (scripts/integration/climategpt_mcp_nl.py) into the
-format of docs/evaluation/01A-167/e2e_step_record_template.json: for every run
+format of docs/evaluation/01A-210/e2e_step_record_template.json: for every run
 the recorded workflow steps 1 (user query), 3 (tools list and count), 5 (tool
 selection, parameters and the model's reasoning), 7 (tool response) and 10
 (final response), the automatic grade, and an empty human evaluation.
 
-Older evidence files convert too. They have no reasoning and do not say which
-request a tool call came from, so those fields are null and the record says so.
+Older evidence files convert too. They have no reasoning, no messages and do
+not say which request a tool call came from, so those fields are null and the
+record says so (``reasoning_recorded``, ``context.recorded``, ``rounds_grouped``).
 
 The human evaluation goes through a CSV sheet:
 
@@ -56,6 +57,7 @@ def _expected(case):
         "names",
         "order",
         "any_of",
+        "no_pvout_value",
         "declines",
         "no_value",
         "expected_status",
@@ -160,8 +162,16 @@ def step_record(result, config, cases=None):
         "mode": mode,
         "repeat": result.get("repeat", 1),
         "category": result.get("category"),
+        "difficulty": (case or {}).get("difficulty"),
         "persona": (case or {}).get("persona"),
+        "application_family": (case or {}).get("application_family"),
         "expected": _expected(case),
+        "context": {
+            "recorded": "messages" in result,
+            "system_prompt_sha256": config.get("system_prompt_sha256"),
+            "tools_sent": "run.tools_sent" if config.get("tools_sent") else None,
+            "messages": result.get("messages"),
+        },
         "step_1_user_query": {
             "text": result.get("question"),
             "earlier_turns": result.get("history", []),
@@ -201,15 +211,16 @@ EXPECTED_TOOL_COUNT = 7
 
 
 def to_step_records(evidence, cases=None):
-    """Runner evidence -> the 01A-167 step-record document."""
+    """Runner evidence -> the 01A-210 step-record document."""
     config = evidence.get("config", {})
     if cases is None:
         cases = _cases_for(config)
     return {
         "schema_version": SCHEMA_VERSION,
-        "description": "End-to-end evaluation record (01A-167). One object per run "
-        "in `records`. Steps 1, 3, 5, 7 and 10 come from the runner; reviewers "
-        "fill only `human_evaluation`.",
+        "description": "End-to-end evaluation record (01A-210). One object per run "
+        "in `records`. Steps 1, 3, 5, 7 and 10 come from the runner, and "
+        "`context` holds every message as sent (system prompt and tool schemas are "
+        "in `run`); reviewers fill only `human_evaluation`.",
         "run": {
             "task": config.get("task"),
             "mode": config.get("mode"),
@@ -222,6 +233,8 @@ def to_step_records(evidence, cases=None):
             "endpoint": "%s%s"
             % (config.get("endpoint_host", ""), config.get("endpoint_path", "")),
             "request_settings": config.get("request_settings"),
+            "system_prompt": config.get("system_prompt"),
+            "tools_sent": config.get("tools_sent"),
             "tool_choice": config.get("tool_choice"),
             "max_tool_rounds": config.get("max_model_requests_per_question"),
             "mcp_server": config.get("mcp_server"),

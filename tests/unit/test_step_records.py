@@ -1,4 +1,4 @@
-"""01A-167: per-step records, reasoning capture, bank loading and scoring sheet."""
+"""01A-210: per-step records, reasoning capture, bank loading and scoring sheet."""
 
 import asyncio
 import csv
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.evaluation import step_records
+from scripts.evaluation import bank_cases, step_records
 from scripts.integration import climategpt_mcp_nl as runner
 from scripts.integration.climategpt_mcp_nl import (
     AT_LOCATION,
@@ -26,11 +26,12 @@ from tests.unit.test_climategpt_mcp_nl import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-BANK = (
+BANK = ROOT / "docs/testing/01A-151-question-generation/question_bank.csv"
+INDEX = (
     ROOT
     / "docs/testing/01A-166-question-bank-expansion/question_persona_application_250.csv"
 )
-TEMPLATE = ROOT / "docs/evaluation/01A-167/e2e_step_record_template.json"
+TEMPLATE = ROOT / "docs/evaluation/01A-210/e2e_step_record_template.json"
 OLD_EVIDENCE = ROOT / "docs/evaluation/01A-153/pilot-mcp-2026-10-15.json"
 CASES = {q["id"]: q for q in QUESTIONS}
 
@@ -184,7 +185,7 @@ def test_template_has_the_same_shape_as_converted_records():
         if isinstance(value, dict):
             for k, v in value.items():
                 out.add(prefix + k)
-                if k != "result":  # the tool's own payload varies by tool
+                if k not in ("result", "expected"):  # vary by tool and question
                     out |= keys(v, prefix + k + ".")
         elif isinstance(value, list) and value:
             out |= keys(value[0], prefix + "[].")
@@ -194,13 +195,68 @@ def test_template_has_the_same_shape_as_converted_records():
     assert set(template["run"]) == set(real["run"]) | {"evidence_file"}
 
 
-def test_bank_loads_every_question_and_flags_review():
-    cases = runner.load_bank(BANK)
+def test_bank_reads_the_expected_answers_of_the_01A_151_bank():
+    cases = {c["id"]: c for c in runner.load_bank(BANK)}
     assert len(cases) == 250
-    assert len({c["id"] for c in cases}) == 250
-    assert all(c["review"] == runner.BANK_REVIEW for c in cases)
-    declines = [c for c in cases if c.get("declines")]
-    assert declines and all(c["no_value"] for c in declines)
+    with BANK.open(encoding="utf-8") as handle:
+        specified = {r["bank_id"] for r in csv.DictReader(handle) if r["answer_spec"]}
+    assert len(specified) == 236
+    graded = ("values", "measures", "any_of", "declines")
+    for bank_id in specified:
+        assert any(cases[bank_id].get(k) for k in graded), bank_id
+    for bank_id in set(cases) - specified:
+        assert cases[bank_id]["review"] == bank_cases.NO_SPEC_REVIEW
+    b001 = cases["B001"]
+    assert b001["values"] == [4.01]
+    assert b001["tools"] == [AT_LOCATION]
+    assert b001["persona"] == "P8" and b001["category"] == "A"
+    assert cases["B003"]["declines"] and cases["B003"]["tools"] == []
+
+
+def test_bank_cases_match_the_pilot_for_simple_kinds():
+    cases = {c["id"]: c for c in runner.load_bank(BANK)}
+    for pilot in runner.PILOT_QUESTIONS:
+        bank_id = pilot["id"][2:]
+        if pilot["id"] in ("P-T01", "P-B071") or "-" in bank_id:
+            continue
+        case = cases[bank_id]
+        if pilot.get("values"):
+            assert case["values"] == pilot["values"], bank_id
+        for value, _, _ in pilot.get("measures", []):
+            assert any(
+                abs(m[0] - value) <= 0.01 * max(1, abs(value)) for m in case["measures"]
+            ), bank_id
+
+
+def test_bank_comparison_accepts_tool_1_per_place():
+    case = {c["id"]: c for c in runner.load_bank(BANK)}["B004"]
+    compare = bank_cases.TOOLS["5"]
+    assert case["tools"] == [compare]
+    assert case["tool_alternatives"] == {compare: [AT_LOCATION]}
+    called = {"tool_calls": [{"name": AT_LOCATION, "mcp_is_error": False}] * 2}
+    assert runner.grade_tools(case, called) == ("pass", [])
+
+
+def test_bank_null_value_is_an_unsupported_part():
+    row = {
+        "bank_id": "X1",
+        "question": "q",
+        "mcp_tools": "1",
+        "answer_spec": '{"kind": "gsa_value", "place": "Mars"}',
+        "expected_answer": '{"status": "unsupported", "value": null}',
+    }
+    case = bank_cases.bank_case(row)
+    assert case["declines"] and case["no_pvout_value"] and case["tools"] == []
+
+
+def test_unit_without_a_pattern_is_checked_by_value_only():
+    graded = runner.grade_answer({"measures": [[27, 0, None]]}, "It rained on 27 days.")
+    assert graded["verdict"] == "pass"
+
+
+def test_the_01A_166_index_is_rejected_as_a_bank():
+    with pytest.raises(ValueError):
+        runner.load_bank(INDEX)
 
 
 def test_bank_option_selects_bank_questions():
@@ -268,3 +324,48 @@ def test_merge_rejects_bad_verdicts_and_never_overwrites(tmp_path):
     existing.write_text("{}")
     with pytest.raises(SystemExit):
         step_records._write_json(existing, {})
+
+
+def test_full_context_is_saved_with_tool_call_ids_replaced():
+    outcome = mcp_run([tool_round(), completion("4.01 kWh/kWp/day")], True)
+    rec = outcome["records"][0]
+    roles = [m["role"] for m in rec["messages"]]
+    assert roles == ["system", "user", "assistant", "tool", "assistant"]
+    assert rec["messages"][0]["content"] == runner.SYSTEM_PROMPT
+    assert rec["messages"][2]["tool_calls"][0]["id"] == "call_1"
+    assert rec["messages"][3]["tool_call_id"] == "call_1"
+    assert "call_0" not in json.dumps(rec["messages"])
+    evidence = evidence_for(outcome)
+    assert [t["function"]["name"] for t in evidence["config"]["tools_sent"]] == [
+        t["name"] for t in outcome["mcp_tools"]
+    ]
+    document = step_records.to_step_records(evidence)
+    assert document["run"]["tools_sent"] == evidence["config"]["tools_sent"]
+    assert document["records"][0]["context"]["messages"] == rec["messages"]
+
+
+def test_no_context_without_steps_out():
+    outcome = mcp_run([tool_round(), completion("4.01 kWh/kWp/day")], False)
+    assert "messages" not in outcome["records"][0]
+    _, args = parse_args("--out x.json --only Q01 --pause 0".split())
+    evidence = runner.build_evidence(MODE_MCP, args, outcome, "t0", "t1")
+    assert "tools_sent" not in evidence["config"]
+
+
+def test_baseline_endpoint_error_still_saves_the_context():
+    transport = FakeTransport([{"outcome": "http_error", "http_status": 400}])
+    outcome = asyncio.run(
+        run_campaign(
+            FAKE_KEY,
+            5,
+            [CASES["Q01"]],
+            mode=MODE_BASELINE,
+            pause=0,
+            transport=transport,
+            mcp_session=lambda: None,
+            record_reasoning=True,
+        )
+    )
+    rec = outcome["records"][0]
+    assert rec["error"] == "http_error"
+    assert [m["role"] for m in rec["messages"]] == ["system", "user"]
