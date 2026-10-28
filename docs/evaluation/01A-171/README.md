@@ -47,13 +47,11 @@ git rev-parse HEAD                       # must equal <sha>
 ls -l data/processed/nasa_power_sprint3  # deployment link to the frozen store
 python -c "import json; print(json.load(open('data/processed/nasa_power_sprint3/current.json'))['dataset_version'])"
 sha256sum <question bank CSV>            # must equal the 01A-170 checksum
-python - <<'PY'                          # the seven tools the MCP mode will send
-import asyncio
-from src.mcp.server import server
-tools = asyncio.run(server.list_tools())
-print(len(tools)); [print(t.name) for t in tools]
-PY
+grep -c "@server.tool" src/mcp/server.py   # must print 7 (the tools the MCP mode sends)
 ```
+
+After the MCP run, `config.tool_names_sent` in the evidence must list the same
+seven names; the run log records them.
 
 Do not start if any value differs from 01A-170, if CI on `<sha>` is not green,
 or if another ClimateGPT run is in progress (the runner's lock also refuses).
