@@ -10,7 +10,7 @@ The professor asked the team to record each step of the MCP workflow (26–27 Oc
 
 ## What is recorded
 
-The steps follow the team's workflow figure ("MCP Workflow with Recorded Steps (ClimateGPT)", adapted from Venkata (2025), *MCP Client-Agent Architecture*, DEV Community).
+The steps follow the team's workflow figure ("MCP Workflow with Recorded Steps (ClimateGPT)", adapted from Nagarakesh (2025), *MCP Client-Agent Architecture*, DEV Community).
 
 | Step | Field | Content |
 |---|---|---|
@@ -63,6 +63,7 @@ Limits:
 
 - **Tools:** the `mcp_tools` column (tool numbers 1–7, as in the 01A-149 README) gives the tools that must be called for the available parts. For comparisons, tool 5 may be replaced by tool 1 once per place, as in grader 01A-153.2. Unsupported parts require no tool.
 - **Coverage:** all 236 rows with an `answer_spec` get automatic checks. The 14 rows without one check only that an answer is present (and declines where the status is not `available`), and are flagged for human review.
+- **Partial answers:** 51 questions expect an answer that is partly available and partly unsupported (for example a value plus a forecast or policy decision). Each part is graded on its own: the available parts get their value, measure and tool checks, and the unsupported part must be declined (`declines`). The question passes only if every part passes. 26 of them are also flagged for human review under the wording rule below.
 - **Wording:** 56 questions of kinds whose wording varies (monthly cycles, two-period changes, counts, cycle differences) are graded automatically and also flagged for human review.
 - **Persona:** persona and application family come from the 01A-166 index (`question_persona_application_250.csv`). That file has no expected answers, and passing it to `--bank` is rejected.
 - **Pilot comparison:** for the simple kinds, the bank cases reproduce the values and measures of the 01A-153 pilot cases (unit test). Where they differ, the bank is current: for example, the pilot expected a decline for monthly cycles (P-B056) and period comparisons (P-B065) because tools 6 and 7 did not exist yet.
@@ -129,7 +130,7 @@ A run of all 250 questions at 3 repeats in both modes is long. The pilot measure
 
 ## Verification
 
-- `python3 -m pytest tests/unit -q`: 864 passed (21 new tests in `test_step_records.py`; the 67 runner tests unchanged)
+- `python3 -m pytest tests/unit -q`: 864 passed: 843 on `main` (90ae671) plus 21 new tests in `test_step_records.py`; the 67 runner tests unchanged)
 - `black --check` and `flake8 --select=E9,F63,F7,F82` on `src tests` (the CI lint set): clean
 - `step_records.py convert` on `docs/evaluation/01A-153/pilot-mcp-2026-10-15.json`: 43 records; `sheet`: 43 rows
 - The live checks above

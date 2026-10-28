@@ -138,17 +138,121 @@ def test_returns_real_direct_records_and_preserves_unavailable(store):
 
     assert result["dataset_version"] == "nasa-power-test-version"
     assert result["temporal_resolution"] == "daily"
-    assert len(result["records"]) == 4
-    assert all(problem == [] for problem in map(validate_record, result["records"]))
+    assert len(result["parameter_series"]) == 2
+    assert sum(len(series["values"]) for series in result["parameter_series"]) == 4
 
-    unavailable = next(
-        record
-        for record in result["records"]
-        if record["layer"] == "T2M" and record["period_start"] == "2026-01-02"
+    temperature = next(
+        series for series in result["parameter_series"] if series["layer"] == "T2M"
     )
+    assert temperature["unit"] == "degC"
+    assert temperature["value_fields"] == [
+        "date",
+        "value",
+        "status",
+        "reason",
+        "provisional",
+        "temporal_interpretation",
+    ]
+
+    values = [
+        dict(zip(temperature["value_fields"], row)) for row in temperature["values"]
+    ]
+    unavailable = next(row for row in values if row["date"] == "2026-01-02")
     assert unavailable["status"] == "unavailable"
     assert unavailable["value"] is None
     assert unavailable["reason"] == "source_fill_value"
+
+
+def test_compact_result_losslessly_represents_every_adr_field(store):
+    from src.schema.output_record import FIELDS
+
+    result = get_daily_records(
+        place="Fairfax, VA (GMU)",
+        parameters=["solar_irradiance_all_sky"],
+        start_date="2026-01-01",
+        end_date="2026-01-02",
+        store=store,
+    )
+
+    series = result["parameter_series"][0]
+    represented = (
+        set(result["metadata"])
+        | set(series)
+        | set(series["value_fields"])
+        | set(result["derived_fields"])
+    )
+    represented -= {
+        "parameter",
+        "value_fields",
+        "values",
+    }
+
+    assert set(FIELDS) - represented == set()
+
+    first = dict(zip(series["value_fields"], series["values"][0]))
+    derived = result["derived_fields"]
+
+    assert (
+        derived["record_id"].format(
+            layer=series["layer"],
+            date=first["date"],
+        )
+        == "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2026-01-01"
+    )
+    assert derived["period_start"] == "date"
+    assert derived["period_end"] == "date"
+
+
+def test_31_day_one_parameter_mcp_result_is_under_4_kb(
+    store,
+    monkeypatch,
+):
+    pointer = load_pointer(store)
+    data_path = store / pointer["data_path"]
+
+    with data_path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=COLUMNS)
+        for day_number in range(3, 32):
+            writer.writerow(
+                _row(
+                    "Fairfax, VA (GMU)",
+                    "ALLSKY_SFC_SW_DWN",
+                    f"2026-01-{day_number:02d}",
+                    2.5 + day_number / 100,
+                )
+            )
+
+    series = get_daily_records(
+        place="Fairfax, VA (GMU)",
+        parameters=["solar_irradiance_all_sky"],
+        start_date="2026-01-01",
+        end_date="2026-01-31",
+        store=store,
+    )
+
+    import src.mcp.server as server_module
+
+    monkeypatch.setattr(
+        server_module,
+        "get_daily_records",
+        lambda **_arguments: series,
+    )
+
+    result = _call_nasa(
+        {
+            "place": "Fairfax, VA (GMU)",
+            "parameters": ["solar_irradiance_all_sky"],
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+        }
+    )
+
+    response_bytes = len(result.content[0].text.encode("utf-8"))
+
+    assert result.is_error is False
+    assert len(series["parameter_series"]) == 1
+    assert len(series["parameter_series"][0]["values"]) == 31
+    assert response_bytes < 4 * 1024, response_bytes
 
 
 @pytest.mark.parametrize(

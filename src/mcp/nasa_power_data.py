@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Sequence
 
 from src.preprocessing.nasa_power_update import to_output_record
+from src.schema.output_record import FIELDS, validate_record
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_STORE = ROOT / "data" / "processed" / "nasa_power_sprint3"
@@ -27,6 +28,35 @@ PARAMETER_CODES = {
     "air_temperature_daily_maximum": "T2M_MAX",
     "air_temperature_daily_minimum": "T2M_MIN",
     "precipitation": "PRECTOTCORR",
+}
+
+
+_VALUE_FIELDS = (
+    "date",
+    "value",
+    "status",
+    "reason",
+    "provisional",
+    "temporal_interpretation",
+)
+_PER_VALUE_FIELDS = {
+    "record_id",
+    "value",
+    "status",
+    "reason",
+    "period_start",
+    "period_end",
+    "provisional",
+    "temporal_interpretation",
+}
+_PER_PARAMETER_FIELDS = {
+    "source_product",
+    "layer",
+    "variable_name",
+    "unit",
+    "source_unit",
+    "resolution_arcsec",
+    "uncertainty_class",
 }
 
 
@@ -281,12 +311,90 @@ def get_daily_records(
     order = {PARAMETER_CODES[name]: index for index, name in enumerate(parameters)}
     matched.sort(key=lambda record: (order[record["layer"]], record["period_start"]))
 
+    for record in matched:
+        if validate_record(record):
+            raise NasaPowerDataError(
+                "A published NASA POWER record does not satisfy ADR-0002."
+            )
+
+    first = matched[0]
+    shared_fields = [
+        field
+        for field in FIELDS
+        if field not in _PER_VALUE_FIELDS and field not in _PER_PARAMETER_FIELDS
+    ]
+    metadata = {field: first[field] for field in shared_fields}
+    metadata["retrieved_at"] = max(
+        (
+            record["retrieved_at"]
+            for record in matched
+            if record["retrieved_at"] is not None
+        ),
+        default=None,
+    )
+
+    for field in shared_fields:
+        if field == "retrieved_at":
+            continue
+        if any(record[field] != first[field] for record in matched):
+            raise NasaPowerDataError(
+                f"Published NASA POWER records disagree on shared field {field}."
+            )
+
+    parameter_series = []
+    for parameter in parameters:
+        code = PARAMETER_CODES[parameter]
+        records = [record for record in matched if record["layer"] == code]
+        template = records[0]
+
+        for field in _PER_PARAMETER_FIELDS:
+            if any(record[field] != template[field] for record in records):
+                raise NasaPowerDataError(
+                    "Published NASA POWER records disagree on parameter metadata."
+                )
+
+        parameter_series.append(
+            {
+                "parameter": parameter,
+                "source_product": template["source_product"],
+                "layer": template["layer"],
+                "variable_name": template["variable_name"],
+                "unit": template["unit"],
+                "source_unit": template["source_unit"],
+                "resolution_arcsec": template["resolution_arcsec"],
+                "uncertainty_class": template["uncertainty_class"],
+                "value_fields": list(_VALUE_FIELDS),
+                "values": [
+                    [
+                        record["period_start"],
+                        record["value"],
+                        record["status"],
+                        record["reason"],
+                        record["provisional"],
+                        record["temporal_interpretation"],
+                    ]
+                    for record in records
+                ],
+            }
+        )
+
+    place_slug = (
+        "".join(character if character.isalnum() else "-" for character in place)
+        .strip("-")
+        .lower()
+    )
+
     return {
         "dataset_version": pointer["dataset_version"],
         "place": place,
-        "parameters": list(parameters),
         "start_date": start_date,
         "end_date": end_date,
         "temporal_resolution": "daily",
-        "records": matched,
+        "metadata": metadata,
+        "derived_fields": {
+            "record_id": f"power:{{layer}}:{place_slug}:{{date}}",
+            "period_start": "date",
+            "period_end": "date",
+        },
+        "parameter_series": parameter_series,
     }

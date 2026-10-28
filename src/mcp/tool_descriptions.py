@@ -72,6 +72,15 @@ NASA_POWER_DAILY = """\
 NASA POWER daily solar and weather values at one prepared place, for 1 to 3 \
 parameters and at most 31 days.
 
+Returns shared ADR-0002 metadata once, then one parameter_series entry per \
+requested parameter. Each entry names its layer and unit once and supplies \
+value_fields plus compact value rows in that exact field order. The \
+derived_fields mapping reconstructs record_id, period_start and period_end \
+from each row's layer and date. Use \
+get_nasa_power_seasonal_cycle_at_location for typical monthly patterns over \
+whole years and compare_nasa_power_periods_at_location for two multi-year \
+periods; do not assemble long periods with repeated daily calls.
+
 Values are satellite- and model-based estimates for a coarse grid cell (about \
 1 degree for solar, 0.5 x 0.625 degrees for weather), not ground measurements \
 or forecasts. Recent days can be provisional (provisional: true) and revised. \
