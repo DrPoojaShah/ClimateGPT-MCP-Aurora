@@ -177,7 +177,14 @@ def test_documented_nasa_power_examples_return_what_the_description_says(
     )
     week, monthly, two_months = results
     assert week.is_error is False
-    assert len(week.structured_content["series"]["records"]) == 14
+    assert len(week.structured_content["series"]["parameter_series"]) == 2
+    assert (
+        sum(
+            len(series["values"])
+            for series in week.structured_content["series"]["parameter_series"]
+        )
+        == 14
+    )
     assert monthly.structured_content["status"] == "unsupported"
     assert monthly.structured_content["reason"] == "temporal_not_available"
     assert two_months.is_error is True
