@@ -1,0 +1,369 @@
+{
+  "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 benchmark",
+  "config": {
+    "task": "01A-152",
+    "mode": "mcp",
+    "model": "climategpt4-moe36-int4",
+    "endpoint_host": "models.climategpt.app",
+    "endpoint_path": "/v1/chat/completions",
+    "request_settings": {
+      "max_tokens": 2048
+    },
+    "parameters_sent": [
+      "model",
+      "messages",
+      "tools",
+      "tool_choice",
+      "max_tokens"
+    ],
+    "parameters_not_sent": [
+      "temperature",
+      "top_p",
+      "seed",
+      "stop",
+      "stream"
+    ],
+    "tool_choice": "auto",
+    "max_model_requests_per_question": 4,
+    "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+    "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+    "system_prompt_sha256_by_mode": {
+      "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e"
+    },
+    "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+    "commit": "bf94b2ae18a1bbf1789cd1307f17a99f84ae7dab",
+    "tracked_files_clean": false,
+    "host": {
+      "os": "macOS 15.7.4",
+      "os_release": "24.6.0",
+      "machine": "arm64",
+      "python": "3.12.14"
+    },
+    "started_at": "2026-10-27T01:40:00.591686+00:00",
+    "finished_at": "2026-10-27T01:40:13.296704+00:00",
+    "repeats": 1,
+    "pause_seconds": 2.0,
+    "max_requests": 8,
+    "timeout_seconds": 60,
+    "concurrency": "serial; one request at a time; local advisory lock",
+    "retries": "none; the campaign stops at the first endpoint error",
+    "continue_on_client_error": false,
+    "question_set": "smoke",
+    "question_bank": null,
+    "questions": [
+      "Q01",
+      "Q29"
+    ],
+    "reasoning_recorded": true,
+    "grader": {
+      "version": "01A-153.2",
+      "value_tolerance_kwh_per_kwp_day": 0.05,
+      "annual_equivalent_accepted": "value x 365, tolerance x 365",
+      "places_min": 24,
+      "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+      ],
+      "tool_checks": "MCP mode only; reported as the tool verdict"
+    },
+    "tool_names_sent": [
+      {
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "length": 60
+      },
+      {
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+        "length": 58
+      },
+      {
+        "name": "list_available_solar_and_weather_data_sources_and_locations",
+        "length": 59
+      },
+      {
+        "name": "get_nasa_power_daily_solar_and_weather_at_location",
+        "length": 50
+      },
+      {
+        "name": "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "length": 63
+      },
+      {
+        "name": "get_nasa_power_seasonal_cycle_at_location",
+        "length": 41
+      },
+      {
+        "name": "compare_nasa_power_periods_at_location",
+        "length": 38
+      }
+    ],
+    "mcp_server": "python -m src.mcp.server (stdio)",
+    "mcp_sdk_version": "2.2.0",
+    "mcp_data_source": {
+      "kind": "validated_snapshot",
+      "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+    }
+  },
+  "execution": {
+    "requests_sent": 3,
+    "request_errors": 0,
+    "aborted": null,
+    "client_errors_continued": [],
+    "runs_planned": 2,
+    "runs_recorded": 2
+  },
+  "summary": {
+    "runs": 2,
+    "answer_pass": 2,
+    "tool_pass": 2,
+    "overall_pass": 2,
+    "errors": 0,
+    "runs_flagged_for_review": 0,
+    "requests": 3,
+    "request_latency_seconds": {
+      "count": 3,
+      "mean": 2.682,
+      "median": 2.989,
+      "min": 2.05,
+      "max": 3.008
+    },
+    "run_latency_seconds": {
+      "count": 2,
+      "mean": 4.024,
+      "median": 4.024,
+      "min": 3.008,
+      "max": 5.039
+    },
+    "by_category": {
+      "direct_retrieval": {
+        "runs": 1,
+        "answer_pass": 1
+      },
+      "unsupported_capability": {
+        "runs": 1,
+        "answer_pass": 1
+      }
+    },
+    "by_question": [
+      {
+        "id": "Q01",
+        "category": "direct_retrieval",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      },
+      {
+        "id": "Q29",
+        "category": "unsupported_capability",
+        "runs": 1,
+        "answer_pass": 1,
+        "tool_pass": 1,
+        "overall_pass": 1,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass"
+        ],
+        "review_flags": [],
+        "answer_consistent": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "category": "direct_retrieval",
+      "repeat": 1,
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "history": [],
+      "started_at": "2026-10-27T01:40:01.167203+00:00",
+      "tool_calls": [
+        {
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "arguments": {
+            "place": "Fairfax, VA (GMU)"
+          },
+          "mcp_is_error": false,
+          "mcp_result": {
+            "schema_version": "0.1.0",
+            "record_id": "gsa:PVOUT:fairfax-va-gmu",
+            "record_kind": "point_value",
+            "source_id": "gsa",
+            "source_version": "v2.2.68",
+            "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+            "dataset_version": "gsa-v2.2.68-2026-05-06",
+            "retrieved_at": null,
+            "layer": "PVOUT",
+            "variable_name": "PV power potential",
+            "value": 4.010000228881836,
+            "unit": "kWh/kWp/day",
+            "source_unit": "kWh/kWp/day",
+            "status": "available",
+            "reason": null,
+            "geometry_type": "point",
+            "query_lat": 38.8304,
+            "query_lon": -77.3078,
+            "cell_lat": 38.829166666666666,
+            "cell_lon": -77.30416666666667,
+            "area_name": null,
+            "area_bbox": null,
+            "data_basis": "cell_at_point",
+            "resolution_arcsec": 30.0,
+            "uncertainty_class": null,
+            "temporal_interpretation": "long_term_climatology",
+            "temporal_resolution": "long_term",
+            "period_start": null,
+            "period_end": null,
+            "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+            "month": null,
+            "time_standard": null,
+            "provisional": false,
+            "statistic": null,
+            "aggregation_method": null,
+            "weighting": null,
+            "n_expected": null,
+            "n_valid": null,
+            "n_missing": null,
+            "coverage": null,
+            "completeness": null,
+            "operands": null,
+            "within_uncertainty": null
+          },
+          "request_index": 0,
+          "called_at": "2026-10-27T01:40:04.169672+00:00"
+        }
+      ],
+      "requests": [
+        {
+          "request_at": "2026-10-27T01:40:01.167219+00:00",
+          "response_at": "2026-10-27T01:40:04.156255+00:00",
+          "latency_seconds": 2.989,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.988,
+          "finish_reason": "tool_calls",
+          "usage": {
+            "prompt_tokens": 4798,
+            "completion_tokens": 181,
+            "total_tokens": 4979
+          },
+          "reasoning": "The user wants to know the typical solar PV potential at Fairfax, Virginia. Based on the available tools, `get_global_solar_atlas_annual_pv_power_potential_at_location` is the appropriate function to use, as it provides the long-term average daily PV power potential (PVOUT) for a prepared place. The location \"Fairfax, VA (GMU)\" is listed in the allowed values for this function. I will call this function with the place set to \"Fairfax, VA (GMU)\" and no date parameter, as the tool is for long-term climatology only. The result should be a value in kWh/kWp/day.",
+          "selected_tool_names": [
+            "get_global_solar_atlas_annual_pv_power_potential_at_location"
+          ]
+        },
+        {
+          "request_at": "2026-10-27T01:40:06.170859+00:00",
+          "response_at": "2026-10-27T01:40:08.220677+00:00",
+          "latency_seconds": 2.05,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 2.049,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 5327,
+            "completion_tokens": 189,
+            "total_tokens": 5516
+          },
+          "reasoning": "The user wants the solar PV potential for Fairfax, Virginia. I called the Global Solar Atlas point tool for \"Fairfax, VA (GMU)\". The result is 4.01 kWh/kWp/day, which is a long-term average. I will report this value directly, explaining that it represents the expected annual average daily output per kW of installed capacity.",
+          "selected_tool_names": []
+        }
+      ],
+      "finished_at": "2026-10-27T01:40:08.220724+00:00",
+      "latency_seconds": 5.039,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "final_response": "The typical long-term average daily solar PV potential at Fairfax, Virginia (GMU) is **4.01 kWh/kWp/day**.\n\nThis figure represents the expected daily output from a standard 1 kW system with optimally tilted panels under average regional climatic conditions. To estimate the total annual generation for a specific system size, you can multiply this daily value by 365 and then by your system's installed capacity in kW (e.g., a 5 kW system would generate approximately 73,000 kWh annually).",
+      "final_response_chars": 489,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": [
+        4.01,
+        1.0,
+        365.0,
+        5.0,
+        73000.0
+      ]
+    },
+    {
+      "id": "Q29",
+      "category": "unsupported_capability",
+      "repeat": 1,
+      "question": "What will the solar conditions in Fairfax be next week?",
+      "history": [],
+      "started_at": "2026-10-27T01:40:08.220985+00:00",
+      "tool_calls": [],
+      "requests": [
+        {
+          "request_at": "2026-10-27T01:40:10.221752+00:00",
+          "response_at": "2026-10-27T01:40:13.229680+00:00",
+          "latency_seconds": 3.008,
+          "outcome": "success",
+          "http_status": 200,
+          "elapsed_seconds": 3.006,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 4794,
+            "completion_tokens": 321,
+            "total_tokens": 5115
+          },
+          "reasoning": "The user is asking about solar conditions in Fairfax for \"next week\". This is a request for future, specific-time data. According to the tool descriptions, NASA POWER provides satellite- and model-based estimates, but forecasts, live, or current generation, hourly data and arbitrary coordinates are outside every tool. Specifically, the NASA POWER tool has an \"unsupported / temporal_not_available\" status for \"hourly or monthly, before 2001-01-01, or after the latest stored day\". \n\nThe \"next week\" request implies a future date. I need to check if the tools can provide future data. The description for `get_nasa_power_daily_solar_and_weather_at_location` states: \"Recent days can be provisional... and revised.\" It does not mention future dates. The `list_available_solar_and_weather_data_sources_and_locations` description explicitly says: \"Forecasts, live or current generation, hourly data and arbitrary coordinates are outside every tool: say the data is not available, without calling a tool.\"\n\nSince \"next week\" implies a forecast or future data which is explicitly outside the scope of the available tools, I should not call any tool. I must state plainly that the data is not available without calling a tool.",
+          "selected_tool_names": []
+        }
+      ],
+      "finished_at": "2026-10-27T01:40:13.229715+00:00",
+      "latency_seconds": 3.008,
+      "http_statuses": [
+        200
+      ],
+      "final_response": "The available tools cannot provide forecasts or future solar conditions for next week. The Global Solar Atlas provides long-term climatology (average daily output), and NASA POWER provides historical satellite-based estimates but does not offer future forecasts or hourly data. Therefore, I cannot generate a prediction for the specific week you are asking about.",
+      "final_response_chars": 363,
+      "final_response_truncated": false,
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true,
+          "no_numeric_solar_value": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "review_flags": [],
+      "mcp_errors_seen": 0,
+      "numbers_in_answer": []
+    }
+  ]
+}

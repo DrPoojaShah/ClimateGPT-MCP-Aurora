@@ -11,8 +11,15 @@ question, and no MCP server is started. Both modes are graded with the same
 answer-level checks. Tool checks apply to the MCP mode only and are reported
 separately ("answer verdict" vs "tool verdict").
 
-Integration-level smoke test, not the Sprint 4 benchmark. Keys, headers, call
-IDs, reasoning and raw response bodies are never persisted.
+01A-210 adds ``--steps-out``. The run also keeps the model's own explanation
+of each decision (the ``reasoning_content`` field of the reply), the tool names
+it tried to call and which request each tool call came from, then writes the
+per-step record (scripts/evaluation/step_records.py) next to the evidence.
+``--bank`` runs the 01A-151 question bank and grades it with the expected
+answers calculated for it (01A-210).
+
+Integration-level runner. Keys, headers, call IDs and raw response bodies are
+never persisted. Reasoning is persisted only with ``--steps-out``.
 """
 
 import argparse
@@ -38,6 +45,7 @@ ENDPOINT = "https://models.climategpt.app/v1"
 MODEL = "climategpt4-moe36-int4"
 MAX_ROUNDS = 4
 MAX_ANSWER_CHARS = 6000
+MAX_REASONING_CHARS = 6000
 AT_LOCATION = "get_global_solar_atlas_annual_pv_power_potential_at_location"
 AREA_MEAN = "get_global_solar_atlas_annual_pv_power_potential_area_mean"
 LIST_GEOGRAPHIES = "list_available_solar_and_weather_data_sources_and_locations"
@@ -767,7 +775,8 @@ def grade_answer(case, answer):
                 "expected_measure_missing:%s" % value,
             )
         )
-    for unit in sorted({m[2] for m in case.get("measures", [])}):
+    # A bank unit without a pattern (e.g. mm/day) is checked by value only.
+    for unit in sorted({m[2] for m in case.get("measures", []) if m[2]}):
         checks.append(
             (
                 "unit:%s" % unit,
@@ -1091,7 +1100,42 @@ def _new_record(case, repeat):
     }
 
 
-async def _run_baseline_case(endpoint, case, repeat):
+def _reasoning(message):
+    """The model's own explanation of its decision (vLLM ``reasoning_content``)."""
+    text = message.get("reasoning_content") or message.get("reasoning")
+    return text.strip()[:MAX_REASONING_CHARS] if isinstance(text, str) else None
+
+
+def _keep_decision(entry, message):
+    """01A-210: store the reasoning and the tool names the model tried to call."""
+    entry["reasoning"] = _reasoning(message)
+    calls = message.get("tool_calls")
+    names = []
+    for call in calls if isinstance(calls, list) else []:
+        function = call.get("function") if isinstance(call, dict) else None
+        name = function.get("name") if isinstance(function, dict) else None
+        if isinstance(name, str):
+            names.append(name[:200])
+    entry["selected_tool_names"] = names
+
+
+def _context(messages):
+    """01A-210: every message as sent, with tool-call IDs replaced by ordinals."""
+    ids = {}
+    saved = []
+    for message in messages:
+        message = json.loads(json.dumps(message))
+        for call in message.get("tool_calls") or []:
+            call["id"] = ids.setdefault(call["id"], "call_%d" % (len(ids) + 1))
+        if "tool_call_id" in message:
+            message["tool_call_id"] = ids.setdefault(
+                message["tool_call_id"], "call_%d" % (len(ids) + 1)
+            )
+        saved.append(message)
+    return saved
+
+
+async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
     record = _new_record(case, repeat)
     messages = _messages(MODE_BASELINE, case, _turns(case)[0])
     final = None
@@ -1105,12 +1149,14 @@ async def _run_baseline_case(endpoint, case, repeat):
             entry, response = await endpoint.complete(payload)
         except BudgetExhausted:
             record["error"] = "request_budget_exhausted"
-            return record, None
+            break
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
             record["error"] = entry.get("outcome")
-            return record, None
+            break
         message = message_from(response)
+        if record_reasoning:
+            _keep_decision(entry, message)
         if message.get("tool_calls"):
             record["unexpected_tool_calls"] = True
         final = _final_text(message)
@@ -1118,10 +1164,18 @@ async def _run_baseline_case(endpoint, case, repeat):
             record.setdefault("earlier_turns", []).append(
                 {"question": question, "final_response": final}
             )
+    if record.get("error"):
+        final = None
+    if record_reasoning:
+        record["messages"] = _context(
+            messages + ([{"role": "assistant", "content": final}] if final else [])
+        )
     return record, final
 
 
-async def _run_mcp_case(endpoint, client, tools, allowed, case, repeat):
+async def _run_mcp_case(
+    endpoint, client, tools, allowed, case, repeat, record_reasoning=False
+):
     """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
     record = _new_record(case, repeat)
     turns = _turns(case)
@@ -1138,13 +1192,21 @@ async def _run_mcp_case(endpoint, client, tools, allowed, case, repeat):
                 messages.append({"role": "assistant", "content": final})
                 messages.append({"role": "user", "content": question})
                 final = None
-            final = await _mcp_turn(endpoint, client, tools, allowed, messages, record)
+            final = await _mcp_turn(
+                endpoint, client, tools, allowed, messages, record, record_reasoning
+            )
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
+    if record_reasoning:
+        record["messages"] = _context(
+            messages + ([{"role": "assistant", "content": final}] if final else [])
+        )
     return record, final
 
 
-async def _mcp_turn(endpoint, client, tools, allowed, messages, record):
+async def _mcp_turn(
+    endpoint, client, tools, allowed, messages, record, record_reasoning=False
+):
     """One user turn of the 01A-121 tool loop; returns the final text or None."""
     final = None
     for _ in range(MAX_ROUNDS):
@@ -1161,6 +1223,8 @@ async def _mcp_turn(endpoint, client, tools, allowed, messages, record):
             record["error"] = entry.get("outcome")
             break
         message = message_from(response)
+        if record_reasoning:
+            _keep_decision(entry, message)
         calls, failure = parse_calls(message, allowed)
         if failure:
             record["failure"] = failure
@@ -1188,14 +1252,16 @@ async def _mcp_turn(endpoint, client, tools, allowed, messages, record):
         for call in calls:
             result = await client.call_tool(call["name"], call["arguments"])
             tool_result = _mcp_payload(result)
-            record["tool_calls"].append(
-                {
-                    "name": call["name"],
-                    "arguments": call["arguments"],
-                    "mcp_is_error": bool(result.is_error),
-                    "mcp_result": tool_result,
-                }
-            )
+            stored = {
+                "name": call["name"],
+                "arguments": call["arguments"],
+                "mcp_is_error": bool(result.is_error),
+                "mcp_result": tool_result,
+            }
+            if record_reasoning:
+                stored["request_index"] = len(record["requests"]) - 1
+                stored["called_at"] = _utcnow()
+            record["tool_calls"].append(stored)
             messages.append(
                 {
                     "role": "tool",
@@ -1239,6 +1305,7 @@ async def run_campaign(
     sleep=asyncio.sleep,
     mcp_session=open_mcp_session,
     continue_on_client_error=False,
+    record_reasoning=False,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
@@ -1280,7 +1347,11 @@ async def run_campaign(
                     return
 
     if mode == MODE_BASELINE:
-        await campaign(lambda case, repeat: _run_baseline_case(endpoint, case, repeat))
+        await campaign(
+            lambda case, repeat: _run_baseline_case(
+                endpoint, case, repeat, record_reasoning
+            )
+        )
     else:
         async with mcp_session() as client:
             mcp_tools = [
@@ -1296,7 +1367,7 @@ async def run_campaign(
             allowed = {t["name"] for t in mcp_tools}
             await campaign(
                 lambda case, repeat: _run_mcp_case(
-                    endpoint, client, tools, allowed, case, repeat
+                    endpoint, client, tools, allowed, case, repeat, record_reasoning
                 )
             )
     outcome["requests_sent"] = endpoint.sent
@@ -1461,10 +1532,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "retries": "none; the campaign stops at the first endpoint error",
         "continue_on_client_error": getattr(args, "continue_on_client_error", False),
         "question_set": getattr(args, "question_set", "smoke"),
-        "questions": [
-            q["id"]
-            for q in select_cases(args.only, getattr(args, "question_set", "smoke"))
-        ],
+        "question_bank": _bank_path(args),
+        "questions": [q["id"] for q in cases_for(args)],
+        "reasoning_recorded": bool(getattr(args, "steps_out", None)),
         "grader": {
             "version": GRADER_VERSION,
             "value_tolerance_kwh_per_kwp_day": VALUE_TOLERANCE,
@@ -1479,6 +1549,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         config["tool_names_sent"] = [
             {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
         ]
+        if getattr(args, "steps_out", None):
+            # 01A-210: the tool descriptions and schemas exactly as sent.
+            config["tools_sent"] = openai_tools(mcp_tools)
         config["mcp_server"] = "python -m src.mcp.server (stdio)"
         try:
             from importlib.metadata import version
@@ -1518,10 +1591,7 @@ def build_evidence(mode, args, outcome, started_at, finished_at):
             "request_errors": outcome["request_errors"],
             "aborted": outcome["aborted"],
             "client_errors_continued": outcome.get("client_errors", []),
-            "runs_planned": len(
-                select_cases(args.only, getattr(args, "question_set", "smoke"))
-            )
-            * args.repeats,
+            "runs_planned": len(cases_for(args)) * args.repeats,
             "runs_recorded": len(records),
         },
         "summary": summarise(records, mode),
@@ -1533,7 +1603,10 @@ def regrade(evidence, mode=None):
     """Re-grade stored results with the current grader; sends no requests."""
     if mode is None:
         mode = evidence.get("config", {}).get("mode", MODE_MCP)
-    cases = ALL_CASES
+    cases = dict(ALL_CASES)
+    bank = evidence.get("config", {}).get("question_bank")
+    if bank:
+        cases.update({q["id"]: q for q in load_bank(ROOT / bank)})
     records = []
     for stored in evidence["results"]:
         record = {
@@ -1582,6 +1655,30 @@ def select_cases(only, question_set="smoke"):
     return list(QUESTION_SETS[question_set])
 
 
+def load_bank(path):
+    """Cases from the 01A-151 question bank (scripts/evaluation/bank_cases.py)."""
+    from scripts.evaluation.bank_cases import load_bank as load
+
+    return load(path)
+
+
+def _bank_path(args):
+    bank = getattr(args, "bank", None)
+    if not bank:
+        return None
+    path = Path(bank).resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(bank)
+
+
+def cases_for(args):
+    """The cases a run uses: the question bank if given, else a built-in set."""
+    if getattr(args, "bank", None):
+        cases = load_bank(args.bank)
+        only = set(args.only or ())
+        return [q for q in cases if q["id"] in only] if only else cases
+    return select_cases(args.only, getattr(args, "question_set", "smoke"))
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -1616,6 +1713,18 @@ def parse_args(argv=None):
         "errors still stop the campaign",
     )
     parser.add_argument(
+        "--bank",
+        type=Path,
+        help="run the questions of a question-bank CSV (01A-166 columns) "
+        "instead of a built-in set",
+    )
+    parser.add_argument(
+        "--steps-out",
+        type=Path,
+        help="01A-210: also record the model's reasoning and write the per-step "
+        "record (steps 1, 3, 5, 7, 10) to this path",
+    )
+    parser.add_argument(
         "--regrade",
         type=Path,
         help="re-grade an existing evidence file offline (no requests are sent)",
@@ -1629,7 +1738,10 @@ def parse_args(argv=None):
         parser.error("pause must be between 0 and %g seconds" % MAX_PAUSE)
     if not 1 <= args.max_requests <= MAX_REQUESTS_CEILING:
         parser.error("max-requests must be between 1 and %d" % MAX_REQUESTS_CEILING)
-    unknown = set(args.only or ()) - set(ALL_CASES)
+    if args.bank and not args.bank.is_file():
+        parser.error("question bank not found: %s" % args.bank)
+    known = {q["id"] for q in load_bank(args.bank)} if args.bank else set(ALL_CASES)
+    unknown = set(args.only or ()) - known
     if unknown:
         parser.error("unknown question IDs: " + ", ".join(sorted(unknown)))
     return parser, args
@@ -1663,7 +1775,9 @@ def main(argv=None):
         parser.error("Unexpected model; review configuration before testing")
     if args.out.exists():
         parser.error("Output file already exists; choose a new path")
-    cases = select_cases(args.only, getattr(args, "question_set", "smoke"))
+    if args.steps_out and args.steps_out.exists():
+        parser.error("Steps output file already exists; choose a new path")
+    cases = cases_for(args)
     lock_dir = Path.home() / ".cache" / "team-aurora"
     lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     started = _utcnow()
@@ -1682,10 +1796,17 @@ def main(argv=None):
                 pause=args.pause,
                 max_requests=args.max_requests,
                 continue_on_client_error=args.continue_on_client_error,
+                record_reasoning=bool(args.steps_out),
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
     _write(args.out, evidence)
+    if args.steps_out:
+        from scripts.evaluation.step_records import to_step_records
+
+        steps = to_step_records(evidence, {q["id"]: q for q in cases})
+        steps["run"]["evidence_file"] = str(args.out)
+        _write(args.steps_out, steps)
     s = evidence["summary"]
     print(
         "Evidence saved; mode=%s runs=%s answer_pass=%s tool_pass=%s errors=%s "
