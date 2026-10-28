@@ -20,7 +20,9 @@ LLM) become the checks of the existing grader, following the conventions the
 Kinds whose wording varies (monthly cycles, two-period changes, counts,
 cycle differences) and the 14 rows without a spec are also flagged for human
 review. Persona and application family come from the 01A-166 index when it
-is present.
+is present. A row with ``history`` (01A-169) is a multi-turn conversation:
+the earlier user turns become the case's ``history`` and only the last turn
+is graded.
 """
 
 import csv
@@ -220,6 +222,10 @@ def bank_case(row, index_row=None):
         "expected_status": row.get("expected_status") or None,
         "question": row["question"],
     }
+    # 01A-169: earlier user turns, sent live before the graded last turn.
+    history = json.loads(row.get("history") or "[]")
+    if history:
+        case["history"] = history
     spec_text = (row.get("answer_spec") or "").strip()
     if not spec_text:
         case["review"] = NO_SPEC_REVIEW

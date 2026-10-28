@@ -197,10 +197,10 @@ def test_template_has_the_same_shape_as_converted_records():
 
 def test_bank_reads_the_expected_answers_of_the_01A_151_bank():
     cases = {c["id"]: c for c in runner.load_bank(BANK)}
-    assert len(cases) == 250
+    assert len(cases) == 262
     with BANK.open(encoding="utf-8") as handle:
         specified = {r["bank_id"] for r in csv.DictReader(handle) if r["answer_spec"]}
-    assert len(specified) == 236
+    assert len(specified) == 248
     graded = ("values", "measures", "any_of", "declines")
     for bank_id in specified:
         assert any(cases[bank_id].get(k) for k in graded), bank_id
