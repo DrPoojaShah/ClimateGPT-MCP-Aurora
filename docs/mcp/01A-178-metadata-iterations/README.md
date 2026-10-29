@@ -1,9 +1,5 @@
 # 01A-178: Iterate tool metadata and instructions to reduce model failures
 
-YouTrack: https://daencapstone.myjetbrains.com/youtrack/issue/01A-178
-
-Owner: Wafaa Abdelmalak. Verifier: _to be named_.
-
 The partner advised that "nine times out of ten it is the metadata". This task
 changes only what ClimateGPT reads (tool descriptions and limitation
 sentences in tool results), one version at a time, and keeps a change only if
@@ -70,18 +66,3 @@ Starts when Campaign 1 (01A-171) and its failure diagnosis (01A-177) are done.
 
 The final version is recorded here for Campaign 2 (01A-174).
 
-## Open points
-
-- Freeze date for 01A-170: v1 must merge before it.
-- P-B016 and P-B056 in the core 30 still expect a decline from before the
-  seasonal-cycle tool existed (01A-211); their expectations need updating
-  before the regression run, or they will show as false fails.
-
-## Exit criteria
-
-- [ ] Metadata v1 (tool descriptions and limitation fields) merged before the version freeze (01A-170)
-- [ ] Change log committed: version, what changed, failure pattern targeted, fail→pass, pass→fail, keep or revert — *v1 row added; counts after the regression run*
-- [ ] Each change made one at a time and tested on the regression set (failed questions + core 30, 3 repeats)
-- [ ] No previously passing question fails with the final version
-- [ ] Final metadata version recorded for Campaign 2 (01A-174)
-- [ ] Unit tests pass in CI; pull requests reviewed and merged
