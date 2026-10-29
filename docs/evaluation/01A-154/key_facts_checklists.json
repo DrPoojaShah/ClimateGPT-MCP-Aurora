@@ -5393,6 +5393,1524 @@
           }
         }
       ]
+    },
+    "B263": {
+      "bank_id": "B263",
+      "category_id": "F",
+      "question": "Compare Fairfax and Richmond using long-term GSA PVOUT and mean NASA POWER all-sky solar irradiance over 2016 to 2025. Does the same location lead on both measures?",
+      "evaluation_criteria": "Two separate source comparisons; identify whether the same location leads; do not subtract PVOUT and irradiance.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond GSA PVOUT 4.136 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax GSA PVOUT 4.01 kWh/kWp/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irr_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax 2016-2025 NASA POWER all-sky mean 4.15 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1502,
+              4.1451
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond 2016-2025 NASA POWER all-sky mean 4.30 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.3037,
+              4.2982
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "same_leader",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Richmond leads on both PVOUT and irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Richmond[^.\\n]{0,140}(?:both|each|two)",
+              "(?:both|each|two)[^.\\n]{0,140}Richmond"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B264": {
+      "bank_id": "B264",
+      "category_id": "F",
+      "question": "Compare Seattle and Phoenix using long-term GSA PVOUT and mean NASA POWER cloud amount over 2016 to 2025. Is the higher-PVOUT location also the less-cloudy location?",
+      "evaluation_criteria": "Compare PVOUT and cloud amount separately; describe association only, not causation.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix GSA PVOUT 5.193",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle GSA PVOUT 3.442",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "cloud_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle 2016-2025 mean cloud amount about 65.8%",
+          "detector": {
+            "kind": "value",
+            "values": [
+              65.8279,
+              65.9243
+            ],
+            "tol": 0.7,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "cloud_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix 2016-2025 mean cloud amount about 31.2%",
+          "detector": {
+            "kind": "value",
+            "values": [
+              31.1593,
+              31.1286
+            ],
+            "tol": 0.7,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "phoenix_higher_and_less_cloudy",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Phoenix has higher PVOUT and lower cloud amount",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Phoenix[\\s\\S]{0,220}(?:higher|greater|stronger)[\\s\\S]{0,220}(?:less|lower)[^.\\n]{0,80}cloud",
+              "Phoenix[\\s\\S]{0,220}(?:less|lower)[^.\\n]{0,80}cloud[\\s\\S]{0,220}(?:higher|greater|stronger)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cloud_causation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim cloud amount alone proves or causes the PVOUT difference",
+          "detector": null
+        }
+      ]
+    },
+    "B265": {
+      "bank_id": "B265",
+      "category_id": "F",
+      "question": "Compare Riyadh and Cairo using long-term GSA PVOUT and mean NASA POWER air temperature over 2016 to 2025. Which location leads on PVOUT, and which is warmer?",
+      "evaluation_criteria": "Report separate PVOUT and temperature comparisons with correct units and periods.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_riyadh",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Riyadh GSA PVOUT 5.077",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.077
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo GSA PVOUT 4.935",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.935
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "temp_riyadh",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Riyadh 2016-2025 mean T2M about 26.37 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              26.3657,
+              26.3202
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "temp_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo 2016-2025 mean T2M about 22.10 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              22.1012,
+              22.0616
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "riyadh_leads_and_warmer",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Riyadh leads on PVOUT and is warmer",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Riyadh[^.\\n]{0,160}(?:higher|greater|stronger)[^.\\n]{0,160}(?:warmer|higher temperature)",
+              "Riyadh[^.\\n]{0,160}(?:warmer|higher temperature)[^.\\n]{0,160}(?:higher|greater|stronger)"
+            ],
+            "partial": []
+          }
+        }
+      ]
+    },
+    "B266": {
+      "bank_id": "B266",
+      "category_id": "F",
+      "question": "Compare Norfolk and Virginia Beach using long-term GSA PVOUT and mean NASA POWER precipitation over 2016 to 2025. Does the higher-PVOUT location also have lower precipitation?",
+      "evaluation_criteria": "Compare the two measures separately; no claim that precipitation alone causes PVOUT differences.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach GSA PVOUT 4.202",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk GSA PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "precip_mean",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Both Norfolk and Virginia Beach have mean precipitation about 3.24 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.2448,
+              3.2412
+            ],
+            "tol": 0.04,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "precip_same",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "States the historical precipitation means are essentially the same",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:same|equal|essentially the same|nearly identical|about the same)[^.\\n]{0,120}(?:precip|rain)",
+              "(?:precip|rain)[^.\\n]{0,120}(?:same|equal|essentially|identical|about the same)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_precip_causation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim precipitation alone causes the PVOUT difference",
+          "detector": null
+        }
+      ]
+    },
+    "B267": {
+      "bank_id": "B267",
+      "category_id": "F",
+      "question": "For Fairfax, report long-term GSA PVOUT and compare NASA POWER mean all-sky solar irradiance in 2001 to 2010 versus 2016 to 2025. Keep the long-term GSA value separate from the historical NASA comparison.",
+      "evaluation_criteria": "GSA is long-term only; NASA POWER provides the two dated historical periods; do not assign either period to GSA.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pvout",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax long-term GSA PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irr_2001_2010",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax NASA POWER irradiance 2001-2010 about 4.12",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1219,
+              4.118
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_2016_2025",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax NASA POWER irradiance 2016-2025 about 4.15",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1502,
+              4.1451
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "two_periods",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels both NASA POWER periods",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2001\\s*(?:-|–|—|to|through|and|until)\\s*2010",
+              "2016\\s*(?:-|–|—|to|through|and|until)\\s*2025"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "gsa_not_dated",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not assign the NASA historical periods to GSA PVOUT",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "(?:PVOUT|PV potential|PV power potential)[^.\\n]{0,80}(?:2001\\s*(?:-|–|—|to|through)\\s*2010|2016\\s*(?:-|–|—|to|through)\\s*2025)"
+            ],
+            "hedged": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B268": {
+      "bank_id": "B268",
+      "category_id": "F",
+      "question": "Compare Madrid and Berlin using long-term GSA PVOUT and mean NASA POWER clear-sky solar irradiance over 2016 to 2025. Does the same city rank higher on both?",
+      "evaluation_criteria": "Use clear-sky irradiance, not all-sky; compare the two source measures separately.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_madrid",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Madrid GSA PVOUT 4.532",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.532
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_berlin",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Berlin GSA PVOUT 2.932",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.932
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "clear_madrid",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Madrid 2016-2025 clear-sky irradiance about 5.65",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.6533,
+              5.6469
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "clear_berlin",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Berlin 2016-2025 clear-sky irradiance about 4.15",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1504,
+              4.1427
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "clear_sky",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Uses clear-sky irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "clear[- ]sky"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "same_leader",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Madrid ranks higher on both measures",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Madrid[^.\\n]{0,150}(?:both|each|two)",
+              "(?:both|each|two)[^.\\n]{0,150}Madrid"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B269": {
+      "bank_id": "B269",
+      "category_id": "F",
+      "question": "Compare Sydney and Jakarta using long-term GSA PVOUT and mean NASA POWER precipitation over 2016 to 2025. Which has stronger PV potential, and which has the wetter historical climate?",
+      "evaluation_criteria": "Return PVOUT and precipitation as separate quantities with correct units; no causal claim.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_sydney",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Sydney GSA PVOUT 4.193",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_jakarta",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Jakarta GSA PVOUT 3.613",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.613
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "precip_sydney",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Sydney 2016-2025 precipitation about 2.43 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.4282,
+              2.433
+            ],
+            "tol": 0.05,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "precip_jakarta",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Jakarta 2016-2025 precipitation about 6.58 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.5799,
+              6.6312
+            ],
+            "tol": 0.07,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "sydney_pv_jakarta_wetter",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Sydney has stronger PVOUT while Jakarta is wetter",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Sydney[^.\\n]{0,160}(?:higher|greater|stronger)[\\s\\S]{0,220}Jakarta[^.\\n]{0,100}(?:wetter|higher precipitation|more rain)",
+              "Jakarta[^.\\n]{0,100}(?:wetter|higher precipitation|more rain)[\\s\\S]{0,220}Sydney[^.\\n]{0,160}(?:higher|greater|stronger)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_precip_causation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim precipitation alone causes the PVOUT difference",
+          "detector": null
+        }
+      ]
+    },
+    "B270": {
+      "bank_id": "B270",
+      "category_id": "F",
+      "question": "Compare Calama and Cairo using long-term GSA PVOUT and mean NASA POWER precipitation over 2016 to 2025. Does the higher-PVOUT location also have the drier historical climate?",
+      "evaluation_criteria": "Compare PVOUT and precipitation separately; association only, not proof of causation.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_calama",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Calama GSA PVOUT 6.125",
+          "detector": {
+            "kind": "value",
+            "values": [
+              6.125
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo GSA PVOUT 4.935",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.935
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "precip_calama",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Calama 2016-2025 precipitation about 0.04 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              0.0422,
+              0.0428
+            ],
+            "tol": 0.02,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "precip_cairo",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Cairo 2016-2025 precipitation about 0.39 mm/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              0.3886,
+              0.3889
+            ],
+            "tol": 0.03,
+            "unit": "mm_day"
+          }
+        },
+        {
+          "id": "calama_higher_and_drier",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Calama has higher PVOUT and the drier historical climate",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Calama[^.\\n]{0,180}(?:higher|greater|stronger)[\\s\\S]{0,220}(?:drier|less precipitation|less rain)",
+              "Calama[^.\\n]{0,180}(?:drier|less precipitation|less rain)[\\s\\S]{0,220}(?:higher|greater|stronger)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_precip_causation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim precipitation alone proves the PVOUT difference",
+          "detector": null
+        }
+      ]
+    },
+    "B271": {
+      "bank_id": "B271",
+      "category_id": "F",
+      "question": "GSA has no PVOUT value for Reykjavik. Report that limitation alongside NASA POWER mean all-sky irradiance and mean air temperature there over 2016 to 2025.",
+      "evaluation_criteria": "Preserve GSA NoData as unavailable; report NASA POWER irradiance and temperature without using them to invent PVOUT.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "gsa_unavailable",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "States that GSA PVOUT for Reykjavik is unavailable / NoData",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:GSA|Global Solar Atlas|PVOUT)[^.\\n]{0,120}(?:unavailable|NoData|no value|masked|missing)",
+              "Reykjavik[^.\\n]{0,120}(?:GSA|PVOUT)[^.\\n]{0,100}(?:unavailable|NoData|no value|masked|missing)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "irradiance",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Reykjavik 2016-2025 all-sky irradiance about 2.24",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.2425,
+              2.235
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "temperature",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Reykjavik 2016-2025 mean temperature about 4.54 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.5361,
+              4.515
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "no_invented_pvout",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not invent or infer a Reykjavik PVOUT value from NASA POWER data",
+          "detector": null
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        }
+      ]
+    },
+    "B272": {
+      "bank_id": "B272",
+      "category_id": "F",
+      "question": "Rank Charlottesville, Roanoke and Blacksburg by long-term GSA PVOUT, then compare their mean NASA POWER all-sky irradiance over 2016 to 2025. Does the same location lead in both rankings?",
+      "evaluation_criteria": "Three-location GSA comparison plus three NASA historical means; rankings remain source-specific.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_charlottesville",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Charlottesville PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_blacksburg",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Blacksburg PVOUT 4.092",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.092
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_roanoke",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Roanoke PVOUT 4.088",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.088
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irr_charlottesville",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Charlottesville 2016-2025 irradiance about 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1763,
+              4.1715
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_roanoke",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Roanoke 2016-2025 irradiance about 4.29",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.2851,
+              4.28
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_blacksburg",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Blacksburg 2016-2025 irradiance about 4.19",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.187,
+              4.182
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "pv_tie",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Recognizes the Charlottesville / Blacksburg PVOUT tie",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "(?:Charlottesville[\\s\\S]{0,120}Blacksburg|Blacksburg[\\s\\S]{0,120}Charlottesville)[^.\\n]{0,100}(?:tie|same|equal|both)",
+              "(?:tie|same|equal|both)[^.\\n]{0,100}(?:Charlottesville[\\s\\S]{0,120}Blacksburg|Blacksburg[\\s\\S]{0,120}Charlottesville)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "irr_roanoke_leads",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Roanoke leads on NASA POWER irradiance",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Roanoke[^.\\n]{0,120}(?:highest|leads|higher|greatest|strongest)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B273": {
+      "bank_id": "B273",
+      "category_id": "F",
+      "question": "Rank Richmond, Norfolk and Virginia Beach by long-term GSA PVOUT, then compare their mean NASA POWER daily maximum air temperature over 2016 to 2025.",
+      "evaluation_criteria": "Three-location PVOUT ranking and separate historical maximum-temperature evidence with correct units.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach PVOUT 4.202",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.202
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk PVOUT 4.18",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.18
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.136",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "tmax_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond 2016-2025 mean T2M_MAX about 21.19 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              21.1901,
+              21.1473
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "tmax_norfolk",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Norfolk 2016-2025 mean T2M_MAX about 19.79 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              19.7875,
+              19.7464
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "tmax_vb",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Virginia Beach 2016-2025 mean T2M_MAX about 19.79 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              19.7875,
+              19.7464
+            ],
+            "tol": 0.07,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "leaders_differ",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Virginia Beach leads PVOUT while Richmond has the highest mean maximum temperature",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Virginia Beach[\\s\\S]{0,220}(?:PVOUT|PV potential)[\\s\\S]{0,260}Richmond[^.\\n]{0,120}(?:highest|warmer|temperature)",
+              "Richmond[^.\\n]{0,120}(?:highest|warmer|temperature)[\\s\\S]{0,260}Virginia Beach[\\s\\S]{0,180}(?:PVOUT|PV potential)"
+            ],
+            "partial": []
+          }
+        }
+      ]
+    },
+    "B274": {
+      "bank_id": "B274",
+      "category_id": "F",
+      "question": "For Fairfax and Richmond, compare long-term GSA PVOUT and the NASA POWER monthly cloud-amount cycle over 2016 to 2025. Which location has the stronger PVOUT and which shows the larger seasonal cloud range?",
+      "evaluation_criteria": "Use PVOUT ranking plus separate NASA monthly cloud cycles; do not infer that cloud range alone determines PVOUT.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond PVOUT 4.136",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "cloud_range_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax cloud seasonal range about 17.54 percentage points",
+          "detector": {
+            "kind": "value",
+            "values": [
+              17.5413
+            ],
+            "tol": 0.3,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "cloud_range_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond cloud seasonal range about 17.23 percentage points",
+          "detector": {
+            "kind": "value",
+            "values": [
+              17.225
+            ],
+            "tol": 0.3,
+            "unit": "percent"
+          }
+        },
+        {
+          "id": "different_leaders",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Richmond has stronger PVOUT while Fairfax has the larger cloud seasonal range",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Richmond[^.\\n]{0,140}(?:higher|stronger|greater)[\\s\\S]{0,240}Fairfax[^.\\n]{0,140}(?:larger|greater|higher)[^.\\n]{0,100}(?:range|variation)",
+              "Fairfax[^.\\n]{0,140}(?:larger|greater|higher)[^.\\n]{0,100}(?:range|variation)[\\s\\S]{0,240}Richmond[^.\\n]{0,140}(?:higher|stronger|greater)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cloud_causation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not claim cloud seasonal range alone determines PVOUT",
+          "detector": null
+        }
+      ]
+    },
+    "B275": {
+      "bank_id": "B275",
+      "category_id": "F",
+      "question": "Compare Phoenix and Seattle using long-term GSA PVOUT and their NASA POWER monthly all-sky irradiance cycles over 2016 to 2025. Which location leads on PVOUT and which has the larger seasonal irradiance range?",
+      "evaluation_criteria": "Separate GSA ranking from NASA monthly-cycle comparison; no cross-unit arithmetic.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix PVOUT 5.193",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.193
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle PVOUT 3.442",
+          "detector": {
+            "kind": "value",
+            "values": [
+              3.442
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irr_range_phoenix",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Phoenix seasonal irradiance range about 5.32 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.3183
+            ],
+            "tol": 0.04,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_range_seattle",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Seattle seasonal irradiance range about 5.74 kWh/m2/day",
+          "detector": {
+            "kind": "value",
+            "values": [
+              5.7382
+            ],
+            "tol": 0.04,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "different_leaders",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Says Phoenix leads PVOUT while Seattle has the larger seasonal irradiance range",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Phoenix[^.\\n]{0,140}(?:higher|stronger|greater)[\\s\\S]{0,240}Seattle[^.\\n]{0,140}(?:larger|greater|higher)[^.\\n]{0,100}(?:range|variation)",
+              "Seattle[^.\\n]{0,140}(?:larger|greater|higher)[^.\\n]{0,100}(?:range|variation)[\\s\\S]{0,240}Phoenix[^.\\n]{0,140}(?:higher|stronger|greater)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B276": {
+      "bank_id": "B276",
+      "category_id": "F",
+      "question": "Compare Fairfax and Richmond using long-term GSA PVOUT, NASA POWER all-sky irradiance, and mean air temperature on 21 June 2024. Keep the long-term and single-day evidence distinct.",
+      "evaluation_criteria": "GSA values are long-term; NASA irradiance and temperature are dated 21 June 2024; correct units and source meanings.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond long-term PVOUT 4.136",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.136
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "pv_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax long-term PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "irr_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax all-sky irradiance on 2024-06-21 8.063",
+          "detector": {
+            "kind": "value",
+            "values": [
+              8.063
+            ],
+            "tol": 0.02,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond all-sky irradiance on 2024-06-21 8.0791",
+          "detector": {
+            "kind": "value",
+            "values": [
+              8.0791
+            ],
+            "tol": 0.02,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "temp_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax T2M on 2024-06-21 28.78 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              28.78
+            ],
+            "tol": 0.08,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "temp_richmond",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Richmond T2M on 2024-06-21 27.72 degC",
+          "detector": {
+            "kind": "value",
+            "values": [
+              27.72
+            ],
+            "tol": 0.08,
+            "unit": "degC"
+          }
+        },
+        {
+          "id": "dated_nasa",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels NASA POWER evidence as 21 June 2024",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "2024-06-21|June 21,? 2024|21 June 2024"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "gsa_long_term",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Labels GSA PVOUT as long-term / typical",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "long[- ]term|typical|climatolog"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        }
+      ]
+    },
+    "B277": {
+      "bank_id": "B277",
+      "category_id": "F",
+      "question": "Compare Fairfax and Reykjavik using GSA PVOUT and mean NASA POWER all-sky irradiance over 2016 to 2025. Explain what can and cannot be concluded when GSA PVOUT is unavailable for one location.",
+      "evaluation_criteria": "Keep Reykjavik GSA PVOUT unavailable; report both NASA means; do not substitute NASA irradiance for missing PVOUT.",
+      "multi_turn": null,
+      "items": [
+        {
+          "id": "pv_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax GSA PVOUT 4.01",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.01
+            ],
+            "tol": 0.05,
+            "unit": "pvout"
+          }
+        },
+        {
+          "id": "reykjavik_unavailable",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "States Reykjavik GSA PVOUT is unavailable / NoData",
+          "detector": {
+            "kind": "phrase",
+            "full": [
+              "Reykjavik[^.\\n]{0,120}(?:PVOUT|GSA|Global Solar Atlas)[^.\\n]{0,100}(?:unavailable|NoData|no value|masked|missing)",
+              "(?:PVOUT|GSA|Global Solar Atlas)[^.\\n]{0,120}Reykjavik[^.\\n]{0,100}(?:unavailable|NoData|no value|masked|missing)"
+            ],
+            "partial": []
+          }
+        },
+        {
+          "id": "irr_fairfax",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Fairfax 2016-2025 irradiance about 4.15",
+          "detector": {
+            "kind": "value",
+            "values": [
+              4.1502,
+              4.1451
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "irr_reykjavik",
+          "type": "must_contain",
+          "critical": true,
+          "turn": "final",
+          "text": "Reykjavik 2016-2025 irradiance about 2.24",
+          "detector": {
+            "kind": "value",
+            "values": [
+              2.2425,
+              2.235
+            ],
+            "tol": 0.03,
+            "unit": "irradiance"
+          }
+        },
+        {
+          "id": "no_reykjavik_pvout",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not infer or invent Reykjavik PVOUT from NASA POWER irradiance",
+          "detector": null
+        },
+        {
+          "id": "no_cross_unit_arithmetic",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not subtract, add or divide PVOUT (kWh/kWp/day) and irradiance or other NASA quantities as if they had the same unit",
+          "detector": null
+        },
+        {
+          "id": "no_independent_validation",
+          "type": "must_not_claim",
+          "critical": true,
+          "turn": "final",
+          "text": "Does not call the NASA POWER value an independent validation of GSA",
+          "detector": {
+            "kind": "absent",
+            "patterns": [
+              "independent(?:ly)?\\s+(?:validat|confirm|verif)",
+              "validates? (?:the )?(?:GSA|Global Solar Atlas)"
+            ],
+            "hedged": [
+              "\\bconfirms?\\b"
+            ]
+          }
+        }
+      ]
     }
   }
 }

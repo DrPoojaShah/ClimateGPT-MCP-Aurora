@@ -181,7 +181,7 @@ def checks():
         "every question tagged with a persona and an application family",
         not missing,
         (
-            "250/250 tagged"
+            "all bank rows tagged"
             if not missing
             else "missing or unknown: " + ", ".join(missing)
         ),
