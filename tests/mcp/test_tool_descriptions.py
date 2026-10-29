@@ -212,7 +212,10 @@ def test_available_gsa_results_carry_plain_limitations():
     )
     point, area, nodata = (r.structured_content for r in results)
     point_text = " ".join(point["limitations"])
-    for term in ("roof", "grid connection", "cost", "not a forecast", "x N x 365"):
+    for term in ("roof", "grid connection", "cost", "not a forecast"):
         assert term in point_text, term
+    # The N kWp formula stays in the description only: in the result it led
+    # the model to add an unrequested, miscalculated yearly figure.
+    assert "365" not in point_text
     assert "single place, roof or site" in " ".join(area["limitations"])
     assert "limitations" not in nodata

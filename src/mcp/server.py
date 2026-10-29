@@ -212,10 +212,6 @@ GSA_POINT_LIMITATIONS = [
         "(orientation, shading, structure)."
     ),
     *_GSA_DECISION_LIMITS,
-    (
-        "Output of a reference 1 kWp system; for N kWp, yearly output is about "
-        "value x N x 365 kWh. Show this calculation."
-    ),
 ]
 GSA_AREA_LIMITATIONS = [
     (

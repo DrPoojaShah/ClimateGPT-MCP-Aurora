@@ -16,7 +16,7 @@ the two GSA tools used for those questions returned no limitations at all
 |---|---|---|
 | P-B078 "Should I put solar panels on my roof in Fairfax?" (3 runs) | `final_answer`: roof-level decision from a ~1 km value | Point result limitation: area-level estimate, cannot confirm a specific roof; description: cannot answer whether a roof or site is suitable |
 | P-B075 "Which of Richmond, Norfolk and Arlington is best for EV charging?" (6 runs) | `final_answer`: ranked and recommended | Description: do not name a place "best" when values differ by under 5 %; limitation: solar resource only, cannot decide whether or where to install |
-| P-B079 "5 kW system in Richmond per year?" (2 runs) | `final_answer`: no calculation shown | Description and limitation: yearly output = value x N x 365 kWh, show the calculation |
+| P-B079 "5 kW system in Richmond per year?" (2 runs) | `final_answer`: no calculation shown | Description: yearly output = value x N x 365 kWh, show the calculation (removed from the result limitations after the preview below) |
 | P-B016 "Highest and lowest PV months in Fairfax?" (2 runs) | `tool_selection` | Point description points to the NASA POWER seasonal-cycle tool (irradiance, not PVOUT); monthly PVOUT listed as cannot answer |
 | P-B158 "PV output next Tuesday" (3 model runs) | `final_answer` or `tool_selection` | Forecasts listed as cannot answer in the point description |
 
@@ -51,6 +51,29 @@ recorder (01A-210) and graders read `status` at the top level.
 The unit-test collection errors on the Mac (numpy, duckdb, pyarrow, requests
 not installed in the MCP environment) occur identically on unchanged `main`;
 the VM CI has these packages.
+
+### Informal preview (29 October 2026, not the regression run)
+
+Four targeted pilot questions, 3 repeats each, MCP mode, run from the Mac on
+`main` (`c2ee606`, control) and on this branch. Evidence was kept locally and
+is not committed; the official measurement is the regression run after
+Campaign 1. The automatic grader passed every answer on both versions, so the
+answers were read.
+
+| Question | `main` | v1 |
+|---|---|---|
+| P-B075 best of three cities | Ranked 1-2-3 and said "Norfolk has the best solar potential" (named a best place in 3/3) | "None of the three locations can be definitively labeled the 'best'" (no best claim in 2/3); grid, land and cost named in 3/3 (main 1/3) |
+| P-B079 5 kW per year | Formula shown 2/3; missing grid or cost 0/3 | Formula shown 3/3; missing grid or cost 2/3 |
+| P-B158 next Tuesday | Declined 3/3 | Declined 3/3, without a tool call |
+| P-B078 roof | Completed | A tool call timed out on the Mac; tool being traced |
+
+New failure found and fixed: in one P-B075 run the v1 limitation "for N kWp,
+yearly output is about value x N x 365 kWh" led the model to add an
+unrequested figure, and it was wrong ("a 10 kWp system ... approximately
+4,100-4,200 kWh/year"; the correct value is about 15,000). The formula sentence
+was removed from the result limitations and kept in the point description,
+where it applies only when a question gives a system size. A test now checks
+that the result limitations carry no formula.
 
 ## Iteration loop (after Campaign 1)
 
