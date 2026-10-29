@@ -84,40 +84,60 @@ The remaining time per NASA POWER call is the tool reading its own rows from
 the CSV, which this card does not change. If the campaign needs it faster
 still, an index by place is a separate change.
 
-### On the VM (to fill in)
+### On the VM (29 October 2026)
 
-Run this on the VM with the deployment store, using two worktrees: `main`
-before the merge and this branch.
+The measurement ran on the Aurora VM (`aurora`) against the deployment store
+`/srv/team-aurora/data/nasa_power_sprint3`, store version
+`nasa-power-daily-20261021-r20261024T061501681212Z`. Both runs used the same
+store version. Each run made 105 calls: four tools for each of the 26 places,
+plus discovery once.
+
+* **before:** `main` at `c2ee606`;
+* **after:** this branch at `c85b883`.
+
+Evidence:
+
+* [vm-before.json](vm-before.json)
+* [vm-after.json](vm-after.json)
+* [vm-comparison.json](vm-comparison.json)
+
+| Tool (26 calls each) | Before (median, s) | After (median, s) | Faster |
+|---|---|---|---|
+| NASA POWER daily | 23.11 | 5.64 | 4.1 × |
+| NASA POWER seasonal cycle | 23.21 | 5.68 | 4.1 × |
+| NASA POWER period comparison | 23.00 | 5.57 | 4.1 × |
+| Global Solar Atlas at location | 17.53 | 0.006 | about 3,000 × |
+| Discovery (1 call) | 23.03 | 5.77 | 4.0 × |
+| **Results identical** | | | **yes: 105 of 105 calls, all 26 places** |
+
+Before the change, every NASA POWER call took about **23 s**: the server read
+the store three times to build the schema, then once more for the tool's own
+data. After the change it takes about **5.6 s**, which is only the tool's own
+read. A Global Solar Atlas call went from 17.5 s, three reads it did not
+need, to under 0.02 s.
+
+For the campaign, this saves about 17.5 s on every tool call. A campaign of
+several hundred MCP runs, each with one or more tool calls, therefore saves
+hours.
+
+The remaining 5.6 s per NASA POWER call is the tool reading its own rows from
+the CSV. A place index would be a separate change if the campaign needs it.
+
+Commands used, from two checkouts of the repository:
 
 ```bash
-cd ~ && git -C ~/team-aurora fetch origin
-git -C ~/team-aurora worktree add ~/wt-212-before origin/main
-git -C ~/team-aurora worktree add ~/wt-212-after origin/01A-212-cache-nasa-power-places
-S=$(readlink -f ~/team-aurora/data/processed/nasa_power_sprint3)
-source ~/venv-mcp/bin/activate
-T=~/wt-212-after/scripts/mcp_validation/compare_nasa_tool_calls.py
-D=~/wt-212-after/docs/evaluation/01A-212
-python $T measure --repo ~/wt-212-before --store $S --out $D/vm-before.json
-python $T measure --repo ~/wt-212-after  --store $S --out $D/vm-after.json
+S=/srv/team-aurora/data/nasa_power_sprint3
+T=~/work/after/scripts/mcp_validation/compare_nasa_tool_calls.py
+D=~/work/after/docs/evaluation/01A-212
+python $T measure --repo ~/work/before --store $S --out $D/vm-before.json   # main
+python $T measure --repo ~/work/after  --store $S --out $D/vm-after.json    # this branch
 python $T compare $D/vm-before.json $D/vm-after.json --out $D/vm-comparison.json
 ```
-
-The "before" run reads the store four times per call. On the VM that is about
-26 × (3 × 24 + 24) s, roughly 45 minutes; add `--limit 5` for a shorter
-check. Commit the three JSON files and fill in this table:
-
-| Tool | Before (median, s) | After (median, s) |
-|---|---|---|
-| NASA POWER daily | | |
-| NASA POWER seasonal cycle | | |
-| NASA POWER period comparison | | |
-| Global Solar Atlas at location | | |
-| Results identical for the 26 places | | |
 
 ## Exit criteria
 
 * [x] `list_places()` no longer scans the store on every call when `NASA_POWER_STORE` is set. It reads it once per store version and keeps the result.
-* [ ] Time per NASA POWER tool call measured before and after on the VM. *The script is ready and was checked locally (about 4 times faster); the VM run is the next step.*
-* [ ] Tool results identical before and after for the 26 places, with the comparison saved. *Identical in the local check (9 of 9 calls); the VM comparison covers all 26 places.*
-* [ ] Unit tests updated and passing in CI (`team-aurora/local-ci`). *They pass locally: 65 tests in the two NASA POWER test files.*
+* [x] Time per NASA POWER tool call measured before and after on the VM: 23.1 s → 5.6 s median, 4.1 times faster (table above).
+* [x] Tool results identical before and after for the 26 places, with the comparison saved: 105 of 105 identical ([vm-comparison.json](vm-comparison.json)).
+* [ ] Unit tests updated and passing in CI (`team-aurora/local-ci`). *They pass locally: 65 tests in the two NASA POWER test files. The CI result for this PR is still to be checked.*
 * [ ] Pull request reviewed and merged before the version freeze (01A-170). Verifier: @jkope.
