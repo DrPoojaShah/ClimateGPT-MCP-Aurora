@@ -1,0 +1,49 @@
+{
+  "task": "01A-212",
+  "before": {
+    "commit": "c2ee606ac8b404cb416230c490b63e5e938ca043",
+    "dataset_version": "nasa-power-daily-20261021-r20261024T061501681212Z",
+    "host": "aurora"
+  },
+  "after": {
+    "commit": "c85b883cf34cb0fef2b3c0ae66e17b2bf45de977",
+    "dataset_version": "nasa-power-daily-20261021-r20261024T061501681212Z",
+    "host": "aurora"
+  },
+  "same_store_version": true,
+  "calls_compared": 105,
+  "calls_missing_in_one_run": [],
+  "results_identical": true,
+  "differences": [],
+  "nasa_calls_median_seconds": {
+    "before": 23.1039,
+    "after": 5.6333
+  },
+  "by_tool": {
+    "compare_nasa_power_periods_at_location": {
+      "median_seconds_before": 22.9994,
+      "median_seconds_after": 5.5711,
+      "speedup": 4.1
+    },
+    "get_global_solar_atlas_annual_pv_power_potential_at_location": {
+      "median_seconds_before": 17.5292,
+      "median_seconds_after": 0.0059,
+      "speedup": 2971.1
+    },
+    "get_nasa_power_daily_solar_and_weather_at_location": {
+      "median_seconds_before": 23.1052,
+      "median_seconds_after": 5.6377,
+      "speedup": 4.1
+    },
+    "get_nasa_power_seasonal_cycle_at_location": {
+      "median_seconds_before": 23.2103,
+      "median_seconds_after": 5.6792,
+      "speedup": 4.1
+    },
+    "list_available_solar_and_weather_data_sources_and_locations": {
+      "median_seconds_before": 23.026,
+      "median_seconds_after": 5.767,
+      "speedup": 4.0
+    }
+  }
+}

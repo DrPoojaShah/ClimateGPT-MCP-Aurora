@@ -1,0 +1,50 @@
+{
+  "task": "01A-212",
+  "before": {
+    "commit": "main (before 01A-212)",
+    "dataset_version": "nasa-power-bench",
+    "host": "cloud sandbox"
+  },
+  "after": {
+    "commit": "01A-212 branch",
+    "dataset_version": "nasa-power-bench",
+    "host": "cloud sandbox"
+  },
+  "same_store_version": true,
+  "calls_compared": 9,
+  "calls_missing_in_one_run": [],
+  "results_identical": true,
+  "differences": [],
+  "nasa_calls_median_seconds": {
+    "before": 35.9734,
+    "after": 8.7869
+  },
+  "by_tool": {
+    "compare_nasa_power_periods_at_location": {
+      "median_seconds_before": 35.5891,
+      "median_seconds_after": 8.9916,
+      "speedup": 4.0
+    },
+    "get_global_solar_atlas_annual_pv_power_potential_at_location": {
+      "median_seconds_before": 25.7531,
+      "median_seconds_after": 0.0103,
+      "speedup": 2500.3
+    },
+    "get_nasa_power_daily_solar_and_weather_at_location": {
+      "median_seconds_before": 36.7825,
+      "median_seconds_after": 8.3379,
+      "speedup": 4.4
+    },
+    "get_nasa_power_seasonal_cycle_at_location": {
+      "median_seconds_before": 36.4916,
+      "median_seconds_after": 8.8623,
+      "speedup": 4.1
+    },
+    "list_available_solar_and_weather_data_sources_and_locations": {
+      "median_seconds_before": 37.0999,
+      "median_seconds_after": 8.8137,
+      "speedup": 4.2
+    }
+  },
+  "note": "Local check on a synthetic full-size store in a cloud sandbox (not the VM); first 2 places (--limit 2)."
+}

@@ -121,8 +121,10 @@ def list_places(store: Path | None = None) -> list[str]:
     """Return the canonical NASA POWER place names.
 
     Normal MCP discovery reads the small prepared place roster. An explicitly
-    supplied store is scanned instead, which supports isolated tests and
-    independently published stores.
+    supplied store, or one set with NASA_POWER_STORE, is read from its data
+    file instead, which supports isolated tests and independently published
+    stores. That file is read once per store version and then served from
+    memory (01A-212).
     """
 
     if store is None and "NASA_POWER_STORE" not in os.environ:
@@ -147,9 +149,46 @@ def list_places(store: Path | None = None) -> list[str]:
 
     store = store or resolve_store()
     pointer = load_pointer(store)
-    data_path = store / pointer["data_path"]
-    places = set()
+    return list(_store_places(store / pointer["data_path"]))
 
+
+# Place lists already read from a published data file, keyed by the file's
+# path, size and modification time. The server checks the place names on every
+# tool call (the advertised schema lists them), so without this cache every
+# NASA POWER call re-read the whole store (01A-153 pilot: about 6 s per read on
+# the team VM). A new store version is a new data file, and a file changed in
+# place has a new size or time, so either one is read again; results are the
+# same as reading the file each time.
+_PLACE_CACHE: dict[tuple[str, int, int], tuple[str, ...]] = {}
+_PLACE_CACHE_LIMIT = 8
+
+
+def _store_places(data_path: Path) -> tuple[str, ...]:
+    """Sorted place names of one published data file, read once per version."""
+
+    try:
+        stat = data_path.stat()
+    except OSError as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER data file could not be read."
+        ) from exc
+
+    key = (str(data_path.resolve()), stat.st_size, stat.st_mtime_ns)
+    cached = _PLACE_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    places = _read_store_places(data_path)
+    if len(_PLACE_CACHE) >= _PLACE_CACHE_LIMIT:
+        _PLACE_CACHE.clear()
+    _PLACE_CACHE[key] = places
+    return places
+
+
+def _read_store_places(data_path: Path) -> tuple[str, ...]:
+    """Read every row of one published data file and return its places."""
+
+    places = set()
     try:
         with data_path.open(newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle):
@@ -164,7 +203,7 @@ def list_places(store: Path | None = None) -> list[str]:
     if not places:
         raise NasaPowerDataError("The published NASA POWER store contains no places.")
 
-    return sorted(places)
+    return tuple(sorted(places))
 
 
 def _parse_date(value: str, field: str) -> date:
