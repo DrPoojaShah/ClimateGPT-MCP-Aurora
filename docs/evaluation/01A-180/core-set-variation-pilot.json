@@ -1,0 +1,199 @@
+{
+  "task": "01A-180",
+  "version": "01A-180.1",
+  "core_set": [
+    "P-B016",
+    "P-B035",
+    "P-B038",
+    "P-B040",
+    "P-B043",
+    "P-B045",
+    "P-B046",
+    "P-B047-B048",
+    "P-B049",
+    "P-B050",
+    "P-B053",
+    "P-B056",
+    "P-B062",
+    "P-B063",
+    "P-B065",
+    "P-B071",
+    "P-B075",
+    "P-B078",
+    "P-B079",
+    "P-B081",
+    "P-B082",
+    "P-B083",
+    "P-B084",
+    "P-B091",
+    "P-B094",
+    "P-B110",
+    "P-B121",
+    "P-B150",
+    "P-B158",
+    "P-T01"
+  ],
+  "files": [
+    {
+      "file": "pilot-mcp-2026-10-15-full.json",
+      "mode": "mcp",
+      "grader_version": "01A-153.2",
+      "questions": 30,
+      "runs": 90,
+      "pass": 82,
+      "scored": 90,
+      "pass_rate": 0.911,
+      "by_repeat": {
+        "1": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 28,
+          "errors": 0,
+          "pass_rate": 0.933
+        },
+        "2": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 26,
+          "errors": 0,
+          "pass_rate": 0.867
+        },
+        "3": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 28,
+          "errors": 0,
+          "pass_rate": 0.933
+        }
+      },
+      "pass_rate_range": [
+        0.867,
+        0.933
+      ],
+      "pass_rate_spread_points": 6.6,
+      "questions_changing_verdict": [
+        "P-B047-B048",
+        "P-B065",
+        "P-B082",
+        "P-B110"
+      ]
+    },
+    {
+      "file": "pilot-mcp-2026-10-16-symlink.json",
+      "mode": "mcp",
+      "grader_version": "01A-153.2",
+      "questions": 30,
+      "runs": 90,
+      "pass": 77,
+      "scored": 88,
+      "pass_rate": 0.875,
+      "by_repeat": {
+        "1": {
+          "runs": 30,
+          "scored": 29,
+          "pass": 24,
+          "errors": 1,
+          "pass_rate": 0.828
+        },
+        "2": {
+          "runs": 30,
+          "scored": 29,
+          "pass": 25,
+          "errors": 1,
+          "pass_rate": 0.862
+        },
+        "3": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 28,
+          "errors": 0,
+          "pass_rate": 0.933
+        }
+      },
+      "pass_rate_range": [
+        0.828,
+        0.933
+      ],
+      "pass_rate_spread_points": 10.5,
+      "questions_changing_verdict": [
+        "P-B016",
+        "P-B038",
+        "P-B053",
+        "P-B062",
+        "P-B078",
+        "P-B082",
+        "P-B091",
+        "P-B110",
+        "P-B158"
+      ]
+    },
+    {
+      "file": "pilot-baseline-2026-10-15.json",
+      "mode": "baseline",
+      "grader_version": "01A-153.2",
+      "questions": 30,
+      "runs": 90,
+      "pass": 16,
+      "scored": 90,
+      "pass_rate": 0.178,
+      "by_repeat": {
+        "1": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 5,
+          "errors": 0,
+          "pass_rate": 0.167
+        },
+        "2": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 5,
+          "errors": 0,
+          "pass_rate": 0.167
+        },
+        "3": {
+          "runs": 30,
+          "scored": 30,
+          "pass": 6,
+          "errors": 0,
+          "pass_rate": 0.2
+        }
+      },
+      "pass_rate_range": [
+        0.167,
+        0.2
+      ],
+      "pass_rate_spread_points": 3.3,
+      "questions_changing_verdict": [
+        "P-B053",
+        "P-B056",
+        "P-B071"
+      ]
+    }
+  ],
+  "by_mode": {
+    "mcp": {
+      "files": 2,
+      "repeat_pass_rate_range": [
+        0.828,
+        0.933
+      ],
+      "file_pass_rates": [
+        0.911,
+        0.875
+      ],
+      "mean_pass_rate": 0.893
+    },
+    "baseline": {
+      "files": 1,
+      "repeat_pass_rate_range": [
+        0.167,
+        0.2
+      ],
+      "file_pass_rates": [
+        0.178
+      ],
+      "mean_pass_rate": 0.178
+    }
+  }
+}
