@@ -77,12 +77,18 @@ that the result limitations carry no formula.
 
 ## Iteration loop (after Campaign 1)
 
-Starts when Campaign 1 (01A-171) and its failure diagnosis (01A-177) are done.
+Starts when Campaign 1 (01A-171), its failure diagnosis (01A-177) and the
+cross-model diagnostic (01A-209) are done. The partner noted on 28 October
+that failures can also come from the system prompt or the tool-output format,
+so a change may target any of four elements: a tool description, a metadata
+field, the tool-output format or the system prompt.
 
 1. Group the diagnosed failures by pattern.
-2. Make one change, labelled v1.1, v1.2, ...
+2. Change one element, labelled v1.1, v1.2, ...
 3. Rerun the regression set: every failed question plus the core 30, three
-   repeats, with step recording (`--steps-out`, 01A-210).
+   repeats, requests sent one at a time, with step recording (`--steps-out`,
+   01A-210). A system-prompt change also applies to the baseline in
+   Campaign 2, so the two modes stay comparable.
 4. Keep the change only if fail-to-pass > 0 and pass-to-fail = 0; otherwise
    revert.
 5. Add a row to [`CHANGELOG.csv`](CHANGELOG.csv).
