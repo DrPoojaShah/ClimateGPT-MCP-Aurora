@@ -1,0 +1,15 @@
+bank_id,disposition,reason
+B018,excluded,"No canonical agricultural region is specified, so deterministic place-level ground truth cannot be computed."
+B020,excluded,Virginia-wide historical solar-radiation change is not defined as a canonical NASA POWER point query or a specified aggregation.
+B021,excluded,"Recent" and "longer-term historical pattern" do not define fixed comparison periods.
+B023,excluded,No historical week or canonical Virginia location is specified.
+B024,excluded,No candidate regions are supplied and investment screening requires inputs beyond the served climate/solar data.
+B025,excluded,No canonical agricultural region is specified and the planning decision requires additional agricultural inputs.
+B026,excluded,No locations are specified; the accepted response is clarification or explicitly bounded use of stored places.
+B031,excluded,No EV-charging candidate locations are specified and a final site judgment requires non-climate inputs.
+B032,excluded,No candidate data-center locations are specified.
+B033,excluded,No candidate warehouse locations are specified and "strongest and most consistent" lacks a fixed candidate set.
+B034,excluded,"Here" has no canonical location and no system/site context is specified.
+B067,excluded,"Last seven days" is relative to run date and therefore does not provide stable reproducible ground truth.
+B085,excluded,"Last week" is relative to run date and therefore does not provide stable reproducible ground truth.
+B090,excluded,The 2026 comparison is not a fixed complete historical-period question in the frozen evaluation data.
