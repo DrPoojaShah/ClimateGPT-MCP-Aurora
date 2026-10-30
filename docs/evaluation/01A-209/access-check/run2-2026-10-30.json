@@ -1,0 +1,51 @@
+[
+  {
+    "model": "qwen/qwen3.6-35b-a3b",
+    "requested_provider": "deepinfra/fp8",
+    "served_provider": "DeepInfra",
+    "served_model": "qwen/qwen3.6-35b-a3b",
+    "latency_s": 130.59,
+    "finish_reason": "tool_calls",
+    "tool_call_ok": true,
+    "tool_call": {
+      "name": "get_emissions",
+      "arguments": "{}"
+    },
+    "usage": {
+      "prompt_tokens": 306,
+      "completion_tokens": 1260,
+      "total_tokens": 1566,
+      "cost": 0.0012276,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0012276,
+        "upstream_inference_prompt_cost": 3.06e-05,
+        "upstream_inference_completions_cost": 0.001197
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1219,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "error": null
+  },
+  {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "requested_provider": "novita",
+    "served_provider": null,
+    "served_model": null,
+    "latency_s": 0.13,
+    "finish_reason": null,
+    "tool_call_ok": false,
+    "tool_call": null,
+    "usage": null,
+    "error": "HTTP 404: {\"error\":{\"message\":\"No endpoints found for deepseek/deepseek-v4.1-flash. Every candidate endpoint was removed during routing: Filter by Regional Surcharge removed fireworks/us; Filter by Tier Endpoint Rows removed deepinfra/fp8/flex (Excluded tier endpoint rows the request did not opt into); Filter"
+  }
+]
