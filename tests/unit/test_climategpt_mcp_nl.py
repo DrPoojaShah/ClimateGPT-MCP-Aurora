@@ -818,3 +818,109 @@ def test_kw_peak_spelling_counts_as_the_pvout_unit():
         grade_answer(case, "About 3.93 kWh per kW-peak per day.")["verdict"] == "pass"
     )
     assert grade_answer(case, "About 3.93 kWh/m² per day.")["verdict"] == "fail"
+
+
+# --------------------------------------------------------------------------- #
+# 01A-209 comparison targets
+# --------------------------------------------------------------------------- #
+
+
+class UrlTransport(FakeTransport):
+    def __init__(self, responses=()):
+        super().__init__(responses)
+        self.urls = []
+
+    def __call__(self, url, key, payload, timeout):
+        self.urls.append(url)
+        return super().__call__(url, key, payload, timeout)
+
+
+@pytest.mark.parametrize("target", runner.COMPARE_TARGETS)
+def test_compare_sends_the_same_request_with_a_pinned_provider(target):
+    climategpt, other = FakeTransport(), UrlTransport()
+    run([CASES["Q01"]], mode=MODE_MCP, transport=climategpt, mcp_session=FakeClient)
+    run(
+        [CASES["Q01"]],
+        mode=MODE_MCP,
+        transport=other,
+        mcp_session=FakeClient,
+        target=target,
+    )
+    sent, base = other.payloads[0], climategpt.payloads[0]
+    config = runner.TARGETS[target]
+    assert other.urls[0] == "https://openrouter.ai/api/v1/chat/completions"
+    assert sent["model"] == config["model"]
+    assert sent["provider"] == {"order": [config["provider"]], "allow_fallbacks": False}
+    assert sent["usage"] == {"include": True}
+    for name in ("messages", "tools", "tool_choice", "max_tokens"):
+        assert sent[name] == base[name], name
+    assert "provider" not in base and "usage" not in base
+
+
+def test_compare_skips_requests_over_the_climategpt_context():
+    transport = FakeTransport()
+    case = dict(CASES["Q29"], question="x" * 4 * runner.CLIMATEGPT_CONTEXT)
+    outcome = run(
+        [case, CASES["Q29"]],
+        mode=MODE_BASELINE,
+        transport=transport,
+        target="qwen3.6-35b-a3b",
+    )
+    assert len(transport.payloads) == 1  # only the second case was sent
+    assert outcome["context_over_limit"] == ["Q29 repeat 1"]
+    assert outcome["aborted"] is None
+    assert outcome["records"][0]["error"] == "context_over_limit"
+
+
+def test_compare_flags_responses_whose_prompt_exceeded_the_context():
+    big = completion("4.01 kWh/kWp/day")
+    big["usage"]["prompt_tokens"] = runner.CLIMATEGPT_CONTEXT - 100
+    big["usage"]["cost"] = 0.01
+    big["provider"] = "Parasail"
+    outcome = run(
+        [CASES["Q29"]],
+        mode=MODE_BASELINE,
+        transport=FakeTransport([big]),
+        target="qwen3.6-35b-a3b",
+    )
+    [rec] = outcome["records"]
+    assert rec["error"] == "context_over_limit"
+    assert rec["requests"][0]["provider"] == "Parasail"
+    assert rec["requests"][0]["cost_usd"] == 0.01
+
+
+def test_climategpt_default_is_unchanged_and_ignores_the_context_guard():
+    big = completion("4.01 kWh/kWp/day")
+    big["usage"]["prompt_tokens"] = runner.CLIMATEGPT_CONTEXT
+    transport = UrlTransport([big])
+    outcome = run([CASES["Q29"]], mode=MODE_BASELINE, transport=transport)
+    assert transport.urls == ["https://models.climategpt.app/v1/chat/completions"]
+    assert set(transport.payloads[0]) == {"model", "messages", "max_tokens"}
+    assert "error" not in outcome["records"][0]
+
+
+def test_compare_config_records_target_provider_and_limit():
+    _, args = parse_args(
+        "--out x.json --compare deepseek-v4.1-flash --only Q01 --pause 0".split()
+    )
+    config = runner.build_config(MODE_MCP, args, "t0", "t1")
+    assert config["model"] == "deepseek/deepseek-v4.1-flash"
+    assert config["endpoint_host"] == "openrouter.ai"
+    assert config["endpoint_path"] == "/api/v1/chat/completions"
+    assert config["provider_pinned"] == "inference-net/fp8"
+    assert config["context_limit_tokens"] == 65536
+    _, args = parse_args("--out x.json --only Q01".split())
+    config = runner.build_config(MODE_MCP, args, "t0", "t1")
+    assert config["endpoint_host"] == "models.climategpt.app"
+    assert config["endpoint_path"] == "/v1/chat/completions"
+    assert config["provider_pinned"] is None
+
+
+def test_compare_requires_the_openrouter_key(monkeypatch, tmp_path):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
+    with pytest.raises(SystemExit):
+        runner.main(
+            ["--out", str(tmp_path / "o.json"), "--compare", "qwen3.6-35b-a3b"]
+        )
+    assert not (tmp_path / "o.json").exists()
