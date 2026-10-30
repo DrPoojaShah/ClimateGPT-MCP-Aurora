@@ -56,3 +56,22 @@ Run from the aurora VM with `access-check/access_check.py`. The key is read from
 **Total spend for the access check:** about $0.0019 (sum of the per-request costs, including one no-tool Novita request). OpenRouter credit after the runs: about $9.998 of $10.
 
 Raw responses: `access-check/run1-2026-10-30.json`, `run2-…`, `run3-…`.
+
+## Comparison mode (`--compare`)
+
+`scripts/integration/climategpt_mcp_nl.py --compare {qwen3.6-35b-a3b|deepseek-v4.1-flash}` sends the same questions, system prompt, MCP tool schemas, `tool_choice: "auto"` and `max_tokens: 2048` to the comparison model. The only differences are the endpoint, the model id, the pinned provider (`allow_fallbacks: false`) and OpenRouter usage accounting. The key comes from `OPENROUTER_API_KEY`. Without `--compare`, the runner still accepts only ClimateGPT.
+
+- **Context guard:** a request that clearly exceeds 65,536 tokens (size / 4 characters + `max_tokens`) is not sent. A response whose reported `prompt_tokens + max_tokens` exceeds 65,536 is not graded. Both are recorded as `context_over_limit`, and the campaign continues with the next question.
+- **Records:** each request records the serving `provider` and `cost_usd`. The config records `target`, `model`, `endpoint_host`, `provider_pinned` and `context_limit_tokens`.
+- **First run:** run one case before the full batch, to check real-size requests against the pinned providers.
+
+Example (VM, after `set -a; source /etc/team-aurora/.env; set +a`):
+
+```
+python -m scripts.integration.climategpt_mcp_nl --compare qwen3.6-35b-a3b \
+  --only <ID> --repeats 1 --max-requests 8 \
+  --out docs/evaluation/01A-209/qwen-<ID>-<date>.json \
+  --steps-out docs/evaluation/01A-209/qwen-<ID>-<date>-steps.json
+```
+
+Still to do: the replay of recorded Campaign 1 tool results. At present the tool results come from the live MCP server, which returns the same data for the same calls.
