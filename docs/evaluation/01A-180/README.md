@@ -184,13 +184,60 @@ campaign's spread to this table.
 
 ### Direct MCP run on the deployment store
 
-*To be filled from `mcp-direct-<day>.json` after step 1 on the VM.*
+Run on the Aurora VM on 30 October 2026, against the deployment store
+`/srv/team-aurora/data/nasa_power_sprint3`, store version
+`nasa-power-daily-20261027-r20261030T061501236256Z`, with 3 repeats.
+Result: [mcp-direct-2026-10-30.json](mcp-direct-2026-10-30.json).
 
-As a check of the runner before the VM run, all 29 scenarios were run with
-3 repeats on a full-size synthetic store (26 places, 2001 to 2026). All
-**114 of 114 checks** were as expected, and every scenario returned identical
-results in all three repeats. That run is not committed, because it does not
-use the real data.
+Each call has three checks: the status, the reason, and whether the result is
+an MCP error. **All 114 of 114 checks were as expected**, all 29 scenarios
+passed, and every scenario returned identical results in all three repeats.
+
+| Group | Scenarios | Calls | Statuses returned (all as expected) |
+|---|---|---|---|
+| Place | R01–R05 | 6 | `error` / `invalid_parameter` |
+| Argument | R06–R11, R29 | 10 | `error` / `invalid_parameter`; R06: `unsupported` / `temporal_not_available` |
+| Date limit | R12–R21 | 12 | `available` (R12, R14); `error` / `invalid_parameter` (R13, R15, R19); `unsupported` / `temporal_not_available` (R16, R17, R18, R21); `insufficient_data` / `too_few_periods` (R16, R20) |
+| Forecast | R22–R24 | 3 | `unsupported` / `temporal_not_available` (R22, R23); `available` (R24) |
+| Missing data | R25–R27 | 5 | `unavailable` / `masked_in_bounds` (R25); `available` (R26); `error` / `data_access_failure` (R27, broken store) |
+| Repeat | R28 | 2 | `available`, identical in all repeats |
+| **Total** | **29** | **38** | **114 of 114 checks as expected** |
+
+Dates used. The placeholders were filled from the store's `current.json`:
+
+* `{latest}` = 2026-07-30, the last day that every parameter has. Cloud
+  amount (`CLOUD_AMT`) ends on 30 July. The other parameters end on 24 October
+  (the two solar ones) or 27 October.
+* `{after_latest}` = 2026-10-28, a day that no parameter has.
+
+The server reported each parameter's own last day correctly. The three-month
+lag of cloud amount comes from the source and is not a server fault, but users
+asking for recent cloud amount will get no value. It is noted for the
+limitations record.
+
+Times. Calls took about 17.5 s (rejected calls) or 23 s (calls that return
+data). The branch started from `main` before the 01A-212 change was merged,
+so these times still include the three store reads that 01A-212 removed. The
+broken-store calls (R27) failed in 0.02 s. Times are recorded but are not a
+check.
+
+**No unexpected behaviour in the direct MCP run**, so it adds no row to
+`failures-for-01A-177.csv`.
+
+### Failures logged for 01A-177
+
+[failures-for-01A-177.csv](failures-for-01A-177.csv) is in the 01A-155
+format. It has 16 rows so far, all `repeat_variation`: core questions whose
+verdict changed between the three repeats of a pilot run.
+
+| Run | Questions |
+|---|---|
+| MCP, 15 October | P-B047-B048, P-B065, P-B082, P-B110 |
+| MCP, 16 October | P-B016, P-B038, P-B053, P-B062, P-B078, P-B082, P-B091, P-B110, P-B158 |
+| Baseline, 15 October | P-B053, P-B056, P-B071 |
+
+The cause of each row is left for 01A-177. Rows from the ClimateGPT run are
+added by step 5 after that run.
 
 ### ClimateGPT run
 
@@ -200,10 +247,10 @@ use the real data.
 
 * [x] At least 20 robustness scenarios defined with an expected status. There are 29 scenarios and 38 direct calls, each with its ADR-0002 basis, in `scenarios.json`.
 * [ ] All scenarios executed through the MCP server and through ClimateGPT, with results recorded.
-  * **MCP:** the runner is ready and passed on the synthetic store. The deployment-store run on the VM is step 1.
+  * **MCP: done.** 29 scenarios, 38 calls, 3 repeats on the deployment store: 114 of 114 checks as expected, all repeats identical ([mcp-direct-2026-10-30.json](mcp-direct-2026-10-30.json)).
   * **ClimateGPT:** the bank and commands are ready. The run needs an agreed window and the team key (step 4).
 * [x] Variation across three repeats measured for the core 30 questions (pass-rate range). Measured on the pilot runs; campaign 1 will be added when its evidence is merged.
-* [ ] Any unexpected behaviour logged as a failure for 01A-177 (diagnosis). `failures-for-01A-177.csv` is written in the 01A-155 format by step 5; it is filled after the runs.
+* [ ] Any unexpected behaviour logged as a failure for 01A-177 (diagnosis). The direct MCP run had none. The 16 repeat-variation rows from the pilot runs are logged in `failures-for-01A-177.csv` (01A-155 format). Rows from the ClimateGPT run are added after step 4.
 * [ ] Results README reviewed and merged. Verifier: @wabdelma.
 
 ## Tests
