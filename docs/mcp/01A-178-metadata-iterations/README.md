@@ -94,4 +94,3 @@ field, the tool-output format or the system prompt.
 5. Add a row to [`CHANGELOG.csv`](CHANGELOG.csv).
 
 The final version is recorded here for Campaign 2 (01A-174).
-
