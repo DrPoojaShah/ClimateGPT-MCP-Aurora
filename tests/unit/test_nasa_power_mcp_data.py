@@ -624,6 +624,48 @@ def test_combined_discovery_preserves_gsa_when_nasa_store_is_missing(
     ]
 
 
+def test_discovery_describes_coverage_period_resolution_and_declined_requests(
+    monkeypatch,
+):
+    # 01A-132 R-L5: one discovery call describes both sources
+    import src.mcp.server as server_module
+
+    def fake_pointer(_store):
+        return {
+            "dataset_version": "nasa-power-test-version",
+            "latest_validated_date": {
+                code: "2026-10-01" for code in server_module.PARAMETER_CODES.values()
+            },
+        }
+
+    monkeypatch.setattr(server_module, "load_nasa_power_pointer", fake_pointer)
+    monkeypatch.setattr(
+        server_module, "list_nasa_power_places", lambda: ["Fairfax, VA (GMU)"]
+    )
+
+    result = asyncio.run(
+        server_module.server.call_tool(
+            "list_available_solar_and_weather_data_sources_and_locations",
+            {},
+        )
+    )
+
+    assert result.is_error is False
+    sources = {s["source"]: s for s in result.structured_content["sources"]}
+    assert set(sources) == {"global_solar_atlas", "nasa_power"}
+    for source in sources.values():
+        assert source["locations"]
+        assert source["period"]
+        assert source["unsupported_request_types"]
+        for parameter in source["parameters"]:
+            assert parameter["unit"]
+            assert parameter["resolution_arcsec"] > 0
+    assert "forecasts" in sources["nasa_power"]["unsupported_request_types"]
+    for parameter in sources["nasa_power"]["parameters"]:
+        assert parameter["available_from"] == "2001-01-01"
+        assert parameter["available_through"] == "2026-10-01"
+
+
 def test_explicit_nasa_discovery_reports_missing_store_as_data_failure(
     monkeypatch,
 ):

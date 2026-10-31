@@ -189,3 +189,33 @@ def test_documented_nasa_power_examples_return_what_the_description_says(
     assert monthly.structured_content["reason"] == "temporal_not_available"
     assert two_months.is_error is True
     assert two_months.structured_content["reason"] == "invalid_parameter"
+
+
+def test_gsa_tools_state_what_they_cannot_answer():
+    # 01A-178 metadata v1: the decision boundary is in the description.
+    tools, _ = exchange()
+    for name in (AT_LOCATION, AREA_MEAN, COMPARE):
+        assert "Cannot answer:" in tools[name].description, name
+    point = tools[AT_LOCATION].description
+    for term in ("roof", "install", "forecast", "x N x 365", SEASONAL):
+        assert term in point, term
+
+
+def test_available_gsa_results_carry_plain_limitations():
+    # 01A-178 metadata v1: an available value arrives with what it cannot show.
+    _, results = exchange(
+        [
+            (AT_LOCATION, {"place": "Fairfax, VA (GMU)"}),
+            (AREA_MEAN, {}),
+            (AT_LOCATION, {"place": "Reykjavik, Iceland"}),
+        ]
+    )
+    point, area, nodata = (r.structured_content for r in results)
+    point_text = " ".join(point["limitations"])
+    for term in ("roof", "grid connection", "cost", "not a forecast"):
+        assert term in point_text, term
+    # The N kWp formula stays in the description only: in the result it led
+    # the model to add an unrequested, miscalculated yearly figure.
+    assert "365" not in point_text
+    assert "single place, roof or site" in " ".join(area["limitations"])
+    assert "limitations" not in nodata

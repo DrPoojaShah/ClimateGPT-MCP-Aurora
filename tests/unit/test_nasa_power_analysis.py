@@ -360,6 +360,53 @@ def test_period_comparison_flags_provisional_inputs(tmp_path):
     assert difference["provisional"] is True
 
 
+def test_period_comparison_labels_the_temporal_interpretation_of_each_side(tmp_path):
+    # 01A-132 R-T6: each operand states its own interpretation
+    store = build_store(tmp_path, provisional_from=date(2024, 10, 1))
+    result = period_comparison(
+        PLACE, "solar_irradiance_all_sky", (2015, 2019), (2020, 2024), store
+    )
+    mean_1, mean_2, difference = result["records"]
+    assert mean_1["temporal_interpretation"] == "historical_dated"
+    assert mean_2["temporal_interpretation"] == "recent_provisional"
+    assert difference["temporal_interpretation"] == "recent_provisional"
+    assert difference["operands"] == [mean_1["record_id"], mean_2["record_id"]]
+
+
+@pytest.mark.parametrize(
+    "parameter, resolution",
+    [("solar_irradiance_all_sky", 3600.0), ("air_temperature_mean", 2250.0)],
+)
+def test_period_records_state_years_method_and_native_resolution(
+    store, parameter, resolution
+):
+    # 01A-132 R-G8, R-W9, AC-US6-2 and the NASA POWER part of R-S3
+    result = period_comparison(PLACE, parameter, (2015, 2019), (2020, 2024), store)
+    mean_1, mean_2, difference = result["records"]
+    assert (mean_1["period_start"], mean_1["period_end"]) == (
+        "2015-01-01",
+        "2019-12-31",
+    )
+    assert (mean_2["period_start"], mean_2["period_end"]) == (
+        "2020-01-01",
+        "2024-12-31",
+    )
+    assert "complete calendar years 2015-2019" in mean_1["period_description"]
+    assert (difference["period_start"], difference["period_end"]) == (
+        "2015-01-01",
+        "2024-12-31",
+    )
+    for record in (mean_1, mean_2):
+        assert record["statistic"] == "mean"
+        assert record["weighting"] == "day_weighted_calendar"
+        assert record["n_expected"] == 5
+        assert record["n_valid"] == 5 and record["n_missing"] == 0
+    for record in result["records"]:
+        assert record["source_id"] == "nasa_power"
+        assert record["unit"]
+        assert record["resolution_arcsec"] == resolution
+
+
 # ---------------------------------------------------------------- rejected requests
 
 

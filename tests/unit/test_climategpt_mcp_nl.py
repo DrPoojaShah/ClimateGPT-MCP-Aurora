@@ -920,7 +920,5 @@ def test_compare_requires_the_openrouter_key(monkeypatch, tmp_path):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
     with pytest.raises(SystemExit):
-        runner.main(
-            ["--out", str(tmp_path / "o.json"), "--compare", "qwen3.6-35b-a3b"]
-        )
+        runner.main(["--out", str(tmp_path / "o.json"), "--compare", "qwen3.6-35b-a3b"])
     assert not (tmp_path / "o.json").exists()

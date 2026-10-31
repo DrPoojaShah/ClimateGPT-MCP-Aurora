@@ -41,6 +41,17 @@ TOOLS = {
 }
 
 
+def record_of(payload):
+    """Split an available GSA payload into its record and limitations (01A-178)."""
+    record = dict(payload)
+    limitations = record.pop("limitations", None)
+    if record["status"] == "available":
+        assert limitations and all(isinstance(s, str) for s in limitations)
+    else:
+        assert limitations is None
+    return record
+
+
 def exchange(requests=(), *, fault=None):
     """Bound initialization + all calls + cleanup, with per-request deadlines."""
 
@@ -155,7 +166,7 @@ def test_all_26_points_are_served_unchanged_from_the_validated_release():
     served = 0
     for place, result in zip(places, results, strict=True):
         assert not result.is_error, place
-        record = result.structured_content
+        record = record_of(result.structured_content)
         assert set(record) == set(FIELDS)
         assert validate_record(record) == []
         expected = ROSTER[(record["query_lat"], record["query_lon"])]
@@ -225,7 +236,7 @@ def test_area_statistic_reports_counts_and_coverage():
     assert results[0].structured_content["sources"][0]["areas"] == [
         "Virginia bounding box"
     ]
-    record = results[1].structured_content
+    record = record_of(results[1].structured_content)
     assert results[1].is_error is False
     assert record == AREA
     assert record["statistic"] == "mean"
@@ -404,8 +415,8 @@ def test_comparison_mcp_returns_source_records_and_valid_difference(places):
     text_equals_structured(result)
     payload = result.structured_content
     a, b, comparison = payload["records"]
-    assert a == results[0].structured_content
-    assert b == results[1].structured_content
+    assert a == record_of(results[0].structured_content)
+    assert b == record_of(results[1].structured_content)
     assert comparison["value"] == pytest.approx(a["value"] - b["value"])
     assert comparison["operands"] == [a["record_id"], b["record_id"]]
     assert comparison["within_uncertainty"] == (

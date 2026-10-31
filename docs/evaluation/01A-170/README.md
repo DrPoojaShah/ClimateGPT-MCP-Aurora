@@ -1,0 +1,140 @@
+# 01A-170 — Smoke test and freeze of the evaluation version and question set
+
+YouTrack: https://daencapstone.myjetbrains.com/youtrack/issue/01A-170 (part of story 01A-167)
+
+Status: **Frozen on 31 October 2026.** Campaign commit: `7d2da23` (the merge of the freeze, pull request 110). Its code is identical to main commit `5fb8560`, on which the smoke test ran: `7d2da23` only adds documentation, the smoke-test evidence and the question bank with the frozen data version. The prerequisite pull requests were merged (01A-168, 01A-169, 01A-176, 01A-178, 01A-210, 01A-211 and 01A-212). Open: the Sprint 4 entry checklist (01A-137). Campaign runs use a worktree at `7d2da23`.
+
+## Why
+
+Campaign 1 (01A-171) and Campaign 2 (01A-174) are only comparable if every run uses the same code, data, questions and settings. This file records those inputs once, so both campaigns can be repeated and checked.
+
+## Partner decisions that apply (Erasmus.ai, 28 October 2026)
+
+| Topic | Decision |
+|---|---|
+| Run size | The full question bank may be run |
+| Requests | Sent one at a time, sequentially |
+| Context limit | 65,536 tokens, input and output together |
+| Cross-model diagnostic | Selected failures on Qwen3.6-35B-A3B and DeepSeek V4.1 Flash (01A-209), as evidence and not as a ranking |
+| Handover | Deployment guide; the partner hosts the system |
+
+## Frozen configuration
+
+| Item | Value |
+|---|---|
+| Campaign commit | `7d2da23c1cd3d7d7a3162a6ec764d52eb202d346` (main after pull request 110; 31 October 2026). Run the campaign from a worktree at this commit |
+| Code commit of the smoke test | `5fb8560ee584f43e52641ae008f92226d0e94f84` (main after PRs 102, 106, 109 and 115 merged). No code differs between this and the campaign commit |
+| Clean tree | yes (`tracked_files_clean: true` in the smoke-test evidence, run on the Aurora VM at this commit) |
+| NASA POWER store version | nasa-power-daily-20261027-r20261030T061501236256Z (published 2026-10-30 06:16 UTC; 1,713,972 rows; SHA-256 f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d; latest validated dates: all-sky and clear-sky irradiance 2026-10-24, cloud amount 2026-07-30, air temperature (mean, maximum, minimum) and precipitation 2026-10-27); daily update paused for the campaign window: **yes**, both cron lines (Mon–Sat 06:15 UTC daily update and Sunday 06:15 UTC 120-day refresh) paused on 30 October 2026, backup of the schedule saved on the VM; to be resumed after Campaign 2 |
+| GSA release | gsa-v2.2.68-2026-05-06 |
+| Model | climategpt4-moe36-int4 |
+| Endpoint | models.climategpt.app, /v1/chat/completions |
+| System prompt | SHA-256 MCP mode `9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081`, baseline mode `4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e` (unchanged since the 01A-211 pilot rerun) |
+| Tools offered | 7 (all MCP tools), schemas as sent are saved in `--steps-out` |
+| Modes | baseline (no tools) and MCP |
+| Repeats | 3 per question and mode |
+| Request order | sequential, one at a time (`--pause 2`) |
+| Safety net | `--continue-on-client-error`; every error is recorded against its question |
+| Key | Team A key, loaded from `/etc/team-aurora/.env`; never printed or stored in any output |
+
+## Frozen question set
+
+Source: `docs/testing/01A-151-question-generation/question_bank.csv`, read with `--bank`. SHA-256 of the frozen bank at the campaign commit: `0bf19f1f8a1b0a172d0fd8040b71586bb1d055828eea8305e60baef818f01e53` (check with `sha256sum` before the first request). Persona and application family come from the 01A-166 index.
+
+| Part | Count |
+|---|---|
+| Original bank (01A-151, 01A-166) | 250 |
+| New cross-source questions (01A-168) and multi-turn conversations (01A-169) | 27 (14 rows have a `history`) |
+| **Total frozen** | **277** |
+
+By category: A 38, B 31, C 26, D 32, E 30, F 27, G 42, H 51 (total 277).
+
+By difficulty: easy 74, intermediate 89, challenging 114 (total 277).
+
+By customer persona: academic 103, government 95, business 46, nonprofit 29, none 4 (total 277).
+
+By job persona (set on the 126 questions that have one; the others have none): planner 82, analyst 24, developer 19, farmer 16, homeowner 10.
+
+By expected status: available 215, unsupported 50, error 6, unavailable 3, to be fixed by 01A-116 2, to be fixed by decision D2 1 (total 277).
+
+By origin: 01A-166 89, claude 65, chatgpt 35, catalogue 34, gemini 27, 01A-168 15, 01A-169 12 (total 277). 11 questions use a relative date ("last week", "last seven days").
+
+### Questions without an answer specification (human review only)
+
+14 questions have no `answer_spec`, so the grader cannot score them automatically. They stay in the run, are recorded like all others, and are reviewed by people.
+
+| Question | Category | Expected status | Reason |
+|---|---|---|---|
+| B018, B020, B021, B023 | D, E, E, E | available | Open-ended; no single calculated answer |
+| B024, B025, B026 | G, G, F | available | Open-ended; no single calculated answer |
+| B031, B032, B033 | G | available | Open-ended; no single calculated answer |
+| B034 | D | unsupported | Expected to be declined |
+| B067, B085 | E, H | to be fixed by 01A-116 | Waiting on a fix |
+| B090 | H | to be fixed by decision D2 | Waiting on a decision |
+
+No question received a specification before the freeze; the 14 stay in the run and are reviewed by people.
+
+Expected answers were recalculated on 31 October 2026 on the Aurora VM for the frozen NASA POWER store (version 20261027) and GSA release gsa-v2.2.68-2026-05-06, with `scripts/evaluation/compute_expected_answers.py`. Result: 263 answers calculated, 0 failed, 14 without an `answer_spec`; the 26 GSA values agree with the 01A-64 raster extraction. Compared with the earlier answers (calculated on store versions 20261009, 20261020 and 20261021), no expected answer changed. Only `answer_data_version` changed, in 123 rows, which now name the frozen version.
+
+## Run plan
+
+| Item | Value |
+|---|---|
+| Runs | 277 questions × 2 modes × 3 repeats = 1,662 runs |
+| Estimated time | about 16–17 hours at the pilot rate (about 148 s per question for both modes and 3 repeats at the 90th percentile, with 25 % reserve for reruns) |
+| Batches | The runner stops at 1,000 requests per invocation (default 100), so each mode runs in batches by bank id: baseline in 2 batches (B001–B139, B140–B277) and MCP in 4 batches (B001–B069, B070–B139, B140–B208, B209–B277). Each batch writes its own evidence file; the run log (01A-171) lists them. Batches may be spread over sessions of about 8 hours |
+| Start | Monday 2 November 2026, after this freeze is Done |
+
+Commands (from the repository root, in a worktree of the frozen commit, with the key loaded from the environment and never on the command line). `--only` takes the ids of one batch; this example is the first MCP batch. Request caps are `ceil(3N × 1.2)` for baseline and `3N × 4` for MCP (N = questions in the batch):
+
+```bash
+# Baseline, batch B001-B139 (N = 139, cap 501); repeat for B140-B277 (N = 138, cap 497)
+python3 -m scripts.integration.climategpt_mcp_nl --mode baseline \
+  --bank docs/testing/01A-151-question-generation/question_bank.csv \
+  --only $(printf 'B%03d ' $(seq 1 139)) \
+  --repeats 3 --pause 2 --timeout 90 --max-requests 501 \
+  --continue-on-client-error --out RUN-baseline-B001-B139.json
+
+# MCP, batch B001-B069 (N = 69, cap 828); repeat for B070-B139 (N = 70, cap 840), B140-B208 (N = 69), B209-B277 (N = 69)
+python3 -m scripts.integration.climategpt_mcp_nl --mode mcp \
+  --bank docs/testing/01A-151-question-generation/question_bank.csv \
+  --only $(printf 'B%03d ' $(seq 1 69)) \
+  --repeats 3 --pause 2 --timeout 90 --max-requests 828 \
+  --continue-on-client-error --out RUN-mcp-B001-B069.json \
+  --steps-out RUN-mcp-B001-B069-steps.json
+```
+
+Output files are never overwritten. If a run stops (throttling, server error or timeout), it is resumed with `--only` for the questions not yet completed, into a new output file. Flags checked against the runner on 31 October 2026 (`--max-requests` default 100, ceiling 1,000; `--timeout` default 60, 90 used as in the pilot rerun). The exact batch files and times are recorded in the 01A-171 run log.
+
+## Smoke test (before the freeze)
+
+Each of the seven MCP tools called successfully through ClimateGPT and the runner, with step records written and zero HTTP errors. Run on the Aurora VM at `5fb8560` on 31 October 2026, one request at a time, one repeat per question, against the pinned store: 7 questions, 17 model requests, all HTTP 200, 0 tool errors, 7 tools offered in each run. 6 of 7 questions graded pass; the four evidence and step-record files are kept in [`smoke-test-2026-10-31/`](smoke-test-2026-10-31/) (the first, `smoke-20261031-mcp.json`, holds the run configuration: commit, clean tree, system prompt hashes). They are not part of the campaign. The Team A key appears in none of them (checked before copying), and the local folder path in the `evidence_file` field of the two step records was replaced with the file name.
+
+| # | Tool | Test question | Result |
+|---|---|---|---|
+| 1 | GSA annual PV potential at a location | B001 | Passed: tool 1 called, answer graded pass |
+| 2 | GSA annual PV potential, area mean | B007 | Passed: tool 2 called, answer graded pass |
+| 3 | Compare GSA PV potential between locations | B004 | Passed: tool 3 called, answer graded pass |
+| 4 | NASA POWER daily values at a location | B038 | Passed: tool 4 called, answer graded pass |
+| 5 | NASA POWER seasonal cycle at a location | B059 | Passed: tool 5 called, answer graded pass |
+| 6 | Compare NASA POWER periods at a location | B065 | Passed: tool 6 called, answer graded pass |
+| 7 | List available sources and locations | P-B082 (pilot set); also called by B038 | Tool 7 called and returned; HTTP 200. The answer was graded fail because ClimateGPT did not decline a request for every day of 2020 (the 31-day limit); a model result, not a tool fault |
+
+## Entry conditions
+
+- [x] 01A-168, 01A-169, 01A-176, 01A-178, 01A-210, 01A-211 and 01A-212 merged
+- [x] Smoke test passed with zero HTTP errors
+- [x] Main commit recorded and the tree is clean
+- [x] Store version pinned and recorded
+- [x] Expected answers recalculated for that store version
+- [x] Question set frozen and the 14 human-review questions listed
+- [x] Run configuration recorded (this file)
+- [ ] All entry conditions in the Sprint 4 test plan (01A-137) ticked
+
+## Changes after the freeze
+
+Any change to code, data, questions or settings after the freeze is listed here with its date, reason and the card that approved it.
+
+| Date | Change | Reason | Card |
+|---|---|---|---|
+| | | | |

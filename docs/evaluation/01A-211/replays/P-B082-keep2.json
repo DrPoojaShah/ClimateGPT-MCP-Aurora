@@ -1,0 +1,30 @@
+{
+  "request_at": "2026-10-27T14:16:12.858631+00:00",
+  "request_bytes": 132785,
+  "messages": 7,
+  "tool_results": 3,
+  "tools_sent": 5,
+  "max_tokens": 2048,
+  "http_status": 200,
+  "usage": {
+    "completion_tokens": 1568,
+    "prompt_tokens": 45789,
+    "total_tokens": 47357
+  },
+  "finish_reason": "stop",
+  "latency_seconds": 18.89,
+  "task": "01A-211",
+  "source": {
+    "evidence": "docs/evaluation/01A-153/pilot-mcp-2026-10-16-symlink.json",
+    "run": "P-B082",
+    "repeat": 2,
+    "original_commit": "c7101ddda42b7bd6b80b4269459ddfc8c1a78358"
+  },
+  "rounds": [
+    1,
+    11
+  ],
+  "keep": 2,
+  "pad_results": 1,
+  "tools_file": "docs/evaluation/01A-211/tools-c7101dd.json"
+}

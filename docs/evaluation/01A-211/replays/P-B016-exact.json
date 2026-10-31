@@ -1,0 +1,31 @@
+{
+  "request_at": "2026-10-27T14:15:52.697124+00:00",
+  "request_bytes": 518067,
+  "messages": 19,
+  "tool_results": 14,
+  "tools_sent": 5,
+  "max_tokens": 2048,
+  "http_status": 400,
+  "error_body": "{\"error\":{\"message\":\"litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: Hosted_vllmException - {\\\"error\\\":{\\\"message\\\":\\\"This model's maximum context length is 65536 tokens. However, you requested 2048 output tokens and your prompt contains at least 63489 input tokens, for a total of at least 65537 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=63489)\\\",\\\"type\\\":\\\"BadRequestError\\\",\\\"param\\\":\\\"input_tokens\\\",\\\"code\\\":400}}\\nmodel=climategpt4-moe36-int4. context_window_fallbacks=None. fallbacks=None.\\n\\nSet 'context_window_fallback' - https://docs.litellm.ai/docs/routing#fallbacks. Received Model Group=climategpt4-moe36-int4\\nAvailable Model Group Fallbacks=None\",\"type\":null,\"param\":null,\"code\":\"400\"}}",
+  "error_body_truncated": false,
+  "response_headers": {
+    "Content-Type": "application/json",
+    "Server": "cloudflare"
+  },
+  "latency_seconds": 1.798,
+  "task": "01A-211",
+  "source": {
+    "evidence": "docs/evaluation/01A-153/pilot-mcp-2026-10-15.json",
+    "run": "P-B016",
+    "repeat": 2,
+    "original_commit": "94a7f63b7ed942aa15fd4f9960297bdc447ffccc"
+  },
+  "rounds": [
+    1,
+    1,
+    12
+  ],
+  "keep": null,
+  "pad_results": 1,
+  "tools_file": "docs/evaluation/01A-211/tools-c7101dd.json"
+}

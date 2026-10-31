@@ -24,11 +24,19 @@ kWh/kWp/day.
 The value is the long-term average daily output of a reference 1 kWp fixed, \
 optimally tilted crystalline-silicon PV system (a multi-year climatology). It \
 is not a value for a specific year or day, not current or forecast \
-generation, and not an estimate for a specific roof. A yearly figure is value \
-x 365. For two places use \
-compare_global_solar_atlas_pv_power_potential_between_locations; for dated \
-sunlight or weather use get_nasa_power_daily_solar_and_weather_at_location. \
-NASA irradiance (kWh/m2/day) is not PVOUT.
+generation, and not an estimate for a specific roof. For a system of N kWp \
+the yearly figure is value x N x 365 kWh: show that calculation. For two \
+places use compare_global_solar_atlas_pv_power_potential_between_locations; \
+for dated sunlight or weather use \
+get_nasa_power_daily_solar_and_weather_at_location; for the months with the \
+most sunlight use get_nasa_power_seasonal_cycle_at_location. NASA irradiance \
+(kWh/m2/day) is not PVOUT.
+
+Cannot answer: whether a specific roof or site is suitable, whether or where \
+to install, costs, savings, payback or incentives, monthly PVOUT, or any \
+forecast. Do not name one of several places "best" when their values differ \
+by less than 5 %. The result's limitations list says what is missing; pass \
+it on.
 
 Status: available (value set); unavailable (value null, for example \
 masked_in_bounds = no GSA data there; say so, do not estimate); unsupported / \
@@ -47,6 +55,9 @@ A statistic calculated by Team Aurora, not a stored GSA value: the mean of the \
 valid ~1 km cells, NoData excluded. The record gives expected, valid and \
 missing cell counts and coverage; report a partial area as partial. The only \
 area, 'Virginia bounding box', is a rectangle, not the state border.
+
+Cannot answer: the value at any single place, roof or site inside the area, \
+whether or where to install, or costs and savings.
 
 Status: available; error / invalid_parameter (area not prepared).
 
@@ -105,8 +116,11 @@ Returns both stored records (A = places[0], B = places[1]) and a comparison \
 calculated by Team Aurora: value = A minus B (positive means A is higher) and \
 within_uncertainty, true when |A - B| / B < 0.05. That is a project threshold \
 for "about the same", not scientific uncertainty, and null when B is 0. Use \
-it instead of calling the point tool twice. It does not rank more than two \
-places, use NASA POWER values or make a siting recommendation.
+it instead of calling the point tool twice. When within_uncertainty is true, \
+say the ordering should not be relied on.
+
+Cannot answer: a ranking of more than two places, NASA POWER values, or a \
+siting or installation recommendation.
 
 Status: available (both values, difference, explanation, limitations); \
 unavailable (one place has no GSA value, difference null; do not estimate); \
