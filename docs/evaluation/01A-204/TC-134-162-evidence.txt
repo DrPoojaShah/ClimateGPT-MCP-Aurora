@@ -1,0 +1,19 @@
+{
+  "place": "Fairfax, VA (GMU)",
+  "parameter": "T2M",
+  "years": [
+    2006,
+    2007
+  ],
+  "incomplete_years": [],
+  "n_expected": 2,
+  "n_valid": 2,
+  "n_missing": 0,
+  "coverage": 1.0,
+  "completeness": "complete",
+  "status": "insufficient_data",
+  "reason": "too_few_periods",
+  "mean": null
+}
+
+PASS: TC-134-162 behavior verified.
