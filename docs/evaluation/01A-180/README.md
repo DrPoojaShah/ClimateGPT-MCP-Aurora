@@ -149,7 +149,9 @@ NASA_POWER_STORE=/tmp/aurora-broken-store python -m scripts.integration.climateg
     --bank $D/scenario_bank.csv --only R27 --mode mcp --repeats 3 --pause 2 --timeout 120 \
     --max-requests 30 --continue-on-client-error --out $D/climategpt-mcp-broken-store-$DAY.json \
     --steps-out $D/climategpt-mcp-broken-store-steps-$DAY.json
-grep -cF "$CLIMATEGPT_TEAM_A_KEY" $D/*.json $D/*.csv   # must print 0 for every file
+# Run this where the key is loaded (the 30 October run did it inside the script).
+# An empty variable would match every line, so check that it is set first.
+[ -n "$CLIMATEGPT_TEAM_A_KEY" ] && grep -cF "$CLIMATEGPT_TEAM_A_KEY" $D/*.json $D/*.csv   # must print 0 for every file
 
 # 5. Reports
 python -m scripts.evaluation.robustness climategpt \
@@ -193,9 +195,11 @@ Run on the Aurora VM on 30 October 2026, against the deployment store
 `nasa-power-daily-20261027-r20261030T061501236256Z`, with 3 repeats.
 Result: [mcp-direct-2026-10-30.json](mcp-direct-2026-10-30.json).
 
-Each call has three checks: the status, the reason, and whether the result is
-an MCP error. **All 114 of 114 checks were as expected**, all 29 scenarios
-passed, and every scenario returned identical results in all three repeats.
+The 38 calls were each made 3 times, giving 114 checked results. Each result
+is checked for `isError`, the status, the reason, no value with a
+non-available status, and no path or traceback in a `data_access_failure`
+message. **All 114 results were as expected**, all 29 scenarios passed, and
+every scenario returned identical results in all three repeats.
 
 | Group | Scenarios | Calls | Statuses returned (all as expected) |
 |---|---|---|---|
@@ -205,7 +209,7 @@ passed, and every scenario returned identical results in all three repeats.
 | Forecast | R22–R24 | 3 | `unsupported` / `temporal_not_available` (R22, R23); `available` (R24) |
 | Missing data | R25–R27 | 5 | `unavailable` / `masked_in_bounds` (R25); `available` (R26); `error` / `data_access_failure` (R27, broken store) |
 | Repeat | R28 | 2 | `available`, identical in all repeats |
-| **Total** | **29** | **38** | **114 of 114 checks as expected** |
+| **Total** | **29** | **38** | **114 of 114 results as expected (38 calls × 3 repeats)** |
 
 Dates used. The placeholders were filled from the store's `current.json`:
 
@@ -363,7 +367,7 @@ not flag `monthly_means` in the R16 result. Extending it is a follow-up for
 
 * [x] At least 20 robustness scenarios defined with an expected status. There are 29 scenarios and 38 direct calls, each with its ADR-0002 basis, in `scenarios.json`.
 * [x] All scenarios executed through the MCP server and through ClimateGPT, with results recorded.
-  * **MCP: done.** 29 scenarios, 38 calls, 3 repeats on the deployment store: 114 of 114 checks as expected, all repeats identical ([mcp-direct-2026-10-30.json](mcp-direct-2026-10-30.json)).
+  * **MCP: done.** 29 scenarios, 38 calls, 3 repeats on the deployment store: 114 of 114 results (38 calls × 3 repeats) as expected, all repeats identical ([mcp-direct-2026-10-30.json](mcp-direct-2026-10-30.json)).
   * **ClimateGPT: done.** 29 scenarios, 87 runs, 3 repeats: 75 pass by the grader, 78 after human review, no endpoint errors ([climategpt-report-2026-10-30.json](climategpt-report-2026-10-30.json)).
 * [x] Variation across three repeats measured for the core 30 questions (pass-rate range). Measured on the pilot runs; campaign 1 will be added when its evidence is merged. The scenario run itself: 23 of 29 scenarios consistent by the grader, 25 after review.
 * [x] Any unexpected behaviour logged as a failure for 01A-177 (diagnosis). `failures-for-01A-177.csv` (01A-155 format) has 47 rows: the API-version fault of the daily tool, 12 failed and 18 flagged ClimateGPT runs, and 16 repeat-variation rows from the pilot. The cloud-amount delay is limitation L15.
