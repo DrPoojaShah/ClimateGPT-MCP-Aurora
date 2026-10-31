@@ -2,7 +2,7 @@
 
 YouTrack: https://daencapstone.myjetbrains.com/youtrack/issue/01A-170 (part of story 01A-167)
 
-Status: **Frozen on 31 October 2026 at main commit `5fb8560`**, after the prerequisite pull requests were merged (01A-168, 01A-169, 01A-176, 01A-178, 01A-210, 01A-211 and 01A-212). Open: review of this pull request and the Sprint 4 entry checklist (01A-137). Merging this pull request adds documentation and the updated question bank only; the campaign runs use a worktree at the frozen commit.
+Status: **Frozen on 31 October 2026.** Campaign commit: `7d2da23` (the merge of the freeze, pull request 110). Its code is identical to main commit `5fb8560`, on which the smoke test ran: `7d2da23` only adds documentation, the smoke-test evidence and the question bank with the frozen data version. The prerequisite pull requests were merged (01A-168, 01A-169, 01A-176, 01A-178, 01A-210, 01A-211 and 01A-212). Open: the Sprint 4 entry checklist (01A-137). Campaign runs use a worktree at `7d2da23`.
 
 ## Why
 
@@ -22,7 +22,8 @@ Campaign 1 (01A-171) and Campaign 2 (01A-174) are only comparable if every run u
 
 | Item | Value |
 |---|---|
-| Main commit | `5fb8560ee584f43e52641ae008f92226d0e94f84` (main after PRs 102, 106, 109 and 115 merged; 31 October 2026) |
+| Campaign commit | `7d2da23c1cd3d7d7a3162a6ec764d52eb202d346` (main after pull request 110; 31 October 2026). Run the campaign from a worktree at this commit |
+| Code commit of the smoke test | `5fb8560ee584f43e52641ae008f92226d0e94f84` (main after PRs 102, 106, 109 and 115 merged). No code differs between this and the campaign commit |
 | Clean tree | yes (`tracked_files_clean: true` in the smoke-test evidence, run on the Aurora VM at this commit) |
 | NASA POWER store version | nasa-power-daily-20261027-r20261030T061501236256Z (published 2026-10-30 06:16 UTC; 1,713,972 rows; SHA-256 f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d; latest validated dates: all-sky and clear-sky irradiance 2026-10-24, cloud amount 2026-07-30, air temperature (mean, maximum, minimum) and precipitation 2026-10-27); daily update paused for the campaign window: **yes**, both cron lines (Mon–Sat 06:15 UTC daily update and Sunday 06:15 UTC 120-day refresh) paused on 30 October 2026, backup of the schedule saved on the VM; to be resumed after Campaign 2 |
 | GSA release | gsa-v2.2.68-2026-05-06 |
@@ -38,7 +39,7 @@ Campaign 1 (01A-171) and Campaign 2 (01A-174) are only comparable if every run u
 
 ## Frozen question set
 
-Source: `docs/testing/01A-151-question-generation/question_bank.csv`, read with `--bank`. Persona and application family come from the 01A-166 index.
+Source: `docs/testing/01A-151-question-generation/question_bank.csv`, read with `--bank`. SHA-256 of the frozen bank at the campaign commit: `0bf19f1f8a1b0a172d0fd8040b71586bb1d055828eea8305e60baef818f01e53` (check with `sha256sum` before the first request). Persona and application family come from the 01A-166 index.
 
 | Part | Count |
 |---|---|
