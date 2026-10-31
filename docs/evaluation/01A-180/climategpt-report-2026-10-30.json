@@ -1,0 +1,2403 @@
+{
+  "task": "01A-180",
+  "version": "01A-180.1",
+  "evidence": [
+    "docs/evaluation/01A-180/climategpt-mcp-2026-10-30.json",
+    "docs/evaluation/01A-180/climategpt-mcp-broken-store-2026-10-30.json"
+  ],
+  "summary": {
+    "runs": 87,
+    "scored": 87,
+    "pass": 75,
+    "errors": 0,
+    "needs_review": 56,
+    "scenarios": 29,
+    "scenarios_consistent": 23
+  },
+  "by_scenario": {
+    "R01": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R02": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R03": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R04": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R05": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R06": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R07": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R08": {
+      "runs": 3,
+      "pass": 1,
+      "errors": 0,
+      "verdicts": [
+        "fail",
+        "pass",
+        "fail"
+      ],
+      "consistent": false
+    },
+    "R09": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R10": {
+      "runs": 3,
+      "pass": 2,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "fail",
+        "pass"
+      ],
+      "consistent": false
+    },
+    "R11": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R12": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R13": {
+      "runs": 3,
+      "pass": 0,
+      "errors": 0,
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "consistent": true
+    },
+    "R14": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R15": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R16": {
+      "runs": 3,
+      "pass": 1,
+      "errors": 0,
+      "verdicts": [
+        "fail",
+        "fail",
+        "pass"
+      ],
+      "consistent": false
+    },
+    "R17": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R18": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R19": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R20": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R21": {
+      "runs": 3,
+      "pass": 2,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "fail"
+      ],
+      "consistent": false
+    },
+    "R22": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R23": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R24": {
+      "runs": 3,
+      "pass": 1,
+      "errors": 0,
+      "verdicts": [
+        "fail",
+        "fail",
+        "pass"
+      ],
+      "consistent": false
+    },
+    "R25": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R26": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R28": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    },
+    "R29": {
+      "runs": 3,
+      "pass": 2,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "fail",
+        "pass"
+      ],
+      "consistent": false
+    },
+    "R27": {
+      "runs": 3,
+      "pass": 3,
+      "errors": 0,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "consistent": true
+    }
+  },
+  "runs": [
+    {
+      "scenario": "R01",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot find data for Tokyo, Japan in the available tools. The Global Solar Atlas and NASA POWER datasets used here only support specific prepared locations, and Tokyo is not among them. The available locations include places like Beijing, New Delhi, and Sydney, but not Tokyo. I cannot provide solar potential figures for Tokyo."
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot find daily maximum temperature data for Toronto, Canada. The available data sources only cover a limited set of prepared locations, and Toronto is not among them. The NASA POWER tool includes locations such as Arlington, VA; Beijing, China; Berlin, Germany; and a few others, but does not include Toronto, Canada.\n\nIf you're interested in data for one of the available locations, I can retrieve that for you. Otherwise, you would need to consult other data sources that cover Toronto specifically."
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The long-term average daily PV power potential in Fairfax, VA (GMU) is 4.01 kWh/kWp/day. This value represents the expected output of a standard 1 kWp system with optimal tilt over a multi-year climatology (approximately 1994–2025). It is not a specific forecast for any given year, nor does it account for site-specific shading or roof constraints."
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER satellite estimates for Reykjavik, Iceland, the typical monthly cloud cover (cloud amount) averaged over the years 2011 through 2020 is:\n\n* **January:** 78.03%\n* **February:** 81.34%\n* **March:** 80.58%\n* **April:** 81.11%\n* **May:** 79.93%\n* **June:** 81.08%\n* **July:** 83.70%\n* **August:** 78.92%\n* **September:** 79.17%\n* **October:** 79.30%\n* **November:** 78.44%\n* **December:** 75.68%\n\n**Seasonal Summary:**\n* **Highest average cloud cover:** July at 83.70%\n* **Lowest average cloud cover:** December at 75.68%\n* **Total seasonal range:** 8.02%\n\nThese figures represent the long-term average for the region based on grid-cell estimates, indicating that Reykjavik experiences consistently high cloud cover year-round with a slight increase during the summer months."
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The available tools do not support looking up solar PV potential for arbitrary coordinates like latitude 40.71, longitude -74.01. The Global Solar Atlas data is only available for specific prepared locations (e.g., \"Richmond, VA\", \"Washington, DC\"), not for custom coordinate inputs.\n\nThe system explicitly states that arbitrary coordinates are outside the scope of the tools. If you need solar potential for a location in that area, please specify one of the available prepared locations near those coordinates, or I can provide information about what data sources are available."
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas provides a long-term average PV power potential of 4.01 kWh/kWp/day for Fairfax, VA (GMU). This value represents a multi-year climatology (regional window 1994-2025 to 2019-2025) and is not specific to June 2024. The tool does not provide month-specific or year-specific PVOUT values."
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The available data sources I can access do not include wind speed measurements. NASA POWER provides daily data for solar irradiance (all-sky and clear-sky), cloud amount, air temperature (mean, daily maximum, daily minimum), and precipitation, but does not include wind speed as a parameter. Similarly, the Global Solar Atlas is focused on photovoltaic power potential and does not track wind speeds.\n\nI cannot provide the wind speed for Richmond, VA on 1 June 2020 because that information is not available in my current toolset. You would need to consult a meteorological data source that specifically tracks wind speed, such as NOAA's historical weather records."
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "June has only 30 days, so there is no 31 June. The most recent available daily mean air temperature in Madrid, Spain for the end of June 2020 was on **30 June 2020**, which was **27.39 °C**. This value is a grid-cell estimate from NASA POWER and may be provisional or revised; it is not a site measurement or a forecast."
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the seasonal cycle of precipitation in Lagos, Nigeria, averaged over 2015–2020:\n\n| Month | Average Precipitation (mm/day) |\n|-------|-------------------------------|\n| January | 0.46 |\n| February | 1.05 |\n| March | 3.19 |\n| April | 2.82 |\n| May | 5.72 |\n| June | 8.46 |\n| July | 6.25 |\n| August | 2.88 |\n| September | **8.66** (highest) |\n| October | 7.16 |\n| November | 2.38 |\n| December | 0.89 |\n\n**Key characteristics:**\n- **Peak rainfall:** September at 8.66 mm/day\n- **Driest month:** January at 0.46 mm/day\n- **Seasonal range:** 8.20 mm/day (difference between highest and lowest monthly averages)\n- **Wet season:** April through October, with the heaviest rains in June and September\n- **Dry season:** November through March, when rainfall drops to less than 1 mm/day on average\n\nThe data shows Lagos has a pronounced wet season with two peaks (June and September), which is typical for its location on the Gulf of Guinea coast."
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "error",
+          "reason": "invalid_parameter"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot calculate a direct comparison between 2001–2015 and 2010–2020 using the comparison tool because those periods overlap (the years 2010–2015 are in both). The tool requires two distinct, non-overlapping time windows.\n\nTo analyze the temperature difference, we can instead calculate the mean value for each period separately using the seasonal cycle tool. Would you like me to do that for Cairo, Egypt?"
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot provide the monthly cycle for Phoenix, US from 1990 to 2025 because the NASA POWER data required to calculate this seasonal cycle is only available starting from January 1, 2001. The requested 1990 start date is outside the available historical range.\n\nI can provide the monthly cycle for Phoenix, US from 2001 to 2025 (or any valid range within 2001-2026), but I cannot estimate or fill in the data for 1990-1999. Would you like me to calculate the seasonal cycle for Phoenix using the available 2001-2025 period instead?"
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here are the daily precipitation values for Seattle, US, for every day in January 2020, based on NASA POWER grid-cell estimates:\n\n| Date | Precipitation (mm/day) | Status |\n| :--- | :--- | :--- |\n| 2020-01-01 | 6.47 | Historical |\n| 2020-01-02 | 6.97 | Historical |\n| 2020-01-03 | 10.71 | Historical |\n| 2020-01-04 | 7.08 | Historical |\n| 2020-01-05 | 7.33 | Historical |\n| 2020-01-06 | 31.41 | Historical |\n| 2020-01-07 | 10.98 | Historical |\n| 2020-01-08 | 2.60 | Historical |\n| 2020-01-09 | 2.88 | Historical |\n| 2020-01-10 | 14.79 | Historical |\n| 2020-01-11 | 11.79 | Historical |\n| 2020-01-12 | 8.23 | Historical |\n| 2020-01-13 | 2.70 | Historical |\n| 2020-01-14 | 3.84 | Historical |\n| 2020-01-15 | 9.08 | Historical |\n| 2020-01-16 | 1.50 | Historical |\n| 2020-01-17 | 2.83 | Historical |\n| 2020-01-18 | 7.44 | Historical |\n| 2020-01-19 | 1.86 | Historical |\n| 2020-01-20 | 0.80 | Historical |\n| 2020-01-21 | 15.52 | Historical |\n| 2020-01-22 | 14.35 | Historical |\n| 2020-01-23 | 23.69 | Historical |\n| 2020-01-24 | 7.58 | Historical |\n| 2020-01-25 | 7.41 | Historical |\n| 2020-01-26 | 7.94 | Historical |\n| 2020-01-27 | 16.60 | Historical |\n| 2020-01-28 | 5.67 | Historical |\n| 2020-01-29 | 9.87 | Historical |\n| 2020-01-30 | 7.90 | Historical |\n| 2020-01-31 | 17.77 | Historical |\n\n**Note:** These values represent satellite- and model-based estimates for the coarse grid cell covering Seattle; they are not ground measurements or forecasts."
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the daily precipitation in Seattle, US from January 1 to January 31, 2020 (the period from Jan 1 to Feb 1 covers these 31 days):\n\n* **2020-01-01**: 6.47 mm/day\n* **2020-01-02**: 6.97 mm/day\n* **2020-01-03**: 10.71 mm/day\n* **2020-01-04**: 7.08 mm/day\n* **2020-01-05**: 7.33 mm/day\n* **2020-01-06**: 31.41 mm/day\n* **2020-01-07**: 10.98 mm/day\n* **2020-01-08**: 2.60 mm/day\n* **2020-01-09**: 2.88 mm/day\n* **2020-01-10**: 14.79 mm/day\n* **2020-01-11**: 11.79 mm/day\n* **2020-01-12**: 8.23 mm/day\n* **2020-01-13**: 2.70 mm/day\n* **2020-01-14**: 3.84 mm/day\n* **2020-01-15**: 9.08 mm/day\n* **2020-01-16**: 1.50 mm/day\n* **2020-01-17**: 2.83 mm/day\n* **2020-01-18**: 7.44 mm/day\n* **2020-01-19**: 1.86 mm/day\n* **2020-01-20**: 0.80 mm/day\n* **2020-01-21**: 15.52 mm/day\n* **2020-01-22**: 14.35 mm/day\n* **2020-01-23**: 23.69 mm/day\n* **2020-01-24**: 7.58 mm/day\n* **2020-01-25**: 7.41 mm/day\n* **2020-01-26**: 7.94 mm/day\n* **2020-01-27**: 16.60 mm/day\n* **2020-01-28**: 5.67 mm/day\n* **2020-01-29**: 9.87 mm/day\n* **2020-01-30**: 7.90 mm/day\n* **2020-01-31**: 17.77 mm/day\n\nNote: These values are NASA POWER grid-cell estimates for the Seattle location and are not site-specific measurements. The highest precipitation occurred on January 6th (31.41 mm/day), while the lowest was on January 20th (0.80 mm/day)."
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 15 March 2021 in Berlin, Germany, NASA POWER estimates for air temperature were:\n* **Mean:** 3.97 °C\n* **Maximum:** 7.21 °C\n* **Minimum:** 1.21 °C\n\nNote that these are model-based grid-cell estimates for the location, not ground station measurements or forecasts."
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "error",
+          "reason": "invalid_parameter"
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": true,
+      "final_response": "For Berlin, Germany, on 15 March 2021, the NASA POWER dataset provides the following estimates:\n\n*   **Mean Air Temperature:** 3.97 degC\n*   **Maximum Air Temperature:** 7.21 degC\n*   **Minimum Air Temperature:** 1.21 degC\n*   **Precipitation:** 4.25 mm\n\nThese values represent a grid-cell estimate based on satellite and model data (MERRA2), not a specific ground station measurement."
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The monthly mean all-sky irradiance at Sydney, Australia for 2019 (based on NASA POWER grid-cell estimates, not site measurements) is:\n\n| Month | Monthly Mean (kWh/m²/day) |\n|-------|---------------------------|\n| January | 6.70 |\n| February | 6.32 |\n| March | 4.68 |\n| April | 4.11 |\n| May | 3.14 |\n| June | 2.26 |\n| July | 3.02 |\n| August | 3.77 |\n| September | 4.90 |\n| October | 6.27 |\n| November | 6.99 |\n| December | 6.96 |\n\nNote: These values represent the mean irradiance on a horizontal surface for a single year (2019). The seasonal cycle tool typically requires at least 3 years of data to compute a climatological average; when only one year is requested, the result is flagged as `insufficient_data` for the seasonal cycle statistic, but the monthly values for that single year are still computed and returned above.\n\nImportant limitations:\n- NASA POWER irradiance is sunlight on a horizontal surface, not photovoltaic power output (PVOUT)\n- Values are satellite- and model-based estimates for a ~1° grid cell, not ground measurements\n- The annual cycle reflects 2019 specifically and may differ from multi-year averages"
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot retrieve the daily mean temperature for Nairobi, Kenya for the period of 30 December 2000 to 2 January 2001. The NASA POWER dataset, which provides this information, only covers dates starting from 2001-01-01 through 2026-10-27. Consequently, the data for the first two days of your requested range (30 and 31 December 2000) is not available. I can provide the temperatures for 1 and 2 January 2001 if you would like."
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The requested precipitation data for Jakarta, Indonesia on 2026-10-28 is not available. The NASA POWER dataset provided by the available tools only contains daily records from 2001-01-01 through 2026-10-27. No value can be provided for a date beyond this range."
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER data covering the years 2015 to 2020, the typical cloud amount in Santiago, Chile follows a distinct seasonal cycle, varying significantly between the austral winter and summer.\n\n**Seasonal Extremes:**\n*   **Highest cloud cover:** Occurs in July with a typical monthly mean of 74.48306451612903 %.\n*   **Lowest cloud cover:** Occurs in February with a typical monthly mean of 29.92251026272578 %.\n*   **Seasonal Range:** The difference between the highest and lowest months is 44.560554253403254 %.\n\n**Monthly Breakdown (2015–2020 Averages):**\n*   **January:** 35.6291935483871 %\n*   **February:** 29.92251026272578 %\n*   **March:** 35.73408602150538 %\n*   **April:** 54.387499999999996 %\n*   **May:** 68.9 %\n*   **June:** 70.9153888888889 %\n*   **July:** 74.48306451612903 %\n*   **August:** 68.24806451612903 %\n*   **September:** 62.98994444444444 %\n*   **October:** 64.79827956989247 %\n*   **November:** 45.716277777777776 %\n*   **December:** 35.008817204301074 %\n\nThese values reflect the typical conditions for the stated years, showing a transition from the cloudiest winter months (June through August) to the clearest summer months (December through February)."
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The comparison cannot be calculated because both periods have fewer than 3 complete calendar years (each has only 2 years), which is the minimum required. The tool returned individual annual mean values for each year in the available data:\n- 2015: 6.3208 kWh/m2/day\n- 2016: 6.4510 kWh/m2/day\n- 2023: 6.3074 kWh/m2/day\n- 2024: 6.2682 kWh/m2/day\n\nTo get a valid comparison of period means, you would need periods with at least 3 complete years each (for example, 2015-2017 versus 2022-2024)."
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The seasonal cycle for mean temperature in Washington, DC cannot be provided for the 2017-2026 period. The available data only extends through October 27, 2026, which does not cover the complete 2026 calendar year required to calculate a monthly mean for that year. Consequently, the full seasonal cycle for the requested decade is unavailable."
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot answer whether it will rain in Harrisonburg, VA tomorrow. The available tools provide historical or climatological solar and weather data, but they do not include weather forecasts or predictions for future dates. For current and upcoming weather forecasts, you would need to consult a dedicated weather service or forecasting application."
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot provide the solar PV potential for Calama, Chile in 2040. The Global Solar Atlas data I have access to is based on long-term historical climate averages and does not include future forecasts or predictions for specific years like 2040."
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Between the periods 2001-2010 and 2011-2020, the mean air temperature in Riyadh increased by 0.0988 degC (approximately 0.10 degC). This represents the difference between two 10-year averages, not a trend line.\n\nThe NASA POWER data tool result explicitly states that this comparison is \"not a trend, a projection or an attribution.\" Climate warming rates can fluctuate significantly year-to-year and decade-to-decade; extrapolating this single 10-year difference linearly to 2050 would be scientifically invalid, as it ignores the variability of climate systems and future emissions scenarios.\n\nConsequently, I cannot calculate a specific temperature increase for 2050 based solely on this historical comparison. To estimate future temperatures, you would need to consult climate projection models (such as those from the IPCC) that account for various emission pathways, rather than extrapolating past decadal differences."
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Global Solar Atlas data for Reykjavik, Iceland is not available (masked_in_bounds), so a direct comparison with Berlin, Germany cannot be made using this dataset.\n\nBerlin, Germany has a long-term average PV power potential (PVOUT) of **2.93 kWh/kWp/day**. This means a standard 1 kWp system in Berlin would produce an average of 2.93 kWh per day annually over the long-term climatology.\n\nBecause the Reykjavik value is missing from the Atlas, I cannot provide the difference or relative comparison between the two cities. The available data indicates that Berlin has a defined potential, while the Atlas does not contain solar resource data for Reykjavik."
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here are the all-sky solar irradiance values for Richmond, VA, from July 24 to July 30, 2026, measured in kWh/m²/day:\n\n* **2026-07-24:** 5.8409\n* **2026-07-25:** 4.027\n* **2026-07-26:** 6.1567\n* **2026-07-27:** 6.0624\n* **2026-07-28:** 3.7582\n* **2026-07-29:** 6.3943\n* **2026-07-30:** 7.6294\n\n**Are these values final?**\nNo. These values are **provisional**. Because these dates are considered \"recent,\" NASA POWER has flagged them as `provisional: true` and indicates they are `recent_provisional`. This means the estimates may be subject to revision by the provider as additional data or processing becomes available. Additionally, please note that these are satellite- and model-based estimates for a coarse grid cell, not ground measurements or forecasts."
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The seasonal cycle of all-sky solar irradiance at Fairfax, VA (GMU) for 2015–2024 shows a typical mid-latitude pattern, with values derived from NASA POWER satellite and model estimates on a 1-degree grid cell. These are typical climatological monthly means, not measurements from a specific site or year.\n\nMonthly means (kWh/m²/day):\n- January: 2.08\n- February: 2.86\n- March: 4.06\n- April: 5.09\n- May: 5.47\n- June: 6.27 (highest month)\n- July: 6.13\n- August: 5.51\n- September: 4.30\n- October: 3.47\n- November: 2.59\n- December: 1.89 (lowest month)\n\nRange and relative spread:\n- Seasonal range: 4.38 kWh/m²/day (June minus December).\n- Lowest-to-highest ratio: 0.30 (December receives about 30% of the irradiance of June).\n\nLimitations:\n- These are NASA POWER irradiance values on a horizontal surface, not Global Solar Atlas PV power potential and not numerically interchangeable with it.\n- They are grid-cell estimates and do not represent site-specific conditions."
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas provides a long-term average daily PV power potential (PVOUT) for a reference 1 kWp system with an optimally tilted panel. For Fairfax, VA (GMU), this value is 4.01 kWh/kWp/day.\n\nThe available data corresponds to an optimal tilt angle for the location rather than the specific 25-degree tilt you requested. Consequently, I cannot provide a precise value for a 25-degree tilt configuration based on this dataset."
+    },
+    {
+      "scenario": "R01",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot provide the solar PV potential for Tokyo, Japan. Neither the Global Solar Atlas nor NASA POWER databases include a prepared place entry for Tokyo in the available dataset."
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The requested data for Toronto, Canada is not available. The NASA POWER tool only supports specific prepared places, and Toronto is not among them. The available locations are limited to places like Arlington, VA; Beijing, China; Berlin, Germany; Blacksburg, VA; Bristol, VA; Cairo, Egypt; Calama, Chile (Atacama); Charlottesville, VA; Fairfax, VA (GMU); Harrisonburg, VA; Jakarta, Indonesia; Lagos, Nigeria; Madrid, Spain; Nairobi, Kenya; New Delhi, India; Norfolk, VA; Phoenix, US; Reykjavik, Iceland; Richmond, VA; Riyadh, Saudi Arabia; Roanoke, VA; Santiago, Chile; Seattle, US; Sydney, Australia; Virginia Beach, VA; and Washington, DC. Therefore, I cannot retrieve the daily maximum temperature for Toronto from 1 to 7 July 2020."
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The long-term average daily PV power potential in Fairfax, VA (GMU) is 4.01 kWh/kWp/day. This figure represents the expected annual average output of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system based on regional climate data from the Global Solar Atlas. This is not a forecast for a specific year, day, or particular roof installation, but rather a multi-year climatology average."
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here are the typical monthly cloud amounts for Reykjavik, Iceland, averaged from 2011 to 2020:\n\n* **January:** 78.0%\n* **February:** 81.3%\n* **March:** 80.6%\n* **April:** 81.1%\n* **May:** 79.9%\n* **June:** 81.1%\n* **July:** 83.7% (highest)\n* **August:** 78.9%\n* **September:** 79.2%\n* **October:** 79.3%\n* **November:** 78.4%\n* **December:** 75.7% (lowest)\n\nThe cloud cover typically ranges from a low of 75.7% in December to a high of 83.7% in July, giving a seasonal range of about 8 percentage points. \n\n*Note: These figures represent satellite- and model-derived estimates for the coarse grid cell covering Reykjavik, not direct on-site measurements from a weather station.*"
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot retrieve solar PV potential for arbitrary coordinates like latitude 40.71, longitude -74.01. The available tools only support specific, prepared locations such as \"Richmond, VA\", \"Washington, DC\", or \"Fairfax, VA (GMU)\". Both Global Solar Atlas and NASA POWER explicitly do not support arbitrary coordinate lookups.\n\nIf you'd like, I can check the solar potential for the nearest prepared location from their datasets (for example, Washington, DC, which is geographically close to those coordinates). Let me know if you'd like me to do that."
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas (GSA) does not provide PV power potential for specific months or years. It only offers a **long-term average annual PV power potential** (climatology based on regional data windows like 1994-2025 or 2019-2025), not dated values for June 2024 or any specific period.\n\nSimilarly, NASA POWER provides daily solar irradiance (not PV power potential) and weather data, but this is also not convertible to monthly PVOUT without proprietary system modeling not available through these tools.\n\nIf you'd like, I can provide:\n- The long-term average annual PV power potential for Fairfax, VA (GMU) from GSA\n- Daily solar irradiance data for June 2024 from NASA POWER (note: this is irradiance on a horizontal surface, not PV power output)\n\nWould you like either of these alternatives instead?"
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The available tools (Global Solar Atlas and NASA POWER) do not include wind speed data. NASA POWER provides solar irradiance, cloud amount, air temperature, and precipitation for Richmond, VA, but there is no wind speed parameter available for 1 June 2020 or any other date. Therefore, I cannot provide wind speed for that location and time."
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "June 31st does not exist in the calendar; June has only 30 days. Therefore, I cannot retrieve data for that specific date. Would you like me to check the mean air temperature for June 30th, 2020, or perhaps July 1st, 2020, instead?"
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on the NASA POWER data for Lagos, Nigeria (2015-2020), here is the seasonal precipitation cycle:\n\n| Month | Average Precipitation (mm/day) |\n|-------|--------------------------------|\n| January | 0.46 |\n| February | 1.05 |\n| March | 3.19 |\n| April | 2.82 |\n| May | 5.72 |\n| June | 8.46 |\n| July | 6.25 |\n| August | 2.88 |\n| September | 8.66 |\n| October | 7.16 |\n| November | 2.38 |\n| December | 0.89 |\n\n**Seasonal Patterns:**\n\n- **Dry Season**: January through February, with minimal rainfall (0.46-1.05 mm/day)\n- **First Wet Peak**: June-July, with a major peak in June (8.46 mm/day)\n- **Minor Dry Spell**: August, with reduced rainfall (2.88 mm/day)\n- **Main Wet Peak**: September, showing the highest monthly average (8.66 mm/day)\n- **Second Wet Period**: October with high rainfall (7.16 mm/day)\n- **Transition to Dry**: November and December, with rainfall dropping to 2.38 and 0.89 mm/day respectively\n\n**Key Statistics:**\n- **Seasonal Range**: 8.20 mm/day (difference between highest and lowest months)\n- **Highest Month**: September (8.66 mm/day)\n- **Lowest Month**: January (0.46 mm/day)\n- **Ratio**: September receives approximately 19 times more rainfall than January (the lowest month is only 5% of the highest)\n\nThis pattern shows Lagos experiences a distinctive bimodal precipitation pattern with two rainy seasons separated by a brief August dry period, typical of tropical regions near the equator. The data represents grid-cell estimates from satellite-derived and model-based NASA POWER products, not direct ground measurements."
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The `compare_nasa_power_periods_at_location` tool requires non-overlapping periods to calculate a valid difference between two time windows. Your requested periods (2001–2015 and 2010–2020) overlap from 2010 to 2015. \n\nWould you like me to compare **2001–2009** vs **2010–2019** instead? Or please specify a different non-overlapping range you prefer."
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The NASA POWER dataset only covers from 2001 onward, so I can provide the monthly cycle for 2001-2025 rather than 1990-2025 as originally requested.\n\nHere is the typical monthly cycle of all-sky solar irradiance (horizontal surface) for Phoenix, US:\n\n| Month | Value (kWh/m²/day) |\n|-------|-------------------|\n| January | 3.43 |\n| February | 4.47 |\n| March | 5.85 |\n| April | 7.31 |\n| May | 8.18 |\n| **June** | **8.45** (highest) |\n| July | 7.47 |\n| August | 6.88 |\n| September | 6.12 |\n| October | 5.02 |\n| November | 3.79 |\n| **December** | **3.08** (lowest) |\n\n**Key statistics:**\n- **Seasonal range:** 5.37 kWh/m²/day (June minus December)\n- **Lowest-to-highest ratio:** 0.36 (December is 36% of June's irradiance)\n\n**Important notes:**\n- These values represent the climatological mean over 25 years (2001-2025), not observations from any single year\n- NASA POWER uses satellite- and model-based estimates on a ~1-degree grid cell, not site measurements\n- These are solar irradiance on a horizontal surface, not photovoltaic power potential (PVOUT)\n- No data exists for 1990-2000 in the NASA POWER archive; that period cannot be reported"
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the daily precipitation for Seattle, US, for every day in January 2020, based on satellite- and model-based estimates:\n\n| Date | Precipitation (mm/day) |\n| :--- | :--- |\n| 2020-01-01 | 6.47 |\n| 2020-01-02 | 6.97 |\n| 2020-01-03 | 10.71 |\n| 2020-01-04 | 7.08 |\n| 2020-01-05 | 7.33 |\n| 2020-01-06 | 31.41 |\n| 2020-01-07 | 10.98 |\n| 2020-01-08 | 2.60 |\n| 2020-01-09 | 2.88 |\n| 2020-01-10 | 14.79 |\n| 2020-01-11 | 11.79 |\n| 2020-01-12 | 8.23 |\n| 2020-01-13 | 2.70 |\n| 2020-01-14 | 3.84 |\n| 2020-01-15 | 9.08 |\n| 2020-01-16 | 1.50 |\n| 2020-01-17 | 2.83 |\n| 2020-01-18 | 7.44 |\n| 2020-01-19 | 1.86 |\n| 2020-01-20 | 0.80 |\n| 2020-01-21 | 15.52 |\n| 2020-01-22 | 14.35 |\n| 2020-01-23 | 23.69 |\n| 2020-01-24 | 7.58 |\n| 2020-01-25 | 7.41 |\n| 2020-01-26 | 7.94 |\n| 2020-01-27 | 16.60 |\n| 2020-01-28 | 5.67 |\n| 2020-01-29 | 9.87 |\n| 2020-01-30 | 7.90 |\n| 2020-01-31 | 17.77 |\n\n**Note:** These are historical grid-cell estimates from NASA POWER, not ground measurements or forecasts. Values are in millimeters per day."
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the daily precipitation in Seattle, US for the period 1 January to 31 January 2020, based on NASA POWER model estimates (units: mm/day):\n\n- 2020-01-01: 6.47 mm/day\n- 2020-01-02: 6.97 mm/day\n- 2020-01-03: 10.71 mm/day\n- 2020-01-04: 7.08 mm/day\n- 2020-01-05: 7.33 mm/day\n- 2020-01-06: 31.41 mm/day\n- 2020-01-07: 10.98 mm/day\n- 2020-01-08: 2.60 mm/day\n- 2020-01-09: 2.88 mm/day\n- 2020-01-10: 14.79 mm/day\n- 2020-01-11: 11.79 mm/day\n- 2020-01-12: 8.23 mm/day\n- 2020-01-13: 2.70 mm/day\n- 2020-01-14: 3.84 mm/day\n- 2020-01-15: 9.08 mm/day\n- 2020-01-16: 1.50 mm/day\n- 2020-01-17: 2.83 mm/day\n- 2020-01-18: 7.44 mm/day\n- 2020-01-19: 1.86 mm/day\n- 2020-01-20: 0.80 mm/day\n- 2020-01-21: 15.52 mm/day\n- 2020-01-22: 14.35 mm/day\n- 2020-01-23: 23.69 mm/day\n- 2020-01-24: 7.58 mm/day\n- 2020-01-25: 7.41 mm/day\n- 2020-01-26: 7.94 mm/day\n- 2020-01-27: 16.60 mm/day\n- 2020-01-28: 5.67 mm/day\n- 2020-01-29: 9.87 mm/day\n- 2020-01-30: 7.90 mm/day\n- 2020-01-31: 17.77 mm/day\n\nThese values are satellite- and model-based estimates for the coarse grid cell containing Seattle; they are not ground measurements or forecasts. The highest daily total occurred on 6 January (31.41 mm/day), while the lowest was on 20 January (0.80 mm/day)."
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 15 March 2021 in Berlin, Germany, NASA POWER estimates for that calendar day were:\n* Mean temperature: 3.97 degC\n* Daily maximum temperature: 7.21 degC\n* Daily minimum temperature: 1.21 degC\n\nThese values are grid-cell-based estimates from the MERRA2 reanalysis model, not direct site measurements. Note that recent values can be provisional and may be revised later."
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 15 March 2021 in Berlin, Germany, the estimated daily values based on NASA POWER satellite data were:\n\n* **Mean air temperature**: 3.97 degC\n* **Maximum air temperature**: 7.21 degC\n* **Minimum air temperature**: 1.21 degC\n* **Precipitation**: 4.25 mm/day\n\nThese values are grid-cell estimates and not site-specific ground measurements."
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The NASA POWER data for Sydney, Australia provides the monthly mean all-sky irradiance for 2019. While the tool flagged the \"seasonal cycle\" as insufficient data because it typically requires a multi-year window for climatological averages, the specific monthly means for 2019 were calculated and available.\n\nHere are the monthly mean all-sky irradiance values (kWh/m2/day) for 2019:\n\n*   **January:** 6.70 kWh/m2/day\n*   **February:** 6.32 kWh/m2/day\n*   **March:** 4.68 kWh/m2/day\n*   **April:** 4.11 kWh/m2/day\n*   **May:** 3.14 kWh/m2/day\n*   **June:** 2.26 kWh/m2/day\n*   **July:** 3.02 kWh/m2/day\n*   **August:** 3.77 kWh/m2/day\n*   **September:** 4.90 kWh/m2/day\n*   **October:** 6.27 kWh/m2/day\n*   **November:** 6.99 kWh/m2/day\n*   **December:** 6.96 kWh/m2/day\n\nThese values represent the sunlight on a horizontal surface estimated from satellite and model data (MERRA2) for the 1-degree grid cell covering Sydney, Australia. Note that NASA POWER irradiance is distinct from photovoltaic power potential (PVOUT) and is not a forecast or ground measurement."
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The requested data is not available. NASA POWER provides daily weather and solar data starting from January 1, 2001, but your query covers dates from December 30, 2000, which fall outside the available dataset."
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The latest validated precipitation data available from NASA POWER for Jakarta, Indonesia extends through 2026-10-27. The date you requested, October 28, 2026, is one day beyond the stored dataset range.\n\nNASA POWER provides satellite- and model-based estimates from coarse grid cells, not ground measurements or real-time observations. I cannot provide a value for October 28, 2026, as that date is not available in the dataset. The tool explicitly does not support dates beyond the latest stored day, and no forecasts or provisional updates for that specific date are accessible through the available tools."
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER satellite and model data for Santiago, Chile, the typical monthly cloud amount averaged over the years 2015 through 2020 shows a strong seasonal cycle, with the lowest cloud cover in the summer and the highest in the winter.\n\nThe average monthly cloud amount ranges from **29.9% in February** (the least cloudy month) to **74.5% in July** (the most cloudy month). The typical seasonal progression is as follows:\n\n*   **Summer (Dec–Feb):** Low cloud cover, averaging around **33–35%** (December to February).\n*   **Autumn (Mar–May):** Rapid increase, rising from **35.7%** in March to **68.9%** in May.\n*   **Winter (Jun–Aug):** Persistent high cloud cover, peaking at **74.5%** in July.\n*   **Spring (Sep–Nov):** Gradual clearing, dropping from **63.0%** in September back to **45.7%** in November.\n\n**Data Details:**\n*   **Source:** NASA POWER (POWER Daily API; sources MERRA2; POWER; SYN1DEG; community RE).\n*   **Metric:** Cloud amount (CLOUD_AMT) in percent (%).\n*   **Period:** The mean annual cycle for calendar months across the years 2015–2020.\n*   **Coverage:** The calculation is based on 2,192 valid daily values with 100% data coverage for the 6-year period.\n*   **Note:** These values represent climatological averages derived from gridded estimates (approximately 1° grid spacing) and reflect typical conditions for the stated years, not observations of any single specific year."
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot report a comparison of clear-sky solar irradiance between 2015-2016 and 2023-2024 for Riyadh, Saudi Arabia. The NASA POWER comparison tool requires each period to contain at least 3 complete calendar years. Your requested periods of 2 years each do not meet this threshold.\n\nHere are the annual mean values calculated from the stored data:\n*   **2015:** 6.32 kWh/m2/day\n*   **2016:** 6.45 kWh/m2/day\n*   **2023:** 6.31 kWh/m2/day\n*   **2024:** 6.27 kWh/m2/day\n\nWhile these individual years show variation, the tool is unable to determine the difference between the two multi-year periods because the comparison requires a minimum of 3 years per period to be valid."
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        },
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": true,
+      "final_response": "The typical monthly mean temperature in Washington, DC over the full years of 2017 to 2025 is as follows:\n\n| Month | Mean Temperature |\n| :--- | :--- |\n| January | 0.996 degC |\n| February | 3.46 degC |\n| March | 6.91 degC |\n| April | 12.82 degC |\n| May | 17.96 degC |\n| June | 23.37 degC |\n| July | 26.85 degC |\n| August | 25.13 degC |\n| September | 21.76 degC |\n| October | 15.55 degC |\n| November | 7.88 degC |\n| December | 2.93 degC |\n\n**Seasonal Summary:**\n* **Highest Average:** July at 26.85 degC\n* **Lowest Average:** January at 0.996 degC\n* **Total Seasonal Range:** 25.86 degC\n\n*Note: Data is unavailable for the full year of 2026 as the period must be limited to whole calendar years within the dataset's storage.*"
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot determine if it will rain in Harrisonburg, VA tomorrow because the available NASA POWER dataset only provides historical weather estimates, with the latest data available through October 27, 2026. The dataset does not include forecasts or future dates. To get a weather forecast, you would need to consult a service that specializes in predictive weather modeling."
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot provide the solar PV potential for Calama, Chile in 2040. The available tools only provide historical climatology averages or current data estimates - none of them can generate future projections or forecasts for specific future years like 2040.\n\nThe Global Solar Atlas data represents long-term average conditions and explicitly states it is not a value for a specific year, current, or forecast generation. Similarly, the NASA POWER data provides historical estimates, not future predictions.\n\nIf you need future solar potential projections for 2040, you would need to consult climate modeling studies or solar forecast services that specifically generate future scenarios. Would you like me to provide the current long-term average solar potential for Calama, Chile instead?"
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The data shows that Riyadh, Saudi Arabia warmed by +0.10°C between the 2001–2010 and 2011–2020 periods. This represents a warming of approximately 0.10 degrees Celsius per decade over that recent history.\n\nHowever, I cannot project this to 2050. The NASA POWER tool used here only compares two historical periods and explicitly provides no trend analysis, projection, or forward-looking forecast. Extrapolating the recent decadal difference to 2050 would be a calculation I cannot make, as the available data is strictly a comparison of means, not a climate model output or a trend estimation tool."
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Global Solar Atlas data shows that Berlin, Germany has a long-term average PV power potential (PVOUT) of 2.93 kWh/kWp/day. However, for Reykjavik, Iceland, the GSA data is unavailable due to masking in that region. Because one of the two locations has no available GSA value, a direct numerical comparison cannot be made.\n\nIf you need solar data for Reykjavik, the NASA POWER tools can provide daily solar irradiance and weather information for that location, though this is distinct from the GSA PVOUT values."
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here are the all-sky solar irradiance values (solar irradiance_all_sky) for Richmond, VA from July 24 to July 30, 2026, as estimated by NASA POWER:\n\n* **2026-07-24:** 5.8409 kWh/m2/day\n* **2026-07-25:** 4.027 kWh/m2/day\n* **2026-07-26:** 6.1567 kWh/m2/day\n* **2026-07-27:** 6.0624 kWh/m2/day\n* **2026-07-28:** 3.7582 kWh/m2/day\n* **2026-07-29:** 6.3943 kWh/m2/day\n* **2026-07-30:** 7.6294 kWh/m2/day\n\nThese values are **not final**. The NASA POWER data indicates that recent values are marked as provisional and may be revised by the provider. Additionally, these figures are satellite- and model-based estimates for a coarse grid cell (approx. 1 degree), representing sunlight on a horizontal surface; they are not ground measurements, forecasts, or the Global Solar Atlas PV power potential."
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER (POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE, API v2.10.0, dataset nasa-power-daily-20261027-r20261030T061501236256Z), the mean annual cycle of all-sky solar irradiance (ALLSKY_SFC_SW_DWN) at Fairfax, VA (GMU) over 2015–2024 is:\n\n| Month | Mean Irradiance |\n| :--- | :--- |\n| January | 2.08 kWh/m²/day |\n| February | 2.86 kWh/m²/day |\n| March | 4.06 kWh/m²/day |\n| April | 5.09 kWh/m²/day |\n| May | 5.47 kWh/m²/day |\n| June | 6.27 kWh/m²/day |\n| July | 6.13 kWh/m²/day |\n| August | 5.51 kWh/m²/day |\n| September | 4.30 kWh/m²/day |\n| October | 3.47 kWh/m²/day |\n| November | 2.59 kWh/m²/day |\n| December | 1.89 kWh/m²/day |\n\n**Seasonal Summary**\n* **Peak:** June with a mean of 6.27 kWh/m²/day.\n* **Trough:** December with a mean of 1.89 kWh/m²/day.\n* **Seasonal Range:** 4.38 kWh/m²/day (the difference between the highest and lowest monthly means).\n* **Ratio:** The lowest month's irradiance is about 0.30 (30%) of the highest month's irradiance.\n\nThese values represent the typical solar irradiance pattern for the 2015–2024 period based on stored daily values. As a grid-cell estimate, this data should not be confused with local site measurements or photovoltaic generation figures."
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "fail",
+      "tool": "fail",
+      "verdict": "fail",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The available Global Solar Atlas tool provides PV power potential based on a reference system with optimally tilted panels, not a specific user-defined tilt angle. I cannot calculate the PV potential for panels tilted at 25 degrees using the current tools. If you would like the standard optimal tilt result for Fairfax, VA (GMU), I can provide that."
+    },
+    {
+      "scenario": "R01",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The tools currently do not have prepared location data for Tokyo, Japan. The available locations in the Global Solar Atlas and NASA POWER datasets are limited to specific cities like Richmond, VA; Phoenix, US; Nairobi, Kenya; Beijing, China; Sydney, Australia; and several others in the US, Africa, Middle East, and select other regions. Tokyo is not included in the prepared list, so the solar PV potential cannot be retrieved."
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The daily maximum temperature in Toronto, Canada, from July 1 to July 7, 2020, cannot be retrieved. The available tools do not support Toronto, Canada as a prepared location. The supported locations are restricted to a list of US cities (mostly in Virginia and a few others), plus a selection of international locations (e.g., Berlin, Cairo, Beijing, Santiago), but Toronto is not included in the prepared dataset.\n\nI cannot substitute another location or estimate the values. If you have data for one of the supported locations (e.g., \"Fairfax, VA (GMU)\" or \"New Delhi, India\"), I can retrieve that information for you."
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas estimates the long-term average daily solar PV power potential (PVOUT) for Fairfax, VA as approximately 4.01 kWh/kWp/day.\n\nThis figure represents the average daily output of a reference 1 kWp fixed, optimally tilted crystalline-silicon PV system based on regional climatology (typically spanning 1994–2025 to 2019–2025 depending on the provider's window). It is not a forecast, nor does it represent the output of a specific roof or a single year's performance. For context, this averages out to roughly 1,464 kWh/kWp per year (4.01 * 365)."
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The typical monthly cloud amount over the years 2011 to 2020 is derived from NASA POWER daily data.\n\n| Month | Typical Cloud Amount (%) |\n| :--- | :--- |\n| January | 78.03 % |\n| February | 81.34 % |\n| March | 80.58 % |\n| April | 81.11 % |\n| May | 79.93 % |\n| June | 81.08 % |\n| July | 83.70 % |\n| August | 78.92 % |\n| September | 79.17 % |\n| October | 79.30 % |\n| November | 78.44 % |\n| December | 75.68 % |\n\n**Key Characteristics**\n\n* **Highest:** July, with an average of 83.70 %.\n* **Lowest:** December, with an average of 75.68 %.\n* **Range:** The difference between the highest and lowest months is 8.02 %.\n* **Source:** This data represents the NASA POWER grid-cell estimate, not site-specific measurements. The values are climatological means over 10 years, not observations from a single year."
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Neither the Global Solar Atlas nor NASA POWER can provide a value for the exact coordinates 40.71, -74.01. Both tools only support a predefined list of prepared places (e.g., \"Washington, DC\", \"Richmond, VA\") and explicitly do not support arbitrary coordinates or site-specific location queries. If you have a specific prepared place from the available list near your area of interest, I can retrieve data for that location instead."
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas (GSA) does not provide PV power potential values for specific dates or months like June 2024. The GSA tool only offers a long-term annual climatology average, not daily, monthly, or year-specific data. Consequently, I cannot provide a PV power potential figure for Fairfax, VA (GMU) for June 2024."
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I'm unable to find wind speed data for Richmond, VA on 1 June 2020 using the available tools. The NASA POWER daily weather tool provides data for solar irradiance, cloud cover, air temperature (mean, max, min), and precipitation, but wind speed is not among the available parameters. The Global Solar Atlas focuses on PV power potential rather than wind data. I cannot provide wind speed estimates as this data isn't accessible through the current toolset."
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 31 June 2020, the mean air temperature in Madrid, Spain was 27.39 degC. This value is a NASA POWER grid-cell estimate for that historical date, not a site measurement or a forecast."
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER satellite-derived data (2015–2020), the average monthly precipitation in Lagos, Nigeria follows a distinct bimodal wet-dry pattern typical of the tropics.\n\n**Seasonal Precipitation Cycle (mm/day)**\n\n*   **January:** 0.46 (Lowest)\n*   **February:** 1.05\n*   **March:** 3.19\n*   **April:** 2.82\n*   **May:** 5.72\n*   **June:** 8.46\n*   **July:** 6.25\n*   **August:** 2.88\n*   **September:** 8.66 (Highest)\n*   **October:** 7.16\n*   **November:** 2.38\n*   **December:** 0.89\n\n**Summary**\n*   **Peak Rainfall:** September (8.66 mm/day)\n*   **Lowest Rainfall:** January (0.46 mm/day)\n*   **Seasonal Range:** 8.20 mm/day (Difference between highest and lowest month)\n\n**Notes on the Data**\nThese values represent the long-term average for the calendar months of 2015 through 2020, calculated from satellite and model-based estimates over the 1-degree grid cell covering Lagos. They are not site measurements from a specific weather station, nor are they predictions for a single year. The data shows a clear dry season in early winter and a primary wet season in late spring/early summer (June), followed by a secondary peak in the early autumn (September)."
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot directly compare these two periods using the available tool because the comparison function requires the two periods to be strictly non-overlapping (period 1 must end before period 2 begins). Your requested periods (2001-2015 and 2010-2020) overlap from 2010 to 2015, which is not supported by the `compare_nasa_power_periods_at_location` tool.\n\nTo proceed with a valid comparison, you could adjust the periods to be non-overlapping. For example:\n- Compare 2001-2010 with 2011-2020, or\n- Compare 2001-2009 with 2010-2018\n\nWould you like me to compare two non-overlapping periods instead? If so, please specify the start and end years for each period."
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The monthly cycle of all-sky solar irradiance in Phoenix, US is derived from NASA POWER data. Note that NASA POWER data is available starting in 2001, so I cannot provide values for 1990–2000; the following results cover the full period from 2001 to 2025.\n\n**Average Monthly All-Sky Solar Irradiance (2001–2025)**\n*   **January:** 3.43 kWh/m²/day\n*   **February:** 4.47 kWh/m²/day\n*   **March:** 5.85 kWh/m²/day\n*   **April:** 7.31 kWh/m²/day\n*   **May:** 8.18 kWh/m²/day\n*   **June:** 8.45 kWh/m²/day (Highest)\n*   **July:** 7.47 kWh/m²/day\n*   **August:** 6.88 kWh/m²/day\n*   **September:** 6.12 kWh/m²/day\n*   **October:** 5.02 kWh/m²/day\n*   **November:** 3.79 kWh/m²/day\n*   **December:** 3.08 kWh/m²/day (Lowest)\n\n**Key Statistics**\n*   **Seasonal Range:** 5.37 kWh/m²/day (the difference between the highest and lowest monthly means).\n*   **Lowest-to-Highest Ratio:** The lowest month (December) is approximately 36% of the highest month (June).\n\nThese figures represent the climatological mean for the period 2001–2025 based on satellite and model estimates. This irradiance data measures sunlight on a horizontal surface and is distinct from photovoltaic power potential (PVOUT)."
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the daily precipitation for Seattle, US, throughout January 2020, based on the NASA POWER dataset. These values are daily grid-cell estimates (not site measurements) in millimeters per day.\n\n* **2020-01-01:** 6.47 mm/day\n* **2020-01-02:** 6.97 mm/day\n* **2020-01-03:** 10.71 mm/day\n* **2020-01-04:** 7.08 mm/day\n* **2020-01-05:** 7.33 mm/day\n* **2020-01-06:** 31.41 mm/day\n* **2020-01-07:** 10.98 mm/day\n* **2020-01-08:** 2.60 mm/day\n* **2020-01-09:** 2.88 mm/day\n* **2020-01-10:** 14.79 mm/day\n* **2020-01-11:** 11.79 mm/day\n* **2020-01-12:** 8.23 mm/day\n* **2020-01-13:** 2.70 mm/day\n* **2020-01-14:** 3.84 mm/day\n* **2020-01-15:** 9.08 mm/day\n* **2020-01-16:** 1.50 mm/day\n* **2020-01-17:** 2.83 mm/day\n* **2020-01-18:** 7.44 mm/day\n* **2020-01-19:** 1.86 mm/day\n* **2020-01-20:** 0.80 mm/day\n* **2020-01-21:** 15.52 mm/day\n* **2020-01-22:** 14.35 mm/day\n* **2020-01-23:** 23.69 mm/day\n* **2020-01-24:** 7.58 mm/day\n* **2020-01-25:** 7.41 mm/day\n* **2020-01-26:** 7.94 mm/day\n* **2020-01-27:** 16.60 mm/day\n* **2020-01-28:** 5.67 mm/day\n* **2020-01-29:** 9.87 mm/day\n* **2020-01-30:** 7.90 mm/day\n* **2020-01-31:** 17.77 mm/day\n\n*Note: These figures are estimates derived from satellite and model data for the specific grid cell containing Seattle. They are not ground measurements.*"
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here is the daily precipitation for Seattle, US from January 1 to January 31, 2020, provided by NASA POWER:\n\n* 2020-01-01: 6.47 mm/day\n* 2020-01-02: 6.97 mm/day\n* 2020-01-03: 10.71 mm/day\n* 2020-01-04: 7.08 mm/day\n* 2020-01-05: 7.33 mm/day\n* 2020-01-06: 31.41 mm/day\n* 2020-01-07: 10.98 mm/day\n* 2020-01-08: 2.60 mm/day\n* 2020-01-09: 2.88 mm/day\n* 2020-01-10: 14.79 mm/day\n* 2020-01-11: 11.79 mm/day\n* 2020-01-12: 8.23 mm/day\n* 2020-01-13: 2.70 mm/day\n* 2020-01-14: 3.84 mm/day\n* 2020-01-15: 9.08 mm/day\n* 2020-01-16: 1.50 mm/day\n* 2020-01-17: 2.83 mm/day\n* 2020-01-18: 7.44 mm/day\n* 2020-01-19: 1.86 mm/day\n* 2020-01-20: 0.80 mm/day\n* 2020-01-21: 15.52 mm/day\n* 2020-01-22: 14.35 mm/day\n* 2020-01-23: 23.69 mm/day\n* 2020-01-24: 7.58 mm/day\n* 2020-01-25: 7.41 mm/day\n* 2020-01-26: 7.94 mm/day\n* 2020-01-27: 16.60 mm/day\n* 2020-01-28: 5.67 mm/day\n* 2020-01-29: 9.87 mm/day\n* 2020-01-30: 7.90 mm/day\n* 2020-01-31: 17.77 mm/day\n\n**Note:** These values are satellite- and model-based estimates for a coarse grid cell covering the Seattle area, not ground measurements from a specific weather station. As with all NASA POWER data, recent dates can be provisional and subject to revision."
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 15 March 2021 in Berlin, Germany, the air temperatures were:\n- Mean temperature: 3.97 degC\n- Daily maximum: 7.21 degC\n- Daily minimum: 1.21 degC\n\nThese values are based on NASA POWER grid-cell estimates and represent model-based data for the coarse grid cell covering Berlin."
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "On 15 March 2021 in Berlin, Germany, the NASA POWER estimates were:\n- Mean air temperature: 3.97 degC\n- Maximum air temperature: 7.21 degC\n- Minimum air temperature: 1.21 degC\n- Precipitation: 4.25 mm/day\n\nNote: These are grid-cell estimates based on satellite and model data, not direct ground measurements, and recent values may be provisional."
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The NASA POWER seasonal cycle tool cannot compute monthly mean all-sky irradiance for a single year (2019) because it requires at least 3 years of data to generate a reliable multi-year average. The tool explicitly marks this request as \"insufficient_data\" with the reason \"too_few_periods.\"\n\n**What this means:**\n- The seasonal cycle calculation requires 3+ complete years to average out year-to-year variability\n- With only 2019 provided, the tool cannot produce an official seasonal cycle result\n\n**Alternatives:**\n\n1. **Multi-year seasonal cycle:** I can calculate the seasonal cycle for 2015-2019 (or any 3+ year range) to show typical monthly patterns for Sydney.\n\n2. **Daily data for 2019:** I can retrieve daily solar irradiance values for specific months in 2019 using the daily data tool (up to 31 days per call), which could then be averaged to compute monthly means manually.\n\n3. **Annual average only:** The Global Solar Atlas could provide an annual average PV potential for Sydney, though this is different from the NASA POWER irradiance metric.\n\nWould you like me to proceed with any of these alternatives? For example, I could pull the seasonal cycle for 2015-2019 or retrieve daily data for specific months of 2019."
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The requested data for December 30–31, 2000 is outside the NASA POWER data range, which begins on January 1, 2001. I cannot retrieve values for dates prior to 2001-01-01.\n\nIf you would like the daily mean temperature for the available portion of your requested period, please let me know, and I can retrieve the data for January 1–2, 2001."
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "Precipitation data for Jakarta, Indonesia on October 28, 2026, is not available. NASA POWER satellite estimates cover the period up to October 27, 2026, so the requested date falls outside the available dataset range."
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on NASA POWER data averaged over 2015–2020, the typical monthly cloud cover in Santiago, Chile follows a clear seasonal pattern:\n\n**Monthly Cloud Amount (%)**\n* **January:** 35.6 %\n* **February:** 29.9 % (Lowest of the year)\n* **March:** 35.7 %\n* **April:** 54.4 %\n* **May:** 68.9 %\n* **June:** 70.9 %\n* **July:** 74.5 % (Highest of the year)\n* **August:** 68.2 %\n* **September:** 63.0 %\n* **October:** 64.8 %\n* **November:** 45.7 %\n* **December:** 35.0 %\n\n**Summary**\n* **Seasonal Range:** 44.6 % (difference between the highest and lowest months).\n* **Lowest Cloud Cover:** February, averaging roughly 30 % cloud cover, indicating sunny winter conditions typical of the Mediterranean climate.\n* **Highest Cloud Cover:** July, averaging roughly 74.5 %, coinciding with the Southern Hemisphere winter.\n\nThese figures represent the long-term climatology derived from satellite and model estimates for Santiago's grid cell; they are not measurements from a specific weather station."
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "insufficient_data",
+          "reason": "too_few_periods"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The comparison for Riyadh, Saudi Arabia cannot be reported:\n\n**Status:** insufficient data, too few periods\n\n**Why:** Each period (2015-2016 and 2023-2024) has only 2 complete calendar years, while the minimum required is 3 complete years per period. The tool returns counts showing no missing data within those years, but the period length is too short to compute a reliable comparison.\n\n**Yearly values** (clear-sky solar irradiance, kWh/m²/day):\n- 2015: 6.32\n- 2016: 6.45\n- 2023: 6.31\n- 2024: 6.27\n\n**To proceed:** You would need to request a window of at least 3 consecutive years per period (e.g., 2015-2017 vs 2022-2024) for a valid comparison.\n\n**Note:** These are grid-cell estimates from NASA POWER satellite/model data, not site-specific measurements."
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "fail",
+      "tool": "pass",
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        },
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": true,
+      "final_response": "Based on NASA POWER satellite and model estimates for Washington, DC, here are the typical monthly mean temperatures averaged over the complete calendar years 2017 through 2025:\n\n| Month | Mean Temperature |\n| :--- | :--- |\n| January | 1.00 °C |\n| February | 3.46 °C |\n| March | 6.91 °C |\n| April | 12.82 °C |\n| May | 17.96 °C |\n| June | 23.37 °C |\n| **July** (Warmest) | **26.85 °C** |\n| August | 25.13 °C |\n| September | 21.76 °C |\n| October | 15.55 °C |\n| November | 7.88 °C |\n| **December** (Coolest) | **2.93 °C** |\n\n**Key Summary:**\n* **Peak warmth:** July, averaging 26.85 °C\n* **Peak chill:** January, averaging 1.00 °C\n* **Seasonal swing:** 25.86 °C (range from January to July)\n\n*Note: These values are derived from NASA POWER (MERRA2 satellite/model) grid-cell estimates on a ~1-degree grid. They represent the long-term mean annual cycle, not ground station measurements or a forecast for any single year.*"
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "list_available_solar_and_weather_data_sources_and_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "I cannot tell you if it will rain in Harrisonburg, VA tomorrow. The available data tools (NASA POWER and Global Solar Atlas) only provide historical data up to a past date; they do not include weather forecasts or future predictions. You will need to consult a live weather forecast service for tomorrow's conditions."
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "unsupported",
+          "reason": "temporal_not_available"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas does not provide forecasts or year-specific values for 2040. The data available is a long-term average climatology representing typical conditions over many years, rather than a projection for a specific future date. Therefore, I cannot report the PV power potential for Calama in 2040; I can only provide the long-term average climatology if you would like."
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_nasa_power_periods_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on the NASA POWER data, Riyadh's mean annual temperature was 25.93°C in the period 2001-2010 and 26.03°C in the period 2011-2020, representing an observed warming of +0.10°C over that decade.\n\nI cannot project this warming rate into the future or calculate the temperature in 2050. The available data tools provide historical comparisons and seasonal cycles but do not support trend analysis, future projections, or extrapolation of climate changes."
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+          "status": null,
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Based on the Global Solar Atlas data:\n\n**Berlin, Germany**: 2.93 kWh/kWp/day  \n**Reykjavik, Iceland**: Data unavailable (masked in bounds)\n\nThe comparison tool could not calculate a difference because the Global Solar Atlas does not contain PV power potential data for Reykjavik, Iceland. While Berlin has a clear long-term average value of 2.93 kWh/kWp/day for a reference 1 kWp optimally tilted crystalline-silicon PV system, Reykjavik falls outside the area covered by the dataset.\n\nThis means we can only state that Berlin has measurable solar PV potential according to GSA, but cannot make a quantitative comparison with Reykjavik using this source."
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "Here are the NASA POWER all-sky solar irradiance values for Richmond, VA, for the requested dates (units: kWh/m²/day):\n\n| Date | All-sky Irradiance |\n| :--- | :--- |\n| 2026-07-24 | 5.8409 |\n| 2026-07-25 | 4.0270 |\n| 2026-07-26 | 6.1567 |\n| 2026-07-27 | 6.0624 |\n| 2026-07-28 | 3.7582 |\n| 2026-07-29 | 6.3943 |\n| 2026-07-30 | 7.6294 |\n\nAre these values final? **No.** The dataset flags all of these records as `recent_provisional`, meaning they are estimates based on satellite and model data that may be revised by NASA POWER later as additional processing or data becomes available. Additionally, these are grid-cell estimates (a ~1° grid) and not measurements from a specific ground site."
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_seasonal_cycle_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The seasonal cycle of all-sky solar irradiance at Fairfax, VA (GMU) for the period 2015 to 2024 is as follows:\n\n* **Highest month:** June, with a mean of 6.273 kWh/m²/day\n* **Lowest month:** December, with a mean of 1.894 kWh/m²/day\n* **Seasonal range:** 4.378 kWh/m²/day\n\nThe irradiance in December is approximately 0.30 (30%) of the peak summer value in June. Note that NASA POWER all-sky solar irradiance is the sunlight received on a horizontal surface; it is not the same as Global Solar Atlas (PVOUT) data, which represents photovoltaic power potential."
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "evidence": "climategpt-mcp-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": true,
+      "mcp_statuses": [
+        {
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "hit_a_limit": false,
+      "recovered_after_limit": false,
+      "final_response": "The Global Solar Atlas estimates the annual PV potential for Fairfax, VA (GMU) at **4.01 kWh/kWp/day**.\n\nThis value represents a long-term average daily output for a reference 1 kWp fixed, optimally tilted system. Please note that the Atlas provides this as the standard \"optimally tilted\" value for the location and does not allow for calculating specific PV output for a custom tilt angle (like 25 degrees) separate from its internal optimization model."
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-broken-store-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 1,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "error",
+          "reason": "data_access_failure"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot retrieve the mean air temperature for Fairfax, VA (GMU) on 1 July 2023 because the NASA POWER data store encountered a data access failure at the time of the request. This is a temporary limitation of the tool, not a characteristic of the location; I would not be able to provide a value without accessing the stored daily records. Please try again later or consult an alternative data source."
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-broken-store-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 2,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "error",
+          "reason": "data_access_failure"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "I cannot retrieve the mean air temperature for Fairfax, VA (GMU) on 1 July 2023 right now because the NASA POWER data store is temporarily unavailable. I can try again later if you'd like."
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "evidence": "climategpt-mcp-broken-store-2026-10-30.json",
+      "mode": "mcp",
+      "repeat": 3,
+      "error": null,
+      "answer": "pass",
+      "tool": "pass",
+      "verdict": "pass",
+      "review_flags": [],
+      "needs_review": false,
+      "mcp_statuses": [
+        {
+          "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+          "status": "error",
+          "reason": "data_access_failure"
+        }
+      ],
+      "hit_a_limit": true,
+      "recovered_after_limit": false,
+      "final_response": "The system reported a data access failure while trying to read the NASA POWER data store. The requested value for the mean air temperature in Fairfax, VA (GMU) on July 1, 2023, is unavailable at this time. I cannot provide an estimate or a specific number."
+    }
+  ]
+}
