@@ -197,6 +197,38 @@ server = TeamAuroraServer(
 )
 
 
+_GSA_DECISION_LIMITS = [
+    (
+        "Solar resource only: land, grid connection, demand, cost, incentives "
+        "and permits are not included, so this value cannot decide whether or "
+        "where to install."
+    ),
+    "Long-term average, not a value for a specific year or day, and not a forecast.",
+]
+GSA_POINT_LIMITATIONS = [
+    (
+        "Area-level estimate for the ~1 km grid cell around the place; it "
+        "cannot confirm whether a specific roof or site is suitable "
+        "(orientation, shading, structure)."
+    ),
+    *_GSA_DECISION_LIMITS,
+]
+GSA_AREA_LIMITATIONS = [
+    (
+        "Mean of the valid ~1 km cells in a rectangular area; it does not "
+        "describe any single place, roof or site inside it."
+    ),
+    *_GSA_DECISION_LIMITS,
+]
+
+
+def _with_limitations(record: dict[str, Any], limitations: list[str]) -> dict:
+    """Add plain-sentence limitations to an available record (01A-178)."""
+    if record.get("status") != "available":
+        return record
+    return {**record, "limitations": list(limitations)}
+
+
 @server.tool(description=describe.GSA_AT_LOCATION)
 def get_global_solar_atlas_annual_pv_power_potential_at_location(
     place: Annotated[str, Field(description=_P["gsa_place"])],
@@ -210,7 +242,8 @@ def get_global_solar_atlas_annual_pv_power_potential_at_location(
     The tool supports long-term climatology only. Dated and daily requests are
     explicitly unsupported rather than being answered with annual climatology.
     GSA NoData remains unavailable with a null value. Records are served
-    unchanged from the processed 01A-77 artifact.
+    from the processed 01A-77 artifact; an available record also carries a
+    plain-sentence limitations list (01A-178).
     """
     if date is not None or temporal_resolution != "long_term":
         return _success_response(
@@ -226,7 +259,9 @@ def get_global_solar_atlas_annual_pv_power_potential_at_location(
         )
 
     try:
-        return _success_response(get_pilot_pvout_record(place))
+        return _success_response(
+            _with_limitations(get_pilot_pvout_record(place), GSA_POINT_LIMITATIONS)
+        )
     except PilotLocationError as exc:
         return _error_response(
             "invalid_parameter",
@@ -245,14 +280,18 @@ def get_global_solar_atlas_annual_pv_power_potential_area_mean(
         str, Field(description=_P["area_name"])
     ] = "Virginia bounding box",
 ) -> CallToolResult:
-    """Return the area statistic record for a prepared area, unchanged.
+    """Return the area statistic record for a prepared area, with limitations.
 
     The record carries the statistic, aggregation method, weighting, the
     expected/valid/missing cell counts, cell-count coverage and completeness,
     so a partial aggregate is never presented as a complete one.
     """
     try:
-        return _success_response(get_area_statistic_record(area_name))
+        return _success_response(
+            _with_limitations(
+                get_area_statistic_record(area_name), GSA_AREA_LIMITATIONS
+            )
+        )
     except PilotLocationError as exc:
         return _error_response("invalid_parameter", str(exc))
     except _DATA_ERRORS:

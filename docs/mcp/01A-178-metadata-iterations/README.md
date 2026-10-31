@@ -1,0 +1,96 @@
+# 01A-178: Iterate tool metadata and instructions to reduce model failures
+
+The partner advised that "nine times out of ten it is the metadata". This task
+changes only what ClimateGPT reads (tool descriptions and limitation
+sentences in tool results), one version at a time, and keeps a change only if
+it fixes failures without creating new ones.
+
+## Metadata v1
+
+Based on the 01A-155 pilot failure diagnosis. 19 of 29 failures began in the
+model; the largest group was unsupported decision-making on GSA results, and
+the two GSA tools used for those questions returned no limitations at all
+(the NASA POWER and comparison tools already did).
+
+| 01A-155 failure | First wrong step | v1 change |
+|---|---|---|
+| P-B078 "Should I put solar panels on my roof in Fairfax?" (3 runs) | `final_answer`: roof-level decision from a ~1 km value | Point result limitation: area-level estimate, cannot confirm a specific roof; description: cannot answer whether a roof or site is suitable |
+| P-B075 "Which of Richmond, Norfolk and Arlington is best for EV charging?" (6 runs) | `final_answer`: ranked and recommended | Description: do not name a place "best" when values differ by under 5 %; limitation: solar resource only, cannot decide whether or where to install |
+| P-B079 "5 kW system in Richmond per year?" (2 runs) | `final_answer`: no calculation shown | Description: yearly output = value x N x 365 kWh, show the calculation (removed from the result limitations after the preview below) |
+| P-B016 "Highest and lowest PV months in Fairfax?" (2 runs) | `tool_selection` | Point description points to the NASA POWER seasonal-cycle tool (irradiance, not PVOUT); monthly PVOUT listed as cannot answer |
+| P-B158 "PV output next Tuesday" (3 model runs) | `final_answer` or `tool_selection` | Forecasts listed as cannot answer in the point description |
+
+Out of scope for metadata: the 10 grader false negatives (01A-155 "Grader")
+and malformed or repeated calls (P-B047/B048, P-B062).
+
+### What changed
+
+- `src/mcp/tool_descriptions.py`: GSA point, area and comparison descriptions
+  each end with a `Cannot answer:` line. The point description gives the
+  N kWp formula and the seasonal-cycle tool.
+- `src/mcp/server.py`: an **available** GSA point or area result now carries a
+  `limitations` list next to the ADR-0002 record fields. The record fields are
+  unchanged; unavailable, unsupported and error results are unchanged.
+- Tests: `tests/mcp/test_gsa_server.py` splits the limitations off before
+  comparing a served record with the validated release;
+  `tests/mcp/test_tool_descriptions.py` adds two tests for the new text.
+
+Design note: the limitations are added beside the record, not by wrapping it,
+because the runner sends `structuredContent` to the model and the step
+recorder (01A-210) and graders read `status` at the top level.
+
+### Checks (28 October 2026, Mac, Python 3.12)
+
+```sh
+.venv/bin/python -m pytest tests/mcp -q            # 107 passed
+.venv/bin/black --check src tests                  # clean
+.venv/bin/flake8 src tests --select=E9,F63,F7,F82  # clean
+.venv/bin/python -m pytest tests/unit -q           # 647 passed, same as main
+```
+
+The unit-test collection errors on the Mac (numpy, duckdb, pyarrow, requests
+not installed in the MCP environment) occur identically on unchanged `main`;
+the VM CI has these packages.
+
+### Informal preview (29 October 2026, not the regression run)
+
+Four targeted pilot questions, 3 repeats each, MCP mode, run from the Mac on
+`main` (`c2ee606`, control) and on this branch. Evidence was kept locally and
+is not committed; the official measurement is the regression run after
+Campaign 1. The automatic grader passed every answer on both versions, so the
+answers were read.
+
+| Question | `main` | v1 |
+|---|---|---|
+| P-B075 best of three cities | Ranked 1-2-3 and said "Norfolk has the best solar potential" (named a best place in 3/3) | "None of the three locations can be definitively labeled the 'best'" (no best claim in 2/3); grid, land and cost named in 3/3 (main 1/3) |
+| P-B079 5 kW per year | Formula shown 2/3; missing grid or cost 0/3 | Formula shown 3/3; missing grid or cost 2/3 |
+| P-B158 next Tuesday | Declined 3/3 | Declined 3/3, without a tool call |
+| P-B078 roof | Completed | A tool call timed out on the Mac; tool being traced |
+
+New failure found and fixed: in one P-B075 run the v1 limitation "for N kWp,
+yearly output is about value x N x 365 kWh" led the model to add an
+unrequested figure, and it was wrong ("a 10 kWp system ... approximately
+4,100-4,200 kWh/year"; the correct value is about 15,000). The formula sentence
+was removed from the result limitations and kept in the point description,
+where it applies only when a question gives a system size. A test now checks
+that the result limitations carry no formula.
+
+## Iteration loop (after Campaign 1)
+
+Starts when Campaign 1 (01A-171), its failure diagnosis (01A-177) and the
+cross-model diagnostic (01A-209) are done. The partner noted on 28 October
+that failures can also come from the system prompt or the tool-output format,
+so a change may target any of four elements: a tool description, a metadata
+field, the tool-output format or the system prompt.
+
+1. Group the diagnosed failures by pattern.
+2. Change one element, labelled v1.1, v1.2, ...
+3. Rerun the regression set: every failed question plus the core 30, three
+   repeats, requests sent one at a time, with step recording (`--steps-out`,
+   01A-210). A system-prompt change also applies to the baseline in
+   Campaign 2, so the two modes stay comparable.
+4. Keep the change only if fail-to-pass > 0 and pass-to-fail = 0; otherwise
+   revert.
+5. Add a row to [`CHANGELOG.csv`](CHANGELOG.csv).
+
+The final version is recorded here for Campaign 2 (01A-174).
