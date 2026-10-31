@@ -33,7 +33,7 @@ def test_every_f_g_and_multi_turn_question_has_a_checklist(bank):
         r["bank_id"] for r in bank if r["category_id"] in "FG" and r["category_id"]
     } <= required
     assert {"B048", "B068"} <= required
-    assert len([r for r in bank if r["category_id"] in ("F", "G")]) == 53
+    assert len([r for r in bank if r["category_id"] in ("F", "G")]) == 69
     assert required <= set(key_facts.CHECKLISTS)
     for key in key_facts.PILOT_SCOPE.values():
         assert key in key_facts.CHECKLISTS
@@ -79,6 +79,7 @@ def test_checklist_numbers_come_from_the_bank_expected_answer(bank):
         "P-T01": ["B001", "B007"],
         "B048": ["B001", "B048"],
         "B068": ["B065", "B068"],
+        "B255": ["B038", "B255"],
     }
     for key, items in key_facts.CHECKLISTS.items():
         numbers = []

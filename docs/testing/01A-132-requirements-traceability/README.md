@@ -150,6 +150,70 @@ Two further points for the Sprint 4 plan:
 - **The rehearsal showed that one run is not enough.** Tool selection varied
   between runs of the same question (01A-121, finding 3).
 
+## 5a. Sprint 4 update (01A-203, 28 October 2026)
+
+Section 5 is the matrix as built and verified on 8 October. Task 01A-203
+brings it up to date with the work merged since, on `main` at `1f2704f`.
+Sprint 4 campaign rows are not changed here: they wait for Campaign 1
+(01A-171).
+
+| Coverage of the 96 requirements | 8 Oct | 28 Oct |
+|---|---|---|
+| At least one existing automated test | 65 | 79 |
+| ...of which the tests cover only part of the requirement | 9 | 6 |
+| Executed by hand with recorded evidence | 1 | 7 |
+| No test yet; test planned for Sprint 3 | 23 | 0 |
+| Sprint 4 end-to-end only | 3 | 7 |
+| No test, with a documented reason | 4 | 3 |
+
+Rows: 86 `existing`, 12 `executed_recorded`, 0 `planned_sprint_3`, 15
+`planned_sprint_4`, 3 `no_test_documented`. The matrix names 123 automated
+tests and the check finds all of them.
+
+**The eight `planned_sprint_3` rows are closed.** `R-G5`, `AC-US6-3`, `R-G8`,
+`R-W9` and `AC-US6-2` are covered by the NASA POWER seasonal-cycle and
+period-comparison tests of 01A-128 (PR #87). `R-G11` and `R-X2` are covered by
+the GSA location comparison of 01A-146 (PR #83), which refuses a NASA POWER
+operand, a different layer or unit, and a different temporal interpretation.
+01A-203 adds two tests in `tests/unit/test_nasa_power_analysis.py`: one checks
+that each side of a period comparison carries its own temporal interpretation
+(`R-T6`), the other that period records state their years, statistic,
+weighting, valid and missing counts and native resolution (`R-G8`, `R-W9`,
+`AC-US6-2`).
+
+**The four no-test rows.**
+
+| Requirement | Result |
+|---|---|
+| `R-L5` describe-source capability | Now tested. The discovery tool exists (ADR-0003); a new test in `tests/unit/test_nasa_power_mcp_data.py` checks locations, period, unit, resolution and declined request types for both sources |
+| `R-U5` precision | Reason kept: full precision is stored; answer rounding is scored by the 01A-133 tolerance rule in Campaign 1 |
+| `R-S8` uncertainty class | Reason kept: still null in every GSA and NASA POWER record; a test is added when a class is assigned |
+| `R-X3` independent-validation wording | Reason kept: a wording rule, not a system output. It is a rubric criterion on the cross-source cases TC-134-026 and TC-134-069 to TC-134-072, run in Campaign 1 |
+
+**The nine partly covered requirements.**
+
+| Requirement | Result | Why |
+|---|---|---|
+| `R-S3` | Fully covered | The new period test asserts NASA POWER resolution: 3600 arcsec (solar), 2250 arcsec (temperature) |
+| `R-S5` | Fully covered | `outside_bounds` and `masked_in_bounds` are both asserted in CI (unit test and MCP case N-10) |
+| `R-G10` | Fully covered | A real MCP comparison tool exists (01A-146); its test asserts direction, units and `within_uncertainty` |
+| `R-U2` | Still partly | The optional (MAY) yearly conversion is not implemented |
+| `R-S6` | Still partly | Unknown names return the place list, but there is no geocoding or candidate ranking |
+| `R-A4` | Still partly | The plain-language sentence (SHOULD) is only on unsupported and error responses |
+| `R-G7` | Still partly | GSA monthly values are not served by any tool |
+| `R-M2` | Still partly | No raster output is produced, so the NoData declaration cannot be tested |
+| `R-F2` | Still partly | The GSA update workflow writes no Parquet |
+
+**01A-203 exit criteria (partial: the 15 `planned_sprint_4` rows wait for
+Campaign 1, 01A-171).**
+
+- [ ] No row has coverage_status planned_sprint_3 or planned_sprint_4 (0 `planned_sprint_3`; 15 `planned_sprint_4` remain)
+- [x] Each of the 4 no-test rows has a test or a written reason
+- [x] Each partly covered requirement re-assessed and its status explained
+- [ ] Every evidence path in the matrix exists on main (all exist on this branch; true on main after merge)
+- [ ] Traceability validation script passes; pull request reviewed and merged (script passes locally and on the VM)
+- [ ] Verifier: Pooja Shah
+
 ## 6. How to check the matrix
 
 From the repository root:

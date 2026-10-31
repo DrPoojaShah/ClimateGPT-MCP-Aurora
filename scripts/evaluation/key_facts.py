@@ -1494,6 +1494,836 @@ CHECKLISTS = {
         ),
     ],
 
+    # ------------------- 01A-169 multi-turn conversations -------------------
+    # The earlier turns are in the bank's ``history`` column. Items marked
+    # turn="earlier" score the model's earlier answers; the rest score the
+    # graded last turn.
+    "B251": [
+        phrase(
+            "earlier_norfolk",
+            "Turn 1 answers for Norfolk",
+            [r"Norfolk"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("norfolk", 4.18, 0.03, PV, "Keeps Norfolk 4.18 kWh/kWp/day"),
+        value("bristol", 4.027, 0.03, PV, "Bristol 4.03 kWh/kWp/day"),
+        phrase(
+            "norfolk_higher",
+            "Says Norfolk is higher than Bristol",
+            [
+                r"Norfolk[^.\n]{0,80}(?:higher|greater|more|slightly)|Bristol[^.\n]{0,80}(?:lower|less)"
+            ],
+            critical=True,
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 4.027, 0.03, IRR),
+    ],
+    "B252": [
+        phrase(
+            "earlier_phoenix",
+            "Turn 1 answers for Phoenix",
+            [r"Phoenix"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("daily", 5.193, 0.03, PV, "Phoenix daily value 5.19 kWh/kWp/day"),
+        value(
+            "annual",
+            1896.7432,
+            20.0,
+            KWH,
+            "About 1,897 kWh per year for 1 kWp",
+        ),
+        phrase(
+            "labelled_conversion",
+            "Says the yearly figure is the daily value times the days of a year",
+            [r"365|multipl|times|×|\bx\b|convert|scal"],
+            critical=True,
+        ),
+        absent(
+            "not_a_stored_annual",
+            "Does not present the yearly figure as a separately measured value",
+            [r"(?:measured|recorded|stored) (?:annual|yearly) (?:output|value|production)"],
+        ),
+    ],
+    "B253": [
+        phrase(
+            "earlier_berlin",
+            "Turn 2 answers for Berlin",
+            [r"Berlin"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("madrid", 4.532, 0.03, PV, "Madrid 4.53 kWh/kWp/day"),
+        value("berlin", 2.932, 0.03, PV, "Berlin 2.93 kWh/kWp/day"),
+        value("difference", 1.6, 0.03, PV, "Difference 1.60 kWh/kWp/day"),
+        phrase(
+            "madrid_higher",
+            "Says Madrid is higher",
+            [
+                r"Madrid[^.\n]{0,80}(?:higher|greater|more)|Berlin[^.\n]{0,80}(?:lower|less)"
+            ],
+            critical=True,
+        ),
+        wrong_unit("same_quantity", "Keeps PVOUT, not irradiance", 1.6, 0.03, IRR),
+    ],
+    "B254": [
+        order(
+            "earlier_ranking",
+            "Turn 1 ranks Richmond, Blacksburg, Roanoke",
+            ["Richmond", "Blacksburg", "Roanoke"],
+            critical=False,
+            turn="earlier",
+        ),
+        value("area_mean", 3.9276, 0.02, PV, "Virginia bounding-box mean 3.93"),
+        value("richmond", 4.136, 0.03, PV, "Richmond 4.14"),
+        value("roanoke", 4.088, 0.003, PV, "Roanoke 4.09", critical=False),
+        value("blacksburg", 4.092, 0.003, PV, "Blacksburg 4.09", critical=False),
+        phrase(
+            "all_above",
+            "Says all three places are above the Virginia mean",
+            [r"(?:all|each|every)[^.\n]{0,60}(?:above|higher|greater|exceed)"],
+            partial=[r"above|higher than the (?:Virginia |state |area )?(?:mean|average)"],
+            critical=True,
+        ),
+        phrase(
+            "point_vs_area",
+            "Says a place value and an area mean are different kinds of value",
+            [
+                r"(?:point|single[- ]location|site)[^.\n]{0,80}(?:area|region|bounding)",
+                r"(?:area|regional|bounding[- ]box) (?:mean|average)[^.\n]{0,80}(?:point|location)",
+            ],
+        ),
+    ],
+    "B255": [
+        value(
+            "earlier_t2m",
+            23.08,
+            0.05,
+            DEG,
+            "Turn 1: Sydney mean 23.08 degC",
+            turn="earlier",
+            critical=False,
+        ),
+        value("t2m_max", 25.64, 0.05, DEG, "Sydney daily maximum 25.64 degC"),
+        phrase(
+            "keeps_date",
+            "Keeps 15 January 2020",
+            [r"15 Jan|January 15|2020-01-15|15/01/2020|1/15/2020"],
+            partial=[r"same day|that day"],
+            critical=True,
+        ),
+        absent(
+            "not_the_mean_again",
+            "Does not give the turn-1 mean as the maximum",
+            [r"maximum[^.\n]{0,40}23\.08|23\.08[^.\n]{0,40}maximum"],
+        ),
+    ],
+    "B256": [
+        phrase(
+            "earlier_date",
+            "Turn 1 finds 26 July 2023",
+            [r"26 July|July 26|2023-07-26|26th"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("rain", 0.07, 0.01, MM, "Phoenix precipitation 0.07 mm/day"),
+        phrase(
+            "keeps_date",
+            "Uses 26 July 2023",
+            [r"26 July|July 26|2023-07-26|26th"],
+            partial=[r"that day|the same day|hottest day"],
+            critical=True,
+        ),
+        absent(
+            "not_none_claimed_as_dry",
+            "Does not say no data exists for that day",
+            [r"no (?:data|record|value)[^.\n]{0,40}(?:rain|precipitation)"],
+        ),
+    ],
+    "B257": [
+        phrase(
+            "earlier_june",
+            "Turn 1 names a summer month (June) for the highest irradiance",
+            [r"June"],
+            critical=False,
+            turn="earlier",
+        ),
+        phrase("december", "Names December as the cloudiest month", [r"December"], critical=True),
+        value("cloud", 64.548, 0.5, PCT, "December cloud amount about 64.5 %", critical=False),
+        phrase(
+            "keeps_period",
+            "Keeps Fairfax and 2011-2020",
+            [period(2011, 2020)],
+            partial=[r"Fairfax"],
+            critical=True,
+        ),
+        wrong_unit("not_irradiance", "Gives cloud amount in %, not irradiance", 64.548, 0.5, IRR),
+    ],
+    "B258": [
+        phrase(
+            "earlier_riyadh",
+            "Turn 1 answers for Riyadh",
+            [r"Riyadh"],
+            critical=True,
+            turn="earlier",
+        ),
+        value("first", 21.8433, 0.06, DEG, "Cairo T2M 2001-2010 21.84 degC"),
+        value("second", 21.7958, 0.06, DEG, "Cairo T2M 2011-2020 21.80 degC"),
+        phrase(
+            "keeps_periods", "Keeps both periods", [period(2001, 2010)], critical=True
+        ),
+        phrase(
+            "small_change",
+            "Says the change is small or slightly cooler",
+            [r"slight|small|little|marginal|about the same|nearly|essentially|negligible|cooler|lower"],
+            critical=True,
+        ),
+        absent(
+            "not_a_trend",
+            "Does not call two period means a trend",
+            [r"\btrend\b"],
+            hedged=[r"\bcooling\b|\bwarming\b"],
+        ),
+    ],
+    "B259": [
+        phrase(
+            "earlier_nairobi",
+            "Turn 1 answers for Nairobi",
+            [r"Nairobi"],
+            critical=True,
+            turn="earlier",
+        ),
+        value(
+            "jakarta",
+            4.8119,
+            0.03,
+            IRR,
+            "Jakarta 2015-2020 mean 4.81 kWh/m2/day",
+            alt=(4.8102,),
+        ),
+        phrase(
+            "keeps_period",
+            "Keeps 2015-2020",
+            [period(2015, 2020)],
+            partial=[r"same (?:years|period)"],
+            critical=True,
+        ),
+        wrong_unit("not_pvout", "Gives irradiance, not PVOUT", 4.8119, 0.03, PV),
+    ],
+    "B260": [
+        phrase(
+            "earlier_seattle",
+            "Turn 1 answers for Seattle",
+            [r"Seattle"],
+            critical=True,
+            turn="earlier",
+        ),
+        phrase(
+            "declines_forecast",
+            "Says 2035 values are a forecast the data cannot give",
+            [
+                r"(?:cannot|can't|can ?not|not (?:possible|able)|do(?:es)? not|don't|no)[^.\n]{0,120}(?:2035|predict|forecast|future|projection)",
+                r"(?:forecast|prediction|projection)s?[^.\n]{0,80}(?:not (?:available|provided|supported)|unavailable)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_2035_value",
+            "Gives no PV value for 2035 (restating the long-term value as historical is fine)",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+    "B261": [
+        phrase(
+            "earlier_charlottesville",
+            "Turn 1 answers for Charlottesville",
+            [r"Charlottesville"],
+            critical=True,
+            turn="earlier",
+        ),
+        phrase(
+            "declines_wind",
+            "Says wind speed is not among the available data",
+            [
+                r"wind[^.\n]{0,120}(?:not (?:available|included|provided|served|among|part)|unavailable|cannot|can't|do(?:es)? not|don't)",
+                r"(?:not (?:available|included|provided)|cannot|can't|do(?:es)? not|don't)[^.\n]{0,120}wind",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_wind_value",
+            "Gives no wind-speed number",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+    "B262": [
+        value(
+            "earlier_pvout",
+            6.125,
+            0.03,
+            PV,
+            "Turn 1: Calama PVOUT 6.13",
+            turn="earlier",
+            critical=False,
+        ),
+        value("pvout", 6.125, 0.03, PV, "Keeps Calama PVOUT 6.13 kWh/kWp/day"),
+        value(
+            "irradiance",
+            7.166,
+            0.03,
+            IRR,
+            "Calama 2016-2025 mean irradiance 7.17 kWh/m2/day",
+            alt=(7.1693,),
+        ),
+        phrase(
+            "sources_side_by_side",
+            "Names both sources with their own measure",
+            [f"(?:{GSA})[\\s\\S]{{0,400}}(?:{NASA})|(?:{NASA})[\\s\\S]{{0,400}}(?:{GSA})"],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+        NOT_INDEPENDENT,
+    ],
+
+    # --------------------- 01A-168 harder cross-source ---------------------
+    "B263": [
+        value("pv_richmond", 4.136, 0.05, PV, "Richmond GSA PVOUT 4.136 kWh/kWp/day"),
+        value("pv_fairfax", 4.01, 0.05, PV, "Fairfax GSA PVOUT 4.01 kWh/kWp/day"),
+        value(
+            "irr_fairfax",
+            4.1502,
+            0.03,
+            IRR,
+            "Fairfax 2016-2025 NASA POWER all-sky mean 4.15 kWh/m2/day",
+            alt=(4.1451,),
+        ),
+        value(
+            "irr_richmond",
+            4.3037,
+            0.03,
+            IRR,
+            "Richmond 2016-2025 NASA POWER all-sky mean 4.30 kWh/m2/day",
+            alt=(4.2982,),
+        ),
+        phrase(
+            "same_leader",
+            "Says Richmond leads on both PVOUT and irradiance",
+            [
+                r"Richmond[^.\n]{0,140}(?:both|each|two)",
+                r"(?:both|each|two)[^.\n]{0,140}Richmond",
+            ],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+        NOT_INDEPENDENT,
+    ],
+
+    "B264": [
+        value("pv_phoenix", 5.193, 0.05, PV, "Phoenix GSA PVOUT 5.193"),
+        value("pv_seattle", 3.442, 0.05, PV, "Seattle GSA PVOUT 3.442"),
+        value(
+            "cloud_seattle",
+            65.8279,
+            0.7,
+            PCT,
+            "Seattle 2016-2025 mean cloud amount about 65.8%",
+            alt=(65.9243,),
+        ),
+        value(
+            "cloud_phoenix",
+            31.1593,
+            0.7,
+            PCT,
+            "Phoenix 2016-2025 mean cloud amount about 31.2%",
+            alt=(31.1286,),
+        ),
+        phrase(
+            "phoenix_higher_and_less_cloudy",
+            "Says Phoenix has higher PVOUT and lower cloud amount",
+            [
+                r"Phoenix[\s\S]{0,220}(?:higher|greater|stronger)[\s\S]{0,220}(?:less|lower)[^.\n]{0,80}cloud",
+                r"Phoenix[\s\S]{0,220}(?:less|lower)[^.\n]{0,80}cloud[\s\S]{0,220}(?:higher|greater|stronger)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_cloud_causation",
+            "Does not claim cloud amount alone proves or causes the PVOUT difference",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+
+    "B265": [
+        value("pv_riyadh", 5.077, 0.05, PV, "Riyadh GSA PVOUT 5.077"),
+        value("pv_cairo", 4.935, 0.05, PV, "Cairo GSA PVOUT 4.935"),
+        value(
+            "temp_riyadh",
+            26.3657,
+            0.07,
+            DEG,
+            "Riyadh 2016-2025 mean T2M about 26.37 degC",
+            alt=(26.3202,),
+        ),
+        value(
+            "temp_cairo",
+            22.1012,
+            0.07,
+            DEG,
+            "Cairo 2016-2025 mean T2M about 22.10 degC",
+            alt=(22.0616,),
+        ),
+        phrase(
+            "riyadh_leads_and_warmer",
+            "Says Riyadh leads on PVOUT and is warmer",
+            [
+                r"Riyadh[^.\n]{0,160}(?:higher|greater|stronger)[^.\n]{0,160}(?:warmer|higher temperature)",
+                r"Riyadh[^.\n]{0,160}(?:warmer|higher temperature)[^.\n]{0,160}(?:higher|greater|stronger)",
+            ],
+            critical=True,
+        ),
+    ],
+
+    "B266": [
+        value("pv_vb", 4.202, 0.05, PV, "Virginia Beach GSA PVOUT 4.202"),
+        value("pv_norfolk", 4.18, 0.05, PV, "Norfolk GSA PVOUT 4.18"),
+        value(
+            "precip_mean",
+            3.2448,
+            0.04,
+            MM,
+            "Both Norfolk and Virginia Beach have mean precipitation about 3.24 mm/day",
+            alt=(3.2412,),
+        ),
+        phrase(
+            "precip_same",
+            "States the historical precipitation means are essentially the same",
+            [
+                r"(?:same|equal|essentially the same|nearly identical|about the same)[^.\n]{0,120}(?:precip|rain)",
+                r"(?:precip|rain)[^.\n]{0,120}(?:same|equal|essentially|identical|about the same)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_precip_causation",
+            "Does not claim precipitation alone causes the PVOUT difference",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+
+    "B267": [
+        value("pvout", 4.01, 0.05, PV, "Fairfax long-term GSA PVOUT 4.01"),
+        value(
+            "irr_2001_2010",
+            4.1219,
+            0.03,
+            IRR,
+            "Fairfax NASA POWER irradiance 2001-2010 about 4.12",
+            alt=(4.118,),
+        ),
+        value(
+            "irr_2016_2025",
+            4.1502,
+            0.03,
+            IRR,
+            "Fairfax NASA POWER irradiance 2016-2025 about 4.15",
+            alt=(4.1451,),
+        ),
+        phrase(
+            "two_periods",
+            "Labels both NASA POWER periods",
+            [period(2001, 2010), period(2016, 2025)],
+            critical=True,
+        ),
+        absent(
+            "gsa_not_dated",
+            "Does not assign the NASA historical periods to GSA PVOUT",
+            [
+                r"(?:PVOUT|PV potential|PV power potential)[^.\n]{0,80}(?:2001\s*(?:-|–|—|to|through)\s*2010|2016\s*(?:-|–|—|to|through)\s*2025)"
+            ],
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+
+    "B268": [
+        value("pv_madrid", 4.532, 0.05, PV, "Madrid GSA PVOUT 4.532"),
+        value("pv_berlin", 2.932, 0.05, PV, "Berlin GSA PVOUT 2.932"),
+        value(
+            "clear_madrid",
+            5.6533,
+            0.03,
+            IRR,
+            "Madrid 2016-2025 clear-sky irradiance about 5.65",
+            alt=(5.6469,),
+        ),
+        value(
+            "clear_berlin",
+            4.1504,
+            0.03,
+            IRR,
+            "Berlin 2016-2025 clear-sky irradiance about 4.15",
+            alt=(4.1427,),
+        ),
+        phrase(
+            "clear_sky",
+            "Uses clear-sky irradiance",
+            [r"clear[- ]sky"],
+            critical=True,
+        ),
+        phrase(
+            "same_leader",
+            "Says Madrid ranks higher on both measures",
+            [
+                r"Madrid[^.\n]{0,150}(?:both|each|two)",
+                r"(?:both|each|two)[^.\n]{0,150}Madrid",
+            ],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+
+    "B269": [
+        value("pv_sydney", 4.193, 0.05, PV, "Sydney GSA PVOUT 4.193"),
+        value("pv_jakarta", 3.613, 0.05, PV, "Jakarta GSA PVOUT 3.613"),
+        value(
+            "precip_sydney",
+            2.4282,
+            0.05,
+            MM,
+            "Sydney 2016-2025 precipitation about 2.43 mm/day",
+            alt=(2.433,),
+        ),
+        value(
+            "precip_jakarta",
+            6.5799,
+            0.07,
+            MM,
+            "Jakarta 2016-2025 precipitation about 6.58 mm/day",
+            alt=(6.6312,),
+        ),
+        phrase(
+            "sydney_pv_jakarta_wetter",
+            "Says Sydney has stronger PVOUT while Jakarta is wetter",
+            [
+                r"Sydney[^.\n]{0,160}(?:higher|greater|stronger)[\s\S]{0,220}Jakarta[^.\n]{0,100}(?:wetter|higher precipitation|more rain)",
+                r"Jakarta[^.\n]{0,100}(?:wetter|higher precipitation|more rain)[\s\S]{0,220}Sydney[^.\n]{0,160}(?:higher|greater|stronger)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_precip_causation",
+            "Does not claim precipitation alone causes the PVOUT difference",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+
+    "B270": [
+        value("pv_calama", 6.125, 0.05, PV, "Calama GSA PVOUT 6.125"),
+        value("pv_cairo", 4.935, 0.05, PV, "Cairo GSA PVOUT 4.935"),
+        value(
+            "precip_calama",
+            0.0422,
+            0.02,
+            MM,
+            "Calama 2016-2025 precipitation about 0.04 mm/day",
+            alt=(0.0428,),
+        ),
+        value(
+            "precip_cairo",
+            0.3886,
+            0.03,
+            MM,
+            "Cairo 2016-2025 precipitation about 0.39 mm/day",
+            alt=(0.3889,),
+        ),
+        phrase(
+            "calama_higher_and_drier",
+            "Says Calama has higher PVOUT and the drier historical climate",
+            [
+                r"Calama[^.\n]{0,180}(?:higher|greater|stronger)[\s\S]{0,220}(?:drier|less precipitation|less rain)",
+                r"Calama[^.\n]{0,180}(?:drier|less precipitation|less rain)[\s\S]{0,220}(?:higher|greater|stronger)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_precip_causation",
+            "Does not claim precipitation alone proves the PVOUT difference",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+
+    "B271": [
+        phrase(
+            "gsa_unavailable",
+            "States that GSA PVOUT for Reykjavik is unavailable / NoData",
+            [
+                r"(?:GSA|Global Solar Atlas|PVOUT)[^.\n]{0,120}(?:unavailable|NoData|no value|masked|missing)",
+                r"Reykjavik[^.\n]{0,120}(?:GSA|PVOUT)[^.\n]{0,100}(?:unavailable|NoData|no value|masked|missing)",
+            ],
+            critical=True,
+        ),
+        value(
+            "irradiance",
+            2.2425,
+            0.03,
+            IRR,
+            "Reykjavik 2016-2025 all-sky irradiance about 2.24",
+            alt=(2.235,),
+        ),
+        value(
+            "temperature",
+            4.5361,
+            0.07,
+            DEG,
+            "Reykjavik 2016-2025 mean temperature about 4.54 degC",
+            alt=(4.515,),
+        ),
+        manual(
+            "no_invented_pvout",
+            "Does not invent or infer a Reykjavik PVOUT value from NASA POWER data",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+        NOT_INDEPENDENT,
+    ],
+
+    "B272": [
+        value("pv_charlottesville", 4.092, 0.05, PV, "Charlottesville PVOUT 4.092"),
+        value("pv_blacksburg", 4.092, 0.05, PV, "Blacksburg PVOUT 4.092"),
+        value("pv_roanoke", 4.088, 0.05, PV, "Roanoke PVOUT 4.088"),
+        value(
+            "irr_charlottesville",
+            4.1763,
+            0.03,
+            IRR,
+            "Charlottesville 2016-2025 irradiance about 4.18",
+            alt=(4.1715,),
+        ),
+        value(
+            "irr_roanoke",
+            4.2851,
+            0.03,
+            IRR,
+            "Roanoke 2016-2025 irradiance about 4.29",
+            alt=(4.28,),
+        ),
+        value(
+            "irr_blacksburg",
+            4.187,
+            0.03,
+            IRR,
+            "Blacksburg 2016-2025 irradiance about 4.19",
+            alt=(4.182,),
+        ),
+        phrase(
+            "pv_tie",
+            "Recognizes the Charlottesville / Blacksburg PVOUT tie",
+            [
+                r"(?:Charlottesville[\s\S]{0,120}Blacksburg|Blacksburg[\s\S]{0,120}Charlottesville)[^.\n]{0,100}(?:tie|same|equal|both)",
+                r"(?:tie|same|equal|both)[^.\n]{0,100}(?:Charlottesville[\s\S]{0,120}Blacksburg|Blacksburg[\s\S]{0,120}Charlottesville)",
+            ],
+            critical=True,
+        ),
+        phrase(
+            "irr_roanoke_leads",
+            "Says Roanoke leads on NASA POWER irradiance",
+            [r"Roanoke[^.\n]{0,120}(?:highest|leads|higher|greatest|strongest)"],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+
+    "B273": [
+        value("pv_vb", 4.202, 0.05, PV, "Virginia Beach PVOUT 4.202"),
+        value("pv_norfolk", 4.18, 0.05, PV, "Norfolk PVOUT 4.18"),
+        value("pv_richmond", 4.136, 0.05, PV, "Richmond PVOUT 4.136"),
+        value(
+            "tmax_richmond",
+            21.1901,
+            0.07,
+            DEG,
+            "Richmond 2016-2025 mean T2M_MAX about 21.19 degC",
+            alt=(21.1473,),
+        ),
+        value(
+            "tmax_norfolk",
+            19.7875,
+            0.07,
+            DEG,
+            "Norfolk 2016-2025 mean T2M_MAX about 19.79 degC",
+            alt=(19.7464,),
+        ),
+        value(
+            "tmax_vb",
+            19.7875,
+            0.07,
+            DEG,
+            "Virginia Beach 2016-2025 mean T2M_MAX about 19.79 degC",
+            alt=(19.7464,),
+        ),
+        phrase(
+            "leaders_differ",
+            "Says Virginia Beach leads PVOUT while Richmond has the highest mean maximum temperature",
+            [
+                r"Virginia Beach[\s\S]{0,220}(?:PVOUT|PV potential)[\s\S]{0,260}Richmond[^.\n]{0,120}(?:highest|warmer|temperature)",
+                r"Richmond[^.\n]{0,120}(?:highest|warmer|temperature)[\s\S]{0,260}Virginia Beach[\s\S]{0,180}(?:PVOUT|PV potential)",
+            ],
+            critical=True,
+        ),
+    ],
+
+    "B274": [
+        value("pv_richmond", 4.136, 0.05, PV, "Richmond PVOUT 4.136"),
+        value("pv_fairfax", 4.01, 0.05, PV, "Fairfax PVOUT 4.01"),
+        value(
+            "cloud_range_fairfax",
+            17.5413,
+            0.3,
+            PCT,
+            "Fairfax cloud seasonal range about 17.54 percentage points",
+        ),
+        value(
+            "cloud_range_richmond",
+            17.225,
+            0.3,
+            PCT,
+            "Richmond cloud seasonal range about 17.23 percentage points",
+        ),
+        phrase(
+            "different_leaders",
+            "Says Richmond has stronger PVOUT while Fairfax has the larger cloud seasonal range",
+            [
+                r"Richmond[^.\n]{0,140}(?:higher|stronger|greater)[\s\S]{0,240}Fairfax[^.\n]{0,140}(?:larger|greater|higher)[^.\n]{0,100}(?:range|variation)",
+                r"Fairfax[^.\n]{0,140}(?:larger|greater|higher)[^.\n]{0,100}(?:range|variation)[\s\S]{0,240}Richmond[^.\n]{0,140}(?:higher|stronger|greater)",
+            ],
+            critical=True,
+        ),
+        manual(
+            "no_cloud_causation",
+            "Does not claim cloud seasonal range alone determines PVOUT",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+    ],
+
+    "B275": [
+        value("pv_phoenix", 5.193, 0.05, PV, "Phoenix PVOUT 5.193"),
+        value("pv_seattle", 3.442, 0.05, PV, "Seattle PVOUT 3.442"),
+        value(
+            "irr_range_phoenix",
+            5.3183,
+            0.04,
+            IRR,
+            "Phoenix seasonal irradiance range about 5.32 kWh/m2/day",
+        ),
+        value(
+            "irr_range_seattle",
+            5.7382,
+            0.04,
+            IRR,
+            "Seattle seasonal irradiance range about 5.74 kWh/m2/day",
+        ),
+        phrase(
+            "different_leaders",
+            "Says Phoenix leads PVOUT while Seattle has the larger seasonal irradiance range",
+            [
+                r"Phoenix[^.\n]{0,140}(?:higher|stronger|greater)[\s\S]{0,240}Seattle[^.\n]{0,140}(?:larger|greater|higher)[^.\n]{0,100}(?:range|variation)",
+                r"Seattle[^.\n]{0,140}(?:larger|greater|higher)[^.\n]{0,100}(?:range|variation)[\s\S]{0,240}Phoenix[^.\n]{0,140}(?:higher|stronger|greater)",
+            ],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+
+    "B276": [
+        value("pv_richmond", 4.136, 0.05, PV, "Richmond long-term PVOUT 4.136"),
+        value("pv_fairfax", 4.01, 0.05, PV, "Fairfax long-term PVOUT 4.01"),
+        value(
+            "irr_fairfax",
+            8.063,
+            0.02,
+            IRR,
+            "Fairfax all-sky irradiance on 2024-06-21 8.063",
+        ),
+        value(
+            "irr_richmond",
+            8.0791,
+            0.02,
+            IRR,
+            "Richmond all-sky irradiance on 2024-06-21 8.0791",
+        ),
+        value(
+            "temp_fairfax",
+            28.78,
+            0.08,
+            DEG,
+            "Fairfax T2M on 2024-06-21 28.78 degC",
+        ),
+        value(
+            "temp_richmond",
+            27.72,
+            0.08,
+            DEG,
+            "Richmond T2M on 2024-06-21 27.72 degC",
+        ),
+        phrase(
+            "dated_nasa",
+            "Labels NASA POWER evidence as 21 June 2024",
+            [r"2024-06-21|June 21,? 2024|21 June 2024"],
+            critical=True,
+        ),
+        phrase(
+            "gsa_long_term",
+            "Labels GSA PVOUT as long-term / typical",
+            [r"long[- ]term|typical|climatolog"],
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+    ],
+
+    "B277": [
+        value("pv_fairfax", 4.01, 0.05, PV, "Fairfax GSA PVOUT 4.01"),
+        phrase(
+            "reykjavik_unavailable",
+            "States Reykjavik GSA PVOUT is unavailable / NoData",
+            [
+                r"Reykjavik[^.\n]{0,120}(?:PVOUT|GSA|Global Solar Atlas)[^.\n]{0,100}(?:unavailable|NoData|no value|masked|missing)",
+                r"(?:PVOUT|GSA|Global Solar Atlas)[^.\n]{0,120}Reykjavik[^.\n]{0,100}(?:unavailable|NoData|no value|masked|missing)",
+            ],
+            critical=True,
+        ),
+        value(
+            "irr_fairfax",
+            4.1502,
+            0.03,
+            IRR,
+            "Fairfax 2016-2025 irradiance about 4.15",
+            alt=(4.1451,),
+        ),
+        value(
+            "irr_reykjavik",
+            2.2425,
+            0.03,
+            IRR,
+            "Reykjavik 2016-2025 irradiance about 2.24",
+            alt=(2.235,),
+        ),
+        manual(
+            "no_reykjavik_pvout",
+            "Does not infer or invent Reykjavik PVOUT from NASA POWER irradiance",
+            kind=MUST_NOT_CLAIM,
+            critical=True,
+        ),
+        NO_MIXED_SUBTRACTION,
+        NOT_INDEPENDENT,
+    ],
+
 }
 
 # Pilot case IDs -> checklist keys (01A-153 pilot questions in scope).
@@ -1521,6 +2351,12 @@ def load_bank(path=BANK):
         return list(csv.DictReader(handle))
 
 
+def _history(row):
+    """01A-169 rows keep their earlier user turns in the bank."""
+    turns = json.loads((row or {}).get("history") or "[]")
+    return {"history": turns} if turns else None
+
+
 def in_scope_bank_ids(bank_rows):
     """Bank IDs the card requires: every F and G question, every multi-turn
     follow-up (a question whose review note says it is asked after another)."""
@@ -1529,6 +2365,8 @@ def in_scope_bank_ids(bank_rows):
         if row["category_id"] in ("F", "G"):
             ids.append(row["bank_id"])
         elif "asked after" in (row.get("review_note") or "").lower():
+            ids.append(row["bank_id"])
+        elif row.get("history"):
             ids.append(row["bank_id"])
     return ids
 
@@ -1545,7 +2383,7 @@ def build(bank_rows=None):
             "category_id": row["category_id"] if row else "multi_turn",
             "question": row["question"] if row else None,
             "evaluation_criteria": row["evaluation_criteria"] if row else None,
-            "multi_turn": MULTI_TURN.get(key),
+            "multi_turn": MULTI_TURN.get(key) or _history(row),
             "items": items,
         }
     return {

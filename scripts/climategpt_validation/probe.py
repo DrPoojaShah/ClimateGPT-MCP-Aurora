@@ -28,8 +28,16 @@ TOOL = {
 }
 
 
-def request_json(url, key, payload, timeout):
-    """Return only allowlisted diagnostics on failure, never server bodies/exceptions."""
+ERROR_BODY_CHARS = 64_000
+
+
+def request_json(url, key, payload, timeout, error_body=False):
+    """Return only allowlisted diagnostics on failure, never exceptions.
+
+    Server bodies are excluded too, unless ``error_body`` is set (01A-211):
+    then the body of an HTTP error response is kept, up to ERROR_BODY_CHARS
+    characters, with the key removed if the server echoed it.
+    """
     started = time.monotonic()
     request = urllib.request.Request(
         url,
@@ -52,7 +60,15 @@ def request_json(url, key, payload, timeout):
                 "elapsed_seconds": round(time.monotonic() - started, 3),
             }, result
     except urllib.error.HTTPError as exc:
-        return {"outcome": "http_error", "http_status": exc.code}, None
+        diagnostic = {"outcome": "http_error", "http_status": exc.code}
+        if error_body:
+            try:
+                text = exc.read(ERROR_BODY_CHARS + 1).decode("utf-8", "replace")
+            except OSError:
+                text = ""
+            diagnostic["error_body"] = text[:ERROR_BODY_CHARS].replace(key, "<key>")
+            diagnostic["error_body_truncated"] = len(text) > ERROR_BODY_CHARS
+        return diagnostic, None
     except (TimeoutError, socket.timeout):
         return {"outcome": "timeout"}, None
     except urllib.error.URLError as exc:

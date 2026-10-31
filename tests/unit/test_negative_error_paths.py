@@ -325,8 +325,10 @@ def run(transport, case=CASE):
 )
 def test_n19_endpoint_failure_is_recorded_and_fails_the_question(diagnostic):
     # Since 01A-152 an endpoint failure is an "error" verdict, kept apart from
-    # model failures, and it still never counts as a pass.
-    record = run(scripted((diagnostic, None)))
+    # model failures, and it still never counts as a pass. A timeout is resent
+    # once (01A-211), so it fails only when the retry times out too.
+    steps = [(diagnostic, None)] * (2 if diagnostic["outcome"] == "timeout" else 1)
+    record = run(scripted(*steps))
     assert record["error"] == diagnostic["outcome"]
     assert record["verdict"] == "error"
     assert record["reasons"] == [diagnostic["outcome"]]

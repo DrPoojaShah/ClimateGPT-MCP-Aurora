@@ -624,6 +624,48 @@ def test_combined_discovery_preserves_gsa_when_nasa_store_is_missing(
     ]
 
 
+def test_discovery_describes_coverage_period_resolution_and_declined_requests(
+    monkeypatch,
+):
+    # 01A-132 R-L5: one discovery call describes both sources
+    import src.mcp.server as server_module
+
+    def fake_pointer(_store):
+        return {
+            "dataset_version": "nasa-power-test-version",
+            "latest_validated_date": {
+                code: "2026-10-01" for code in server_module.PARAMETER_CODES.values()
+            },
+        }
+
+    monkeypatch.setattr(server_module, "load_nasa_power_pointer", fake_pointer)
+    monkeypatch.setattr(
+        server_module, "list_nasa_power_places", lambda: ["Fairfax, VA (GMU)"]
+    )
+
+    result = asyncio.run(
+        server_module.server.call_tool(
+            "list_available_solar_and_weather_data_sources_and_locations",
+            {},
+        )
+    )
+
+    assert result.is_error is False
+    sources = {s["source"]: s for s in result.structured_content["sources"]}
+    assert set(sources) == {"global_solar_atlas", "nasa_power"}
+    for source in sources.values():
+        assert source["locations"]
+        assert source["period"]
+        assert source["unsupported_request_types"]
+        for parameter in source["parameters"]:
+            assert parameter["unit"]
+            assert parameter["resolution_arcsec"] > 0
+    assert "forecasts" in sources["nasa_power"]["unsupported_request_types"]
+    for parameter in sources["nasa_power"]["parameters"]:
+        assert parameter["available_from"] == "2001-01-01"
+        assert parameter["available_through"] == "2026-10-01"
+
+
 def test_explicit_nasa_discovery_reports_missing_store_as_data_failure(
     monkeypatch,
 ):
@@ -647,3 +689,105 @@ def test_explicit_nasa_discovery_reports_missing_store_as_data_failure(
 
     assert result.is_error is True
     assert result.structured_content["reason"] == "data_access_failure"
+
+
+# ---------------------------------------------------------------- 01A-212
+
+
+@pytest.fixture
+def store_reads(monkeypatch):
+    """Count full reads of a published data file for the place list."""
+    import src.mcp.nasa_power_data as data
+
+    reads = []
+    read = data._read_store_places
+
+    def counting(data_path):
+        reads.append(data_path)
+        return read(data_path)
+
+    monkeypatch.setattr(data, "_read_store_places", counting)
+    monkeypatch.setattr(data, "_PLACE_CACHE", {})
+    return reads
+
+
+def test_place_list_is_read_once_per_store_version(store, store_reads):
+    first = list_places(store)
+    for _ in range(5):
+        assert list_places(store) == first
+    assert first == ["Fairfax, VA (GMU)", "Reykjavik, Iceland"]
+    assert len(store_reads) == 1
+
+
+def test_store_set_in_the_environment_is_not_scanned_on_every_call(
+    store, store_reads, monkeypatch
+):
+    monkeypatch.setenv("NASA_POWER_STORE", str(store))
+    assert list_places() == list_places() == list_places(store)
+    assert len(store_reads) == 1
+
+
+def test_a_changed_data_file_is_read_again(store, store_reads):
+    assert "Nairobi, Kenya" not in list_places(store)
+    pointer = load_pointer(store)
+    data_path = store / pointer["data_path"]
+    with data_path.open("a", newline="", encoding="utf-8") as handle:
+        csv.DictWriter(handle, fieldnames=COLUMNS).writerow(
+            _row("Nairobi, Kenya", "T2M", "2026-01-01", 20.0)
+        )
+    assert "Nairobi, Kenya" in list_places(store)
+    assert len(store_reads) == 2
+
+
+def test_a_new_store_version_is_read_again(store, store_reads):
+    list_places(store)
+    pointer = load_pointer(store)
+    new = "versions/nasa-power-next/nasa_power_daily.csv"
+    (store / new).parent.mkdir(parents=True)
+    (store / new).write_text(
+        (store / pointer["data_path"]).read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (store / "current.json").write_text(
+        json.dumps({**pointer, "data_path": new}), encoding="utf-8"
+    )
+    assert list_places(store) == ["Fairfax, VA (GMU)", "Reykjavik, Iceland"]
+    assert len(store_reads) == 2
+
+
+def test_returned_list_cannot_change_the_cache(store, store_reads):
+    places = list_places(store)
+    places.append("Atlantis")
+    assert "Atlantis" not in list_places(store)
+
+
+def test_store_errors_are_still_raised_and_not_cached(store, store_reads):
+    pointer = load_pointer(store)
+    data_path = store / pointer["data_path"]
+    data_path.write_text(",".join(COLUMNS) + "\n", encoding="utf-8")
+    for _ in range(2):
+        with pytest.raises(NasaPowerDataError, match="no places"):
+            list_places(store)
+    assert len(store_reads) == 2
+
+
+def test_server_tool_calls_do_not_rescan_the_store(store, store_reads, monkeypatch):
+    import src.mcp.server as server_module
+
+    monkeypatch.setenv("NASA_POWER_STORE", str(store))
+    arguments = {
+        "place": "Fairfax, VA (GMU)",
+        "parameters": ["solar_irradiance_all_sky"],
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-02",
+    }
+    results = [
+        asyncio.run(
+            server_module.server.call_tool(
+                "get_nasa_power_daily_solar_and_weather_at_location", arguments
+            )
+        )
+        for _ in range(3)
+    ]
+    assert all(r.is_error is False for r in results)
+    assert results[0].structured_content == results[2].structured_content
+    assert len(store_reads) == 1
