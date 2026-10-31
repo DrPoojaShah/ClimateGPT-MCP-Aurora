@@ -18,8 +18,13 @@ per-step record (scripts/evaluation/step_records.py) next to the evidence.
 ``--bank`` runs the 01A-151 question bank and grades it with the expected
 answers calculated for it (01A-210).
 
-Integration-level runner. Keys, headers, call IDs and raw response bodies are
-never persisted. Reasoning is persisted only with ``--steps-out``.
+01A-211 logs, for every model request, the request size in bytes, the number
+of messages and the token usage, and keeps the response body of any HTTP error
+(the 01A-153 HTTP 400s could only be diagnosed by replaying them).
+
+Integration-level runner. Keys, headers, call IDs and successful response
+bodies are never persisted; only the body of an HTTP error is kept. Reasoning
+is persisted only with ``--steps-out``.
 """
 
 import argparse
@@ -38,7 +43,14 @@ import subprocess
 import sys
 import time
 
-from scripts.climategpt_validation.probe import message_from, request_json
+from scripts.climategpt_validation.probe import message_from
+from scripts.climategpt_validation.probe import request_json as _request_json
+
+
+def request_json(url, key, payload, timeout):
+    """The 01A-119 transport, keeping the body of HTTP errors (01A-211)."""
+    return _request_json(url, key, payload, timeout, error_body=True)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "https://models.climategpt.app/v1"
@@ -73,6 +85,11 @@ NOT_SENT = ["temperature", "top_p", "seed", "stop", "stream"]
 
 DEFAULT_PAUSE = 2.0
 MAX_PAUSE = 60.0
+# Before the single timeout retry: the partner allows one request at a time and
+# we cannot confirm that a client-side timeout stops generation upstream.
+# 120 s is a risk-control choice from observed latencies (successes 7-19 s),
+# not a confirmed server timeout, and does not guarantee generation stopped.
+RETRY_COOLDOWN_SECONDS = 120.0
 DEFAULT_MAX_REQUESTS = 100
 MAX_REQUESTS_CEILING = 1000
 MAX_REPEATS = 10
@@ -1015,6 +1032,7 @@ class Endpoint:
         max_requests=DEFAULT_MAX_REQUESTS,
         transport=request_json,
         sleep=asyncio.sleep,
+        retry_cooldown=RETRY_COOLDOWN_SECONDS,
     ):
         self._key = key
         self.url = ENDPOINT + "/chat/completions"
@@ -1023,6 +1041,7 @@ class Endpoint:
         self.max_requests = max_requests
         self.transport = transport
         self.sleep = sleep
+        self.retry_cooldown = retry_cooldown
         self.sent = 0
         self.errors = 0
 
@@ -1030,11 +1049,40 @@ class Endpoint:
         return self.sent < self.max_requests
 
     async def complete(self, payload):
+        """Send one request; a timeout is resent once (01A-211), nothing else is.
+
+        The returned entry keeps the timed-out attempt under `timeout_retry`.
+        The retry waits `retry_cooldown` seconds instead of the usual pause, so
+        a request the server may still be generating can finish first.
+        """
+        entry, response = await self._send(payload)
+        if entry.get("outcome") == "timeout" and self.can_send():
+            first = entry
+            if self.retry_cooldown:
+                await self.sleep(self.retry_cooldown)
+            entry, response = await self._send(payload, pause=False)
+            entry["timeout_retry"] = {
+                k: first.get(k)
+                for k in (
+                    "request_at",
+                    "response_at",
+                    "latency_seconds",
+                    "request_bytes",
+                )
+            }
+            entry["timeout_retry"]["cooldown_seconds"] = self.retry_cooldown
+        return entry, response
+
+    async def _send(self, payload, pause=True):
         if not self.can_send():
             raise BudgetExhausted
-        if self.sent and self.pause:
+        if pause and self.sent and self.pause:
             await self.sleep(self.pause)
         request_at = _utcnow()
+        size = {
+            "request_bytes": len(json.dumps(payload).encode()),
+            "messages": len(payload.get("messages", [])),
+        }
         started = time.monotonic()
         diagnostic, response = await asyncio.to_thread(
             self.transport, self.url, self._key, payload, self.timeout
@@ -1044,13 +1092,39 @@ class Endpoint:
             "request_at": request_at,
             "response_at": _utcnow(),
             "latency_seconds": round(time.monotonic() - started, 3),
+            **size,
             **diagnostic,
         }
         if diagnostic.get("outcome") != "success":
             self.errors += 1
+            entry.update(context_error(diagnostic.get("error_body")))
         else:
             entry.update(_response_meta(response))
         return entry, response
+
+
+_CONTEXT_ERROR = re.compile(
+    r"maximum context length is (\d+) tokens.*?requested (\d+) output tokens"
+    r".*?prompt contains at least (\d+) input tokens",
+    re.S,
+)
+
+
+def context_error(body):
+    """01A-211: the numbers of a vLLM context-window error, if that is the error.
+
+    vLLM stops counting at the limit, so the prompt size is a lower bound.
+    """
+    match = _CONTEXT_ERROR.search(body or "")
+    if not match:
+        return {}
+    limit, output, prompt = (int(n) for n in match.groups())
+    return {
+        "error_kind": "context_window_exceeded",
+        "context_limit_tokens": limit,
+        "requested_output_tokens": output,
+        "prompt_tokens_at_least": prompt,
+    }
 
 
 def _response_meta(response):
@@ -1306,18 +1380,22 @@ async def run_campaign(
     mcp_session=open_mcp_session,
     continue_on_client_error=False,
     record_reasoning=False,
+    retry_cooldown=RETRY_COOLDOWN_SECONDS,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
     Repeats are the outer loop (all questions, then all again). The campaign
-    stops at the first endpoint error or when the request budget is spent;
-    nothing is retried. Baseline mode never calls `mcp_session`. With
+    stops at the first endpoint error or when the request budget is spent.
+    Only a timeout is retried, once, after a `retry_cooldown` wait (01A-211); a
+    second timeout stops it. Baseline mode never calls `mcp_session`. With
     `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
     rejects, such as a conversation too long for the model) is recorded as an
     error for that question and the campaign goes on; throttling, server
     errors, timeouts and connection errors still stop it.
     """
-    endpoint = Endpoint(key, timeout, pause, max_requests, transport, sleep)
+    endpoint = Endpoint(
+        key, timeout, pause, max_requests, transport, sleep, retry_cooldown
+    )
     outcome = {"mcp_tools": [], "records": [], "aborted": None}
 
     async def campaign(run_case):
@@ -1331,6 +1409,20 @@ async def run_campaign(
                     return
                 record, final = await run_case(case, repeat)
                 outcome["records"].append(_finish(case, record, final, mode))
+                for index, entry in enumerate(record["requests"]):
+                    if "timeout_retry" in entry:
+                        outcome.setdefault("timeouts", []).append(
+                            {
+                                "question": case["id"],
+                                "repeat": repeat,
+                                "request_index": index,
+                                "timed_out_at": entry["timeout_retry"]["request_at"],
+                                "request_bytes": entry["timeout_retry"][
+                                    "request_bytes"
+                                ],
+                                "retry_outcome": entry.get("outcome"),
+                            }
+                        )
                 if record.get("error"):
                     statuses = [s for s in record["http_statuses"] if s]
                     last = statuses[-1] if statuses else None
@@ -1528,6 +1620,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "pause_seconds": args.pause,
         "max_requests": args.max_requests,
         "timeout_seconds": args.timeout,
+        "retry_cooldown_seconds": getattr(
+            args, "retry_cooldown", RETRY_COOLDOWN_SECONDS
+        ),
         "concurrency": "serial; one request at a time; local advisory lock",
         "retries": "none; the campaign stops at the first endpoint error",
         "continue_on_client_error": getattr(args, "continue_on_client_error", False),
@@ -1591,6 +1686,7 @@ def build_evidence(mode, args, outcome, started_at, finished_at):
             "request_errors": outcome["request_errors"],
             "aborted": outcome["aborted"],
             "client_errors_continued": outcome.get("client_errors", []),
+            "timeouts_retried": outcome.get("timeouts", []),
             "runs_planned": len(cases_for(args)) * args.repeats,
             "runs_recorded": len(records),
         },
@@ -1698,6 +1794,13 @@ def parse_args(argv=None):
     )
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument(
+        "--retry-cooldown",
+        type=float,
+        default=RETRY_COOLDOWN_SECONDS,
+        help="seconds to wait before resending a timed-out model request (a "
+        "risk-control margin, not a confirmed server timeout)",
+    )
+    parser.add_argument(
         "--set",
         dest="question_set",
         choices=sorted(QUESTION_SETS),
@@ -1736,6 +1839,8 @@ def parse_args(argv=None):
         parser.error("repeats must be between 1 and %d" % MAX_REPEATS)
     if not math.isfinite(args.pause) or not 0 <= args.pause <= MAX_PAUSE:
         parser.error("pause must be between 0 and %g seconds" % MAX_PAUSE)
+    if not math.isfinite(args.retry_cooldown) or args.retry_cooldown < 0:
+        parser.error("retry cooldown must be a finite number of seconds >= 0")
     if not 1 <= args.max_requests <= MAX_REQUESTS_CEILING:
         parser.error("max-requests must be between 1 and %d" % MAX_REQUESTS_CEILING)
     if args.bank and not args.bank.is_file():
@@ -1797,6 +1902,7 @@ def main(argv=None):
                 max_requests=args.max_requests,
                 continue_on_client_error=args.continue_on_client_error,
                 record_reasoning=bool(args.steps_out),
+                retry_cooldown=args.retry_cooldown,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())

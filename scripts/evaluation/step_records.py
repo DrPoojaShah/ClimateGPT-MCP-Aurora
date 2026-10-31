@@ -87,6 +87,7 @@ def _rounds(result, grouped):
                 "model_reasoning": request.get("reasoning"),
                 "latency_seconds": request.get("latency_seconds"),
                 "tokens": request.get("usage"),
+                "timeout_retry": request.get("timeout_retry"),
             }
         )
     return rounds
