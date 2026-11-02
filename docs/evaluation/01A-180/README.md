@@ -300,6 +300,11 @@ Pilot runs with a changing verdict:
 The cause of each row is assigned in 01A-177. The human review in the next
 section gives a first reading of the ClimateGPT rows.
 
+The `robustness_mcp_direct` row (`CHK-API-VERSION`) was added by hand after
+step 5, because the API-version fault was found by the separate check above,
+not by one of the 29 scenarios. Step 5 regenerates the other 46 rows only, so
+after a rerun copy that row back from this version of the file.
+
 ### ClimateGPT run
 
 Run on the Aurora VM on 30 October 2026, 20:30–20:51 UTC, then R27. Commit
@@ -371,7 +376,7 @@ not flag `monthly_means` in the R16 result. Extending it is a follow-up for
   * **ClimateGPT: done.** 29 scenarios, 87 runs, 3 repeats: 75 pass by the grader, 78 after human review, no endpoint errors ([climategpt-report-2026-10-30.json](climategpt-report-2026-10-30.json)).
 * [x] Variation across three repeats measured for the core 30 questions (pass-rate range). Measured on the pilot runs; campaign 1 will be added when its evidence is merged. The scenario run itself: 23 of 29 scenarios consistent by the grader, 25 after review.
 * [x] Any unexpected behaviour logged as a failure for 01A-177 (diagnosis). `failures-for-01A-177.csv` (01A-155 format) has 47 rows: the API-version fault of the daily tool, 12 failed and 18 flagged ClimateGPT runs, and 16 repeat-variation rows from the pilot. The cloud-amount delay is limitation L15.
-* [ ] Results README reviewed and merged. Verifier: @wabdelma.
+* [x] Results README reviewed and merged. Verifier: @wabdelma (approved and merged in #111).
 
 ## Tests
 
