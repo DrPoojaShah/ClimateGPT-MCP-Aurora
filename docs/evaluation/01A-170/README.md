@@ -137,4 +137,4 @@ Any change to code, data, questions or settings after the freeze is listed here 
 
 | Date | Change | Reason | Card |
 |---|---|---|---|
-| | | | |
+| 2026-11-03 | Opt-in runner limits added: `--max-user-turns`, `--max-model-requests-per-case`, `--max-tool-calls-per-response`, `--max-duplicate-calls` and `--max-network-retries`. Each stops a case with an explicit `stop_reason` (max_turns, budget, duplicate_loop, timeout). All are off by default, so Campaign 1 runs unchanged (`MAX_ROUNDS = 4` per user turn). **Used from Campaign 2 only**, and for the cross-model runs (01A-209). Values are pending partner agreement; see `docs/evaluation/01A-217/README.md`. | Partner, 3 November: limit repetitive tool-call loops | [01A-217](https://daencapstone.myjetbrains.com/youtrack/issue/01A-217) |
