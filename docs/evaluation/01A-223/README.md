@@ -55,8 +55,8 @@ Notes:
 | `01A-223-baseline-20261103-steps.json` | Baseline step records | `0e4489f7…03cdf324` (raw on VM `cd2a2d32…edaf1101`) |
 | `01A-223-mcp-20261103.json` | MCP evidence (runner output) | `02a3ac2a…666d14bf` |
 | `01A-223-mcp-20261103-steps.json` | MCP step records | `5fd8faa1…412c052e` (raw on VM `5d4ee77b…9ef884f3`) |
-| `requests.csv` | One row per request: time, gap, model and tool seconds, tokens, status | `4465dc03…a6ee2d2d` |
-| `runs.csv` | One row per question and mode: time per component, tokens, errors, verdicts | `85e788dc…8d71fc09` |
+| `requests.csv` | One row per request: time, gap, model and tool seconds, tokens, status | `a3c4ffac…71da86c6` |
+| `runs.csv` | One row per question and mode: time per component, tokens, errors, verdicts | `1c9101b9…3f10fb9d` |
 | `summary.json` | Summary per mode | `96427adc…60f40392` |
 | `run-log.txt` | Run log: commit, hashes, store, caps, start and end times, request counts | `52ff19fd…21be878b` |
 | `inputs/` | ID list, wrapper and analysis script | |
