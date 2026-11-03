@@ -2,12 +2,12 @@
 
 Card: [01A-217](https://daencapstone.myjetbrains.com/youtrack/issue/01A-217). Status: **preparation for Campaign 2**. Every new limit is opt-in. With no limit options the runner behaves exactly as it did at the Campaign 1 freeze.
 
-## Agreed definition (partner meeting, 3 November 2026)
+## Proposed Campaign 2 values (pending partner agreement)
 
-The partner said it is "acceptable to fail after about five turns, as a limit on conversation length" (Matt's notes from the 3 November partner meeting, and the Token and Runtime Optimization Brief of 3 November in Teams > DRAFTS). "Five" means **user turns**. It does not mean model requests or reruns.
+The limits are **available** in the runner, but none is applied by default and no run command in this PR passes one. The value for Campaign 2 is **proposed only**: the "5 turns" definition and the token target are **not agreed with the partner yet**. The values are to be set, and recorded with the run settings, at the 01A-224 re-freeze.
 
-- **Campaign 2 setting:** `--max-user-turns 5`, keeping the existing cap of 4 model requests per user turn (`MAX_ROUNDS`). There is **no** global cap on model requests, because a cap of 5 would stop B253 and B256, which both pass.
-- **Tool calls per response:** at the same meeting the partner said that some tools may be too granular and that new tools may be needed. That matches the fan-out found in section 3. So the Campaign 2 setting leaves `--max-tool-calls-per-response` **off**. The number of calls per response is reported as a tool-design signal, not as a failure rule.
+- **Proposed:** at most 5 user turns (`--max-user-turns 5`), keeping the existing cap of 4 model requests per user turn (`MAX_ROUNDS`). The proposal sets no global cap on model requests, because a cap of 5 would stop B253 and B256, which both pass.
+- **Proposed:** leave `--max-tool-calls-per-response` off and report calls per response as a tool-design signal (see section 3).
 - **Campaign 1:** unchanged, with all limits off.
 
 > **Pre-Campaign-1 data.** Campaign 1 has not run yet. The analysis below uses evidence already on `main`: the 01A-223 before-sample (102 questions, both modes), the 01A-169 multi-turn dry run, the 01A-153 and 01A-211 pilots, the 01A-180 robustness run and the 01A-204 pending-14 runs. The same analysis will be rerun on the Campaign 1 step files once they exist and added here as a separate section.
@@ -105,7 +105,8 @@ When a limit is reached:
 
 ## 6. Open items
 
-- [x] Definition agreed with the partner: at most 5 user turns, with 4 model requests per turn (partner meeting, 3 November).
-- [x] Tool-calls-per-response limit: off for Campaign 2; reported as a tool-granularity signal (partner meeting, 3 November).
+- [ ] Definition agreed with the partner. Proposed: at most 5 user turns, keeping the cap of 4 model requests per user turn. Pending.
+- [ ] Tool-calls-per-response limit decided. Proposed: off, reported as a metric only. Pending.
+- [ ] Values set in the Campaign 2 run settings at the 01A-224 re-freeze.
 - [ ] Rerun section 2 on the Campaign 1 step files once Campaign 1 has run.
 - [ ] Partner to confirm cancellation behaviour before any change to the timeout and retry policy.
