@@ -2,13 +2,14 @@
 
 Card: [01A-217](https://daencapstone.myjetbrains.com/youtrack/issue/01A-217). Status: **preparation for Campaign 2**. Every new limit is opt-in. With no limit options the runner behaves exactly as it did at the Campaign 1 freeze.
 
-## Proposed Campaign 2 values (pending partner agreement)
+## Agreed turn limit (3 November 2026 partner meeting)
 
-The limits are **available** in the runner, but none is applied by default and no run command in this PR passes one. The value for Campaign 2 is **proposed only**: the "5 turns" definition and the token target are **not agreed with the partner yet**. The values are to be set, and recorded with the run settings, at the 01A-224 re-freeze.
+The partner agreed at the 3 November 2026 partner meeting to "fail after about five turns, as a limit on conversation length", which means **5 user turns**.
 
-- **Proposed:** at most 5 user turns (`--max-user-turns 5`), keeping the existing cap of 4 model requests per user turn (`MAX_ROUNDS`). The proposal sets no global cap on model requests, because a cap of 5 would stop B253 and B256, which both pass.
-- **Proposed:** leave `--max-tool-calls-per-response` off and report calls per response as a tool-design signal (see section 3).
-- **Campaign 1:** unchanged, with all limits off.
+- **Campaign 2 applies it.** `scripts/evaluation/run_campaign_2.sh` passes `--max-user-turns 5` in both modes (`CAMPAIGN2_LIMIT_ARGS`). It keeps the existing cap of 4 model requests per user turn (`MAX_ROUNDS`) and passes no cap on model requests per case, because a cap of 5 would stop B253 and B256, which both pass.
+- The script refuses to run until the 01A-224 re-freeze fills in the frozen commit and the batch plan (`FROZEN_COMMIT`, `MAX_REQUESTS`, `ONLY`).
+- The runner default stays off, so Campaign 1 is unchanged, with all limits off.
+- **Still a proposal, not agreed:** leave `--max-tool-calls-per-response` off and report calls per response as a tool-design signal (see section 3). The token target is tracked separately and is not covered here.
 
 > **Pre-Campaign-1 data.** Campaign 1 has not run yet. The analysis below uses evidence already on `main`: the 01A-223 before-sample (102 questions, both modes), the 01A-169 multi-turn dry run, the 01A-153 and 01A-211 pilots, the 01A-180 robustness run and the 01A-204 pending-14 runs. The same analysis will be rerun on the Campaign 1 step files once they exist and added here as a separate section.
 
@@ -105,8 +106,8 @@ When a limit is reached:
 
 ## 6. Open items
 
-- [ ] Definition agreed with the partner. Proposed: at most 5 user turns, keeping the cap of 4 model requests per user turn. Pending.
+- [x] Definition agreed with the partner: 5 user turns (3 November 2026 partner meeting). Applied in `scripts/evaluation/run_campaign_2.sh`, keeping the cap of 4 model requests per user turn.
 - [ ] Tool-calls-per-response limit decided. Proposed: off, reported as a metric only. Pending.
-- [ ] Values set in the Campaign 2 run settings at the 01A-224 re-freeze.
+- [ ] Frozen commit and batch plan filled into `run_campaign_2.sh` at the 01A-224 re-freeze.
 - [ ] Rerun section 2 on the Campaign 1 step files once Campaign 1 has run.
 - [ ] Partner to confirm cancellation behaviour before any change to the timeout and retry policy.

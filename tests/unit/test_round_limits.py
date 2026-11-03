@@ -343,3 +343,40 @@ def test_stored_evidence_confirms_b253_and_b256_use_six_requests():
     assert s["questions_over_5_requests"] == ["B253", "B256"]
     assert s["multi_turn_runs"] == 14
     assert s["runs_over_5_user_turns"] == 0
+
+
+# --------------------------------------------------------------------------- #
+# Campaign 2 run command applies the agreed turn limit
+# --------------------------------------------------------------------------- #
+
+
+def test_campaign_2_command_applies_five_user_turns_and_keeps_per_turn_cap():
+    import shlex
+    import subprocess
+
+    script = runner.ROOT / "scripts/evaluation/run_campaign_2.sh"
+    printed = subprocess.run(
+        ["bash", str(script), "--print-args"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert printed == ["--max-user-turns", "5"]
+    text = script.read_text()
+    assert '"${CAMPAIGN2_LIMIT_ARGS[@]}"' in text
+    assert "--max-model-requests-per-case" not in text
+    _, args = parse_args(["--out", "x.json"] + printed)
+    limits = runner.limits_from_args(args)
+    assert limits.max_user_turns == 5
+    assert limits.max_model_requests is None
+    assert MAX_ROUNDS == 4
+    assert shlex.split("--max-user-turns 5") == printed
+
+
+def test_campaign_2_command_refuses_to_run_before_the_re_freeze():
+    import subprocess
+
+    script = runner.ROOT / "scripts/evaluation/run_campaign_2.sh"
+    result = subprocess.run(["bash", str(script)], capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "01A-224" in result.stderr
