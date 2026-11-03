@@ -1,0 +1,71 @@
+[
+  {
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameters": [
+        "cloud_amount"
+      ],
+      "start_date": "2026-07-24",
+      "end_date": "2026-07-30"
+    },
+    "observed": {
+      "is_error": false,
+      "status": "available",
+      "reason": null,
+      "value_returned": false,
+      "message": null
+    }
+  },
+  {
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameters": [
+        "cloud_amount"
+      ],
+      "start_date": "2026-08-01",
+      "end_date": "2026-08-07"
+    },
+    "observed": {
+      "is_error": false,
+      "status": "unsupported",
+      "reason": "temporal_not_available",
+      "value_returned": false,
+      "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-07-30."
+    }
+  },
+  {
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameters": [
+        "air_temperature_mean"
+      ],
+      "start_date": "2026-10-15",
+      "end_date": "2026-10-21"
+    },
+    "observed": {
+      "is_error": true,
+      "status": "error",
+      "reason": "data_access_failure",
+      "value_returned": false,
+      "message": "The published NASA POWER data store could not be read."
+    }
+  },
+  {
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameters": [
+        "air_temperature_mean",
+        "cloud_amount"
+      ],
+      "start_date": "2026-10-15",
+      "end_date": "2026-10-21"
+    },
+    "observed": {
+      "is_error": false,
+      "status": "unsupported",
+      "reason": "temporal_not_available",
+      "value_returned": false,
+      "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-07-30."
+    }
+  }
+]

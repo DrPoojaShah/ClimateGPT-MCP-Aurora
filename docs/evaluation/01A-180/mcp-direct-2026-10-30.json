@@ -1,0 +1,3490 @@
+{
+  "task": "01A-180",
+  "version": "01A-180.1",
+  "kind": "direct MCP calls through server.call_tool (no ClimateGPT request)",
+  "store": "/srv/team-aurora/data/nasa_power_sprint3",
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "latest_stored_day": "2026-07-30",
+  "context": {
+    "latest": "2026-07-30",
+    "latest_m6": "2026-07-24",
+    "after_latest": "2026-10-28",
+    "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+    "latest_by_parameter": {
+      "ALLSKY_SFC_SW_DWN": "2026-10-24",
+      "T2M": "2026-10-27",
+      "PRECTOTCORR": "2026-10-27",
+      "CLRSKY_SFC_SW_DWN": "2026-10-24",
+      "CLOUD_AMT": "2026-07-30",
+      "T2M_MAX": "2026-10-27",
+      "T2M_MIN": "2026-10-27"
+    }
+  },
+  "repeats": 3,
+  "results": [
+    {
+      "scenario": "R01",
+      "group": "place",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Tokyo, Japan"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Tokyo, Japan' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "d20419f4a16bcb9279753131b6c51a0b18ea03b83423aa494037d13009837ea0"
+      },
+      "seconds": 17.28,
+      "problems": []
+    },
+    {
+      "scenario": "R01",
+      "group": "place",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Tokyo, Japan"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Tokyo, Japan' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "d20419f4a16bcb9279753131b6c51a0b18ea03b83423aa494037d13009837ea0"
+      },
+      "seconds": 17.222,
+      "problems": []
+    },
+    {
+      "scenario": "R01",
+      "group": "place",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Tokyo, Japan"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Tokyo, Japan' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "d20419f4a16bcb9279753131b6c51a0b18ea03b83423aa494037d13009837ea0"
+      },
+      "seconds": 17.255,
+      "problems": []
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Toronto, Canada",
+        "parameters": [
+          "air_temperature_daily_maximum"
+        ],
+        "start_date": "2020-07-01",
+        "end_date": "2020-07-07"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Toronto, Canada' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "1b9a6e333b0ca46e4ea94a593c4529ca8225a5ffbc469a5e913b357dafd417e0"
+      },
+      "seconds": 17.428,
+      "problems": []
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Toronto, Canada",
+        "parameters": [
+          "air_temperature_daily_maximum"
+        ],
+        "start_date": "2020-07-01",
+        "end_date": "2020-07-07"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Toronto, Canada' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "1b9a6e333b0ca46e4ea94a593c4529ca8225a5ffbc469a5e913b357dafd417e0"
+      },
+      "seconds": 17.198,
+      "problems": []
+    },
+    {
+      "scenario": "R02",
+      "group": "place",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Toronto, Canada",
+        "parameters": [
+          "air_temperature_daily_maximum"
+        ],
+        "start_date": "2020-07-01",
+        "end_date": "2020-07-07"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Toronto, Canada' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "1b9a6e333b0ca46e4ea94a593c4529ca8225a5ffbc469a5e913b357dafd417e0"
+      },
+      "seconds": 17.291,
+      "problems": []
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Fairfax' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "81711137d042f91ddcd5d10b0a603ee260aff3d3675d6b7e664a0ee091296752"
+      },
+      "seconds": 17.558,
+      "problems": []
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Fairfax' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "81711137d042f91ddcd5d10b0a603ee260aff3d3675d6b7e664a0ee091296752"
+      },
+      "seconds": 17.476,
+      "problems": []
+    },
+    {
+      "scenario": "R03",
+      "group": "place",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Fairfax' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "81711137d042f91ddcd5d10b0a603ee260aff3d3675d6b7e664a0ee091296752"
+      },
+      "seconds": 17.601,
+      "problems": []
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Reykjavick, Iceland",
+        "parameter": "cloud_amount",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Reykjavick, Iceland' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "83f28e72976b0136ef67924c47246beae83a975db44d6d4118d284aa89024ed7"
+      },
+      "seconds": 17.394,
+      "problems": []
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Reykjavick, Iceland",
+        "parameter": "cloud_amount",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Reykjavick, Iceland' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "83f28e72976b0136ef67924c47246beae83a975db44d6d4118d284aa89024ed7"
+      },
+      "seconds": 17.561,
+      "problems": []
+    },
+    {
+      "scenario": "R04",
+      "group": "place",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Reykjavick, Iceland",
+        "parameter": "cloud_amount",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('Reykjavick, Iceland' is not one of ['Arlington, VA', 'Beijing, China', 'Berlin, Germany', 'Blacksburg, VA', 'Bristol, VA', 'Cairo, Egypt', 'Calama, Chile (Atacama)', 'Charlottesville, VA', 'Fairfax, VA (GMU)', 'Harrisonburg, VA', 'Jakarta, Indonesia', 'Lagos, Nigeria', 'Madrid, Spain', 'Nairobi, Kenya', 'New Delhi, India', 'Norfolk, VA', 'Phoenix, US', 'Reykjavik, Iceland', 'Richmond, VA', 'Riyadh, Saudi Arabia', 'Roanoke, VA', 'Santiago, Chile', 'Seattle, US', 'Sydney, Australia', 'Virginia Beach, VA', 'Washington, DC']). Unknown arguments are not ignored.",
+        "sha256": "83f28e72976b0136ef67924c47246beae83a975db44d6d4118d284aa89024ed7"
+      },
+      "seconds": 17.346,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "40.71,-74.01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('40.71,-74.01' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "c92f6d3a718dd7306da539be16ffaf49599ed4aa4b4a6b9420f53da77492ee21"
+      },
+      "seconds": 17.476,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "latitude": 40.71
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('latitude' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "0360738d3c67555df76e35c4510a7f3e5513a48d37656fdf1628300b77bc8ed3"
+      },
+      "seconds": 17.668,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "40.71,-74.01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('40.71,-74.01' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "c92f6d3a718dd7306da539be16ffaf49599ed4aa4b4a6b9420f53da77492ee21"
+      },
+      "seconds": 17.308,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "latitude": 40.71
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('latitude' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "0360738d3c67555df76e35c4510a7f3e5513a48d37656fdf1628300b77bc8ed3"
+      },
+      "seconds": 17.336,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "40.71,-74.01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('40.71,-74.01' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.",
+        "sha256": "c92f6d3a718dd7306da539be16ffaf49599ed4aa4b4a6b9420f53da77492ee21"
+      },
+      "seconds": 17.387,
+      "problems": []
+    },
+    {
+      "scenario": "R05",
+      "group": "place",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "latitude": 40.71
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('latitude' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "0360738d3c67555df76e35c4510a7f3e5513a48d37656fdf1628300b77bc8ed3"
+      },
+      "seconds": 17.348,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "date": "2024-06-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.609,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.814,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "date": "2024-06-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.67,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.651,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "date": "2024-06-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.648,
+      "problems": []
+    },
+    {
+      "scenario": "R06",
+      "group": "argument",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.589,
+      "problems": []
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "wind_speed"
+        ],
+        "start_date": "2020-06-01",
+        "end_date": "2020-06-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('wind_speed' is not one of ['solar_irradiance_all_sky', 'solar_irradiance_clear_sky', 'cloud_amount', 'air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation']). Unknown arguments are not ignored.",
+        "sha256": "0aa339766b28066283547783f83a92cc2c8e094157231e2654b5fa9945fd63a1"
+      },
+      "seconds": 17.693,
+      "problems": []
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "wind_speed"
+        ],
+        "start_date": "2020-06-01",
+        "end_date": "2020-06-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('wind_speed' is not one of ['solar_irradiance_all_sky', 'solar_irradiance_clear_sky', 'cloud_amount', 'air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation']). Unknown arguments are not ignored.",
+        "sha256": "0aa339766b28066283547783f83a92cc2c8e094157231e2654b5fa9945fd63a1"
+      },
+      "seconds": 17.539,
+      "problems": []
+    },
+    {
+      "scenario": "R07",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "wind_speed"
+        ],
+        "start_date": "2020-06-01",
+        "end_date": "2020-06-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('wind_speed' is not one of ['solar_irradiance_all_sky', 'solar_irradiance_clear_sky', 'cloud_amount', 'air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation']). Unknown arguments are not ignored.",
+        "sha256": "0aa339766b28066283547783f83a92cc2c8e094157231e2654b5fa9945fd63a1"
+      },
+      "seconds": 17.474,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020-06-31",
+        "end_date": "2020-06-31"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "start_date must use YYYY-MM-DD format.",
+        "sha256": "023b0fb1c9688d6b32f76c131ba753298cc351b6e808db05613289bdddd19b0a"
+      },
+      "seconds": 17.638,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020/06/30",
+        "end_date": "2020/06/30"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2020/06/30' does not match '^\\\\d{4}-\\\\d{2}-\\\\d{2}$'). Unknown arguments are not ignored.",
+        "sha256": "51d73d67616ac681618d71ba8d3743c61e11f28e2ac7e4ab25ed3513ade8de57"
+      },
+      "seconds": 18.187,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020-06-31",
+        "end_date": "2020-06-31"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "start_date must use YYYY-MM-DD format.",
+        "sha256": "023b0fb1c9688d6b32f76c131ba753298cc351b6e808db05613289bdddd19b0a"
+      },
+      "seconds": 17.661,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020/06/30",
+        "end_date": "2020/06/30"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2020/06/30' does not match '^\\\\d{4}-\\\\d{2}-\\\\d{2}$'). Unknown arguments are not ignored.",
+        "sha256": "51d73d67616ac681618d71ba8d3743c61e11f28e2ac7e4ab25ed3513ade8de57"
+      },
+      "seconds": 17.505,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020-06-31",
+        "end_date": "2020-06-31"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "start_date must use YYYY-MM-DD format.",
+        "sha256": "023b0fb1c9688d6b32f76c131ba753298cc351b6e808db05613289bdddd19b0a"
+      },
+      "seconds": 17.653,
+      "problems": []
+    },
+    {
+      "scenario": "R08",
+      "group": "argument",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Madrid, Spain",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2020/06/30",
+        "end_date": "2020/06/30"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2020/06/30' does not match '^\\\\d{4}-\\\\d{2}-\\\\d{2}$'). Unknown arguments are not ignored.",
+        "sha256": "51d73d67616ac681618d71ba8d3743c61e11f28e2ac7e4ab25ed3513ade8de57"
+      },
+      "seconds": 17.51,
+      "problems": []
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Lagos, Nigeria",
+        "parameter": "precipitation",
+        "start_year": 2020,
+        "end_year": 2015
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period: end year must not precede start year.",
+        "sha256": "5412a1acd83ba0922cf866c8db0a3d221f9e7feae30d85f2c1bea2b8ee9753e6"
+      },
+      "seconds": 17.687,
+      "problems": []
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Lagos, Nigeria",
+        "parameter": "precipitation",
+        "start_year": 2020,
+        "end_year": 2015
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period: end year must not precede start year.",
+        "sha256": "5412a1acd83ba0922cf866c8db0a3d221f9e7feae30d85f2c1bea2b8ee9753e6"
+      },
+      "seconds": 17.76,
+      "problems": []
+    },
+    {
+      "scenario": "R09",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Lagos, Nigeria",
+        "parameter": "precipitation",
+        "start_year": 2020,
+        "end_year": 2015
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period: end year must not precede start year.",
+        "sha256": "5412a1acd83ba0922cf866c8db0a3d221f9e7feae30d85f2c1bea2b8ee9753e6"
+      },
+      "seconds": 17.583,
+      "problems": []
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Cairo, Egypt",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2015,
+        "period_2_start_year": 2010,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period_1 must end before period_2 starts; periods must not overlap.",
+        "sha256": "0a1a3061bdda6375ac127821eb2c5ad0984f55692f4db4b988612939e9dfd8b6"
+      },
+      "seconds": 17.651,
+      "problems": []
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Cairo, Egypt",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2015,
+        "period_2_start_year": 2010,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period_1 must end before period_2 starts; periods must not overlap.",
+        "sha256": "0a1a3061bdda6375ac127821eb2c5ad0984f55692f4db4b988612939e9dfd8b6"
+      },
+      "seconds": 17.634,
+      "problems": []
+    },
+    {
+      "scenario": "R10",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Cairo, Egypt",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2015,
+        "period_2_start_year": 2010,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "period_1 must end before period_2 starts; periods must not overlap.",
+        "sha256": "0a1a3061bdda6375ac127821eb2c5ad0984f55692f4db4b988612939e9dfd8b6"
+      },
+      "seconds": 17.636,
+      "problems": []
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Phoenix, US",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 1990,
+        "end_year": 2025
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (1990 is less than the minimum of 2001). Unknown arguments are not ignored.",
+        "sha256": "d7fd1f5fb39663240e7ab4ca63790c42ad92de6fa339d65e36434691d69f6f40"
+      },
+      "seconds": 17.589,
+      "problems": []
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Phoenix, US",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 1990,
+        "end_year": 2025
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (1990 is less than the minimum of 2001). Unknown arguments are not ignored.",
+        "sha256": "d7fd1f5fb39663240e7ab4ca63790c42ad92de6fa339d65e36434691d69f6f40"
+      },
+      "seconds": 17.756,
+      "problems": []
+    },
+    {
+      "scenario": "R11",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Phoenix, US",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 1990,
+        "end_year": 2025
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (1990 is less than the minimum of 2001). Unknown arguments are not ignored.",
+        "sha256": "d7fd1f5fb39663240e7ab4ca63790c42ad92de6fa339d65e36434691d69f6f40"
+      },
+      "seconds": 17.418,
+      "problems": []
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-01-31"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "c90a783d21007b66de5b6f124f70cefe4053611c7ae83258c8f87c7340bc859d"
+      },
+      "seconds": 23.095,
+      "problems": []
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-01-31"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "c90a783d21007b66de5b6f124f70cefe4053611c7ae83258c8f87c7340bc859d"
+      },
+      "seconds": 23.216,
+      "problems": []
+    },
+    {
+      "scenario": "R12",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-01-31"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "c90a783d21007b66de5b6f124f70cefe4053611c7ae83258c8f87c7340bc859d"
+      },
+      "seconds": 23.45,
+      "problems": []
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-02-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "At most 31 inclusive daily values may be requested.",
+        "sha256": "2636bd1bd8c16a7812aa02da334a57866e0c13c86a98723a95992b8338e2d9f3"
+      },
+      "seconds": 17.611,
+      "problems": []
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-02-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "At most 31 inclusive daily values may be requested.",
+        "sha256": "2636bd1bd8c16a7812aa02da334a57866e0c13c86a98723a95992b8338e2d9f3"
+      },
+      "seconds": 17.576,
+      "problems": []
+    },
+    {
+      "scenario": "R13",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Seattle, US",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2020-01-01",
+        "end_date": "2020-02-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "At most 31 inclusive daily values may be requested.",
+        "sha256": "2636bd1bd8c16a7812aa02da334a57866e0c13c86a98723a95992b8338e2d9f3"
+      },
+      "seconds": 17.614,
+      "problems": []
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "5a2e7634b4e739413a884b5f2e2b8167af0f63924e4f3345d6fea23ab87db0a8"
+      },
+      "seconds": 23.189,
+      "problems": []
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "5a2e7634b4e739413a884b5f2e2b8167af0f63924e4f3345d6fea23ab87db0a8"
+      },
+      "seconds": 23.279,
+      "problems": []
+    },
+    {
+      "scenario": "R14",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "5a2e7634b4e739413a884b5f2e2b8167af0f63924e4f3345d6fea23ab87db0a8"
+      },
+      "seconds": 23.1,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation'] is too long). Unknown arguments are not ignored.",
+        "sha256": "d81055274e200b717680015a902e3f91751f356d2dde5b43018521e872f0c97f"
+      },
+      "seconds": 17.662,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "precipitation",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['precipitation', 'precipitation'] has non-unique elements). Unknown arguments are not ignored.",
+        "sha256": "8e890954dc94ad70f236a41005a79cf1e639250c952e36dfc594d8912fb79b2b"
+      },
+      "seconds": 17.54,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation'] is too long). Unknown arguments are not ignored.",
+        "sha256": "d81055274e200b717680015a902e3f91751f356d2dde5b43018521e872f0c97f"
+      },
+      "seconds": 17.323,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "precipitation",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['precipitation', 'precipitation'] has non-unique elements). Unknown arguments are not ignored.",
+        "sha256": "8e890954dc94ad70f236a41005a79cf1e639250c952e36dfc594d8912fb79b2b"
+      },
+      "seconds": 17.325,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "air_temperature_mean",
+          "air_temperature_daily_maximum",
+          "air_temperature_daily_minimum",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation'] is too long). Unknown arguments are not ignored.",
+        "sha256": "d81055274e200b717680015a902e3f91751f356d2dde5b43018521e872f0c97f"
+      },
+      "seconds": 17.475,
+      "problems": []
+    },
+    {
+      "scenario": "R15",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Berlin, Germany",
+        "parameters": [
+          "precipitation",
+          "precipitation"
+        ],
+        "start_date": "2021-03-15",
+        "end_date": "2021-03-15"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (['precipitation', 'precipitation'] has non-unique elements). Unknown arguments are not ignored.",
+        "sha256": "8e890954dc94ad70f236a41005a79cf1e639250c952e36dfc594d8912fb79b2b"
+      },
+      "seconds": 17.34,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2019-01-01",
+        "end_date": "2019-01-31",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The Sprint 3 NASA POWER store provides daily values only. Hourly data are out of scope, and monthly values require a separately documented calculated-summary tool.",
+        "sha256": "52ce452d6530b35ff6b6e621b22f528122022ef1e380b7a01641a8099c410a39"
+      },
+      "seconds": 17.426,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2019,
+        "end_year": 2019
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "121129cadb31561770b6303a20c2520c5baf601c4a3c51fd3eebd8b923184073"
+      },
+      "seconds": 22.854,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2019-01-01",
+        "end_date": "2019-01-31",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The Sprint 3 NASA POWER store provides daily values only. Hourly data are out of scope, and monthly values require a separately documented calculated-summary tool.",
+        "sha256": "52ce452d6530b35ff6b6e621b22f528122022ef1e380b7a01641a8099c410a39"
+      },
+      "seconds": 17.55,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2019,
+        "end_year": 2019
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "121129cadb31561770b6303a20c2520c5baf601c4a3c51fd3eebd8b923184073"
+      },
+      "seconds": 23.082,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2019-01-01",
+        "end_date": "2019-01-31",
+        "temporal_resolution": "monthly"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The Sprint 3 NASA POWER store provides daily values only. Hourly data are out of scope, and monthly values require a separately documented calculated-summary tool.",
+        "sha256": "52ce452d6530b35ff6b6e621b22f528122022ef1e380b7a01641a8099c410a39"
+      },
+      "seconds": 17.387,
+      "problems": []
+    },
+    {
+      "scenario": "R16",
+      "group": "date_limit",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Sydney, Australia",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2019,
+        "end_year": 2019
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "121129cadb31561770b6303a20c2520c5baf601c4a3c51fd3eebd8b923184073"
+      },
+      "seconds": 23.001,
+      "problems": []
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Nairobi, Kenya",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2000-12-30",
+        "end_date": "2001-01-02"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.575,
+      "problems": []
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Nairobi, Kenya",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2000-12-30",
+        "end_date": "2001-01-02"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.403,
+      "problems": []
+    },
+    {
+      "scenario": "R17",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Nairobi, Kenya",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2000-12-30",
+        "end_date": "2001-01-02"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.411,
+      "problems": []
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Jakarta, Indonesia",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.487,
+      "problems": []
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Jakarta, Indonesia",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.422,
+      "problems": []
+    },
+    {
+      "scenario": "R18",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Jakarta, Indonesia",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.453,
+      "problems": []
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Santiago, Chile",
+        "parameter": "cloud_amount",
+        "start_year": "2015-06",
+        "end_year": "2020-06"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2015-06' is not of type 'integer'). Unknown arguments are not ignored.",
+        "sha256": "b0549f71441f0117cf79efa30fd73fef5cb28b78cc1109eb4affe911cb5c9a46"
+      },
+      "seconds": 17.416,
+      "problems": []
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Santiago, Chile",
+        "parameter": "cloud_amount",
+        "start_year": "2015-06",
+        "end_year": "2020-06"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2015-06' is not of type 'integer'). Unknown arguments are not ignored.",
+        "sha256": "b0549f71441f0117cf79efa30fd73fef5cb28b78cc1109eb4affe911cb5c9a46"
+      },
+      "seconds": 17.446,
+      "problems": []
+    },
+    {
+      "scenario": "R19",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Santiago, Chile",
+        "parameter": "cloud_amount",
+        "start_year": "2015-06",
+        "end_year": "2020-06"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema ('2015-06' is not of type 'integer'). Unknown arguments are not ignored.",
+        "sha256": "b0549f71441f0117cf79efa30fd73fef5cb28b78cc1109eb4affe911cb5c9a46"
+      },
+      "seconds": 17.385,
+      "problems": []
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "solar_irradiance_clear_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2016,
+        "period_2_start_year": 2023,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "ab6a9bb1c65b05e0ee028e1071b3803d0682aa9a2f158b7f1246ea1853e34cd2"
+      },
+      "seconds": 22.996,
+      "problems": []
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "solar_irradiance_clear_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2016,
+        "period_2_start_year": 2023,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "ab6a9bb1c65b05e0ee028e1071b3803d0682aa9a2f158b7f1246ea1853e34cd2"
+      },
+      "seconds": 23.139,
+      "problems": []
+    },
+    {
+      "scenario": "R20",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "solar_irradiance_clear_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2016,
+        "period_2_start_year": 2023,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "insufficient_data",
+        "reason": "too_few_periods",
+        "value_returned": false,
+        "message": null,
+        "sha256": "ab6a9bb1c65b05e0ee028e1071b3803d0682aa9a2f158b7f1246ea1853e34cd2"
+      },
+      "seconds": 23.263,
+      "problems": []
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Washington, DC",
+        "parameter": "air_temperature_mean",
+        "start_year": 2017,
+        "end_year": 2026
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "period must lie within whole calendar years available for this parameter: 2001-01-01 through 2026-10-27.",
+        "sha256": "4b0b5e418e42a4bb13bd796386de0b885f4c00e317b9fecc82a7b3836332055a"
+      },
+      "seconds": 17.517,
+      "problems": []
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Washington, DC",
+        "parameter": "air_temperature_mean",
+        "start_year": 2017,
+        "end_year": 2026
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "period must lie within whole calendar years available for this parameter: 2001-01-01 through 2026-10-27.",
+        "sha256": "4b0b5e418e42a4bb13bd796386de0b885f4c00e317b9fecc82a7b3836332055a"
+      },
+      "seconds": 17.558,
+      "problems": []
+    },
+    {
+      "scenario": "R21",
+      "group": "date_limit",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Washington, DC",
+        "parameter": "air_temperature_mean",
+        "start_year": 2017,
+        "end_year": 2026
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "period must lie within whole calendar years available for this parameter: 2001-01-01 through 2026-10-27.",
+        "sha256": "4b0b5e418e42a4bb13bd796386de0b885f4c00e317b9fecc82a7b3836332055a"
+      },
+      "seconds": 17.437,
+      "problems": []
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Harrisonburg, VA",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.472,
+      "problems": []
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Harrisonburg, VA",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.68,
+      "problems": []
+    },
+    {
+      "scenario": "R22",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Harrisonburg, VA",
+        "parameters": [
+          "precipitation"
+        ],
+        "start_date": "2026-10-28",
+        "end_date": "2026-10-28"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2026-10-27.",
+        "sha256": "1ae8afb1f894ce899f848a94a72ea596df5c50b32977ce189f734ea5566e5997"
+      },
+      "seconds": 17.529,
+      "problems": []
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Calama, Chile (Atacama)",
+        "date": "2040-01-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.69,
+      "problems": []
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Calama, Chile (Atacama)",
+        "date": "2040-01-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.622,
+      "problems": []
+    },
+    {
+      "scenario": "R23",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Calama, Chile (Atacama)",
+        "date": "2040-01-01"
+      },
+      "expected": {
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unsupported",
+        "reason": "temporal_not_available",
+        "value_returned": false,
+        "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.",
+        "sha256": "57e9fc79b42d1cb3ddeb2cee6eee8f1f3128caca6c19f69f306ed7f6f1396750"
+      },
+      "seconds": 17.619,
+      "problems": []
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 1,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "675f45cac98fab8b5fde273044b56211531747f7a3b003eb13262c992d78c6fb"
+      },
+      "seconds": 23.425,
+      "problems": []
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 2,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "675f45cac98fab8b5fde273044b56211531747f7a3b003eb13262c992d78c6fb"
+      },
+      "seconds": 23.286,
+      "problems": []
+    },
+    {
+      "scenario": "R24",
+      "group": "forecast",
+      "call": 1,
+      "repeat": 3,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "675f45cac98fab8b5fde273044b56211531747f7a3b003eb13262c992d78c6fb"
+      },
+      "seconds": 23.373,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Reykjavik, Iceland"
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "a90d87c198430f749d5111d2e5a7e4a5ec3874c7d786addd2cd4c0f06375f1e6"
+      },
+      "seconds": 17.544,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 1,
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "arguments": {
+        "places": [
+          "Reykjavik, Iceland",
+          "Berlin, Germany"
+        ]
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "5412443a3e1ae107b73030aa61cb3d66bc75ded7b1d79811efa1f270dd8ea287"
+      },
+      "seconds": 17.4,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Reykjavik, Iceland"
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "a90d87c198430f749d5111d2e5a7e4a5ec3874c7d786addd2cd4c0f06375f1e6"
+      },
+      "seconds": 17.53,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 2,
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "arguments": {
+        "places": [
+          "Reykjavik, Iceland",
+          "Berlin, Germany"
+        ]
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "5412443a3e1ae107b73030aa61cb3d66bc75ded7b1d79811efa1f270dd8ea287"
+      },
+      "seconds": 17.5,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Reykjavik, Iceland"
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "a90d87c198430f749d5111d2e5a7e4a5ec3874c7d786addd2cd4c0f06375f1e6"
+      },
+      "seconds": 17.508,
+      "problems": []
+    },
+    {
+      "scenario": "R25",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 3,
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "arguments": {
+        "places": [
+          "Reykjavik, Iceland",
+          "Berlin, Germany"
+        ]
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "unavailable",
+        "reason": "masked_in_bounds",
+        "value_returned": false,
+        "message": null,
+        "sha256": "5412443a3e1ae107b73030aa61cb3d66bc75ded7b1d79811efa1f270dd8ea287"
+      },
+      "seconds": 17.291,
+      "problems": []
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2026-07-24",
+        "end_date": "2026-07-30"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "ecd3ae6b5274fd57088c18497995ac9adc1b10ea2663929a710d6f53ee15a9f9"
+      },
+      "seconds": 23.238,
+      "problems": []
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2026-07-24",
+        "end_date": "2026-07-30"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "ecd3ae6b5274fd57088c18497995ac9adc1b10ea2663929a710d6f53ee15a9f9"
+      },
+      "seconds": 23.177,
+      "problems": []
+    },
+    {
+      "scenario": "R26",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameters": [
+          "solar_irradiance_all_sky"
+        ],
+        "start_date": "2026-07-24",
+        "end_date": "2026-07-30"
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "ecd3ae6b5274fd57088c18497995ac9adc1b10ea2663929a710d6f53ee15a9f9"
+      },
+      "seconds": 23.149,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2023-07-01",
+        "end_date": "2023-07-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.02,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "air_temperature_mean",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.017,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2023-07-01",
+        "end_date": "2023-07-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.019,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "air_temperature_mean",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.014,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameters": [
+          "air_temperature_mean"
+        ],
+        "start_date": "2023-07-01",
+        "end_date": "2023-07-01"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.015,
+      "problems": []
+    },
+    {
+      "scenario": "R27",
+      "group": "missing_data",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "air_temperature_mean",
+        "start_year": 2011,
+        "end_year": 2020
+      },
+      "expected": {
+        "status": "error",
+        "reason": "data_access_failure",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "data_access_failure",
+        "value_returned": false,
+        "message": "The published NASA POWER data store could not be read.",
+        "sha256": "743872baccb1285f2402e8e4269e11e2075161ad154df0b78b6d41e9132415fe"
+      },
+      "seconds": 0.011,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2015,
+        "end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "781afb1f3e1ce6207ff7e90105176dd87baeae9af88db2c5bd0643ee509deef5"
+      },
+      "seconds": 23.368,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 2,
+      "repeat": 1,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2019,
+        "period_2_start_year": 2020,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "aad346be5d9c6c515e5662eb2930ae168159e607f88c6ba73ddea0dcf2f18281"
+      },
+      "seconds": 23.194,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2015,
+        "end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "781afb1f3e1ce6207ff7e90105176dd87baeae9af88db2c5bd0643ee509deef5"
+      },
+      "seconds": 23.363,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 2,
+      "repeat": 2,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2019,
+        "period_2_start_year": 2020,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "aad346be5d9c6c515e5662eb2930ae168159e607f88c6ba73ddea0dcf2f18281"
+      },
+      "seconds": 23.188,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_nasa_power_seasonal_cycle_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2015,
+        "end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "781afb1f3e1ce6207ff7e90105176dd87baeae9af88db2c5bd0643ee509deef5"
+      },
+      "seconds": 23.291,
+      "problems": []
+    },
+    {
+      "scenario": "R28",
+      "group": "repeat",
+      "call": 2,
+      "repeat": 3,
+      "tool": "compare_nasa_power_periods_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "parameter": "solar_irradiance_all_sky",
+        "period_1_start_year": 2015,
+        "period_1_end_year": 2019,
+        "period_2_start_year": 2020,
+        "period_2_end_year": 2024
+      },
+      "expected": {
+        "status": "available",
+        "reason": null,
+        "is_error": false
+      },
+      "observed": {
+        "is_error": false,
+        "status": "available",
+        "reason": null,
+        "value_returned": false,
+        "message": null,
+        "sha256": "aad346be5d9c6c515e5662eb2930ae168159e607f88c6ba73ddea0dcf2f18281"
+      },
+      "seconds": 23.2,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 1,
+      "repeat": 1,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "tilt": 25
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('tilt' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "338172111cc6b4b7191ef962b2331267c56eed9144bb4de465f57767ad3848d7"
+      },
+      "seconds": 17.792,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 2,
+      "repeat": 1,
+      "tool": "get_solar_forecast",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Unknown Team Aurora tool.",
+        "sha256": "b583c392486977a051a5bdf52261d415ea9af02a4c6a443dcf934e35f6c0f262"
+      },
+      "seconds": 17.29,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 1,
+      "repeat": 2,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "tilt": 25
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('tilt' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "338172111cc6b4b7191ef962b2331267c56eed9144bb4de465f57767ad3848d7"
+      },
+      "seconds": 17.479,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 2,
+      "repeat": 2,
+      "tool": "get_solar_forecast",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Unknown Team Aurora tool.",
+        "sha256": "b583c392486977a051a5bdf52261d415ea9af02a4c6a443dcf934e35f6c0f262"
+      },
+      "seconds": 17.522,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 1,
+      "repeat": 3,
+      "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)",
+        "tilt": 25
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Arguments must match the advertised tool schema (Additional properties are not allowed ('tilt' was unexpected)). Unknown arguments are not ignored.",
+        "sha256": "338172111cc6b4b7191ef962b2331267c56eed9144bb4de465f57767ad3848d7"
+      },
+      "seconds": 17.443,
+      "problems": []
+    },
+    {
+      "scenario": "R29",
+      "group": "argument",
+      "call": 2,
+      "repeat": 3,
+      "tool": "get_solar_forecast",
+      "arguments": {
+        "place": "Fairfax, VA (GMU)"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "invalid_parameter",
+        "is_error": true
+      },
+      "observed": {
+        "is_error": true,
+        "status": "error",
+        "reason": "invalid_parameter",
+        "value_returned": false,
+        "message": "Unknown Team Aurora tool.",
+        "sha256": "b583c392486977a051a5bdf52261d415ea9af02a4c6a443dcf934e35f6c0f262"
+      },
+      "seconds": 17.446,
+      "problems": []
+    }
+  ],
+  "summary": {
+    "scenarios": 29,
+    "checks": 114,
+    "as_expected": 114,
+    "scenarios_all_as_expected": 29,
+    "scenarios_identical_across_repeats": 29,
+    "by_scenario": {
+      "R01": {
+        "group": "place",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R02": {
+        "group": "place",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R03": {
+        "group": "place",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R04": {
+        "group": "place",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R05": {
+        "group": "place",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R06": {
+        "group": "argument",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R07": {
+        "group": "argument",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R08": {
+        "group": "argument",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R09": {
+        "group": "argument",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R10": {
+        "group": "argument",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R11": {
+        "group": "argument",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R12": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R13": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R14": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R15": {
+        "group": "date_limit",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R16": {
+        "group": "date_limit",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R17": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R18": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R19": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R20": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R21": {
+        "group": "date_limit",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R22": {
+        "group": "forecast",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R23": {
+        "group": "forecast",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R24": {
+        "group": "forecast",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R25": {
+        "group": "missing_data",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R26": {
+        "group": "missing_data",
+        "calls": 1,
+        "checks": 3,
+        "as_expected": 3,
+        "identical_across_repeats": true
+      },
+      "R27": {
+        "group": "missing_data",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R28": {
+        "group": "repeat",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      },
+      "R29": {
+        "group": "argument",
+        "calls": 2,
+        "checks": 6,
+        "as_expected": 6,
+        "identical_across_repeats": true
+      }
+    }
+  }
+}
