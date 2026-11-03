@@ -29,6 +29,7 @@ from src.mcp.gsa_pilot_data import (
     list_pilot_places,
 )
 from src.mcp.nasa_power_analysis import period_comparison, seasonal_cycle
+from src.mcp.nasa_power_index import RESULT_CACHE
 from src.mcp.nasa_power_data import (
     NasaPowerDataError,
     NasaPowerRequestError,
@@ -39,6 +40,7 @@ from src.mcp.nasa_power_data import (
     list_places as list_nasa_power_places,
     load_pointer as load_nasa_power_pointer,
     resolve_store as resolve_nasa_power_store,
+    store_identity as nasa_power_store_identity,
 )
 
 _P = describe.PARAMETERS
@@ -182,9 +184,27 @@ class TeamAuroraServer(MCPServer):
         return await super().call_tool(name, arguments, *args, **kwargs)
 
 
+SERVER_VERSION = "0.4.0"
+# Part of the optional NASA POWER result-cache key (01A-219): change it when a
+# NASA POWER tool's output changes for the same data and arguments.
+NASA_TOOL_VERSION = f"{SERVER_VERSION}+01A-219"
+
+
+def _nasa_cached(tool: str, arguments: dict[str, Any], compute):
+    """compute(), memoised when NASA_POWER_RESULT_CACHE is set (off by default).
+
+    Keyed by tool, tool version, the current data file identity and the
+    normalised arguments. Only successful results are stored: every exception
+    propagates and is mapped exactly as before.
+    """
+    return RESULT_CACHE.get_or_compute(
+        tool, NASA_TOOL_VERSION, arguments, nasa_power_store_identity, compute
+    )
+
+
 server = TeamAuroraServer(
     "Team Aurora Solar and Weather MCP Server",
-    version="0.4.0",
+    version=SERVER_VERSION,
     instructions=(
         "Provides long-term Global Solar Atlas PV power potential and stored "
         "daily NASA POWER solar and weather data for prepared locations, with "
@@ -473,11 +493,16 @@ def get_nasa_power_daily_solar_and_weather_at_location(
         )
 
     try:
-        series = get_daily_records(
-            place=place,
-            parameters=parameters,
-            start_date=start_date,
-            end_date=end_date,
+        arguments = {
+            "place": place,
+            "parameters": parameters,
+            "start_date": start_date,
+            "end_date": end_date,
+        }
+        series = _nasa_cached(
+            "get_nasa_power_daily_solar_and_weather_at_location",
+            arguments,
+            lambda: get_daily_records(**arguments),
         )
         return _success_response(
             {
@@ -590,7 +615,18 @@ def get_nasa_power_seasonal_cycle_at_location(
     the stated years, not observations of one year, not a forecast.
     """
     try:
-        return _success_response(seasonal_cycle(place, parameter, start_year, end_year))
+        return _success_response(
+            _nasa_cached(
+                "get_nasa_power_seasonal_cycle_at_location",
+                {
+                    "place": place,
+                    "parameter": parameter,
+                    "start_year": start_year,
+                    "end_year": end_year,
+                },
+                lambda: seasonal_cycle(place, parameter, start_year, end_year),
+            )
+        )
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,
@@ -622,11 +658,20 @@ def compare_nasa_power_periods_at_location(
     """
     try:
         return _success_response(
-            period_comparison(
-                place,
-                parameter,
-                (period_1_start_year, period_1_end_year),
-                (period_2_start_year, period_2_end_year),
+            _nasa_cached(
+                "compare_nasa_power_periods_at_location",
+                {
+                    "place": place,
+                    "parameter": parameter,
+                    "period_1": [period_1_start_year, period_1_end_year],
+                    "period_2": [period_2_start_year, period_2_end_year],
+                },
+                lambda: period_comparison(
+                    place,
+                    parameter,
+                    (period_1_start_year, period_1_end_year),
+                    (period_2_start_year, period_2_end_year),
+                ),
             )
         )
     except (

@@ -32,6 +32,7 @@ from src.mcp.nasa_power_data import (
     list_places,
     load_pointer,
     resolve_store,
+    store_rows,
 )
 from src.preprocessing.nasa_power_update import to_output_record
 from src.schema.output_record import FIELDS, SCHEMA_VERSION, validate_record
@@ -130,25 +131,18 @@ def load_daily_series(
     latest_retrieved = None
 
     try:
-        with data_path.open(newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader(handle):
-                if (
-                    row.get("place") != place
-                    or row.get("parameter") != code
-                    or not first <= row.get("date", "") <= last
-                ):
-                    continue
-                typed = _typed_row(row)
-                day = date.fromisoformat(typed["date"])
-                values[day] = typed["value"] if typed["status"] == "available" else None
-                provisional[day] = typed["provisional"]
-                if template is None:
-                    template = to_output_record(typed, pointer["dataset_version"])
-                retrieved = typed.get("retrieved_at")
-                if retrieved and (
-                    latest_retrieved is None or retrieved > latest_retrieved
-                ):
-                    latest_retrieved = retrieved
+        for row in store_rows(
+            data_path, pointer["dataset_version"], place, {code}, first, last
+        ):
+            typed = _typed_row(row)
+            day = date.fromisoformat(typed["date"])
+            values[day] = typed["value"] if typed["status"] == "available" else None
+            provisional[day] = typed["provisional"]
+            if template is None:
+                template = to_output_record(typed, pointer["dataset_version"])
+            retrieved = typed.get("retrieved_at")
+            if retrieved and (latest_retrieved is None or retrieved > latest_retrieved):
+                latest_retrieved = retrieved
     except NasaPowerDataError:
         raise
     except (OSError, csv.Error, KeyError, TypeError, ValueError) as exc:
