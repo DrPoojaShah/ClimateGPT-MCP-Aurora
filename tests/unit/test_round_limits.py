@@ -380,3 +380,26 @@ def test_campaign_2_command_refuses_to_run_before_the_re_freeze():
     result = subprocess.run(["bash", str(script)], capture_output=True, text=True)
     assert result.returncode == 2
     assert "01A-224" in result.stderr
+
+
+def test_campaign_2_command_refuses_to_run_without_batch_ids(tmp_path):
+    import subprocess
+
+    script = runner.ROOT / "scripts/evaluation/run_campaign_2.sh"
+    text = script.read_text()
+    assert 'FROZEN_COMMIT=""' in text and 'MAX_REQUESTS=""' in text
+    filled = text.replace('FROZEN_COMMIT=""', 'FROZEN_COMMIT="abc123"').replace(
+        'MAX_REQUESTS=""', 'MAX_REQUESTS="100"'
+    )
+    copy = tmp_path / "run_campaign_2.sh"
+    copy.write_text(filled)
+    result = subprocess.run(
+        ["bash", str(copy)],
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)},
+    )
+    assert result.returncode == 2
+    assert "ONLY not set" in result.stderr
+    # Checked before anything that could send a request.
+    assert text.index("ONLY not set") < text.index("source /etc/team-aurora/.env")

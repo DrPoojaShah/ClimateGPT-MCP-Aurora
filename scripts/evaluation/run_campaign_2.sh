@@ -29,6 +29,7 @@ fail() { echo "PREFLIGHT FAILED: $*" >&2; exit 2; }
 [ "${1:-}" = "--print-args" ] && { echo "${CAMPAIGN2_LIMIT_ARGS[*]}"; exit 0; }
 [ -n "$FROZEN_COMMIT" ] || fail "FROZEN_COMMIT not set; fill it in at the 01A-224 re-freeze"
 [ -n "$MAX_REQUESTS" ] || fail "MAX_REQUESTS not set; use the 01A-224 batch plan"
+[ "${#ONLY[@]}" -gt 0 ] || fail "ONLY not set; use the 01A-224 batch plan"
 cd "$WT" || fail "no worktree $WT"
 [ "$(git rev-parse HEAD)" = "$FROZEN_COMMIT" ] || fail "HEAD is not the frozen commit"
 [ -z "$(git status --porcelain)" ] || fail "worktree not clean"
@@ -43,7 +44,7 @@ for mode in baseline mcp; do
   "$PY" -m scripts.integration.climategpt_mcp_nl --mode "$mode" \
     --bank "$BANK" --repeats "$REPEATS" --pause "$PAUSE" --timeout "$TIMEOUT" \
     --max-requests "$MAX_REQUESTS" --continue-on-client-error \
-    ${ONLY[@]+--only "${ONLY[@]}"} \
+    --only "${ONLY[@]}" \
     "${CAMPAIGN2_LIMIT_ARGS[@]}" \
     --out "$base.json" --steps-out "$base-steps.json"
 done
