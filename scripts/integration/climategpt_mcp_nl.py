@@ -56,6 +56,9 @@ def request_json(url, key, payload, timeout):
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "https://models.climategpt.app/v1"
 MODEL = "climategpt4-moe36-int4"
+# Per user turn: at most this many model requests (01A-121). If the fourth
+# response still asks for tools, those tools run and the turn fails with
+# "max_tool_rounds_exceeded"; there is no per-case cap (01A-217 section 1).
 MAX_ROUNDS = 4
 MAX_ANSWER_CHARS = 6000
 MAX_REASONING_CHARS = 6000
@@ -1035,6 +1038,84 @@ class BudgetExhausted(Exception):
     """Raised before a request that would exceed --max-requests."""
 
 
+# --------------------------------------------------------------------------- #
+# 01A-217: opt-in per-case limits (Campaign 2 only; all off by default)
+# --------------------------------------------------------------------------- #
+
+STOP_MAX_TURNS = "max_turns"
+STOP_TIMEOUT = "timeout"
+STOP_BUDGET = "budget"
+STOP_DUPLICATE_LOOP = "duplicate_loop"
+STOP_REASONS = (STOP_MAX_TURNS, STOP_TIMEOUT, STOP_BUDGET, STOP_DUPLICATE_LOOP)
+PROPOSED_MAX_TOOL_CALLS_PER_RESPONSE = 4
+
+
+class Limits:
+    """Per-case limits. `None` means off; with every field off the runner
+    behaves exactly as before 01A-217 (the Campaign 1 freeze)."""
+
+    FIELDS = (
+        "max_user_turns",
+        "max_model_requests",
+        "max_tool_calls_per_response",
+        "max_duplicate_calls",
+        "max_network_retries",
+    )
+
+    def __init__(self, **values):
+        unknown = set(values) - set(self.FIELDS)
+        if unknown:
+            raise TypeError("unknown limits: " + ", ".join(sorted(unknown)))
+        for name in self.FIELDS:
+            value = values.get(name)
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value < 1
+            ):
+                raise ValueError("%s must be a positive integer" % name)
+            setattr(self, name, value)
+
+    @property
+    def active(self):
+        return any(getattr(self, name) is not None for name in self.FIELDS)
+
+    def as_config(self):
+        return {name: getattr(self, name) for name in self.FIELDS}
+
+
+NO_LIMITS = Limits()
+
+
+def _call_key(name, arguments):
+    return name, json.dumps(arguments, sort_keys=True, default=str)
+
+
+def _budget_response(reason, limit, value):
+    """The structured tool message a pending (not executed) tool call gets."""
+    return {
+        "error": {
+            "type": "evaluation_budget_reached",
+            "stop_reason": reason,
+            "limit": limit,
+            "limit_value": value,
+            "message": "Tool call not executed: the evaluation limit was "
+            "reached, so the run stops here.",
+        }
+    }
+
+
+def _stop(record, reason, limit=None, value=None):
+    """Record the run as failed with an explicit stop reason; keeps all steps."""
+    record["stop_reason"] = reason
+    record["limit_reached"] = {
+        "limit": limit,
+        "limit_value": value,
+        "model_requests": len(record["requests"]),
+        "tool_calls": len(record["tool_calls"]),
+    }
+    if reason != STOP_TIMEOUT:
+        record["failure"] = "limit_reached:" + reason
+
+
 class Endpoint:
     """One request at a time, a pause between requests and a hard request cap."""
 
@@ -1047,6 +1128,7 @@ class Endpoint:
         transport=request_json,
         sleep=asyncio.sleep,
         retry_cooldown=RETRY_COOLDOWN_SECONDS,
+        max_network_retries=None,
     ):
         self._key = key
         self.url = ENDPOINT + "/chat/completions"
@@ -1058,6 +1140,10 @@ class Endpoint:
         self.retry_cooldown = retry_cooldown
         self.sent = 0
         self.errors = 0
+        # 01A-217: network retries are counted apart from model requests and
+        # have their own opt-in ceiling; the retry policy itself is unchanged.
+        self.retries = 0
+        self.max_network_retries = max_network_retries
 
     def can_send(self):
         return self.sent < self.max_requests
@@ -1070,8 +1156,16 @@ class Endpoint:
         a request the server may still be generating can finish first.
         """
         entry, response = await self._send(payload)
-        if entry.get("outcome") == "timeout" and self.can_send():
+        if (
+            entry.get("outcome") == "timeout"
+            and self.can_send()
+            and (
+                self.max_network_retries is None
+                or self.retries < self.max_network_retries
+            )
+        ):
             first = entry
+            self.retries += 1
             if self.retry_cooldown:
                 await self.sleep(self.retry_cooldown)
             entry, response = await self._send(payload, pause=False)
@@ -1223,11 +1317,22 @@ def _context(messages):
     return saved
 
 
-async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
+async def _run_baseline_case(
+    endpoint, case, repeat, record_reasoning=False, limits=NO_LIMITS
+):
     record = _new_record(case, repeat)
     messages = _messages(MODE_BASELINE, case, _turns(case)[0])
     final = None
     for turn, question in enumerate(_turns(case)):
+        if limits.max_user_turns is not None and turn >= limits.max_user_turns:
+            _stop(record, STOP_MAX_TURNS, "max_user_turns", limits.max_user_turns)
+            break
+        if (
+            limits.max_model_requests is not None
+            and len(record["requests"]) >= limits.max_model_requests
+        ):
+            _stop(record, STOP_BUDGET, "max_model_requests", limits.max_model_requests)
+            break
         if turn:
             messages.append({"role": "assistant", "content": final or ""})
             messages.append({"role": "user", "content": question})
@@ -1241,6 +1346,8 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
             record["error"] = entry.get("outcome")
+            if limits.active and record["error"] == "timeout":
+                _stop(record, STOP_TIMEOUT)
             break
         message = message_from(response)
         if record_reasoning:
@@ -1252,7 +1359,7 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
             record.setdefault("earlier_turns", []).append(
                 {"question": question, "final_response": final}
             )
-    if record.get("error"):
+    if record.get("error") or record.get("stop_reason"):
         final = None
     if record_reasoning:
         record["messages"] = _context(
@@ -1262,7 +1369,14 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
 
 
 async def _run_mcp_case(
-    endpoint, client, tools, allowed, case, repeat, record_reasoning=False
+    endpoint,
+    client,
+    tools,
+    allowed,
+    case,
+    repeat,
+    record_reasoning=False,
+    limits=NO_LIMITS,
 ):
     """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
     record = _new_record(case, repeat)
@@ -1271,9 +1385,13 @@ async def _run_mcp_case(
     final = None
     try:
         for turn, question in enumerate(turns):
+            if turn and final is None:
+                break
+            if limits.max_user_turns is not None and turn >= limits.max_user_turns:
+                _stop(record, STOP_MAX_TURNS, "max_user_turns", limits.max_user_turns)
+                final = None
+                break
             if turn:
-                if final is None:
-                    break
                 record.setdefault("earlier_turns", []).append(
                     {"question": turns[turn - 1], "final_response": final}
                 )
@@ -1281,7 +1399,14 @@ async def _run_mcp_case(
                 messages.append({"role": "user", "content": question})
                 final = None
             final = await _mcp_turn(
-                endpoint, client, tools, allowed, messages, record, record_reasoning
+                endpoint,
+                client,
+                tools,
+                allowed,
+                messages,
+                record,
+                record_reasoning,
+                limits,
             )
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
@@ -1293,11 +1418,29 @@ async def _run_mcp_case(
 
 
 async def _mcp_turn(
-    endpoint, client, tools, allowed, messages, record, record_reasoning=False
+    endpoint,
+    client,
+    tools,
+    allowed,
+    messages,
+    record,
+    record_reasoning=False,
+    limits=NO_LIMITS,
 ):
-    """One user turn of the 01A-121 tool loop; returns the final text or None."""
+    """One user turn of the 01A-121 tool loop; returns the final text or None.
+
+    With 01A-217 limits on, a reached limit stops the run: the tool calls the
+    model asked for but that will not run get a structured budget response in
+    the conversation (kept in `skipped_tool_calls`), and `stop_reason` says why.
+    """
     final = None
     for _ in range(MAX_ROUNDS):
+        if (
+            limits.max_model_requests is not None
+            and len(record["requests"]) >= limits.max_model_requests
+        ):
+            _stop(record, STOP_BUDGET, "max_model_requests", limits.max_model_requests)
+            return None
         payload = {
             "model": MODEL,
             "messages": messages,
@@ -1309,6 +1452,8 @@ async def _mcp_turn(
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
             record["error"] = entry.get("outcome")
+            if limits.active and record["error"] == "timeout":
+                _stop(record, STOP_TIMEOUT)
             break
         message = message_from(response)
         if record_reasoning:
@@ -1337,7 +1482,26 @@ async def _mcp_turn(
                 ],
             }
         )
-        for call in calls:
+        stop = None
+        for position, call in enumerate(calls):
+            if stop is None:
+                stop = _limit_for_call(limits, record, calls, position, call)
+            if stop is not None:
+                skipped = {
+                    "name": call["name"],
+                    "arguments": call["arguments"],
+                    "stop_reason": stop[0],
+                    "request_index": len(record["requests"]) - 1,
+                }
+                record.setdefault("skipped_tool_calls", []).append(skipped)
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call["id"],
+                        "content": json.dumps(_budget_response(*stop)),
+                    }
+                )
+                continue
             started = time.monotonic()
             result = await client.call_tool(call["name"], call["arguments"])
             duration = round(time.monotonic() - started, 4)
@@ -1361,9 +1525,34 @@ async def _mcp_turn(
                     "content": json.dumps(tool_result),
                 }
             )
+        if stop is not None:
+            _stop(record, *stop)
+            return None
     else:
         record["failure"] = "max_tool_rounds_exceeded"
+        if limits.active:
+            record["stop_reason"] = STOP_BUDGET
     return final
+
+
+def _limit_for_call(limits, record, calls, position, call):
+    """01A-217: the (reason, limit, value) that stops this call, or None."""
+    cap = limits.max_tool_calls_per_response
+    if cap is not None and position >= cap:
+        return STOP_BUDGET, "max_tool_calls_per_response", cap
+    repeat = limits.max_duplicate_calls
+    if repeat is not None:
+        key = _call_key(call["name"], call["arguments"])
+        seen = sum(
+            _call_key(c["name"], c["arguments"]) == key for c in record["tool_calls"]
+        )
+        if seen >= repeat:
+            return STOP_DUPLICATE_LOOP, "max_duplicate_calls", repeat
+    model_cap = limits.max_model_requests
+    if model_cap is not None and len(record["requests"]) >= model_cap:
+        # No request is left to read this result, so the call stays pending.
+        return STOP_BUDGET, "max_model_requests", model_cap
+    return None
 
 
 def _finish(case, record, final, mode):
@@ -1399,6 +1588,7 @@ async def run_campaign(
     continue_on_client_error=False,
     record_reasoning=False,
     retry_cooldown=RETRY_COOLDOWN_SECONDS,
+    limits=NO_LIMITS,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
@@ -1409,10 +1599,19 @@ async def run_campaign(
     `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
     rejects, such as a conversation too long for the model) is recorded as an
     error for that question and the campaign goes on; throttling, server
-    errors, timeouts and connection errors still stop it.
+    errors, timeouts and connection errors still stop it. `limits` (01A-217)
+    are off by default; a case that reaches one is recorded as failed with its
+    `stop_reason` and the campaign goes on.
     """
     endpoint = Endpoint(
-        key, timeout, pause, max_requests, transport, sleep, retry_cooldown
+        key,
+        timeout,
+        pause,
+        max_requests,
+        transport,
+        sleep,
+        retry_cooldown,
+        limits.max_network_retries,
     )
     outcome = {"mcp_tools": [], "records": [], "aborted": None}
 
@@ -1459,7 +1658,7 @@ async def run_campaign(
     if mode == MODE_BASELINE:
         await campaign(
             lambda case, repeat: _run_baseline_case(
-                endpoint, case, repeat, record_reasoning
+                endpoint, case, repeat, record_reasoning, limits
             )
         )
     else:
@@ -1477,11 +1676,30 @@ async def run_campaign(
             allowed = {t["name"] for t in mcp_tools}
             await campaign(
                 lambda case, repeat: _run_mcp_case(
-                    endpoint, client, tools, allowed, case, repeat, record_reasoning
+                    endpoint,
+                    client,
+                    tools,
+                    allowed,
+                    case,
+                    repeat,
+                    record_reasoning,
+                    limits,
                 )
             )
     outcome["requests_sent"] = endpoint.sent
     outcome["request_errors"] = endpoint.errors
+    if limits.active:
+        outcome["network_retries"] = endpoint.retries
+        outcome["model_requests"] = endpoint.sent - endpoint.retries
+        outcome["stopped_by_limit"] = [
+            {
+                "question": r["id"],
+                "repeat": r["repeat"],
+                "stop_reason": r["stop_reason"],
+            }
+            for r in outcome["records"]
+            if r.get("stop_reason")
+        ]
     return outcome
 
 
@@ -1659,6 +1877,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             "tool_checks": "MCP mode only; reported as the tool verdict",
         },
     }
+    limits = limits_from_args(args)
+    if limits.active:
+        config["limits_01A_217"] = limits.as_config()
     if mode == MODE_MCP:
         config["tool_names_sent"] = [
             {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
@@ -1715,6 +1936,11 @@ def build_evidence(mode, args, outcome, started_at, finished_at):
             "timeouts_retried": outcome.get("timeouts", []),
             "runs_planned": len(cases_for(args)) * args.repeats,
             "runs_recorded": len(records),
+            **{
+                k: outcome[k]
+                for k in ("model_requests", "network_retries", "stopped_by_limit")
+                if k in outcome
+            },
         },
         "summary": summarise(records, mode),
         "results": records,
@@ -1801,6 +2027,21 @@ def cases_for(args):
     return select_cases(args.only, getattr(args, "question_set", "smoke"))
 
 
+LIMIT_ARGS = {
+    "max_user_turns": "max_user_turns",
+    "max_model_requests": "max_model_requests_per_case",
+    "max_tool_calls_per_response": "max_tool_calls_per_response",
+    "max_duplicate_calls": "max_duplicate_calls",
+    "max_network_retries": "max_network_retries",
+}
+
+
+def limits_from_args(args):
+    return Limits(
+        **{field: getattr(args, name, None) for field, name in LIMIT_ARGS.items()}
+    )
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -1862,6 +2103,39 @@ def parse_args(argv=None):
         help="01A-210: also record the model's reasoning and write the per-step "
         "record (steps 1, 3, 5, 7, 10) to this path",
     )
+    limit_help = " (01A-217, Campaign 2 only; off by default)"
+    parser.add_argument(
+        "--max-user-turns",
+        type=int,
+        help="stop a case with stop_reason max_turns before this many user turns "
+        "are exceeded" + limit_help,
+    )
+    parser.add_argument(
+        "--max-model-requests-per-case",
+        type=int,
+        help="stop a case with stop_reason budget after this many model requests "
+        "in total; the per-turn cap of %d stays" % MAX_ROUNDS + limit_help,
+    )
+    parser.add_argument(
+        "--max-tool-calls-per-response",
+        type=int,
+        help="run at most this many tool calls from one model response "
+        "(proposed %d); the rest get a budget response"
+        % PROPOSED_MAX_TOOL_CALLS_PER_RESPONSE
+        + limit_help,
+    )
+    parser.add_argument(
+        "--max-duplicate-calls",
+        type=int,
+        help="stop a case with stop_reason duplicate_loop when the same tool "
+        "call (same name and arguments) has already run this many times" + limit_help,
+    )
+    parser.add_argument(
+        "--max-network-retries",
+        type=int,
+        help="campaign-wide ceiling on timeout retries, counted apart from model "
+        "requests" + limit_help,
+    )
     parser.add_argument(
         "--regrade",
         type=Path,
@@ -1880,6 +2154,13 @@ def parse_args(argv=None):
         parser.error("retry cooldown must be a finite number of seconds >= 0")
     if not 1 <= args.max_requests <= MAX_REQUESTS_CEILING:
         parser.error("max-requests must be between 1 and %d" % MAX_REQUESTS_CEILING)
+    for name in LIMIT_ARGS.values():
+        value = getattr(args, name)
+        if value is not None and not 1 <= value <= MAX_REQUESTS_CEILING:
+            parser.error(
+                "--%s must be between 1 and %d"
+                % (name.replace("_", "-"), MAX_REQUESTS_CEILING)
+            )
     if args.bank and not args.bank.is_file():
         parser.error("question bank not found: %s" % args.bank)
     known = {q["id"] for q in load_bank(args.bank)} if args.bank else set(ALL_CASES)
@@ -1967,6 +2248,7 @@ def main(argv=None):
                 continue_on_client_error=args.continue_on_client_error,
                 record_reasoning=bool(args.steps_out),
                 retry_cooldown=args.retry_cooldown,
+                limits=limits_from_args(args),
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
