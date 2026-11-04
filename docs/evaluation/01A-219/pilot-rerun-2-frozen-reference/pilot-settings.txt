@@ -1,0 +1,12 @@
+started_utc=2026-11-03T20:52:55Z
+commit=7d2da23c1cd3d7d7a3162a6ec764d52eb202d346
+tracked_clean=0
+store_pointer_sha256=4b4102416cb7491a00ac9ce018624129463c04dc74184edfdcceb99ee747a8eb
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "sha256": "f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d",
+runner_sha256=bfeeac9c4f4547ec3ab7dd9f23c84e9e57d395c565127a05abcb6051ab101793
+server_sha256=552ca91b2467eda2b7bf0325d6569719a43c2e9820f162184a532b341c0adf65
+python=Python 3.14.4
+frozen code: no NASA index or result cache exists (old reader); --pause 0 is the frozen equivalent of --no-pause
+cmd=python -m scripts.integration.climategpt_mcp_nl --set pilot --mode mcp --repeats 1 --pause 0 --timeout 90 --max-requests 120 --out pilot-rerun-2-frozen-2026-11-03-vm.json --steps-out pilot-rerun-2-frozen-2026-11-03-vm-steps.json
+exit=0 finished_utc=2026-11-03T20:57:36Z

@@ -818,3 +818,177 @@ def test_kw_peak_spelling_counts_as_the_pvout_unit():
         grade_answer(case, "About 3.93 kWh per kW-peak per day.")["verdict"] == "pass"
     )
     assert grade_answer(case, "About 3.93 kWh/m² per day.")["verdict"] == "fail"
+
+
+# --------------------------------------------------------------------------- #
+# 01A-219: explicit pause option and the serial run lock
+# --------------------------------------------------------------------------- #
+
+
+def test_default_pause_is_unchanged():
+    assert runner.DEFAULT_PAUSE == 2.0
+    _, args = parse_args(["--out", "x.json"])
+    assert args.pause == 2.0 and args.no_pause is False
+
+
+@pytest.mark.parametrize("flags", [["--no-pause"], ["--pause", "0"]])
+def test_pause_can_be_set_to_zero_explicitly(flags):
+    _, args = parse_args(["--out", "x.json", *flags])
+    assert args.pause == 0.0
+
+
+def test_no_pause_and_a_pause_value_cannot_be_combined():
+    with pytest.raises(SystemExit):
+        parse_args(["--out", "x.json", "--no-pause", "--pause", "2"])
+
+
+def test_no_pause_is_recorded_in_the_evidence():
+    _, args = parse_args("--out x.json --mode baseline --only Q01 --no-pause".split())
+    outcome = run([CASES["Q01"]], mode=MODE_BASELINE, transport=FakeTransport())
+    config = runner.build_evidence(MODE_BASELINE, args, outcome, "t0", "t1")["config"]
+    assert (config["pause_seconds"], config["pause_option"]) == (0.0, "--no-pause")
+
+
+class SerialProbe(FakeTransport):
+    """Counts requests in flight; the endpoint must never see two at once."""
+
+    def __init__(self):
+        super().__init__()
+        import threading
+
+        self._lock = threading.Lock()
+        self.in_flight = 0
+        self.most_in_flight = 0
+
+    def __call__(self, url, key, payload, timeout):
+        import time as _time
+
+        with self._lock:
+            self.in_flight += 1
+            self.most_in_flight = max(self.most_in_flight, self.in_flight)
+        _time.sleep(0.01)
+        try:
+            return super().__call__(url, key, payload, timeout)
+        finally:
+            with self._lock:
+                self.in_flight -= 1
+
+
+def test_without_a_pause_requests_are_still_sent_one_at_a_time():
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    transport = SerialProbe()
+    cases = [CASES["Q01"], CASES["Q02"], CASES["Q04"]]
+    outcome = run(
+        cases,
+        mode=MODE_BASELINE,
+        repeats=2,
+        pause=0,
+        sleep=fake_sleep,
+        transport=transport,
+    )
+    assert outcome["requests_sent"] == 6
+    assert transport.most_in_flight == 1
+    assert sleeps == []  # no routine pause at all
+
+
+def test_timeout_cooldown_is_kept_without_a_routine_pause():
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    transport = FakeTransport([{"outcome": "timeout"}])
+    run(
+        [CASES["Q01"]],
+        mode=MODE_BASELINE,
+        pause=0,
+        sleep=fake_sleep,
+        transport=transport,
+    )
+    assert sleeps == [runner.RETRY_COOLDOWN_SECONDS]
+
+
+def test_run_lock_refuses_a_second_run(tmp_path):
+    with runner.run_lock(tmp_path):
+        with pytest.raises(runner.RunInProgress):
+            with runner.run_lock(tmp_path):
+                pass
+    with runner.run_lock(tmp_path):  # released when the first run ends
+        pass
+
+
+def test_run_lock_refuses_a_run_while_another_process_holds_it(tmp_path):
+    import subprocess
+    import sys
+
+    holder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import fcntl, sys\n"
+            "lock = open(sys.argv[1], 'a')\n"
+            "fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
+            "print('locked', flush=True)\n"
+            "sys.stdin.read()\n",
+            str(tmp_path / runner.LOCK_NAME),
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout.readline().strip() == "locked"
+        with pytest.raises(runner.RunInProgress):
+            with runner.run_lock(tmp_path):
+                pass
+    finally:
+        holder.communicate("", timeout=10)
+    with runner.run_lock(tmp_path):
+        pass
+
+
+def _argv(out):
+    return ["--out", str(out), "--mode", "baseline", "--only", "Q01", "--no-pause"]
+
+
+def test_two_runs_cannot_overlap_even_with_no_pause(tmp_path, monkeypatch, capsys):
+    """main() holds the lock for the whole run; a second main() is refused."""
+    monkeypatch.setattr(runner, "default_lock_dir", lambda: tmp_path / "lock")
+    monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
+    for name in ("CLIMATEGPT_BASE_URL", "CLIMATEGPT_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    entered = []
+    second_run = {}
+
+    async def fake_campaign(key, timeout, cases, **kwargs):
+        entered.append(kwargs["pause"])
+        if len(entered) == 1:
+            with pytest.raises(SystemExit) as refused:
+                runner.main(_argv(tmp_path / "second.json"))
+            second_run["code"] = refused.value.code
+        return {
+            "mcp_tools": [],
+            "records": [],
+            "aborted": None,
+            "requests_sent": 0,
+            "request_errors": 0,
+        }
+
+    monkeypatch.setattr(runner, "run_campaign", fake_campaign)
+    status = runner.main(_argv(tmp_path / "first.json"))
+    assert status == 0
+    assert entered == [0.0]  # the second run never started
+    assert second_run["code"] == 2
+    assert "Another local ClimateGPT run is in progress" in capsys.readouterr().err
+    assert not (tmp_path / "second.json").exists()
+
+
+def test_server_env_forwards_the_index_and_cache_settings():
+    environ = {"NASA_POWER_INDEX": "off", "NASA_POWER_RESULT_CACHE": "64"}
+    env = runner.server_env(environ)
+    assert env["NASA_POWER_INDEX"] == "off"
+    assert env["NASA_POWER_RESULT_CACHE"] == "64"

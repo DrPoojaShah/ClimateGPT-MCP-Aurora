@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import fcntl
+import http.client
 import json
 import math
 import os
@@ -78,6 +79,11 @@ def request_json(url, key, payload, timeout, error_body=False):
             else "connection_error"
         )
         return {"outcome": kind}, None
+    except (OSError, http.client.HTTPException):
+        # 01A-219: a reset or close after the connection was made (for
+        # example ConnectionResetError from getresponse) is not wrapped in
+        # URLError; report it like any other connection failure.
+        return {"outcome": "connection_error"}, None
     except (ValueError, UnicodeError):
         return {"outcome": "invalid_json"}, None
 

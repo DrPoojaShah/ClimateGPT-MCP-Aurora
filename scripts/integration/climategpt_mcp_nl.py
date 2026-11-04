@@ -29,6 +29,7 @@ is persisted only with ``--steps-out``.
 
 import argparse
 import asyncio
+import contextlib
 import datetime
 import fcntl
 import hashlib
@@ -86,6 +87,12 @@ MODES = (MODE_MCP, MODE_BASELINE)
 REQUEST_SETTINGS = {"max_tokens": 2048}
 NOT_SENT = ["temperature", "top_p", "seed", "stop", "stream"]
 
+# The routine wait before every model request after the first. The default is
+# unchanged for the frozen Campaign 1; --no-pause (or --pause 0) removes it
+# (01A-219). Either way requests stay strictly one at a time: the Endpoint
+# awaits each response before the next send, and run_lock() refuses a second
+# local run. The lock does not reach other machines, so one execution owner and
+# window is agreed for the endpoint.
 DEFAULT_PAUSE = 2.0
 MAX_PAUSE = 60.0
 # Before the single timeout retry: the partner allows one request at a time and
@@ -985,7 +992,14 @@ def _mcp_payload(result):
 # The SDK starts the server with a minimal default environment, so the NASA
 # POWER store location must be forwarded explicitly. Nothing else is: the
 # ClimateGPT key never reaches the server process.
-SERVER_ENV_PASSTHROUGH = ("NASA_POWER_STORE", "NASA_POWER_PLACES")
+# NASA_POWER_INDEX and NASA_POWER_RESULT_CACHE (01A-219) select the store
+# index (on unless set to off) and the optional result cache (off unless set).
+SERVER_ENV_PASSTHROUGH = (
+    "NASA_POWER_STORE",
+    "NASA_POWER_PLACES",
+    "NASA_POWER_INDEX",
+    "NASA_POWER_RESULT_CACHE",
+)
 
 
 def server_env(environ=None):
@@ -1488,13 +1502,17 @@ async def _mcp_turn(
                     }
                 )
                 continue
+            started = time.monotonic()
             result = await client.call_tool(call["name"], call["arguments"])
+            duration = round(time.monotonic() - started, 4)
             tool_result = _mcp_payload(result)
             stored = {
                 "name": call["name"],
                 "arguments": call["arguments"],
                 "mcp_is_error": bool(result.is_error),
                 "mcp_result": tool_result,
+                # 01A-219: evidence only; never sent to the model.
+                "duration_seconds": duration,
             }
             if record_reasoning:
                 stored["request_index"] = len(record["requests"]) - 1
@@ -1836,6 +1854,7 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "finished_at": finished_at,
         "repeats": args.repeats,
         "pause_seconds": args.pause,
+        "pause_option": "--no-pause" if getattr(args, "no_pause", False) else None,
         "max_requests": args.max_requests,
         "timeout_seconds": args.timeout,
         "retry_cooldown_seconds": getattr(
@@ -1869,6 +1888,13 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             # 01A-210: the tool descriptions and schemas exactly as sent.
             config["tools_sent"] = openai_tools(mcp_tools)
         config["mcp_server"] = "python -m src.mcp.server (stdio)"
+        # 01A-219: the store index and result-cache settings the server saw.
+        config["mcp_server_settings"] = {
+            "NASA_POWER_INDEX": os.environ.get("NASA_POWER_INDEX", "on (default)"),
+            "NASA_POWER_RESULT_CACHE": os.environ.get(
+                "NASA_POWER_RESULT_CACHE", "0 (default, off)"
+            ),
+        }
         try:
             from importlib.metadata import version
 
@@ -2021,11 +2047,20 @@ def parse_args(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--mode", choices=MODES, default=MODE_MCP)
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument(
+    pause = parser.add_mutually_exclusive_group()
+    pause.add_argument(
         "--pause",
         type=float,
         default=DEFAULT_PAUSE,
-        help="seconds to wait between model requests",
+        help="seconds to wait before each model request after the first "
+        f"(default %(default)s; 0 to {MAX_PAUSE:g})",
+    )
+    pause.add_argument(
+        "--no-pause",
+        action="store_true",
+        help="01A-219: no routine wait between model requests (same as --pause "
+        "0). Requests stay strictly one at a time under the run lock, and the "
+        "timeout retry still waits --retry-cooldown",
     )
     parser.add_argument(
         "--max-requests",
@@ -2107,6 +2142,8 @@ def parse_args(argv=None):
         help="re-grade an existing evidence file offline (no requests are sent)",
     )
     args = parser.parse_args(argv)
+    if args.no_pause:
+        args.pause = 0.0
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.timeout > 120:
         parser.error("timeout must be between 0 and 120 seconds")
     if not 1 <= args.repeats <= MAX_REPEATS:
@@ -2140,6 +2177,35 @@ def _write(path, data):
         output.write("\n")
 
 
+class RunInProgress(Exception):
+    """Another run on this machine holds the ClimateGPT run lock."""
+
+
+LOCK_NAME = "climategpt-validation.lock"
+
+
+def default_lock_dir():
+    return Path.home() / ".cache" / "team-aurora"
+
+
+@contextlib.contextmanager
+def run_lock(lock_dir=None):
+    """Hold the single local run lock for one whole run, or raise RunInProgress.
+
+    An exclusive, non-blocking flock: a second run on this machine (another
+    process, or a second acquisition in this one) is refused instead of
+    waiting, so two runs never overlap whatever the pause is.
+    """
+    lock_dir = Path(lock_dir) if lock_dir is not None else default_lock_dir()
+    lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (lock_dir / LOCK_NAME).open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RunInProgress from None
+        yield
+
+
 def main(argv=None):
     parser, args = parse_args(argv)
     if args.regrade:
@@ -2164,13 +2230,11 @@ def main(argv=None):
     if args.steps_out and args.steps_out.exists():
         parser.error("Steps output file already exists; choose a new path")
     cases = cases_for(args)
-    lock_dir = Path.home() / ".cache" / "team-aurora"
-    lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     started = _utcnow()
-    with (lock_dir / "climategpt-validation.lock").open("a") as lock:
+    with contextlib.ExitStack() as held:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            held.enter_context(run_lock())
+        except RunInProgress:
             parser.error("Another local ClimateGPT run is in progress")
         outcome = asyncio.run(
             run_campaign(
