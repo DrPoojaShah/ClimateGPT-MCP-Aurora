@@ -1,0 +1,355 @@
+file,mode,kind,question_id,repeat,request,prompt_tokens,completion_tokens,max_tokens,latency_s,tool schemas,system prompt,earlier turns,question,tool calls,tool results,earlier tool results,template and wrappers,template_diff
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B002,1,1,49,979,2048,7.855,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B007,1,1,49,673,2048,5.329,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B009,1,1,52,115,2048,1.396,0,20,0,17,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B010,1,1,46,1339,2048,10.5,0,20,0,11,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B012,1,1,45,1484,2048,11.546,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B013,1,1,49,721,2048,5.741,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B016,1,1,49,1305,2048,10.32,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B017,1,1,48,524,2048,4.495,0,20,0,13,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B022,1,1,51,334,2048,2.853,0,20,0,16,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B024,1,1,57,1113,2048,8.208,0,20,0,22,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B025,1,1,52,225,2048,2.097,0,20,0,17,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B026,1,1,59,855,2048,6.885,0,20,0,24,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B027,1,1,64,508,2048,4.468,0,20,0,29,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B028,1,1,58,2048,2048,14.983,0,20,0,23,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B035,1,1,48,670,2048,5.518,0,20,0,13,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B041,1,1,56,2048,2048,16.824,0,20,0,21,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B043,1,1,46,1141,2048,9.88,0,20,0,11,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B045,1,1,50,2048,2048,16.07,0,20,0,15,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B048,1,1,50,800,2048,6.835,0,20,0,15,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B048,1,2,220,1023,2048,8.336,0,20,167,8,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B052,1,1,43,434,2048,3.933,0,20,0,8,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B054,1,1,45,1015,2048,7.945,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B057,1,1,59,662,2048,4.847,0,20,0,24,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B059,1,1,61,1278,2048,10.361,0,20,0,26,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B066,1,1,65,399,2048,3.302,0,20,0,30,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B068,1,1,64,2048,2048,14.783,0,20,0,29,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B068,1,2,231,807,2048,7.29,0,20,178,8,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B070,1,1,61,2048,2048,16.24,0,20,0,26,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B073,1,1,68,1372,2048,10.369,0,20,0,33,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B075,1,1,55,627,2048,5.267,0,20,0,20,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B077,1,1,70,1136,2048,9.05,0,20,0,35,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B078,1,1,49,2048,2048,15.435,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B079,1,1,52,441,2048,3.882,0,20,0,17,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B080,1,1,52,181,2048,1.856,0,20,0,17,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B081,1,1,44,554,2048,4.506,0,20,0,9,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B082,1,1,54,590,2048,4.731,0,20,0,19,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B086,1,1,47,574,2048,4.587,0,20,0,12,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B088,1,1,63,239,2048,2.079,0,20,0,28,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B089,1,1,53,572,2048,4.731,0,20,0,18,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B092,1,1,45,1354,2048,10.614,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B097,1,1,53,394,2048,3.169,0,20,0,18,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B099,1,1,47,905,2048,7.242,0,20,0,12,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B100,1,1,57,220,2048,2.193,0,20,0,22,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B101,1,1,59,187,2048,1.705,0,20,0,24,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B102,1,1,78,331,2048,3.0,0,20,0,43,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B105,1,1,64,2048,2048,14.783,0,20,0,29,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B108,1,1,52,558,2048,4.68,0,20,0,17,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B109,1,1,60,896,2048,7.207,0,20,0,25,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B110,1,1,61,399,2048,3.643,0,20,0,26,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B115,1,1,74,498,2048,3.849,0,20,0,39,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B117,1,1,70,287,2048,2.248,0,20,0,35,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B120,1,1,68,602,2048,5.191,0,20,0,33,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B124,1,1,70,1706,2048,13.608,0,20,0,35,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B129,1,1,78,1655,2048,11.909,0,20,0,43,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B130,1,1,89,2048,2048,16.116,0,20,0,54,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B133,1,1,70,369,2048,3.192,0,20,0,35,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B134,1,1,76,461,2048,3.7,0,20,0,41,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B148,1,1,62,585,2048,4.848,0,20,0,27,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B152,1,1,61,471,2048,4.168,0,20,0,26,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B157,1,1,51,143,2048,1.333,0,20,0,16,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B160,1,1,54,405,2048,3.57,0,20,0,19,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B161,1,1,56,1403,2048,10.135,0,20,0,21,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B163,1,1,50,123,2048,1.299,0,20,0,15,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B170,1,1,57,361,2048,3.294,0,20,0,22,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B175,1,1,55,254,2048,2.195,0,20,0,20,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B177,1,1,53,889,2048,6.92,0,20,0,18,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B179,1,1,50,594,2048,4.628,0,20,0,15,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B180,1,1,54,430,2048,3.221,0,20,0,19,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B182,1,1,83,1890,2048,14.529,0,20,0,48,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B184,1,1,77,2033,2048,15.391,0,20,0,42,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B187,1,1,79,2048,2048,15.8,0,20,0,44,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B188,1,1,76,770,2048,6.244,0,20,0,41,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B195,1,1,83,2048,2048,15.26,0,20,0,48,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B196,1,1,87,613,2048,5.048,0,20,0,52,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B199,1,1,82,717,2048,5.955,0,20,0,47,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B204,1,1,74,734,2048,5.701,0,20,0,39,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B205,1,1,74,482,2048,3.824,0,20,0,39,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B209,1,1,76,1113,2048,8.887,0,20,0,41,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B216,1,1,70,1217,2048,9.527,0,20,0,35,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B217,1,1,69,1653,2048,12.068,0,20,0,34,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B218,1,1,75,1107,2048,8.705,0,20,0,40,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B221,1,1,57,1447,2048,11.445,0,20,0,22,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B223,1,1,55,810,2048,6.059,0,20,0,20,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B225,1,1,53,1485,2048,11.587,0,20,0,18,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B228,1,1,54,1475,2048,11.533,0,20,0,19,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B230,1,1,57,2048,2048,15.646,0,20,0,22,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B236,1,1,60,2048,2048,15.68,0,20,0,25,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B245,1,1,82,2048,2048,16.028,0,20,0,47,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B246,1,1,79,1254,2048,9.9,0,20,0,44,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B251,1,1,47,781,2048,5.672,0,20,0,12,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B251,1,2,206,1689,2048,13.631,0,20,154,7,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B252,1,1,45,444,2048,3.889,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B252,1,2,160,1519,2048,11.071,0,20,98,17,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B253,1,1,45,1460,2048,11.412,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B253,1,2,442,1306,2048,10.177,0,20,393,4,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B253,1,3,870,1290,2048,9.927,0,20,807,8,0,0,0,35,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B254,1,1,51,754,2048,6.055,0,20,0,16,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B254,1,2,294,1605,2048,12.547,0,20,238,11,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B255,1,1,54,300,2048,2.617,0,20,0,19,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B255,1,2,146,457,2048,3.648,0,20,92,9,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B256,1,1,56,1385,2048,10.851,0,20,0,21,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B256,1,2,186,288,2048,2.612,0,20,131,10,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B257,1,1,62,321,2048,2.868,0,20,0,27,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B257,1,2,172,280,2048,2.521,0,20,118,9,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B258,1,1,69,1246,2048,9.404,0,20,0,34,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B258,1,2,185,382,2048,3.123,0,20,134,6,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B259,1,1,61,508,2048,4.114,0,20,0,26,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B259,1,2,139,124,2048,2.2,0,20,86,8,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B260,1,1,45,299,2048,2.465,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B260,1,2,118,265,2048,2.257,0,20,62,11,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B261,1,1,45,311,2048,3.24,0,20,0,10,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B261,1,2,99,405,2048,4.08,0,20,45,9,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B262,1,1,49,358,2048,4.072,0,20,0,14,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,multi-turn,B262,1,2,240,412,2048,4.272,0,20,169,26,0,0,0,25,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B264,1,1,79,1350,2048,9.791,0,20,0,44,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B269,1,1,79,1516,2048,12.616,0,20,0,44,0,0,0,15,0
+01A-223-baseline-20261103-steps.json,baseline,"single turn, no tool call",B275,1,1,86,1948,2048,14.867,0,20,0,51,0,0,0,15,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B002,1,1,5059,150,2048,3.744,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B002,1,2,5678,300,2048,3.866,4792,41,0,14,49,557,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B007,1,1,5059,115,2048,1.456,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B007,1,2,5706,358,2048,4.267,4792,41,0,14,45,589,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B009,1,1,5062,169,2048,2.854,4792,41,0,17,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B009,1,2,5709,405,2048,3.463,4792,41,0,17,45,589,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B010,1,1,5056,177,2048,2.376,4792,41,0,11,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B010,1,2,5703,242,2048,2.816,4792,41,0,11,45,589,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B010,1,3,10609,954,2048,10.069,4792,41,0,11,195,5320,0,250,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B012,1,1,5055,390,2048,3.46,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B012,1,2,7443,581,2048,4.875,4792,41,0,10,176,2190,0,234,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B013,1,1,5059,153,2048,2.82,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B013,1,2,5631,141,2048,1.966,4792,41,0,14,42,517,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B013,1,3,6278,243,2048,2.465,4792,41,0,14,87,1106,0,238,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B016,1,1,5059,365,2048,3.431,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B016,1,2,13255,328,2048,4.146,4792,41,0,14,76,8090,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B017,1,1,5058,259,2048,2.974,4792,41,0,13,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B017,1,2,13254,518,2048,6.399,4792,41,0,13,76,8090,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B022,1,1,5061,257,2048,2.667,4792,41,0,16,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B022,1,2,6552,803,2048,7.346,4792,41,0,16,32,1452,0,219,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B024,1,1,5067,106,2048,1.33,4792,41,0,22,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B024,1,2,6558,866,2048,7.472,4792,41,0,22,32,1452,0,219,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B024,1,3,11265,408,2048,4.744,4792,41,0,22,384,5773,0,253,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B024,1,4,43836,605,2048,14.46,4792,41,0,22,676,37966,0,339,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B025,1,1,5062,610,2048,5.733,4792,41,0,17,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B025,1,2,28995,846,2048,12.731,4792,41,0,17,214,23649,0,282,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B026,1,1,5069,720,2048,5.821,4792,41,0,24,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B026,1,2,7424,133,2048,2.479,4792,41,0,24,130,2193,0,244,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B027,1,1,5074,139,2048,1.661,4792,41,0,29,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B027,1,2,6565,468,2048,5.202,4792,41,0,29,32,1452,0,219,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B028,1,1,5068,230,2048,2.277,4792,41,0,23,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B028,1,2,5583,137,2048,2.35,4792,41,0,23,47,455,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B035,1,1,5058,142,2048,2.277,4792,41,0,13,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B035,1,2,5666,307,2048,3.751,4792,41,0,13,50,545,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B041,1,1,5066,130,2048,1.639,4792,41,0,21,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B041,1,2,5638,265,2048,2.816,4792,41,0,21,42,517,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B043,1,1,5056,184,2048,2.229,4792,41,0,11,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B043,1,2,6698,279,2048,3.747,4792,41,0,11,49,1578,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B045,1,1,5060,443,2048,4.351,4792,41,0,15,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B045,1,2,7434,229,2048,2.751,4792,41,0,15,175,2177,0,234,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B045,1,3,9808,718,2048,6.422,4792,41,0,15,350,4354,0,256,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B048,1,1,5060,136,2048,1.695,4792,41,0,15,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B048,1,2,5679,402,2048,3.774,4792,41,0,15,49,557,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B048,1,3,5980,126,2048,1.729,4792,41,351,8,0,0,557,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B048,1,4,7611,336,2048,2.995,4792,41,351,8,54,1563,557,245,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B052,1,1,5053,160,2048,1.644,4792,41,0,8,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B052,1,2,5700,150,2048,1.87,4792,41,0,8,45,589,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B054,1,1,5055,202,2048,2.128,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B054,1,2,5702,223,2048,3.203,4792,41,0,10,45,589,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B057,1,1,5069,249,2048,2.458,4792,41,0,24,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B057,1,2,12766,242,2048,3.773,4792,41,0,24,66,7601,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B059,1,1,5071,361,2048,3.069,4792,41,0,26,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B059,1,2,12814,180,2048,3.594,4792,41,0,26,65,7648,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B066,1,1,5075,405,2048,3.466,4792,41,0,30,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B066,1,2,8029,757,2048,6.696,4792,41,0,30,97,2812,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B068,1,1,5074,449,2048,3.803,4792,41,0,29,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B068,1,2,7990,162,2048,2.443,4792,41,0,29,97,2774,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B068,1,3,8163,266,2048,3.352,4792,41,285,8,0,0,2774,263,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B068,1,4,11096,312,2048,3.147,4792,41,285,8,98,2790,2774,308,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B070,1,1,5071,310,2048,2.804,4792,41,0,26,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B070,1,2,13016,70,2048,2.798,4792,41,0,26,129,7773,0,255,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B070,1,3,13149,347,2048,3.132,4792,41,0,26,191,7821,0,278,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B070,1,4,13757,694,2048,6.092,4792,41,0,26,238,8369,0,291,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B073,1,1,5078,488,2048,3.761,4792,41,0,33,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B073,1,2,6712,249,2048,2.678,4792,41,0,33,48,1571,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B073,1,3,22152,722,2048,9.669,4792,41,0,33,176,16833,0,277,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B075,1,1,5065,610,2048,4.765,4792,41,0,20,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B075,1,2,9903,619,2048,5.692,4792,41,0,20,148,4665,0,237,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B077,1,1,5080,455,2048,4.033,4792,41,0,35,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B077,1,2,21036,422,2048,6.807,4792,41,0,35,137,15769,0,262,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B078,1,1,5059,140,2048,1.515,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B078,1,2,5678,321,2048,3.148,4792,41,0,14,49,557,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B079,1,1,5062,194,2048,1.84,4792,41,0,17,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B079,1,2,5653,301,2048,2.824,4792,41,0,17,45,533,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B080,1,1,5062,100,2048,1.307,4792,41,0,17,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B080,1,2,6053,247,2048,2.729,4792,41,0,17,40,938,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B081,1,1,5054,272,2048,2.62,4792,41,0,9,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B081,1,2,6545,218,2048,2.393,4792,41,0,9,32,1452,0,219,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B082,1,1,5064,429,2048,3.619,4792,41,0,19,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B082,1,2,5217,166,2048,1.705,4792,41,0,19,89,35,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B086,1,1,5057,149,2048,1.809,4792,41,0,12,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B086,1,2,5572,113,2048,1.597,4792,41,0,12,47,455,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B088,1,1,5073,215,2048,2.062,4792,41,0,28,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B089,1,1,5063,431,2048,3.962,4792,41,0,18,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B092,1,1,5055,140,2048,1.55,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B092,1,2,5660,383,2048,3.179,4792,41,0,10,46,546,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B097,1,1,5063,315,2048,2.86,4792,41,0,18,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B097,1,2,5828,188,2048,2.038,4792,41,0,18,93,638,0,246,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B099,1,1,5057,148,2048,1.679,4792,41,0,12,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B099,1,2,5572,126,2048,1.468,4792,41,0,12,47,455,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B100,1,1,5067,229,2048,2.335,4792,41,0,22,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B100,1,2,5824,117,2048,1.359,4792,41,0,22,92,631,0,246,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B101,1,1,5069,314,2048,2.88,4792,41,0,24,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B101,1,2,5975,127,2048,1.597,4792,41,0,24,89,788,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B102,1,1,5088,360,2048,3.396,4792,41,0,43,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B102,1,2,6064,257,2048,2.342,4792,41,0,43,107,835,0,246,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B105,1,1,5074,899,2048,6.896,4792,41,0,29,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B105,1,2,21246,700,2048,9.438,4792,41,0,29,140,15982,0,262,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B108,1,1,5062,172,2048,1.759,4792,41,0,17,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B108,1,2,6288,257,2048,2.355,4792,41,0,17,88,1122,0,228,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B109,1,1,5070,405,2048,3.645,4792,41,0,25,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B109,1,2,6319,307,2048,3.139,4792,41,0,25,88,1145,0,228,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B110,1,1,5071,395,2048,3.777,4792,41,0,26,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B110,1,2,8078,646,2048,6.037,4792,41,0,26,218,2764,0,237,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B115,1,1,5084,371,2048,3.221,4792,41,0,39,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B115,1,2,20489,895,2048,10.879,4792,41,0,39,133,15222,0,262,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B117,1,1,5080,328,2048,3.116,4792,41,0,35,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B117,1,2,8001,418,2048,4.236,4792,41,0,35,97,2779,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B120,1,1,5078,261,2048,2.601,4792,41,0,33,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B120,1,2,6378,203,2048,2.483,4792,41,0,33,97,1169,0,246,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B120,1,3,7678,736,2048,5.831,4792,41,0,33,194,2338,0,280,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B124,1,1,5080,1201,2048,9.661,4792,41,0,35,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B124,1,2,23011,1247,2048,13.103,4792,41,0,35,200,17677,0,266,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B129,1,1,5088,810,2048,6.777,4792,41,0,43,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B129,1,2,20670,1416,2048,13.774,4792,41,0,43,135,15397,0,262,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B130,1,1,5099,856,2048,7.321,4792,41,0,54,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B130,1,2,31215,1792,2048,20.49,4792,41,0,54,368,25654,0,306,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B133,1,1,5080,347,2048,3.231,4792,41,0,35,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B133,1,2,6071,282,2048,2.655,4792,41,0,35,40,938,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B133,1,3,6809,304,2048,2.934,4792,41,0,35,123,1564,0,254,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B134,1,1,5086,331,2048,2.891,4792,41,0,41,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B148,1,1,5072,247,2048,2.455,4792,41,0,27,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B148,1,2,12955,1339,2048,11.699,4792,41,0,27,67,7786,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B152,1,1,5071,240,2048,2.364,4792,41,0,26,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B152,1,2,6047,493,2048,4.821,4792,41,0,26,90,857,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B157,1,1,5061,766,2048,6.23,4792,41,0,16,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B157,1,2,5807,215,2048,2.039,4792,41,0,16,85,632,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B160,1,1,5064,502,2048,4.352,4792,41,0,19,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B160,1,2,6055,161,2048,2.194,4792,41,0,19,40,938,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B161,1,1,5066,183,2048,1.817,4792,41,0,21,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B163,1,1,5060,459,2048,4.159,4792,41,0,15,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B170,1,1,5067,343,2048,2.925,4792,41,0,22,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B170,1,2,6558,233,2048,2.553,4792,41,0,22,32,1452,0,219,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B175,1,1,5065,406,2048,3.373,4792,41,0,20,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B177,1,1,5063,494,2048,4.323,4792,41,0,18,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B179,1,1,5060,193,2048,1.884,4792,41,0,15,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, no tool call",B180,1,1,5064,247,2048,2.423,4792,41,0,19,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B182,1,1,5093,346,2048,3.322,4792,41,0,48,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B182,1,2,13302,401,2048,4.678,4792,41,0,48,76,8103,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B184,1,1,5087,297,2048,2.885,4792,41,0,42,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B184,1,2,12821,689,2048,7.572,4792,41,0,42,67,7637,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B187,1,1,5089,325,2048,2.851,4792,41,0,44,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B187,1,2,12871,225,2048,3.571,4792,41,0,44,69,7683,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B188,1,1,5086,233,2048,2.377,4792,41,0,41,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B188,1,2,12972,795,2048,8.495,4792,41,0,41,68,7788,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B195,1,1,5093,435,2048,3.58,4792,41,0,48,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B195,1,2,8023,658,2048,6.115,4792,41,0,48,97,2788,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B196,1,1,5097,330,2048,3.14,4792,41,0,52,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B196,1,2,8019,1099,2048,9.168,4792,41,0,52,97,2780,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B199,1,1,5092,321,2048,2.623,4792,41,0,47,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B199,1,2,7949,661,2048,6.294,4792,41,0,47,98,2714,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B204,1,1,5084,302,2048,2.907,4792,41,0,39,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B204,1,2,5827,258,2048,2.526,4792,41,0,39,84,630,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B205,1,1,5084,303,2048,2.665,4792,41,0,39,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B205,1,2,5845,550,2048,5.05,4792,41,0,39,92,635,0,246,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B209,1,1,5086,337,2048,2.974,4792,41,0,41,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B209,1,2,5863,267,2048,2.441,4792,41,0,41,90,658,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B209,1,3,6640,487,2048,4.535,4792,41,0,41,180,1316,0,270,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B216,1,1,5080,230,2048,2.361,4792,41,0,35,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B216,1,2,6327,622,2048,5.605,4792,41,0,35,88,1143,0,228,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B217,1,1,5079,259,2048,2.548,4792,41,0,34,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B217,1,2,6316,1021,2048,7.94,4792,41,0,34,89,1132,0,228,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B218,1,1,5085,367,2048,3.418,4792,41,0,40,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B218,1,2,5676,487,2048,4.38,4792,41,0,40,45,533,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B221,1,1,5067,379,2048,3.644,4792,41,0,22,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B221,1,2,6867,245,2048,2.708,4792,41,0,22,134,1647,0,231,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B221,1,3,11726,440,2048,4.541,4792,41,0,22,286,6329,0,256,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B221,1,4,13526,244,2048,2.501,4792,41,0,22,420,7976,0,275,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B223,1,1,5065,163,2048,1.554,4792,41,0,20,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B223,1,2,6674,139,2048,1.964,4792,41,0,20,52,1542,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B225,1,1,5063,113,2048,1.432,4792,41,0,18,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B225,1,2,6707,194,2048,2.539,4792,41,0,18,55,1574,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B228,1,1,5064,150,2048,1.567,4792,41,0,19,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B228,1,2,6690,478,2048,4.6,4792,41,0,19,51,1560,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B230,1,1,5067,403,2048,3.434,4792,41,0,22,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B230,1,2,7458,432,2048,4.072,4792,41,0,22,178,2191,0,234,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B236,1,1,5070,224,2048,2.286,4792,41,0,25,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B236,1,2,6309,293,2048,3.024,4792,41,0,25,89,1134,0,228,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B245,1,1,5092,620,2048,5.143,4792,41,0,47,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B245,1,2,8046,426,2048,4.035,4792,41,0,47,97,2812,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B246,1,1,5089,866,2048,6.95,4792,41,0,44,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, one tool call",B246,1,2,13192,352,2048,5.021,4792,41,0,44,72,8001,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B251,1,1,5057,171,2048,1.903,4792,41,0,12,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B251,1,2,5669,342,2048,3.173,4792,41,0,12,45,554,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B251,1,3,5898,161,2048,1.801,4792,41,273,7,0,0,554,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B251,1,4,7529,254,2048,2.44,4792,41,273,7,50,1566,554,246,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B252,1,1,5055,127,2048,1.669,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B252,1,2,5666,227,2048,2.446,4792,41,0,10,44,554,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B252,1,3,5811,187,2048,2.033,4792,41,176,17,0,0,554,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,1,5055,118,2048,1.355,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,2,5666,472,2048,4.259,4792,41,0,10,44,554,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,3,5938,110,2048,1.511,4792,41,316,4,0,0,554,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,4,6549,332,2048,2.833,4792,41,316,4,44,554,554,244,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,5,6825,239,2048,2.485,4792,41,626,8,0,0,1108,250,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B253,1,6,8465,447,2048,4.164,4792,41,626,8,48,1577,1108,265,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B254,1,1,5061,398,2048,3.622,4792,41,0,16,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B254,1,2,6837,278,2048,3.203,4792,41,0,16,133,1624,0,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B254,1,3,10074,902,2048,7.781,4792,41,0,16,234,4740,0,251,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B254,1,4,10371,145,2048,2.28,4792,41,534,11,0,0,4740,253,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B254,1,5,11018,477,2048,4.377,4792,41,534,11,45,589,4740,266,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B255,1,1,5064,278,2048,2.657,4792,41,0,19,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B255,1,2,5811,146,2048,15.736,4792,41,0,19,84,634,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B255,1,3,5889,214,2048,2.296,4792,41,166,9,0,0,634,247,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B255,1,4,6640,160,2048,1.93,4792,41,166,9,85,637,634,276,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B256,1,1,5066,265,2048,2.575,4792,41,0,21,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B256,1,2,6768,576,2048,6.028,4792,41,0,21,84,1589,0,241,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B256,1,3,6869,269,2048,3.557,4792,41,190,10,0,0,1589,247,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B256,1,4,7614,207,2048,3.053,4792,41,190,10,83,633,1589,276,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B257,1,1,5072,254,2048,3.188,4792,41,0,27,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B257,1,2,13259,279,2048,3.793,4792,41,0,27,76,8081,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B257,1,3,13391,171,2048,4.161,4792,41,220,9,0,0,8081,248,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B257,1,4,21219,116,2048,3.78,4792,41,220,9,70,7728,8081,278,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B258,1,1,5079,465,2048,4.127,4792,41,0,34,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B258,1,2,8032,364,2048,3.988,4792,41,0,34,99,2809,0,257,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B258,1,3,8272,236,2048,2.947,4792,41,361,6,0,0,2809,263,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B258,1,4,11189,229,2048,3.358,4792,41,361,6,97,2775,2809,308,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B259,1,1,5071,220,2048,2.204,4792,41,0,26,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B259,1,2,13174,712,2048,7.371,4792,41,0,26,72,8001,0,242,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B259,1,3,13372,215,2048,4.491,4792,41,282,8,0,0,8001,248,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B259,1,4,21469,660,2048,7.702,4792,41,282,8,71,7996,8001,278,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B260,1,1,5055,130,2048,2.319,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B260,1,2,5667,191,2048,2.374,4792,41,0,10,44,555,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B260,1,3,5818,183,2048,8.092,4792,41,188,11,0,0,555,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B261,1,1,5055,155,2048,2.618,4792,41,0,10,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B261,1,2,5670,467,2048,4.647,4792,41,0,10,46,556,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B261,1,3,5914,655,2048,6.652,4792,41,285,9,0,0,556,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B262,1,1,5059,152,2048,2.399,4792,41,0,14,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B262,1,2,5667,280,2048,3.06,4792,41,0,14,50,545,0,225,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B262,1,3,5893,319,2048,4.113,4792,41,258,26,0,0,545,231,0
+01A-223-mcp-20261103-steps.json,mcp,multi-turn,B262,1,4,14108,1848,2048,16.218,4792,41,258,26,77,8108,545,261,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B264,1,1,5089,361,2048,3.948,4792,41,0,44,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B264,1,2,6724,202,2048,3.256,4792,41,0,44,48,1572,0,227,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B264,1,3,22164,1028,2048,11.469,4792,41,0,44,176,16834,0,277,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B269,1,1,5089,734,2048,6.808,4792,41,0,44,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B269,1,2,22447,289,2048,7.404,4792,41,0,44,178,17125,0,267,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B275,1,1,5096,499,2048,4.827,4792,41,0,51,0,0,0,212,0
+01A-223-mcp-20261103-steps.json,mcp,"single turn, two or more tool calls",B275,1,2,22870,327,2048,8.035,4792,41,0,51,186,17533,0,267,0
