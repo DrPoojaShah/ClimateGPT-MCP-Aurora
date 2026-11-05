@@ -1,0 +1,1233 @@
+"""01A-172: grade an evaluation campaign offline and build its first results table.
+
+Campaign evidence (the runner's ``--out`` files, baseline and MCP, one file
+per batch) is graded again without sending any request:
+
+* ``grade``: every run gets an answer, a tool and an overall verdict. The
+  answer verdict comes from the key-facts checklist (01A-154, scored 0/1/2
+  per item) where the question has one, and from the runner's grader
+  (01A-153.2) otherwise. The tool verdict is the runner's (MCP mode only).
+  Endpoint errors keep the verdict ``error``: they are recorded against their
+  question and left out of pass rates, never counted as model failures. A run
+  is flagged for a person when the runner flags it, when checklist items are
+  still waiting for a human score, or when the checklist and the runner
+  disagree on the answer.
+* ``review-sheet`` / ``apply-review``: a CSV with every flagged run and blank
+  ``human_answer_verdict``, ``human_tool_verdict``, ``human_note`` and
+  ``reviewer`` columns; the filled sheet is merged back and every flagged run
+  must have a verdict, a note and a reviewer.
+* ``sample`` / ``agreement``: a seeded random sample stratified by category
+  and difficulty (at least 30 answers, at least 3 per category, at least one
+  per category-difficulty pair), written without the mode, the tools or any
+  automatic verdict so it is scored blind. The key that links each sample row
+  to its run is a separate file. ``agreement`` compares the blind verdicts
+  with the automatic answer verdicts (exact agreement and Cohen's kappa;
+  01A-137 section 8.4 requires 90 %).
+* ``table``: pass rates by mode, category, difficulty, persona and
+  application family, with the change from baseline to MCP, as Markdown and
+  CSV (01A-137 section 10).
+* ``check``: the 01A-172 exit criteria that can be checked from the files.
+
+Nothing in this module invents a human verdict.
+
+Usage (from the repository root):
+    D=docs/evaluation/01A-172
+    python -m scripts.evaluation.campaign_grading grade \\
+        --evidence docs/evaluation/01A-171/campaign1-baseline-<day>.json \\
+                   docs/evaluation/01A-171/campaign1-mcp-<day>.json \\
+        --out $D/campaign1-graded.json
+    python -m scripts.evaluation.campaign_grading review-sheet \\
+        --graded $D/campaign1-graded.json --out $D/campaign1-flagged-review.csv
+    python -m scripts.evaluation.campaign_grading sample \\
+        --graded $D/campaign1-graded.json --seed 172 \\
+        --out $D/campaign1-blind-sample.csv --key $D/campaign1-blind-sample-key.json
+    # people fill both sheets, then:
+    python -m scripts.evaluation.campaign_grading apply-review \\
+        --graded $D/campaign1-graded.json --sheet $D/campaign1-flagged-review.csv
+    python -m scripts.evaluation.campaign_grading agreement \\
+        --graded $D/campaign1-graded.json --sheet $D/campaign1-blind-sample.csv \\
+        --key $D/campaign1-blind-sample-key.json --out $D/campaign1-agreement.json
+    python -m scripts.evaluation.campaign_grading table \\
+        --graded $D/campaign1-graded.json --agreement $D/campaign1-agreement.json \\
+        --out $D/campaign1-results
+    python -m scripts.evaluation.campaign_grading check \\
+        --graded $D/campaign1-graded.json --agreement $D/campaign1-agreement.json
+"""
+
+import argparse
+import collections
+import csv
+import hashlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from scripts.evaluation import acceptable_answer, bank_cases, hand_check  # noqa: E402
+from scripts.evaluation import key_facts  # noqa: E402
+from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
+
+GRADING_VERSION = "01A-172.1"
+MIN_SAMPLE = 30
+MIN_PER_CATEGORY = 3
+SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
+AGREEMENT_TARGET = 0.90
+ONE_RUN = "n/a (one run per question)"
+MODE_ORDER = (runner.MODE_BASELINE, runner.MODE_MCP)
+VERDICTS = ("pass", "fail")
+
+# Flags added here; the runner's own flags are kept as they are.
+FLAG_PENDING = "checklist_items_need_human_score"
+FLAG_DISAGREE = "checklist_and_runner_disagree"
+
+REVIEW_COLUMNS = [
+    "run_key",
+    "mode",
+    "question_id",
+    "trial",
+    "category",
+    "difficulty",
+    "persona",
+    "question",
+    "evaluation_criteria",
+    "expected_answer",
+    "earlier_answer",
+    "answer",
+    "tools_called",
+    "auto_answer_verdict",
+    "answer_graded_by",
+    "checklist_score",
+    "checklist_pending_items",
+    "runner_answer_verdict",
+    "auto_tool_verdict",
+    "auto_verdict",
+    "reasons",
+    "flags",
+    "human_answer_verdict",
+    "human_tool_verdict",
+    "human_note",
+    "reviewer",
+]
+SAMPLE_COLUMNS = [
+    "sample_id",
+    "question_id",
+    "category",
+    "difficulty",
+    "question",
+    "evaluation_criteria",
+    "expected_answer",
+    "earlier_answer",
+    "answer",
+    "human_verdict",
+    "human_note",
+    "reviewer",
+]
+
+
+# --------------------------------------------------------------------------- #
+# Inputs
+# --------------------------------------------------------------------------- #
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _rel(path):
+    path = Path(path).resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
+def load_cases(bank_path):
+    """Grader cases by ID: the runner's built-in cases plus the bank's."""
+    cases = dict(runner.ALL_CASES)
+    if bank_path:
+        cases.update({q["id"]: q for q in bank_cases.load_bank(ROOT / bank_path)})
+    return cases
+
+
+def load_bank_rows(bank_path):
+    if not bank_path or not (ROOT / bank_path).is_file():
+        return {}
+    with (ROOT / bank_path).open(newline="", encoding="utf-8") as handle:
+        return {row["bank_id"]: row for row in csv.DictReader(handle)}
+
+
+def checklist_for(question_id, checklists):
+    key = key_facts.PILOT_SCOPE.get(question_id, question_id)
+    return checklists.get(key)
+
+
+# --------------------------------------------------------------------------- #
+# Grading
+# --------------------------------------------------------------------------- #
+
+
+def _runner_record(stored):
+    """The record the runner's regrade() builds from a stored result."""
+    record = {
+        "id": stored["id"],
+        "repeat": stored.get("repeat", 1),
+        "tool_calls": [
+            {
+                **call,
+                "name": runner.LEGACY_TOOL_NAMES.get(call["name"], call["name"]),
+            }
+            for call in stored.get("tool_calls", [])
+        ],
+        "final_response": stored.get("final_response"),
+        "unexpected_tool_calls": stored.get("unexpected_tool_calls"),
+    }
+    failure = stored.get("failure")
+    if stored.get("error") or failure in runner.TRANSPORT_OUTCOMES:
+        record["error"] = stored.get("error") or failure
+    elif failure:
+        record["failure"] = failure
+    return record
+
+
+def _binary(verdict):
+    return "pass" if verdict in ("pass", "provisional_pass") else verdict
+
+
+def grade_run(stored, case, mode, checklist=None):
+    """Grade one stored run. Returns the automatic verdicts and flags."""
+    record = _runner_record(stored)
+    graded = runner.grade(case, record, mode)
+    earlier = "\n\n".join(
+        t.get("final_response") or "" for t in stored.get("earlier_turns") or []
+    )
+    out = {
+        "error": record.get("error"),
+        "earlier_response": earlier,
+        "runner_answer": {
+            "verdict": graded["answer"]["verdict"],
+            "reasons": graded["answer"].get("reasons", []),
+            "checks": graded["answer"].get("checks", {}),
+        },
+        "checklist": None,
+        "answer_graded_by": "runner_01A-153.2",
+        "answer_verdict": graded["answer"]["verdict"],
+        "tool_verdict": graded["tool"]["verdict"],
+        "tool_reasons": graded["tool"].get("reasons", []),
+        "flags": list(graded["review_flags"]),
+    }
+    if checklist is not None and not record.get("error"):
+        result = acceptable_answer.grade_run(
+            checklist,
+            {
+                "final_response": stored.get("final_response"),
+                "earlier_response": earlier,
+                "existing_checks": graded["answer"].get("checks", {}),
+            },
+        )
+        out["checklist"] = {
+            "verdict": result["verdict"],
+            "score": result.get("score"),
+            "max_score": result.get("max_score"),
+            "ratio": result.get("ratio"),
+            "reasons": result.get("reasons", []),
+            "pending_items": result.get("pending_items", []),
+            "items": {i["id"]: i["score"] for i in result.get("items", [])},
+        }
+        out["answer_graded_by"] = "key_facts_checklist_%s" % (
+            acceptable_answer.GRADER_VERSION
+        )
+        out["answer_verdict"] = _binary(result["verdict"])
+        if result["verdict"] == "provisional_pass":
+            out["flags"].append(FLAG_PENDING)
+        if out["answer_verdict"] != graded["answer"]["verdict"]:
+            out["flags"].append(FLAG_DISAGREE)
+    if record.get("error"):
+        out["verdict"] = "error"
+    else:
+        passed = out["answer_verdict"] == "pass" and out["tool_verdict"] in (
+            "pass",
+            "n/a",
+        )
+        out["verdict"] = "pass" if passed else "fail"
+    if out["answer_verdict"] == "pass" and out["tool_verdict"] == "fail":
+        if "answer_pass_but_tool_fail" not in out["flags"]:
+            out["flags"].append("answer_pass_but_tool_fail")
+    return out
+
+
+def _label(path, used):
+    label = Path(path).stem
+    n = 2
+    while label in used:
+        label = "%s-%d" % (Path(path).stem, n)
+        n += 1
+    used.add(label)
+    return label
+
+
+def grade_evidence(paths, checklists=None, cases=None):
+    """Grade every run of every evidence file (one file per mode and batch)."""
+    checklists = checklists or key_facts.build()["checklists"]
+    inputs, runs, used = [], [], set()
+    trials = collections.Counter()
+    bank_paths = set()
+    for path in paths:
+        evidence = json.loads(Path(path).read_text(encoding="utf-8"))
+        config = evidence.get("config", {})
+        mode = config.get("mode", runner.MODE_MCP)
+        bank = config.get("question_bank")
+        bank_paths.add(bank)
+        file_cases = cases if cases is not None else load_cases(bank)
+        label = _label(path, used)
+        seen = set()
+        for stored in evidence["results"]:
+            key = (stored["id"], stored.get("repeat", 1))
+            if key in seen:
+                raise ValueError("%s: %s repeat %d appears twice" % ((path,) + key))
+            seen.add(key)
+            case = file_cases[stored["id"]]
+            graded = grade_run(
+                stored, case, mode, checklist_for(stored["id"], checklists)
+            )
+            trials[(mode, stored["id"])] += 1
+            runs.append(
+                {
+                    "run_key": "%s:%s:%s:r%d" % ((mode, label) + key),
+                    "mode": mode,
+                    "evidence": label,
+                    "id": stored["id"],
+                    "repeat": key[1],
+                    "trial": trials[(mode, stored["id"])],
+                    "category": case.get("category") or stored.get("category"),
+                    "difficulty": case.get("difficulty"),
+                    "persona": case.get("persona"),
+                    "application_family": case.get("application_family"),
+                    "expected_status": case.get("expected_status"),
+                    "question": stored.get("question") or case.get("question"),
+                    "history": stored.get("history") or case.get("history") or [],
+                    "final_response": stored.get("final_response"),
+                    "tool_calls": [c["name"] for c in stored.get("tool_calls") or []],
+                    **graded,
+                    "human": None,
+                }
+            )
+        inputs.append(
+            {
+                "label": label,
+                "path": _rel(path),
+                "sha256": sha256_file(path),
+                "mode": mode,
+                "commit": config.get("commit"),
+                "grader_version_in_file": config.get("grader", {}).get("version"),
+                "question_bank": bank,
+                "repeats": config.get("repeats"),
+                "runs": len(evidence["results"]),
+                "aborted": evidence.get("execution", {}).get("aborted"),
+            }
+        )
+    for run in runs:
+        run["final"] = _final(run)
+    return {
+        "grading_version": GRADING_VERSION,
+        "runner_grader_version": runner.GRADER_VERSION,
+        "checklist_version": key_facts.CHECKLIST_VERSION,
+        "checklist_grader_version": acceptable_answer.GRADER_VERSION,
+        "pass_ratio": acceptable_answer.PASS_RATIO,
+        "question_banks": sorted(b for b in bank_paths if b),
+        "inputs": inputs,
+        "review": {"sheet": None, "reviewed": 0, "flagged": _flagged_count(runs)},
+        "runs": runs,
+    }
+
+
+def _flagged_count(runs):
+    return sum(bool(r["flags"]) for r in runs)
+
+
+def _final(run):
+    """Verdicts after human review (the automatic ones where none was given)."""
+    if run["verdict"] == "error":
+        return {
+            "answer": "error",
+            "tool": "error",
+            "verdict": "error",
+            "source": "automatic",
+        }
+    human = run.get("human") or {}
+    answer = human.get("answer_verdict") or run["answer_verdict"]
+    tool = run["tool_verdict"]
+    if tool != "n/a" and human.get("tool_verdict"):
+        tool = human["tool_verdict"]
+    passed = answer == "pass" and tool in ("pass", "n/a")
+    return {
+        "answer": answer,
+        "tool": tool,
+        "verdict": "pass" if passed else "fail",
+        "source": "human" if human else "automatic",
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Flagged-run review
+# --------------------------------------------------------------------------- #
+
+
+def _expected(run, bank_rows):
+    row = bank_rows.get(run["id"]) or {}
+    return row.get("evaluation_criteria", ""), row.get("expected_answer", "")
+
+
+def review_rows(graded, bank_rows=None):
+    if bank_rows is None:
+        bank_rows = {}
+        for bank in graded.get("question_banks", []):
+            bank_rows.update(load_bank_rows(bank))
+    rows = []
+    for run in graded["runs"]:
+        if not run["flags"]:
+            continue
+        criteria, expected = _expected(run, bank_rows)
+        cl = run.get("checklist") or {}
+        human = run.get("human") or {}
+        rows.append(
+            {
+                "run_key": run["run_key"],
+                "mode": run["mode"],
+                "question_id": run["id"],
+                "trial": run["trial"],
+                "category": run["category"],
+                "difficulty": run["difficulty"],
+                "persona": run["persona"],
+                "question": " / ".join(list(run["history"]) + [run["question"]]),
+                "evaluation_criteria": criteria,
+                "expected_answer": expected,
+                "earlier_answer": run["earlier_response"],
+                "answer": run["final_response"] or "",
+                "tools_called": ", ".join(run["tool_calls"]),
+                "auto_answer_verdict": run["answer_verdict"],
+                "answer_graded_by": run["answer_graded_by"],
+                "checklist_score": (
+                    "%s/%s" % (cl["score"], cl["max_score"]) if cl else ""
+                ),
+                "checklist_pending_items": ", ".join(cl.get("pending_items", [])),
+                "runner_answer_verdict": run["runner_answer"]["verdict"],
+                "auto_tool_verdict": run["tool_verdict"],
+                "auto_verdict": run["verdict"],
+                "reasons": "; ".join(
+                    run["runner_answer"]["reasons"]
+                    + (cl.get("reasons") or [])
+                    + run["tool_reasons"]
+                ),
+                "flags": ", ".join(run["flags"]),
+                "human_answer_verdict": human.get("answer_verdict", ""),
+                "human_tool_verdict": human.get("tool_verdict", ""),
+                "human_note": human.get("note", ""),
+                "reviewer": human.get("reviewer", ""),
+            }
+        )
+    # Repeats of one question and mode sit together, baseline before MCP.
+    order = {m: n for n, m in enumerate(MODE_ORDER)}
+    rows.sort(key=lambda r: (r["question_id"], order.get(r["mode"], 9), r["trial"]))
+    return rows
+
+
+def write_csv(rows, path, columns):
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def read_csv(path):
+    with open(path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _clean(value):
+    return (value or "").strip().lower()
+
+
+def apply_review(graded, sheet_rows, sheet_path=None):
+    """Merge a filled review sheet. Returns (graded, problems)."""
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    problems = []
+    for row in sheet_rows:
+        run = by_key.get(row["run_key"])
+        if run is None:
+            problems.append("%s: not in the graded file" % row["run_key"])
+            continue
+        answer = _clean(row.get("human_answer_verdict"))
+        tool = _clean(row.get("human_tool_verdict"))
+        note = (row.get("human_note") or "").strip()
+        reviewer = (row.get("reviewer") or "").strip()
+        if not (answer or tool or note or reviewer):
+            continue  # not reviewed yet
+        if answer not in VERDICTS:
+            problems.append(
+                "%s: human_answer_verdict must be pass or fail" % run["run_key"]
+            )
+            continue
+        if tool and (tool not in VERDICTS or run["tool_verdict"] == "n/a"):
+            problems.append(
+                "%s: human_tool_verdict must be blank, or pass/fail in MCP mode"
+                % run["run_key"]
+            )
+            continue
+        if not note or not reviewer:
+            problems.append("%s: a note and a reviewer are required" % run["run_key"])
+            continue
+        run["human"] = {
+            "answer_verdict": answer,
+            "tool_verdict": tool or None,
+            "note": note,
+            "reviewer": reviewer,
+        }
+    for run in graded["runs"]:
+        run["final"] = _final(run)
+    flagged = [r for r in graded["runs"] if r["flags"]]
+    reviewed = [r for r in flagged if r.get("human")]
+    graded["review"] = {
+        "sheet": _rel(sheet_path) if sheet_path else None,
+        "flagged": len(flagged),
+        "reviewed": len(reviewed),
+        "not_reviewed": [r["run_key"] for r in flagged if not r.get("human")],
+        "changed_by_review": [
+            r["run_key"] for r in reviewed if r["final"]["verdict"] != r["verdict"]
+        ],
+        "reviewers": sorted({r["human"]["reviewer"] for r in reviewed}),
+    }
+    return graded, problems
+
+
+# --------------------------------------------------------------------------- #
+# Blind stratified sample
+# --------------------------------------------------------------------------- #
+
+
+def _allocate(strata, total, rng):
+    """Sample size per stratum: one each, then at least MIN_PER_CATEGORY per
+    category, then the rest in proportion to stratum size."""
+    sizes = {k: len(v) for k, v in strata.items()}
+    take = {k: 1 for k in strata}
+    by_cat = collections.defaultdict(list)
+    for k in strata:
+        by_cat[k[0]].append(k)
+    for keys in by_cat.values():
+        while sum(take[k] for k in keys) < MIN_PER_CATEGORY:
+            room = [k for k in keys if take[k] < sizes[k]]
+            if not room:
+                break
+            take[max(room, key=lambda k: (sizes[k] - take[k], rng.random()))] += 1
+    left = total - sum(take.values())
+    while left > 0:
+        room = [k for k in strata if take[k] < sizes[k]]
+        if not room:
+            break
+        pop = float(sum(sizes[k] for k in room))
+        # largest shortfall against the proportional share goes first
+        k = max(room, key=lambda k: (total * sizes[k] / pop - take[k], rng.random()))
+        take[k] += 1
+        left -= 1
+    return take
+
+
+def bank_pairs(graded):
+    """Every category x difficulty pair that has a question in the bank(s)."""
+    pairs = set()
+    for bank in graded.get("question_banks", []):
+        for row in load_bank_rows(bank).values():
+            pairs.add((row.get("category_id") or "?", row.get("difficulty") or "?"))
+    return pairs
+
+
+def blind_sample(
+    graded, seed, minimum=MIN_SAMPLE, fraction=SAMPLE_FRACTION, all_pairs=None
+):
+    """Seeded sample of scored runs, stratified by category x difficulty.
+    Within a stratum, questions are taken in turn so one question is not
+    sampled twice before every question of the stratum appears once."""
+    rng = random.Random(seed)
+    scored = [r for r in graded["runs"] if r["verdict"] != "error"]
+    total = min(len(scored), max(minimum, math.ceil(fraction * len(scored))))
+    strata = collections.defaultdict(list)
+    for run in scored:
+        strata[(run["category"] or "?", run["difficulty"] or "?")].append(run)
+    take = _allocate(strata, total, rng)
+    picked = []
+    for key in sorted(strata):
+        by_q = collections.defaultdict(list)
+        for run in strata[key]:
+            by_q[run["id"]].append(run)
+        queues = []
+        for qid in sorted(by_q):
+            runs = list(by_q[qid])
+            rng.shuffle(runs)
+            queues.append(runs)
+        rng.shuffle(queues)
+        chosen = []
+        while len(chosen) < take[key]:
+            for queue in queues:
+                if queue and len(chosen) < take[key]:
+                    chosen.append(queue.pop())
+        picked.extend(chosen)
+    rng.shuffle(picked)  # sheet order says nothing about mode or stratum
+    return {
+        "seed": seed,
+        "size": len(picked),
+        "scored_runs": len(scored),
+        "rule": "max(%d, ceil(%.2f x scored runs)); >= %d per category; >= 1 "
+        "per category-difficulty pair; rest proportional"
+        % (
+            minimum,
+            fraction,
+            MIN_PER_CATEGORY,
+        ),
+        "strata": {"%s/%s" % k: take[k] for k in sorted(take)},
+        # Pairs that exist in the bank but have no scored run in the evidence
+        # (not in the sample, or every run an error) cannot be sampled.
+        "pairs_not_reachable": sorted(
+            "%s/%s" % k for k in set(all_pairs or ()) - set(strata)
+        ),
+        "samples": [
+            {"sample_id": "S%03d" % n, "run_key": r["run_key"]}
+            for n, r in enumerate(picked, 1)
+        ],
+    }
+
+
+def sample_rows(graded, key, bank_rows=None):
+    if bank_rows is None:
+        bank_rows = {}
+        for bank in graded.get("question_banks", []):
+            bank_rows.update(load_bank_rows(bank))
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    rows = []
+    for s in key["samples"]:
+        run = by_key[s["run_key"]]
+        criteria, expected = _expected(run, bank_rows)
+        rows.append(
+            {
+                "sample_id": s["sample_id"],
+                "question_id": run["id"],
+                "category": run["category"],
+                "difficulty": run["difficulty"],
+                "question": " / ".join(list(run["history"]) + [run["question"]]),
+                "evaluation_criteria": criteria,
+                "expected_answer": expected,
+                "earlier_answer": run["earlier_response"],
+                "answer": run["final_response"] or "",
+                "human_verdict": "",
+                "human_note": "",
+                "reviewer": "",
+            }
+        )
+    return rows
+
+
+def agreement(graded, sheet_rows, key):
+    """Blind human verdicts against the automatic answer verdicts."""
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    run_of = {s["sample_id"]: s["run_key"] for s in key["samples"]}
+    pairs, disagreements, unscored = [], [], []
+    by_cat = collections.defaultdict(list)
+    for row in sheet_rows:
+        human = _clean(row.get("human_verdict"))
+        run = by_key[run_of[row["sample_id"]]]
+        if human not in VERDICTS:
+            unscored.append(row["sample_id"])
+            continue
+        auto = run["answer_verdict"]
+        pairs.append((human, auto))
+        by_cat[run["category"]].append((human, auto))
+        if human != auto:
+            disagreements.append(
+                {
+                    "sample_id": row["sample_id"],
+                    "run_key": run["run_key"],
+                    "human": human,
+                    "automatic": auto,
+                    "graded_by": run["answer_graded_by"],
+                    "note": (row.get("human_note") or "").strip(),
+                }
+            )
+    overall = hand_check._agreement(pairs, list(VERDICTS), "none")
+    reviewers = sorted({(r.get("reviewer") or "").strip() for r in sheet_rows} - {""})
+    return {
+        "seed": key["seed"],
+        "sample_size": len(key["samples"]),
+        "scored": len(pairs),
+        "unscored": unscored,
+        "reviewers": reviewers,
+        "overall": overall,
+        "by_category": {
+            c: hand_check._agreement(v, list(VERDICTS), "none")
+            for c, v in sorted(by_cat.items())
+        },
+        "target": AGREEMENT_TARGET,
+        "meets_target": (
+            overall["exact_agreement"] is not None
+            and overall["exact_agreement"] >= AGREEMENT_TARGET
+        ),
+        "disagreements": disagreements,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Results table
+# --------------------------------------------------------------------------- #
+
+DIMENSIONS = (
+    ("category", "Category"),
+    ("difficulty", "Difficulty"),
+    ("persona", "Persona"),
+    ("application_family", "Application family"),
+)
+
+
+def _rate(passes, scored):
+    return round(passes / float(scored), 3) if scored else None
+
+
+def _pct(rate):
+    return "–" if rate is None else "%.1f %%" % (100 * rate)
+
+
+def _counts(runs):
+    scored = [r for r in runs if r["final"]["verdict"] != "error"]
+    mcp = [r for r in scored if r["final"]["tool"] != "n/a"]
+    passes = sum(r["final"]["verdict"] == "pass" for r in scored)
+    return {
+        "runs": len(runs),
+        "scored": len(scored),
+        "errors_excluded": len(runs) - len(scored),
+        "pass": passes,
+        "pass_rate": _rate(passes, len(scored)),
+        "answer_pass": sum(r["final"]["answer"] == "pass" for r in scored),
+        "tool_pass": (sum(r["final"]["tool"] == "pass" for r in mcp) if mcp else None),
+    }
+
+
+def _majority(runs):
+    scored = [r["final"]["verdict"] for r in runs if r["final"]["verdict"] != "error"]
+    if not scored:
+        return "error"
+    passes = scored.count("pass")
+    if passes * 2 > len(scored):
+        return "pass"
+    if passes * 2 < len(scored):
+        return "fail"
+    return "split"
+
+
+def results(graded):
+    runs = graded["runs"]
+    modes = [m for m in MODE_ORDER if any(r["mode"] == m for r in runs)]
+    modes += sorted({r["mode"] for r in runs} - set(modes))
+    by_mode = {m: [r for r in runs if r["mode"] == m] for m in modes}
+    summary = {}
+    for mode, mode_runs in by_mode.items():
+        c = _counts(mode_runs)
+        per_trial = collections.defaultdict(list)
+        per_q = collections.defaultdict(list)
+        for r in mode_runs:
+            per_trial[r["trial"]].append(r)
+            per_q[r["id"]].append(r)
+        trial_rates = [
+            _counts(v)["pass_rate"]
+            for _, v in sorted(per_trial.items())
+            if _counts(v)["scored"]
+        ]
+        consistent = [
+            len({r["final"]["verdict"] for r in v if r["final"]["verdict"] != "error"})
+            <= 1
+            for v in per_q.values()
+        ]
+        expected_decline = [
+            r for r in mode_runs if r["expected_status"] not in (None, "", "available")
+        ]
+        c.update(
+            {
+                "questions": len(per_q),
+                "pass_rate_by_trial": trial_rates,
+                "consistent_questions": sum(consistent),
+                "flagged": sum(bool(r["flags"]) for r in mode_runs),
+                "human_reviewed": sum(bool(r.get("human")) for r in mode_runs),
+                "changed_by_review": sum(
+                    r["final"]["verdict"] != r["verdict"] for r in mode_runs
+                ),
+                "expected_decline": _counts(expected_decline),
+                "majority": {q: _majority(v) for q, v in sorted(per_q.items())},
+            }
+        )
+        summary[mode] = c
+    groups = {}
+    for field, _ in DIMENSIONS:
+        values = sorted({r[field] or "unassigned" for r in runs})
+        groups[field] = {
+            v: {
+                m: _counts([r for r in by_mode[m] if (r[field] or "unassigned") == v])
+                for m in modes
+            }
+            for v in values
+        }
+    change = None
+    if runner.MODE_BASELINE in summary and runner.MODE_MCP in summary:
+        base = summary[runner.MODE_BASELINE]["majority"]
+        mcp = summary[runner.MODE_MCP]["majority"]
+        category = {r["id"]: r["category"] for r in runs}
+        rows, by_cat = [], collections.defaultdict(collections.Counter)
+        for qid in sorted(set(base) | set(mcp)):
+            b, m = base.get(qid, "not run"), mcp.get(qid, "not run")
+            if b == "fail" and m == "pass":
+                kind = "improved"
+            elif b == "pass" and m == "fail":
+                kind = "regressed"
+            elif b == m and b in VERDICTS:
+                kind = "unchanged"
+            else:
+                kind = "not comparable"
+            rows.append({"id": qid, "baseline": b, "mcp": m, "change": kind})
+            by_cat[category.get(qid)][kind] += 1
+        change = {
+            "per_question": rows,
+            "by_category": {k: dict(v) for k, v in sorted(by_cat.items())},
+            "totals": dict(collections.Counter(r["change"] for r in rows)),
+        }
+    errors = [
+        {"run_key": r["run_key"], "id": r["id"], "error": r["error"]}
+        for r in runs
+        if r["verdict"] == "error"
+    ]
+    return {
+        "modes": modes,
+        "summary": summary,
+        "groups": groups,
+        "change": change,
+        "errors": errors,
+    }
+
+
+def _cell(c):
+    if not c or not c["runs"]:
+        return "–"
+    text = "%d/%d (%s)" % (c["pass"], c["scored"], _pct(c["pass_rate"]))
+    if c["errors_excluded"]:
+        text += " +%d err" % c["errors_excluded"]
+    return text
+
+
+def _delta(cells):
+    b, m = cells.get(runner.MODE_BASELINE), cells.get(runner.MODE_MCP)
+    if not b or not m or b["pass_rate"] is None or m["pass_rate"] is None:
+        return "–"
+    return "%+.1f pts" % (100 * (m["pass_rate"] - b["pass_rate"]))
+
+
+def table_markdown(graded, res, agreement_report=None, title=None, note=None):
+    modes = res["modes"]
+    s = res["summary"]
+    lines = ["# %s" % (title or "Evaluation results"), ""]
+    if note:
+        lines += ["> %s" % note, ""]
+    lines += [
+        "Graded offline by `scripts/evaluation/campaign_grading.py` (%s): answers "
+        "by the key-facts checklist %s where the question has one, otherwise by "
+        "the runner grader %s; tool checks by the runner (MCP only). A run "
+        "passes when its answer passes and, in MCP mode, its tool check "
+        "passes. Endpoint errors are listed and left out of every rate."
+        % (
+            graded["grading_version"],
+            graded["checklist_version"],
+            graded["runner_grader_version"],
+        ),
+        "",
+        "## Inputs",
+        "",
+        "| Evidence | Mode | Commit | Runs | sha256 |",
+        "|---|---|---|---|---|",
+    ]
+    for i in graded["inputs"]:
+        lines.append(
+            "| `%s` | %s | `%s` | %d | `%s…` |"
+            % (
+                i["path"],
+                i["mode"],
+                (i["commit"] or "?")[:12],
+                i["runs"],
+                i["sha256"][:12],
+            )
+        )
+    review = graded["review"]
+    lines += [
+        "",
+        "Human review of flagged runs: %d of %d reviewed%s."
+        % (
+            review.get("reviewed", 0),
+            review.get("flagged", 0),
+            (
+                "; reviewers %s" % ", ".join(review["reviewers"])
+                if review.get("reviewers")
+                else ""
+            ),
+        ),
+    ]
+    if agreement_report:
+        o = agreement_report["overall"]
+        lines.append(
+            "Blind sample (seed %s): %d of %d answers scored; agreement with the "
+            "automatic answer verdict %s, Cohen's kappa %s (target %s)."
+            % (
+                agreement_report["seed"],
+                agreement_report["scored"],
+                agreement_report["sample_size"],
+                _pct(o["exact_agreement"]),
+                "–" if o["kappa"] is None else o["kappa"],
+                _pct(agreement_report["target"]),
+            )
+        )
+    lines += ["", "## Summary", ""]
+    head = "| | " + " | ".join(m.upper() if m == "mcp" else m.title() for m in modes)
+    both = len(modes) == 2
+    lines += [head + (" | Change |" if both else " |")]
+    lines += ["|---" * (len(modes) + 1 + both) + "|"]
+
+    def row(label, values, change=""):
+        cells = " | ".join(values)
+        lines.append("| %s | %s%s |" % (label, cells, (" | " + change) if both else ""))
+
+    row("Questions", [str(s[m]["questions"]) for m in modes])
+    row(
+        "Runs (scored + errors)",
+        [
+            "%d (%d + %d)" % (s[m]["runs"], s[m]["scored"], s[m]["errors_excluded"])
+            for m in modes
+        ],
+    )
+    row(
+        "Pass rate",
+        [_cell(s[m]) for m in modes],
+        _delta({m: s[m] for m in modes}),
+    )
+    row(
+        "Pass rate by repeat (spread)",
+        [
+            (
+                "%s – %s" % (_pct(min(t)), _pct(max(t)))
+                if len(t := s[m]["pass_rate_by_trial"]) > 1
+                else (ONE_RUN if t else "–")
+            )
+            for m in modes
+        ],
+    )
+    row(
+        "Answer pass",
+        [
+            "%d/%d (%s)"
+            % (
+                s[m]["answer_pass"],
+                s[m]["scored"],
+                _pct(_rate(s[m]["answer_pass"], s[m]["scored"])),
+            )
+            for m in modes
+        ],
+    )
+    row(
+        "Tool pass",
+        [
+            (
+                "n/a"
+                if s[m]["tool_pass"] is None
+                else "%d/%d (%s)"
+                % (
+                    s[m]["tool_pass"],
+                    s[m]["scored"],
+                    _pct(_rate(s[m]["tool_pass"], s[m]["scored"])),
+                )
+            )
+            for m in modes
+        ],
+    )
+    row(
+        "Expected declines passed",
+        [_cell(s[m]["expected_decline"]) for m in modes],
+    )
+    row(
+        "Same verdict in every repeat",
+        [
+            (
+                "%d/%d" % (s[m]["consistent_questions"], s[m]["questions"])
+                if len(s[m]["pass_rate_by_trial"]) > 1
+                else ONE_RUN
+            )
+            for m in modes
+        ],
+    )
+    row(
+        "Flagged / human-reviewed / changed by review",
+        [
+            "%d / %d / %d"
+            % (s[m]["flagged"], s[m]["human_reviewed"], s[m]["changed_by_review"])
+            for m in modes
+        ],
+    )
+    for field, name in DIMENSIONS:
+        lines += ["", "## Pass rate by %s" % name.lower(), ""]
+        lines.append(
+            "| %s | " % name
+            + " | ".join(m.upper() if m == "mcp" else m.title() for m in modes)
+            + (" | Change |" if both else " |")
+        )
+        lines.append("|---" * (len(modes) + 1 + both) + "|")
+        for value, cells in res["groups"][field].items():
+            lines.append(
+                "| %s | %s%s |"
+                % (
+                    value,
+                    " | ".join(_cell(cells[m]) for m in modes),
+                    (" | " + _delta(cells)) if both else "",
+                )
+            )
+    if res["change"]:
+        ch = res["change"]
+        kinds = ("improved", "unchanged", "regressed", "not comparable")
+        lines += [
+            "",
+            "## Change from baseline to MCP (majority verdict of each question)",
+            "",
+            "| Category | " + " | ".join(k.capitalize() for k in kinds) + " |",
+            "|---" * (len(kinds) + 1) + "|",
+        ]
+        for cat, counts in ch["by_category"].items():
+            lines.append(
+                "| %s | %s |" % (cat, " | ".join(str(counts.get(k, 0)) for k in kinds))
+            )
+        lines.append(
+            "| **All** | %s |"
+            % " | ".join("**%d**" % ch["totals"].get(k, 0) for k in kinds)
+        )
+        regressed = [r["id"] for r in ch["per_question"] if r["change"] == "regressed"]
+        lines += ["", "Regressed questions: %s." % (", ".join(regressed) or "none")]
+    lines += ["", "## Errors excluded from the rates", ""]
+    if res["errors"]:
+        lines += ["| Run | Error |", "|---|---|"]
+        lines += ["| `%s` | %s |" % (e["run_key"], e["error"]) for e in res["errors"]]
+    else:
+        lines.append("None.")
+    lines += [
+        "",
+        "Cells show passes / scored runs (pass rate); `+n err` counts runs that "
+        "ended in an endpoint error. Category, difficulty, persona and "
+        "application family come from the question bank and the persona "
+        "index. Group rates rest on few questions and are indicative only.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def table_rows(res):
+    rows = []
+    for mode in res["modes"]:
+        rows.append(
+            {
+                "dimension": "all",
+                "group": "all",
+                "mode": mode,
+                **_flat(res["summary"][mode]),
+            }
+        )
+    for field, _ in DIMENSIONS:
+        for value, cells in res["groups"][field].items():
+            for mode in res["modes"]:
+                rows.append(
+                    {
+                        "dimension": field,
+                        "group": value,
+                        "mode": mode,
+                        **_flat(cells[mode]),
+                    }
+                )
+    return rows
+
+
+TABLE_COLUMNS = [
+    "dimension",
+    "group",
+    "mode",
+    "runs",
+    "scored",
+    "errors_excluded",
+    "pass",
+    "pass_rate",
+    "answer_pass",
+    "tool_pass",
+]
+
+
+def _flat(c):
+    return {k: ("" if c.get(k) is None else c.get(k)) for k in TABLE_COLUMNS[3:]}
+
+
+# --------------------------------------------------------------------------- #
+# Exit-criteria check
+# --------------------------------------------------------------------------- #
+
+
+def check(graded, agreement_report=None):
+    runs = graded["runs"]
+    missing = [
+        r["run_key"]
+        for r in runs
+        if not (r.get("answer_verdict") and r.get("tool_verdict") and r.get("verdict"))
+    ]
+    flagged = [r for r in runs if r["flags"]]
+    unreviewed = [
+        r["run_key"]
+        for r in flagged
+        if not (
+            r.get("human") and r["human"].get("note") and r["human"].get("reviewer")
+        )
+    ]
+    blind = (agreement_report or {}).get("scored", 0)
+    items = [
+        ("every run has answer, tool and overall verdicts", not missing, missing),
+        (
+            "every flagged run has a human verdict and a note",
+            not unreviewed,
+            unreviewed,
+        ),
+        (
+            "at least %d blind-scored sample answers" % MIN_SAMPLE,
+            blind >= MIN_SAMPLE,
+            "%d scored" % blind,
+        ),
+        (
+            "reviewer-grader agreement >= %d %%" % (100 * AGREEMENT_TARGET),
+            bool((agreement_report or {}).get("meets_target")),
+            (agreement_report or {}).get("overall"),
+        ),
+    ]
+    return [
+        {"criterion": name, "met": bool(ok), "detail": detail}
+        for name, ok, detail in items
+    ]
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+
+
+def _write_json(data, path):
+    Path(path).write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def _read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("grade")
+    p.add_argument("--evidence", nargs="+", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("review-sheet")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("apply-review")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--sheet", required=True)
+    p = sub.add_parser("sample")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--seed", type=int, default=172)
+    p.add_argument("--min", type=int, default=MIN_SAMPLE)
+    p.add_argument(
+        "--fraction",
+        type=float,
+        default=SAMPLE_FRACTION,
+        help="sample at least this share of the scored runs (default 0: 30 answers)",
+    )
+    p.add_argument("--out", required=True)
+    p.add_argument("--key", required=True)
+    p = sub.add_parser("agreement")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--sheet", required=True)
+    p.add_argument("--key", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("table")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--agreement")
+    p.add_argument("--title")
+    p.add_argument("--note")
+    p.add_argument("--out", required=True, help="path without extension")
+    p = sub.add_parser("check")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--agreement")
+    args = parser.parse_args(argv)
+
+    if args.cmd == "grade":
+        graded = grade_evidence(args.evidence)
+        _write_json(graded, args.out)
+        for mode, c in results(graded)["summary"].items():
+            print(
+                "%s: %d runs, %d pass, %d errors, %d flagged"
+                % (mode, c["runs"], c["pass"], c["errors_excluded"], c["flagged"])
+            )
+        print("-> %s" % args.out)
+    elif args.cmd == "review-sheet":
+        rows = review_rows(_read_json(args.graded))
+        write_csv(rows, args.out, REVIEW_COLUMNS)
+        print("%d flagged runs -> %s" % (len(rows), args.out))
+    elif args.cmd == "apply-review":
+        graded, problems = apply_review(
+            _read_json(args.graded), read_csv(args.sheet), args.sheet
+        )
+        _write_json(graded, args.graded)
+        for problem in problems:
+            print("problem: " + problem)
+        r = graded["review"]
+        print("%d of %d flagged runs reviewed" % (r["reviewed"], r["flagged"]))
+        return 1 if problems else 0
+    elif args.cmd == "sample":
+        graded = _read_json(args.graded)
+        key = blind_sample(
+            graded, args.seed, args.min, args.fraction, bank_pairs(graded)
+        )
+        key["graded"] = _rel(args.graded)
+        key["graded_sha256"] = sha256_file(args.graded)
+        write_csv(sample_rows(graded, key), args.out, SAMPLE_COLUMNS)
+        _write_json(key, args.key)
+        print("%d answers (seed %d) -> %s" % (key["size"], args.seed, args.out))
+        if key["pairs_not_reachable"]:
+            print("not reachable: " + ", ".join(key["pairs_not_reachable"]))
+    elif args.cmd == "agreement":
+        report = agreement(
+            _read_json(args.graded), read_csv(args.sheet), _read_json(args.key)
+        )
+        _write_json(report, args.out)
+        print(json.dumps({k: report[k] for k in ("scored", "overall", "meets_target")}))
+    elif args.cmd == "table":
+        graded = _read_json(args.graded)
+        report = _read_json(args.agreement) if args.agreement else None
+        res = results(graded)
+        out = Path(args.out)
+        out.with_suffix(".md").write_text(
+            table_markdown(graded, res, report, args.title, args.note),
+            encoding="utf-8",
+        )
+        write_csv(table_rows(res), out.with_suffix(".csv"), TABLE_COLUMNS)
+        print("-> %s.md, %s.csv" % (out, out))
+    else:
+        report = _read_json(args.agreement) if args.agreement else None
+        items = check(_read_json(args.graded), report)
+        for item in items:
+            print("[%s] %s" % ("x" if item["met"] else " ", item["criterion"]))
+        return 0 if all(i["met"] for i in items) else 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
