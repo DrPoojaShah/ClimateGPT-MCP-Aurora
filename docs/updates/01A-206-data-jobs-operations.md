@@ -27,7 +27,7 @@ only by the evaluation runner; neither data job reads it.
 | Code | `src/preprocessing/nasa_power_update.py` | `src/preprocessing/gsa_update_workflow.py`, `src/preprocessing/gsa_versioning.py` |
 | Configuration | `config/nasa_power_sprint3.json` | `docs/provenance/gsa_manifest.json` (validated raw files) |
 | Data | `/srv/team-aurora/data/nasa_power_sprint3` | Raw files `/srv/team-aurora/data/global-solar-atlas/raw`; processed release `data/processed/gsa` in the repository copy |
-| State on 3 November 2026 | Paused since 30 October for the evaluation campaigns (01A-170) | Last check: no check recorded on the VM (no state file found on 3 November 2026); the development check of 01A-98 found no change |
+| State on 3 November 2026 | Paused since 30 October for the evaluation campaigns (01A-170); not resumed, stopped and archived after Campaign 2 (section 5) | Last check: no check recorded on the VM (no state file found on 3 November 2026); the development check of 01A-98 found no change |
 | Run by | Pooja Shah's VM account `pshah33` (its crontab) | Any team member with a repository copy on the VM |
 
 ## 2. NASA POWER update job
@@ -103,7 +103,15 @@ it writes have the same owner as the scheduled runs.
 The update prints `run <id>: published` or `run <id>: no_update` and exits 0;
 any other outcome prints the reason and exits 1, so cron's log captures it.
 
-Resume the schedule (after Campaign 2):
+**The schedule is not resumed.** It stays paused through Campaign 2 and goes
+directly to the final stop and archive in section 5 after Campaign 2 is graded.
+This replaces the "to be resumed after Campaign 2" note in 01A-170. Reasons: no
+evaluation run after Campaign 2 needs newer data, the partner runs its own copy
+(section 5.1), and the Sunday refresh is expected to fail on the Lagos value
+(section 2.6).
+
+The commands below are kept only for the case that the team decides otherwise,
+for example to take newer data for a demonstration. Resume the schedule:
 
 ```bash
 # as pshah33
@@ -121,7 +129,7 @@ crontab -l | sed '/nasa_power_update/s/^\(15 6\)/#PAUSED# \1/' | crontab -
 crontab -l | grep -c '^#PAUSED# 15 6 .*nasa_power_update'        # must print 2
 ```
 
-Before resuming, read section 2.6: the Sunday refresh is expected to fail
+Before any resume, read section 2.6: the Sunday refresh is expected to fail
 until the Lagos value is resolved.
 
 ### 2.4 Monitor
@@ -142,11 +150,14 @@ version is used for evaluation.
 
 ### 2.5 Recover
 
+All paths below are full paths. The run records and the lock file are in the
+shared store (`/srv/team-aurora/data/nasa_power_sprint3/runs/` and `/srv/team-aurora/data/nasa_power_sprint3/update.lock`), not in the job's clone.
+
 | Symptom | Cause | What to do |
 |---|---|---|
 | `outcome: failed`, reason mentions HTTP, timeout or name resolution | NASA POWER API or network unavailable | Nothing to repair: the current version is unchanged. The next scheduled run fetches the missed days. To catch up sooner, run the normal update by hand |
-| `FAILED: another update is running (update.lock exists)` and no update process is running (`pgrep -af nasa_power_update` shows nothing) | A run was killed (reboot, out of memory) before it could remove its lock | Check `cat update.lock` (run id and process id); confirm the process is gone; delete `update.lock`; run the normal update by hand |
-| `outcome: failed`, reason `N of 26 responses failed validation` | NASA sent a value outside its physical range, or changed the response | Find the problem in the run record: `python3 -c "import json,sys; r=json.load(open(sys.argv[1])); [print(q['place'], q['problems']) for q in r['requests'] if q.get('problems')]" runs/<run id>.json`. Do not widen the range to force it through. Keep the current version and open a YouTrack task with the record attached. See section 2.6 for the case found on 25 October |
+| `FAILED: another update is running (update.lock exists)` and no update process is running (`pgrep -af nasa_power_update` shows nothing) | A run was killed (reboot, out of memory) before it could remove its lock | Check `cat /srv/team-aurora/data/nasa_power_sprint3/update.lock` (run id and process id); confirm the process is gone; delete `/srv/team-aurora/data/nasa_power_sprint3/update.lock`; run the normal update by hand |
+| `outcome: failed`, reason `N of 26 responses failed validation` | NASA sent a value outside its physical range, or changed the response | Find the problem in the run record: `python3 -c "import json,sys; r=json.load(open(sys.argv[1])); [print(q['place'], q['problems']) for q in r['requests'] if q.get('problems')]" /srv/team-aurora/data/nasa_power_sprint3/runs/<run id>.json`. Do not widen the range to force it through. Keep the current version and open a YouTrack task with the record attached. See section 2.6 for the case found on 25 October |
 | The daily tool returns `data_access_failure` for windows around 18 to 19 October 2026 | NASA moved from API v2.10.0 to v2.10.1 between the 21 and 22 October runs; records in one request must share one version | Known issue reported on 30 October 2026 (fix not merged on 3 November 2026). The data in the store is correct; only reading across the boundary fails |
 | `MemoryError`, or the run is killed | Each run reads the whole store (about 2.4 to 2.9 GB peak memory) | Stop other large jobs on the VM and run again; check `free -h` |
 | No space left on the device | Old versions or other files filled the disk | Remove files that are not part of the store; never delete the version named in `current.json`. Lowering `keep_versions` takes effect at the next successful run |
@@ -164,9 +175,10 @@ refresh window until cloud amount reaches late October, around late January
 2027. Until then each Sunday refresh will fail in the same way, unless NASA
 corrects the value, and revised values are not taken: the run of 30 October
 counted 3,056 such values (`revision_ignored`). The store holds no wrong value;
-it only misses NASA's later revisions. Before resuming the schedule, re-run
-the refresh by hand once (section 2.3). If it still fails on the same value,
-the team decides between reporting the value to NASA POWER and waiting, or a
+it only misses NASA's later revisions. The schedule is not resumed (section
+2.3), so this does not affect the project. If the team ever resumes it, re-run
+the refresh by hand once first; if it still fails on the same value, the team
+decides between reporting the value to NASA POWER and waiting, or a
 reviewed code change that stores a value outside the range as `unavailable`
 with a reason instead of failing the run.
 
@@ -292,9 +304,10 @@ on the team can keep the jobs running after the semester.
 | | |
 |---|---|
 | Owner after handover | Erasmus.ai, in its own environment, following the deployment guide (01A-205). No one takes over the jobs on the GMU VM |
-| When the VM jobs stop | After Campaign 2 is graded and its evidence is committed, and no later than 11 December 2026, before the Capstone Showcase |
+| Until then | The schedule stays paused (since 30 October 2026); it is not resumed (section 2.3) |
+| When the VM jobs stop | After Campaign 2 is graded and its evidence is committed, and no later than Friday 11 December 2026, before the Capstone Showcase on 14 December |
 | Who does it | Pooja Shah (the job runs in her account), with a second team member checking each step |
-| Confirmed by | To be confirmed by the team in the review of this pull request |
+| Status | Decided by the task owner on 5 November 2026 on the basis of the partner decision of 28 October; the approval of this pull request by the reviewer confirms it for the team |
 
 ### 5.2 Stop
 
@@ -314,8 +327,10 @@ writable by team members.
 
 ### 5.3 Archive
 
-Copy into `~/archive-final/nasa-power/`, then upload the folder to the team's
-SharePoint Data folder (`Data > nasa-power > final`) so it outlives the VM:
+Copy the NASA POWER files into `~/archive-final/nasa-power/`. After
+`SHA256SUMS` is written (below), upload the whole `~/archive-final` folder, with
+`SHA256SUMS` at its top, to the team's SharePoint Data folder as
+`Data > nasa-power > final`, so it outlives the VM:
 
 | What | Why |
 |---|---|
@@ -336,9 +351,25 @@ them in `SHA256SUMS`.
 Write the checksums last:
 `cd ~/archive-final && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS`.
 
-Verify the copy on SharePoint by downloading `SHA256SUMS` and two files and
-checking them with `sha256sum -c`. Record the archive location and the final
-version name in the README and in the YouTrack task.
+Verify the copy on SharePoint by downloading the whole `final` folder and
+checking every file against `SHA256SUMS` from inside that folder:
+
+```bash
+cd final && sha256sum -c SHA256SUMS          # on macOS: shasum -a 256 -c SHA256SUMS
+```
+
+Every line must end in `OK`, and the command must exit with 0. For a quick spot
+check without downloading everything, download `SHA256SUMS` and the files to
+check (keeping their folder layout), then check only those entries, for
+example:
+
+```bash
+grep -E '  \./nasa-power/(current\.json|runs/r20261030T061501236256Z\.json)$' SHA256SUMS | sha256sum -c -
+```
+
+The spot check does not replace the full check, which is done once after the
+upload. Record the archive location, the final version name and the result of
+the full check in the README and in the YouTrack task.
 
 ### 5.4 After the stop
 
