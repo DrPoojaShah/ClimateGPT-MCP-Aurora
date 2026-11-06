@@ -2,10 +2,15 @@
 
 YouTrack: [01A-173](https://daencapstone.myjetbrains.com/youtrack/issue/01A-173)
 
-> **Status: tooling ready, nothing scored yet.** Campaign 1 (01A-171) has not
-> produced evidence, and 01A-172 has not yet drawn its blind sample or recorded
-> a first review. No agreement figure exists, and no human verdict has been
-> entered anywhere.
+> **Status: tooling ready, nothing scored yet.** This task does not depend on
+> Campaign 1 (01A-171). It uses the 30-answer blind sample that 01A-172 draws from
+> the 01A-223 runs, which will be in `docs/evaluation/01A-172/before-sample/`. That
+> sample has not been generated and has no first review yet. No agreement figure
+> exists, and no human verdict has been entered anywhere. Do not use the files in
+> `dry-run/`: they are only a test on older runs.
+>
+> The file names in the rules and commands below are still the `campaign1-*` names.
+> They will be updated once the sample exists and its real file names are known.
 
 ## What this task does
 
