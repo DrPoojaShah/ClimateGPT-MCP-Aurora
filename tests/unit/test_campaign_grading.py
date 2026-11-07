@@ -329,3 +329,25 @@ def test_table_marks_repeat_statistics_na_with_one_run():
     md = cg.table_markdown(graded, cg.results(graded))
     assert "| Pass rate by repeat (spread) | n/a (one run per question) |" in md
     assert "| Same verdict in every repeat | n/a (one run per question) |" in md
+
+
+def test_answers_cut_at_the_output_limit_are_marked(tmp_path):
+    cut = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 1)
+    cut["requests"] = [{"finish_reason": "stop"}, {"finish_reason": "length"}]
+    whole = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 2)
+    whole["requests"] = [{"finish_reason": "stop"}]
+    old = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 3)  # no requests recorded
+    graded = cg.grade_evidence(
+        [evidence(tmp_path, "baseline.json", runner.MODE_BASELINE, [cut, whole, old])]
+    )
+    marks = {r["repeat"]: r["output_limit_reached"] for r in graded["runs"]}
+    assert marks == {1: True, 2: False, 3: False}
+    assert graded["output_limit"]["finish_reason"] == "length"
+    assert len(graded["output_limit"]["runs"]) == 1
+    for run in graded["runs"]:  # put every run on the sheet to see the column
+        run["flags"] = run["flags"] or ["test"]
+    rows = {row["run_key"]: row for row in cg.review_rows(graded)}
+    marked = [k for k, row in rows.items() if row["output_limit_reached"] == "yes"]
+    assert marked == graded["output_limit"]["runs"]
+    table = cg.table_markdown(graded, cg.results(graded))
+    assert "output-token limit (`finish_reason` `length`): 1; baseline: B028." in table

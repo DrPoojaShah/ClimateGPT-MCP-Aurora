@@ -2,14 +2,16 @@
 
 YouTrack: [01A-172](https://daencapstone.myjetbrains.com/youtrack/issue/01A-172) · Owner: Bhuvan Sri Sai Damarla · Verifier: Pooja Jitendra Shah
 
-> **Status: pipeline ready, nothing graded yet.** Grading runs in two passes
+> **Status: before sample graded automatically (5 November 2026); human review
+> in progress. Campaign 1 not graded yet.** Grading runs in two passes
 > on the frozen version (01A-170, commit `7d2da23`): first the 102-question
 > before sample (01A-223, see [Before sample](#before-sample-01a-223)), then
 > the full-bank Campaign 1 (01A-171: 277 questions × 2 modes × 3 repeats =
 > 1,662 runs in six batch files). The results of each pass go in a separate
 > pull request. This folder holds the grading pipeline, its tests and a dry run
 > on evidence that already exists. The dry-run numbers below are **not**
-> campaign results. No human verdict has been entered anywhere.
+> campaign results. No human verdict has been entered yet. The automatic
+> grading of the before sample is in [`before-sample/`](before-sample/).
 
 ## What this task does
 
@@ -51,9 +53,19 @@ The runner's verdicts are recomputed with the same code as its `--regrade`
 * `checklist_and_runner_disagree`: the checklist and the runner grader give
   different answer verdicts.
 
+Separately from the flags, a run is marked `output_limit_reached` when any
+model response in it stopped at the output-token limit (`finish_reason`
+`length` in the evidence; the endpoint allows 2,048 tokens). Such an answer may
+be cut short. The mark does not change any verdict and does not flag the run
+by itself; it is shown in the review sheet, listed in the graded file under
+`output_limit`, and counted in the results table, so the review and the
+failure diagnosis can see it.
+
 ### Human review of flagged runs
 
-The reviewer fills four columns of `campaign1-flagged-review.csv`:
+The sheet shows `output_limit_reached` (`yes` when the answer was cut at the
+output-token limit). The reviewer fills four columns of
+`campaign1-flagged-review.csv`:
 
 | Column | Value |
 |---|---|
@@ -152,6 +164,44 @@ and diagnosis can start before Campaign 1.
   without an `answer_spec`), so at least 48 runs are flagged.
 * **Relative dates.** One sample question has a relative date; its expected
   answer uses the date anchor recorded in the 01A-223 run log.
+
+### Before-sample results so far (5 November 2026)
+
+Graded from the repository root with relative paths, on the two 01A-223
+evidence files `01A-223-baseline-20261103.json` and
+`01A-223-mcp-20261103.json` (checksums checked against `SHA256SUMS`). The
+files are in [`before-sample/`](before-sample/):
+
+| File | What it is | State |
+|---|---|---|
+| `graded.json` | Every run with its three automatic verdicts, flags and `output_limit_reached` | Automatic grading done |
+| `flagged-review.csv` | The 82 flagged runs for the human review | Waiting for the reviewers |
+| `blind-sample.csv` | The 30 blind answers, no mode, tools or verdicts | Waiting for the first reviewer's scores |
+| `blind-sample-key.json` | Which run each blind answer is, with its automatic verdict | For `agreement` and the 01A-173 second review only |
+
+Automatic grading, before any human verdict:
+
+| Mode | Runs | Pass (answer and tool) | Errors | Flagged | Cut at the output limit |
+|---|---|---|---|---|---|
+| Baseline | 102 | 21 | 0 | 42 | 13 |
+| MCP | 102 | 78 | 0 | 40 | 0 |
+
+The 13 baseline answers cut at the 2,048-token limit are B028, B041, B045,
+B068, B070, B078, B105, B130, B187, B195, B230, B236 and B245. The blind sample
+has 30 answers covering 19 of the 20 category-difficulty pairs (B/challenging
+is not reachable). These numbers are unweighted and change once the human
+verdicts are applied; they are not the before-sample result.
+
+Rules while the review is open:
+
+* The blind-sample reviewers do not open `graded.json`, `blind-sample-key.json`
+  or `flagged-review.csv` before their scores are in, because these show the
+  automatic verdicts. 17 of the 30 blind questions also appear in the flagged
+  sheet, so a blind reviewer is not a flagged-sheet reviewer.
+* The first reviewer's scores are added to `blind-sample.csv` in a later
+  commit. The second, independent review is 01A-173 (`second_review.py sheet`
+  and `report`, which read `graded.json`, `blind-sample-key.json` and the
+  scored `blind-sample.csv` from this folder).
 
 ```bash
 D=docs/evaluation/01A-172/before-sample
@@ -255,12 +305,12 @@ verdict before a rate is reported.
 * [ ] Every flagged run has a human verdict and a note. *The sheet and the validation are ready. Waiting for the evidence.*
 * [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *The sampler and the agreement report are ready. Waiting for the evidence.*
 * [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *The table is generated (dry-run version in `dry-run/results.md`). The campaign version follows the run.*
-* [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Commands and rules for the before sample are above. Waiting for the 01A-223 evidence.*
+* [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Before sample graded automatically on 5 November (files in `before-sample/`). Still open: human verdicts on the 82 flagged runs, the first blind scores, and the before-sample table. Campaign 1 follows the 01A-171 evidence.*
 * [ ] Pull request reviewed and merged. Verifier: Pooja Jitendra Shah. *This PR holds the pipeline; the graded results come in a separate PR.*
 
 ## Tests
 
-`tests/unit/test_campaign_grading.py` (15 tests, no network) checks:
+`tests/unit/test_campaign_grading.py` (16 tests, no network) checks:
 
 * three verdicts per run;
 * errors kept and excluded from the rates;
@@ -274,6 +324,8 @@ verdict before a rate is reported.
 * that a pair missing from the evidence is reported as not reachable;
 * that the repeat statistics show n/a when there is one run per question;
 * the review sheet keeps the repeats of a question together;
+* that answers cut at the output-token limit are marked in the graded file,
+  the review sheet and the table, without changing a verdict;
 * the agreement figures and the exit-criteria check.
 
 ```bash
