@@ -2,15 +2,13 @@
 
 YouTrack: [01A-173](https://daencapstone.myjetbrains.com/youtrack/issue/01A-173)
 
-> **Status: tooling ready, nothing scored yet.** This task does not depend on
-> Campaign 1 (01A-171). It uses the 30-answer blind sample that 01A-172 draws from
-> the 01A-223 runs, which will be in `docs/evaluation/01A-172/before-sample/`. That
-> sample has not been generated and has no first review yet. No agreement figure
-> exists, and no human verdict has been entered anywhere. Do not use the files in
-> `dry-run/`: they are only a test on older runs.
->
-> The file names in the rules and commands below are still the `campaign1-*` names.
-> They will be updated once the sample exists and its real file names are known.
+> **Status: second review scored, waiting for the first review.** This task does
+> not depend on Campaign 1 (01A-171). It uses the 30-answer blind sample that
+> 01A-172 drew from the 01A-223 runs, in `docs/evaluation/01A-172/before-sample/`.
+> The second reviewer finished scoring on 7 November 2026. The filled sheet is not
+> committed yet, so that it cannot reach the first reviewer. No first-review scores
+> exist and no agreement figure exists. Do not use the files in `dry-run/`: they
+> are only a test on older runs.
 
 ## What this task does
 
@@ -39,8 +37,8 @@ sit in the repository. These rules are what keep the review blind:
    them. `report` detects this and leaves the criterion unmet.
 3. Until scoring is finished, do not open:
    * the first reviewer's sheet;
-   * `campaign1-graded.json` or `campaign1-blind-sample-key.json`;
-   * `campaign1-agreement.json` or `campaign1-results.*`;
+   * `graded.json`, `blind-sample-key.json` or `flagged-review.csv`;
+   * `agreement.json` or `results.*`;
    * the evidence files or the pull requests that contain them.
 4. For every answer, fill all three columns. A reason is needed for every answer
    because nobody knows in advance which answers will turn out to disagree.
@@ -53,20 +51,21 @@ sit in the repository. These rules are what keep the review blind:
 
 ## Commands
 
-Run from the repository root once the 01A-172 sample exists and its first review
-is done. The outputs sit next to the campaign's graded file and first sheet.
+Run from the repository root. `sheet` needs only the graded file and the key, so
+the second reviewer does not have to wait for the first review. `report` needs
+`blind-sample.csv` with the first reviewer's scores.
 
 ```bash
-D=docs/evaluation/01A-172
+D=docs/evaluation/01A-172/before-sample
 python -m scripts.evaluation.second_review sheet \
-    --graded $D/campaign1-graded.json --key $D/campaign1-blind-sample-key.json \
-    --out $D/campaign1-blind-sample-second.csv
+    --graded $D/graded.json --key $D/blind-sample-key.json \
+    --out $D/blind-sample-second.csv
 # the second reviewer fills the sheet, then:
 python -m scripts.evaluation.second_review report \
-    --graded $D/campaign1-graded.json --key $D/campaign1-blind-sample-key.json \
-    --first $D/campaign1-blind-sample.csv \
-    --second $D/campaign1-blind-sample-second.csv \
-    --out $D/campaign1-second-review-agreement
+    --graded $D/graded.json --key $D/blind-sample-key.json \
+    --first $D/blind-sample.csv \
+    --second $D/blind-sample-second.csv \
+    --out $D/second-review-agreement
 ```
 
 `report` exits with 0 only when every criterion it can read from the files is
@@ -89,21 +88,22 @@ met. It refuses to run, and writes nothing, when:
 
 ## Review log
 
-To be filled when the review happens.
-
 | Item | Value |
 |---|---|
-| Second reviewer (login) | |
-| Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | |
-| Date sheet handed over, and SHA-256 printed by `sheet` | |
-| Date scoring finished | |
+| Second reviewer (login) | wabdelma |
+| Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | *To be confirmed by the reviewer* |
+| Date sheet handed over, and SHA-256 printed by `sheet` | 6 November 2026, `1811ad8f5685a4c0815fb258998030968541c0f23482478ec8be46f5621b28a9` |
+| Date scoring finished | 7 November 2026 |
+
+Question B024 (`S025`) has no expected answer in the question bank, so it was
+scored against its evaluation criteria alone.
 
 ## Exit criteria
 
-* [ ] Same sample of at least 30 answers scored blind by a second reviewer. *Waiting for the 01A-172 sample.*
-* [ ] Agreement reported: reviewer vs reviewer and each reviewer vs grader (percentage and Cohen's kappa). *`report` produces it. Waiting for both sheets.*
+* [ ] Same sample of at least 30 answers scored blind by a second reviewer. *Scored on 7 November 2026; the sheet is committed with the report, after the first review.*
+* [ ] Agreement reported: reviewer vs reviewer and each reviewer vs grader (percentage and Cohen's kappa). *`report` produces it. Waiting for the first review.*
 * [ ] Disagreements listed with a short reason. *`report` produces the list and flags a missing reason.*
-* [ ] Agreement report committed next to the campaign 1 evidence.
+* [ ] Agreement report committed next to the campaign 1 evidence. *Planned for `before-sample/`, pending the team's confirmation.*
 * [ ] Reviewed by the verifier.
 
 ## Tests
