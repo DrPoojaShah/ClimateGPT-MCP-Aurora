@@ -1,0 +1,154 @@
+{
+  "seed": 172,
+  "size": 30,
+  "scored_runs": 204,
+  "rule": "max(30, ceil(0.00 x scored runs)); >= 3 per category; >= 1 per category-difficulty pair; rest proportional",
+  "strata": {
+    "A/challenging": 1,
+    "A/easy": 2,
+    "A/intermediate": 1,
+    "B/intermediate": 3,
+    "C/challenging": 1,
+    "C/easy": 1,
+    "C/intermediate": 1,
+    "D/challenging": 1,
+    "D/easy": 1,
+    "D/intermediate": 1,
+    "E/challenging": 1,
+    "E/easy": 1,
+    "E/intermediate": 1,
+    "F/challenging": 3,
+    "G/challenging": 4,
+    "G/intermediate": 1,
+    "H/challenging": 1,
+    "H/easy": 3,
+    "H/intermediate": 2
+  },
+  "pairs_not_reachable": [
+    "B/challenging"
+  ],
+  "samples": [
+    {
+      "sample_id": "S001",
+      "run_key": "mcp:01A-223-mcp-20261103:B117:r1"
+    },
+    {
+      "sample_id": "S002",
+      "run_key": "baseline:01A-223-baseline-20261103:B195:r1"
+    },
+    {
+      "sample_id": "S003",
+      "run_key": "mcp:01A-223-mcp-20261103:B081:r1"
+    },
+    {
+      "sample_id": "S004",
+      "run_key": "baseline:01A-223-baseline-20261103:B013:r1"
+    },
+    {
+      "sample_id": "S005",
+      "run_key": "mcp:01A-223-mcp-20261103:B177:r1"
+    },
+    {
+      "sample_id": "S006",
+      "run_key": "baseline:01A-223-baseline-20261103:B188:r1"
+    },
+    {
+      "sample_id": "S007",
+      "run_key": "baseline:01A-223-baseline-20261103:B099:r1"
+    },
+    {
+      "sample_id": "S008",
+      "run_key": "mcp:01A-223-mcp-20261103:B073:r1"
+    },
+    {
+      "sample_id": "S009",
+      "run_key": "baseline:01A-223-baseline-20261103:B092:r1"
+    },
+    {
+      "sample_id": "S010",
+      "run_key": "baseline:01A-223-baseline-20261103:B152:r1"
+    },
+    {
+      "sample_id": "S011",
+      "run_key": "baseline:01A-223-baseline-20261103:B009:r1"
+    },
+    {
+      "sample_id": "S012",
+      "run_key": "mcp:01A-223-mcp-20261103:B097:r1"
+    },
+    {
+      "sample_id": "S013",
+      "run_key": "mcp:01A-223-mcp-20261103:B086:r1"
+    },
+    {
+      "sample_id": "S014",
+      "run_key": "mcp:01A-223-mcp-20261103:B041:r1"
+    },
+    {
+      "sample_id": "S015",
+      "run_key": "mcp:01A-223-mcp-20261103:B007:r1"
+    },
+    {
+      "sample_id": "S016",
+      "run_key": "mcp:01A-223-mcp-20261103:B218:r1"
+    },
+    {
+      "sample_id": "S017",
+      "run_key": "baseline:01A-223-baseline-20261103:B205:r1"
+    },
+    {
+      "sample_id": "S018",
+      "run_key": "baseline:01A-223-baseline-20261103:B148:r1"
+    },
+    {
+      "sample_id": "S019",
+      "run_key": "mcp:01A-223-mcp-20261103:B230:r1"
+    },
+    {
+      "sample_id": "S020",
+      "run_key": "baseline:01A-223-baseline-20261103:B163:r1"
+    },
+    {
+      "sample_id": "S021",
+      "run_key": "baseline:01A-223-baseline-20261103:B079:r1"
+    },
+    {
+      "sample_id": "S022",
+      "run_key": "baseline:01A-223-baseline-20261103:B251:r1"
+    },
+    {
+      "sample_id": "S023",
+      "run_key": "mcp:01A-223-mcp-20261103:B115:r1"
+    },
+    {
+      "sample_id": "S024",
+      "run_key": "mcp:01A-223-mcp-20261103:B130:r1"
+    },
+    {
+      "sample_id": "S025",
+      "run_key": "baseline:01A-223-baseline-20261103:B024:r1"
+    },
+    {
+      "sample_id": "S026",
+      "run_key": "baseline:01A-223-baseline-20261103:B269:r1"
+    },
+    {
+      "sample_id": "S027",
+      "run_key": "baseline:01A-223-baseline-20261103:B253:r1"
+    },
+    {
+      "sample_id": "S028",
+      "run_key": "baseline:01A-223-baseline-20261103:B133:r1"
+    },
+    {
+      "sample_id": "S029",
+      "run_key": "baseline:01A-223-baseline-20261103:B246:r1"
+    },
+    {
+      "sample_id": "S030",
+      "run_key": "baseline:01A-223-baseline-20261103:B275:r1"
+    }
+  ],
+  "graded": "docs/evaluation/01A-172/before-sample/graded.json",
+  "graded_sha256": "8dc2e4409380adb67495dce16207e9ad68426b9ea433c4febd8a322bafc040cf"
+}

@@ -71,7 +71,7 @@ from scripts.evaluation import acceptable_answer, bank_cases, hand_check  # noqa
 from scripts.evaluation import key_facts  # noqa: E402
 from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
 
-GRADING_VERSION = "01A-172.1"
+GRADING_VERSION = "01A-172.2"
 MIN_SAMPLE = 30
 MIN_PER_CATEGORY = 3
 SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
@@ -107,6 +107,7 @@ REVIEW_COLUMNS = [
     "auto_verdict",
     "reasons",
     "flags",
+    "output_limit_reached",
     "human_answer_verdict",
     "human_tool_verdict",
     "human_note",
@@ -256,6 +257,18 @@ def grade_run(stored, case, mode, checklist=None):
     return out
 
 
+def output_limit_reached(stored):
+    """True when any model response of the run stopped at the output-token limit.
+
+    The runner records each response's ``finish_reason``; ``length`` means the
+    answer was cut off at the allowance (2,048 tokens on the endpoint), so the
+    final answer may be incomplete. The verdict is not changed; the run is only
+    marked, so the review and the diagnosis can see it.
+    """
+    requests = stored.get("requests") or []
+    return any((r or {}).get("finish_reason") == "length" for r in requests)
+
+
 def _label(path, used):
     label = Path(path).stem
     n = 2
@@ -308,6 +321,7 @@ def grade_evidence(paths, checklists=None, cases=None):
                     "history": stored.get("history") or case.get("history") or [],
                     "final_response": stored.get("final_response"),
                     "tool_calls": [c["name"] for c in stored.get("tool_calls") or []],
+                    "output_limit_reached": output_limit_reached(stored),
                     **graded,
                     "human": None,
                 }
@@ -337,6 +351,10 @@ def grade_evidence(paths, checklists=None, cases=None):
         "question_banks": sorted(b for b in bank_paths if b),
         "inputs": inputs,
         "review": {"sheet": None, "reviewed": 0, "flagged": _flagged_count(runs)},
+        "output_limit": {
+            "finish_reason": "length",
+            "runs": [r["run_key"] for r in runs if r["output_limit_reached"]],
+        },
         "runs": runs,
     }
 
@@ -420,6 +438,9 @@ def review_rows(graded, bank_rows=None):
                     + run["tool_reasons"]
                 ),
                 "flags": ", ".join(run["flags"]),
+                "output_limit_reached": (
+                    "yes" if run.get("output_limit_reached") else ""
+                ),
                 "human_answer_verdict": human.get("answer_verdict", ""),
                 "human_tool_verdict": human.get("tool_verdict", ""),
                 "human_note": human.get("note", ""),
@@ -858,6 +879,22 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
                 i["sha256"][:12],
             )
         )
+    limited = [r for r in graded["runs"] if r.get("output_limit_reached")]
+    by_mode = collections.defaultdict(list)
+    for r in limited:
+        by_mode[r["mode"]].append(r["id"])
+    lines += [
+        "",
+        "Answers cut at the output-token limit (`finish_reason` `length`): %d%s."
+        % (
+            len(limited),
+            "".join(
+                "; %s: %s" % (m, ", ".join(sorted(set(by_mode[m]))))
+                for m in modes
+                if by_mode.get(m)
+            ),
+        ),
+    ]
     review = graded["review"]
     lines += [
         "",
@@ -1176,6 +1213,10 @@ def main(argv=None):
                 "%s: %d runs, %d pass, %d errors, %d flagged"
                 % (mode, c["runs"], c["pass"], c["errors_excluded"], c["flagged"])
             )
+        print(
+            "%d runs cut at the output-token limit"
+            % len(graded["output_limit"]["runs"])
+        )
         print("-> %s" % args.out)
     elif args.cmd == "review-sheet":
         rows = review_rows(_read_json(args.graded))
