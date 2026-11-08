@@ -157,14 +157,4 @@ The commands were also rehearsed on the 01A-223 evidence, outside the repository
 and with random placeholder verdicts, to test the mechanics at 30 answers. The
 rehearsal says nothing about the grader, and none of its output is committed.
 
-## Limits
 
-* With 30 answers, one answer moves the agreement by 3.3 points, so the figures
-  are indicative.
-* Kappa falls when nearly every verdict is the same, and is undefined when both
-  sides give one verdict throughout. Read it with the counts.
-* `report` reads sheets saved by Excel as "CSV UTF-8", which start with a
-  byte-order mark. Edit only the three reviewer columns: a changed answer cell
-  makes `report` refuse the sheets.
-* The sample mixes checklist and runner verdicts, while the Sprint 3 figure was
-  against the checklist grader only. The report shows how many come from each.
