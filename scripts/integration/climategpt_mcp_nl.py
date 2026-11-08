@@ -693,7 +693,7 @@ ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 # Grading
 # --------------------------------------------------------------------------- #
 
-GRADER_VERSION = "01A-153.2"
+GRADER_VERSION = "01A-216.1"
 VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
 DAYS_PER_YEAR = 365
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -1015,6 +1015,7 @@ SERVER_ENV_PASSTHROUGH = (
     "NASA_POWER_PLACES",
     "NASA_POWER_INDEX",
     "NASA_POWER_RESULT_CACHE",
+    "TEAM_AURORA_FULL_RESULT_AUDIT",
 )
 
 
@@ -1616,7 +1617,7 @@ async def _mcp_turn(
                 {
                     "role": "tool",
                     "tool_call_id": call["id"],
-                    "content": json.dumps(tool_result),
+                    "content": json.dumps(tool_result, separators=(",", ":")),
                 }
             )
         if stop is not None:

@@ -757,14 +757,16 @@ def test_single_turn_requests_are_unchanged_by_multi_turn_support():
     ]
 
 
-def test_server_env_forwards_only_the_nasa_store_settings():
+def test_server_env_forwards_only_the_allowed_server_settings():
     environ = {
         "NASA_POWER_STORE": "/srv/store",
+        "TEAM_AURORA_FULL_RESULT_AUDIT": "/tmp/full-results.jsonl",
         "CLIMATEGPT_TEAM_A_KEY": FAKE_KEY,
         "UNRELATED": "x",
     }
     env = runner.server_env(environ)
     assert env["NASA_POWER_STORE"] == "/srv/store"
+    assert env["TEAM_AURORA_FULL_RESULT_AUDIT"] == "/tmp/full-results.jsonl"
     assert "CLIMATEGPT_TEAM_A_KEY" not in env
     assert "UNRELATED" not in env
     assert "NASA_POWER_PLACES" not in env
@@ -1710,3 +1712,95 @@ def test_a_compacted_request_records_the_size_that_is_sent():
     assert (
         entry["token_budget"]["compaction"][0]["action"] == "collapse_completed_round"
     )
+
+
+# 01A-216: model-facing MCP result has one canonical representation
+# --------------------------------------------------------------------------- #
+
+
+def test_mcp_payload_prefers_structured_content_over_text_copy():
+    """Aurora adapter sends the structured MCP payload, not a duplicate text copy."""
+    from types import SimpleNamespace
+
+    from scripts.integration.climategpt_mcp_nl import _mcp_payload
+
+    compact = {
+        "status": "available",
+        "format_version": "01A-216-test",
+        "rows": [["A", 4.01], ["B", 3.52]],
+    }
+
+    result = SimpleNamespace(
+        structured_content=compact,
+        # Deliberately different content: if the adapter accidentally combines
+        # both representations this marker would reach the model context.
+        content=[
+            SimpleNamespace(
+                type="text",
+                text='{"FULL_DUPLICATE_SHOULD_NOT_REACH_MODEL": true}',
+            )
+        ],
+        is_error=False,
+    )
+
+    payload = _mcp_payload(result)
+
+    assert payload == compact
+    assert "FULL_DUPLICATE_SHOULD_NOT_REACH_MODEL" not in json.dumps(payload)
+
+
+def test_model_facing_tool_result_uses_dense_json():
+    client = FakeClient()
+    transport = FakeTransport(
+        [
+            completion(
+                tool_calls=[
+                    {
+                        "id": "call_dense",
+                        "type": "function",
+                        "function": {
+                            "name": AT_LOCATION,
+                            "arguments": json.dumps({"place": "Fairfax, VA (GMU)"}),
+                        },
+                    }
+                ]
+            ),
+            completion("About 4.01 kWh/kWp/day."),
+        ]
+    )
+
+    run(
+        [CASES["Q01"]],
+        mode=MODE_MCP,
+        transport=transport,
+        mcp_session=lambda: client,
+    )
+
+    tool_message = next(
+        message
+        for message in transport.payloads[1]["messages"]
+        if message["role"] == "tool"
+    )
+
+    expected = {"value": 4.01, "unit": "kWh/kWp/day"}
+    assert tool_message["content"] == json.dumps(
+        expected,
+        separators=(",", ":"),
+    )
+    assert ": " not in tool_message["content"]
+    assert ", " not in tool_message["content"]
+
+
+def test_mcp_payload_uses_text_only_when_structured_content_is_absent():
+    """Fallback remains available for MCP results without structured content."""
+    from types import SimpleNamespace
+
+    from scripts.integration.climategpt_mcp_nl import _mcp_payload
+
+    result = SimpleNamespace(
+        structured_content=None,
+        content=[SimpleNamespace(type="text", text='{"status":"available"}')],
+        is_error=False,
+    )
+
+    assert _mcp_payload(result) == {"text": ['{"status":"available"}']}

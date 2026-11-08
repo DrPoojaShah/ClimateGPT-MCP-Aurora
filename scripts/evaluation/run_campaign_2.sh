@@ -50,6 +50,8 @@ cd "$WT" || fail "no worktree $WT"
 CAMPAIGN2_TOKEN_ARGS=(--token-gate-mode "$TOKEN_GATE_MODE" --tokenizer "$TOKEN_DIR/tokenizer.json" --chat-template "$TOKEN_DIR/tokenizer_config.json")
 mkdir -p "$OUT"
 
+export TEAM_AURORA_FULL_RESULT_AUDIT="${TEAM_AURORA_FULL_RESULT_AUDIT:-$OUT/01A-174-mcp-full-results.jsonl}"
+
 set +x; set -a; source /etc/team-aurora/.env; set +a
 [ -n "${CLIMATEGPT_TEAM_A_KEY:-}" ] || fail "Team A key not loaded"
 

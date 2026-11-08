@@ -349,6 +349,26 @@ def seasonal_cycle(
     elif coverage < MIN_COVERAGE:
         status, reason = "insufficient_data", "below_agreed_threshold"
 
+    # A period-wide mean is useful for questions that ask for the mean daily
+    # value over these years rather than the month-by-month seasonal cycle.
+    # Match the benchmark / M3 convention: first calculate a calendar-day-
+    # weighted mean for each complete year, then average the complete years.
+    annual_means = {year: annual_mean(months, year) for year in years}
+    complete_annual_means = [
+        value for value in annual_means.values() if value is not None
+    ]
+    mean_daily_over_period = (
+        statistics.fmean(complete_annual_means)
+        if (
+            status == "available" and len(complete_annual_means) >= MIN_YEARS_PER_PERIOD
+        )
+        else None
+    )
+    mean_daily_over_period_method = (
+        "mean of complete annual means; each annual mean is "
+        "calendar-day-weighted from the 12 monthly means"
+    )
+
     climatology = {
         k: (statistics.fmean(m["means"]) if m["means"] else None)
         for k, m in per_month.items()
@@ -474,7 +494,11 @@ def seasonal_cycle(
         "min_month": min_month,
         "seasonal_range": seasonal_range,
         "ratio_min_over_max": ratio,
+        "mean_daily_over_period": mean_daily_over_period,
+        "mean_daily_over_period_n_years": len(complete_annual_means),
+        "mean_daily_over_period_method": mean_daily_over_period_method,
         "monthly_means": {str(k): climatology[k] for k in range(1, 13)},
+        "failing_months": [calendar.month_name[k] for k in short_months],
         "thresholds": {
             "min_month_valid_fraction": MIN_MONTH_VALID_FRACTION,
             "min_years_per_month": MIN_YEARS_PER_MONTH,

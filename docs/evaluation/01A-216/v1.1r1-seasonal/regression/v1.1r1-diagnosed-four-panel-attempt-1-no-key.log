@@ -1,0 +1,20 @@
+usage: python -m scripts.integration.climategpt_mcp_nl [-h] --out OUT
+                                                       [--mode {mcp,baseline}]
+                                                       [--repeats REPEATS]
+                                                       [--pause PAUSE |
+                                                       --no-pause]
+                                                       [--max-requests MAX_REQUESTS]
+                                                       [--timeout TIMEOUT]
+                                                       [--retry-cooldown RETRY_COOLDOWN]
+                                                       [--set {all,multi_tool,pilot,smoke}]
+                                                       [--only [ONLY ...]]
+                                                       [--continue-on-client-error]
+                                                       [--bank BANK]
+                                                       [--steps-out STEPS_OUT]
+                                                       [--max-user-turns MAX_USER_TURNS]
+                                                       [--max-model-requests-per-case MAX_MODEL_REQUESTS_PER_CASE]
+                                                       [--max-tool-calls-per-response MAX_TOOL_CALLS_PER_RESPONSE]
+                                                       [--max-duplicate-calls MAX_DUPLICATE_CALLS]
+                                                       [--max-network-retries MAX_NETWORK_RETRIES]
+                                                       [--regrade REGRADE]
+python -m scripts.integration.climategpt_mcp_nl: error: CLIMATEGPT_TEAM_A_KEY is required; no secret was read

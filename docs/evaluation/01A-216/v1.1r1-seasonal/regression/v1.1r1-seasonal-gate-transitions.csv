@@ -1,0 +1,9 @@
+question_id,v1_1,v1_1r1_targeted,confirmation,classification
+B130,0/3,3/3,,numeric_regression_fixed
+B187,2/3,2/3,3/3 in frozen panel,policy_wording_variability
+B259,2/3,3/3,,numeric_regression_fixed
+B262,1/3,3/3,,numeric_regression_fixed
+B024,3/3,,3/3,official-panel transient failure; max_tool_rounds_exceeded
+B148,3/3,,3/3,official-panel transient failure; no_final_response
+P-B078,3/3,,,core variation; failed repeat made no tool call; not attributable to seasonal format
+B275,3/3,2/3,,observed_answer_decline; retained for regression accounting; requires final-format rerun before disposition

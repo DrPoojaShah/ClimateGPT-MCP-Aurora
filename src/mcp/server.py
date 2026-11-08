@@ -30,6 +30,12 @@ from src.mcp.gsa_pilot_data import (
 )
 from src.mcp.nasa_power_analysis import period_comparison, seasonal_cycle
 from src.mcp.nasa_power_index import RESULT_CACHE
+from src.mcp.tool_result_compaction import (
+    append_full_result_audit,
+    compact_gsa_comparison,
+    compact_period_comparison,
+    compact_seasonal_cycle,
+)
 from src.mcp.nasa_power_data import (
     NasaPowerDataError,
     NasaPowerRequestError,
@@ -87,7 +93,7 @@ def _success_response(
         content=[
             TextContent(
                 type="text",
-                text=json.dumps(payload),
+                text=json.dumps(payload, separators=(",", ":")),
             )
         ],
         structuredContent=payload,
@@ -187,7 +193,7 @@ class TeamAuroraServer(MCPServer):
 SERVER_VERSION = "0.4.0"
 # Part of the optional NASA POWER result-cache key (01A-219): change it when a
 # NASA POWER tool's output changes for the same data and arguments.
-NASA_TOOL_VERSION = f"{SERVER_VERSION}+01A-219"
+NASA_TOOL_VERSION = f"{SERVER_VERSION}+01A-219+01A-216-v1.1r2+01A-216-v1.2r1"
 
 
 def _nasa_cached(tool: str, arguments: dict[str, Any], compute):
@@ -568,9 +574,13 @@ def compare_global_solar_atlas_pv_power_potential_between_locations(
             "Provide exactly two distinct prepared pilot place names.",
         )
     try:
+        tool = "compare_global_solar_atlas_pv_power_potential_between_locations"
+        arguments = {"places": places}
         record_a = get_pilot_pvout_record(places[0])
         record_b = get_pilot_pvout_record(places[1])
-        return _success_response(compare_records(record_a, record_b))
+        full_result = compare_records(record_a, record_b)
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_gsa_comparison(full_result, places))
     except (PilotLocationError, ComparisonInputError) as exc:
         return _error_response("invalid_parameter", str(exc))
     except (*_DATA_ERRORS, csv.Error):
@@ -615,18 +625,20 @@ def get_nasa_power_seasonal_cycle_at_location(
     the stated years, not observations of one year, not a forecast.
     """
     try:
-        return _success_response(
-            _nasa_cached(
-                "get_nasa_power_seasonal_cycle_at_location",
-                {
-                    "place": place,
-                    "parameter": parameter,
-                    "start_year": start_year,
-                    "end_year": end_year,
-                },
-                lambda: seasonal_cycle(place, parameter, start_year, end_year),
-            )
+        tool = "get_nasa_power_seasonal_cycle_at_location"
+        arguments = {
+            "place": place,
+            "parameter": parameter,
+            "start_year": start_year,
+            "end_year": end_year,
+        }
+        full_result = _nasa_cached(
+            tool,
+            arguments,
+            lambda: seasonal_cycle(place, parameter, start_year, end_year),
         )
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_seasonal_cycle(full_result))
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,
@@ -657,23 +669,25 @@ def compare_nasa_power_periods_at_location(
     not a projection, not a significance test.
     """
     try:
-        return _success_response(
-            _nasa_cached(
-                "compare_nasa_power_periods_at_location",
-                {
-                    "place": place,
-                    "parameter": parameter,
-                    "period_1": [period_1_start_year, period_1_end_year],
-                    "period_2": [period_2_start_year, period_2_end_year],
-                },
-                lambda: period_comparison(
-                    place,
-                    parameter,
-                    (period_1_start_year, period_1_end_year),
-                    (period_2_start_year, period_2_end_year),
-                ),
-            )
+        tool = "compare_nasa_power_periods_at_location"
+        arguments = {
+            "place": place,
+            "parameter": parameter,
+            "period_1": [period_1_start_year, period_1_end_year],
+            "period_2": [period_2_start_year, period_2_end_year],
+        }
+        full_result = _nasa_cached(
+            tool,
+            arguments,
+            lambda: period_comparison(
+                place,
+                parameter,
+                (period_1_start_year, period_1_end_year),
+                (period_2_start_year, period_2_end_year),
+            ),
         )
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_period_comparison(full_result))
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,

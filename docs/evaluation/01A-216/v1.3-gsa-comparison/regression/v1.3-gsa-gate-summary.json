@@ -1,0 +1,154 @@
+{
+  "candidate": "01A-216-v1.3",
+  "purpose": "GSA two-location comparison compact-result regression gate using affected-question reruns, confirmation reruns and matched pre-v1.3 controls.",
+  "affected_panel": {
+    "runs": 48,
+    "answer_pass": 36,
+    "tool_pass": 39,
+    "errors": 0,
+    "raw_answer_pass_to_variable_candidates": [
+      "B010",
+      "B253",
+      "B275"
+    ],
+    "raw_tool_pass_to_variable_candidates": [
+      "B254"
+    ]
+  },
+  "confirmation_panel": {
+    "scope": [
+      "B010",
+      "B253",
+      "B254",
+      "B275"
+    ],
+    "runs": 12,
+    "answer_pass": 8,
+    "tool_pass": 7,
+    "errors": 0,
+    "B010": {
+      "answer_passes": 0,
+      "tool_passes": 2,
+      "runs": 3
+    },
+    "B253": {
+      "answer_passes": 3,
+      "tool_passes": 3,
+      "runs": 3
+    },
+    "B254": {
+      "answer_passes": 3,
+      "tool_passes": 2,
+      "runs": 3
+    },
+    "B275": {
+      "answer_passes": 2,
+      "tool_passes": 0,
+      "runs": 3
+    }
+  },
+  "matched_pre_v1_3_control": {
+    "commit": "43158c8bb00bc4c5b192c4bab1ebf6fe8480841a",
+    "scope": [
+      "B010",
+      "B254",
+      "B275"
+    ],
+    "runs": 9,
+    "answer_pass": 8,
+    "tool_pass": 4,
+    "errors": 0,
+    "B010": {
+      "answer_passes": 2,
+      "tool_passes": 3,
+      "runs": 3
+    },
+    "B254": {
+      "answer_passes": 3,
+      "tool_passes": 1,
+      "runs": 3
+    },
+    "B275": {
+      "answer_passes": 3,
+      "tool_passes": 0,
+      "runs": 3
+    }
+  },
+  "additional_matched_confirmation": {
+    "scope": [
+      "B010",
+      "B275"
+    ],
+    "B010": {
+      "combined_before_answer": "2/6",
+      "combined_before_tool": "6/6",
+      "combined_after_answer": "0/6",
+      "combined_after_tool": "5/6",
+      "diagnosis": "The pre-v1.3 full-result format itself reproduced a 0/3 answer run. Failures were decline/policy-wording checks while GSA data retrieval remained successful."
+    },
+    "B275": {
+      "combined_before_answer": "6/6",
+      "combined_before_tool": "0/6",
+      "combined_after_answer": "4/6",
+      "combined_after_tool": "0/6",
+      "diagnosis": "Tool-grader failure existed before v1.3. One v1.3 answer failure contained the correct Phoenix/Seattle PVOUT values and seasonal result but missed the expected statement wording; the other ended with max_tool_rounds_exceeded and no final response."
+    }
+  },
+  "gate_assessment": {
+    "attributable_gsa_information_regression_found": false,
+    "attributable_tool_regression_found": false,
+    "recommended_disposition": "retain v1.3 with final-format follow-up evidence",
+    "rationale": "The final-format rerun completed B010 and B275 at 2/3 answer passes each, with 3/3 tool passes for both and zero runtime errors. B275 initially regraded as 0/3 for tools because the bank grader required tool 1 while the model correctly used the purpose-built GSA comparison tool; the existing comparison-route policy was made symmetric for this valid bank case and offline regrade then produced 3/3 tool passes. Remaining misses are answer-level wording/review outcomes, not MCP execution failures. These results do not establish a literal no-pass-to-fail answer criterion."
+  },
+  "all_retained_run_accounting": {
+    "B010": {
+      "before_full_result": "2/6",
+      "after_compact_result": "1/9"
+    },
+    "B275": {
+      "before_full_result": "6/6",
+      "after_compact_result": "6/9"
+    },
+    "note": "Counts include the initial affected panel, transition confirmation, and additional matched confirmation. Earlier combined figures omitted the initial affected-panel runs."
+  },
+  "matched_control_evidence": {
+    "commit": "43158c8bb00bc4c5b192c4bab1ebf6fe8480841a",
+    "raw_control_files": [
+      "control/pre-v1.3-control-43158c8.json",
+      "control/pre-v1.3-control-43158c8-steps.json",
+      "control/pre-v1.3-b010-b275-confirmation.json",
+      "control/pre-v1.3-b010-b275-confirmation-steps.json"
+    ]
+  },
+  "final_format_followup": {
+    "evidence": "final-format-regression/final-format-affected-questions.json",
+    "regrade_evidence": "final-format-regression/final-format-regraded.json",
+    "runs": 15,
+    "answer_pass": 11,
+    "tool_pass": 15,
+    "errors": 0,
+    "by_question": {
+      "B010": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B195": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B199": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B245": {
+        "answer": "3/3",
+        "tool": "3/3"
+      },
+      "B275": {
+        "answer": "2/3",
+        "tool": "3/3"
+      }
+    },
+    "interpretation": "All 15 final-format runs completed without endpoint or MCP errors and all required tool routes pass after correcting the B275 grader route configuration. Remaining misses are answer-level wording/review outcomes. This supports no attributable MCP/tool-execution regression, but does not establish a literal no-pass-to-fail answer criterion."
+  }
+}

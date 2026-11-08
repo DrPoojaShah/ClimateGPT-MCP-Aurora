@@ -103,6 +103,28 @@ def assert_temporal_unsupported(result):
 # --------------------------------------------------------------------------- #
 
 
+def test_success_response_text_uses_dense_json():
+    _, results = exchange(
+        [
+            (
+                "get_global_solar_atlas_annual_pv_power_potential_at_location",
+                {"place": FAIRFAX},
+            )
+        ]
+    )
+    result = results[0]
+
+    assert result.is_error is False
+    dense = json.dumps(
+        result.structured_content,
+        separators=(",", ":"),
+    )
+    default = json.dumps(result.structured_content)
+
+    assert result.content[0].text == dense
+    assert result.content[0].text != default
+
+
 def test_discovery_advertises_closed_schemas():
     discovery, _ = exchange()
     assert {tool.name for tool in discovery.tools} == TOOLS
@@ -414,18 +436,22 @@ def test_comparison_mcp_returns_source_records_and_valid_difference(places):
     assert result.is_error is False
     text_equals_structured(result)
     payload = result.structured_content
-    a, b, comparison = payload["records"]
-    assert a == record_of(results[0].structured_content)
-    assert b == record_of(results[1].structured_content)
-    assert comparison["value"] == pytest.approx(a["value"] - b["value"])
-    assert comparison["operands"] == [a["record_id"], b["record_id"]]
-    assert comparison["within_uncertainty"] == (
+    a = record_of(results[0].structured_content)
+    b = record_of(results[1].structured_content)
+
+    assert payload["format_version"] == "01A-216-v1.3r1"
+    assert "records" not in payload
+
+    assert payload["values"]["A"] == pytest.approx(a["value"])
+    assert payload["values"]["B"] == pytest.approx(b["value"])
+    assert payload["comparison"]["difference"] == pytest.approx(a["value"] - b["value"])
+    assert payload["comparison"]["within_uncertainty"] == (
         abs(a["value"] - b["value"]) / b["value"] < 0.05
     )
-    assert payload["direction"] == "A minus B"
-    assert comparison["unit"] == "kWh/kWp/day"
-    for record in payload["records"]:
-        assert validate_record(record) == []
+
+    assert payload["summary"]["direction"] == "A minus B"
+    assert payload["header"]["unit"] == "kWh/kWp/day"
+    assert payload["header"]["source_id"] == "gsa"
 
 
 @pytest.mark.parametrize(
@@ -440,13 +466,17 @@ def test_comparison_mcp_preserves_nodata(places):
     result = results[0]
     assert result.is_error is False
     text_equals_structured(result)
-    comparison = result.structured_content["records"][2]
-    assert comparison["status"] == "unavailable"
-    assert comparison["reason"] == "masked_in_bounds"
-    assert comparison["value"] is None
-    assert comparison["within_uncertainty"] is None
-    for record in result.structured_content["records"]:
-        assert validate_record(record) == []
+    payload = result.structured_content
+    assert payload["format_version"] == "01A-216-v1.3r1"
+    assert "records" not in payload
+    assert payload["comparison"]["status"] == "unavailable"
+    assert payload["comparison"]["reason"] == "masked_in_bounds"
+    assert "difference" not in payload["comparison"]
+    assert "within_uncertainty" not in payload["comparison"]
+
+    unavailable_operand = "A" if places[0] == "Reykjavik, Iceland" else "B"
+    assert unavailable_operand not in payload["values"]
+    assert payload["exceptions"][unavailable_operand]["reason"] == "masked_in_bounds"
 
 
 @pytest.mark.parametrize(

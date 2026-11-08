@@ -201,6 +201,21 @@ def _tools(row, kinds):
     )
     required = [TOOLS[n] for n in numbers if n in wanted]
     alternatives = {t: ALTERNATIVES[t] for t in required if t in ALTERNATIVES}
+
+    # For a GSA comparison, tool 5 is an equally valid route when
+    # an older bank row lists tool 1.
+    if "gsa_compare" in kinds and TOOLS["1"] in required:
+        alternatives.setdefault(TOOLS["1"], [])
+        if TOOLS["5"] not in alternatives[TOOLS["1"]]:
+            alternatives[TOOLS["1"]].append(TOOLS["5"])
+
+    # For point-vs-area GSA questions, tool 5 can also supply the required
+    # point values while tool 2 supplies the area mean.
+    if "gsa_minus_area" in kinds and TOOLS["1"] in required:
+        alternatives.setdefault(TOOLS["1"], [])
+        if TOOLS["5"] not in alternatives[TOOLS["1"]]:
+            alternatives[TOOLS["1"]].append(TOOLS["5"])
+
     return required, alternatives
 
 

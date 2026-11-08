@@ -237,6 +237,43 @@ def test_bank_comparison_accepts_tool_1_per_place():
     assert runner.grade_tools(case, called) == ("pass", [])
 
 
+def test_bank_gsa_compare_accepts_comparison_tool_when_bank_lists_tool_1():
+    case = {c["id"]: c for c in runner.load_bank(BANK)}["B275"]
+    compare = bank_cases.TOOLS["5"]
+
+    assert AT_LOCATION in case["tools"]
+    assert case["tool_alternatives"][AT_LOCATION] == [compare]
+
+    called = {
+        "tool_calls": [
+            {"name": compare, "mcp_is_error": False},
+            {
+                "name": bank_cases.TOOLS["6"],
+                "mcp_is_error": False,
+            },
+        ]
+    }
+    assert runner.grade_tools(case, called) == ("pass", [])
+
+
+def test_bank_gsa_minus_area_accepts_comparison_tool_for_point_values():
+    case = {c["id"]: c for c in runner.load_bank(BANK)}["B254"]
+    compare = bank_cases.TOOLS["5"]
+    area = bank_cases.TOOLS["2"]
+
+    assert AT_LOCATION in case["tools"]
+    assert area in case["tools"]
+    assert case["tool_alternatives"][AT_LOCATION] == [compare]
+
+    called = {
+        "tool_calls": [
+            {"name": compare, "mcp_is_error": False},
+            {"name": area, "mcp_is_error": False},
+        ]
+    }
+    assert runner.grade_tools(case, called) == ("pass", [])
+
+
 def test_bank_null_value_is_an_unsupported_part():
     row = {
         "bank_id": "X1",
