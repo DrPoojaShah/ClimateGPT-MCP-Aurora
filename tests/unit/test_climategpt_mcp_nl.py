@@ -757,14 +757,16 @@ def test_single_turn_requests_are_unchanged_by_multi_turn_support():
     ]
 
 
-def test_server_env_forwards_only_the_nasa_store_settings():
+def test_server_env_forwards_only_the_allowed_server_settings():
     environ = {
         "NASA_POWER_STORE": "/srv/store",
+        "TEAM_AURORA_FULL_RESULT_AUDIT": "/tmp/full-results.jsonl",
         "CLIMATEGPT_TEAM_A_KEY": FAKE_KEY,
         "UNRELATED": "x",
     }
     env = runner.server_env(environ)
     assert env["NASA_POWER_STORE"] == "/srv/store"
+    assert env["TEAM_AURORA_FULL_RESULT_AUDIT"] == "/tmp/full-results.jsonl"
     assert "CLIMATEGPT_TEAM_A_KEY" not in env
     assert "UNRELATED" not in env
     assert "NASA_POWER_PLACES" not in env
@@ -952,12 +954,41 @@ def test_run_lock_refuses_a_run_while_another_process_holds_it(tmp_path):
 
 
 def _argv(out):
-    return ["--out", str(out), "--mode", "baseline", "--only", "Q01", "--no-pause"]
+    tokenizer = out.parent / "tokenizer.json"
+    template = out.parent / "tokenizer_config.json"
+
+    if not tokenizer.exists():
+        tokenizer.write_text("{}")
+    if not template.exists():
+        template.write_text('{"chat_template":"x"}')
+
+    return [
+        "--out",
+        str(out),
+        "--mode",
+        "baseline",
+        "--only",
+        "Q01",
+        "--no-pause",
+        "--tokenizer",
+        str(tokenizer),
+        "--chat-template",
+        str(template),
+        "--allow-unpinned-token-files",
+    ]
 
 
 def test_two_runs_cannot_overlap_even_with_no_pause(tmp_path, monkeypatch, capsys):
     """main() holds the lock for the whole run; a second main() is refused."""
     monkeypatch.setattr(runner, "default_lock_dir", lambda: tmp_path / "lock")
+    monkeypatch.setattr(runner, "load_tokenizer", lambda path: lambda text: len(text))
+    monkeypatch.setattr(
+        runner,
+        "load_chat_template",
+        lambda path: (
+            lambda messages, tools, strip_additional_properties=True: "rendered"
+        ),
+    )
     monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
     for name in ("CLIMATEGPT_BASE_URL", "CLIMATEGPT_MODEL"):
         monkeypatch.delenv(name, raising=False)
@@ -992,3 +1023,784 @@ def test_server_env_forwards_the_index_and_cache_settings():
     env = runner.server_env(environ)
     assert env["NASA_POWER_INDEX"] == "off"
     assert env["NASA_POWER_RESULT_CACHE"] == "64"
+
+
+# --------------------------------------------------------------------------- #
+# 01A-220 pre-send token accounting
+# --------------------------------------------------------------------------- #
+
+
+def test_endpoint_calls_token_gate_before_each_send():
+    transport = FakeTransport([completion("done")])
+    seen = []
+
+    def gate(payload):
+        seen.append(copy.deepcopy(payload))
+        return {
+            "mode": "log-only",
+            "prompt_tokens_local": 100,
+            "budget_total": 2276,
+            "over_limit": False,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        token_gate=gate,
+    )
+    payload = {
+        "model": runner.MODEL,
+        "messages": [{"role": "user", "content": "hello"}],
+        "max_tokens": 2048,
+    }
+
+    entry, _ = asyncio.run(endpoint.complete(payload))
+
+    assert seen == [payload]
+    assert transport.payloads == [payload]
+    assert entry["token_budget"]["prompt_tokens_local"] == 100
+    assert entry["token_budget"]["over_limit"] is False
+
+
+def test_timeout_retry_is_counted_again_and_keeps_both_attempt_counts():
+    transport = FakeTransport(
+        [
+            {"outcome": "timeout", "http_status": None},
+            completion("done"),
+        ]
+    )
+    calls = []
+
+    def gate(payload):
+        calls.append(copy.deepcopy(payload))
+        return {
+            "mode": "log-only",
+            "prompt_tokens_local": 100 + len(calls),
+            "budget_total": 2276 + len(calls),
+            "over_limit": False,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        retry_cooldown=0,
+        token_gate=gate,
+    )
+    payload = {
+        "model": runner.MODEL,
+        "messages": [{"role": "user", "content": "hello"}],
+        "max_tokens": 2048,
+    }
+
+    entry, _ = asyncio.run(endpoint.complete(payload))
+
+    assert len(calls) == 2
+    assert transport.payloads == [payload, payload]
+
+    # The returned entry describes the retry attempt.
+    assert entry["token_budget"]["prompt_tokens_local"] == 102
+
+    # The nested timeout evidence preserves the first attempt independently.
+    assert entry["timeout_retry"]["token_budget"]["prompt_tokens_local"] == 101
+
+
+def test_token_gate_defaults_are_log_only():
+    _, args = parse_args(["--out", "x.json"])
+
+    assert args.token_gate_mode == "log-only"
+    assert args.token_limit == 8000
+    assert args.token_margin == 128
+    assert args.token_output_allowance == 2048
+    assert args.token_comparison_offset == 0
+
+
+def test_token_gate_policy_values_are_configurable(tmp_path):
+    tokenizer = tmp_path / "tokenizer.json"
+    template = tmp_path / "tokenizer_config.json"
+    tokenizer.write_text("{}")
+    template.write_text('{"chat_template":"x"}')
+
+    _, args = parse_args(
+        [
+            "--out",
+            "x.json",
+            "--token-gate-mode",
+            "enforce",
+            "--token-limit",
+            "5000",
+            "--token-margin",
+            "64",
+            "--token-output-allowance",
+            "1024",
+            "--token-comparison-offset",
+            "0",
+            "--tokenizer",
+            str(tokenizer),
+            "--chat-template",
+            str(template),
+        ]
+    )
+
+    assert args.token_gate_mode == "enforce"
+    assert args.token_limit == 5000
+    assert args.token_margin == 64
+    assert args.token_output_allowance == 1024
+    assert args.token_comparison_offset == 0
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--token-limit", "0"],
+        ["--token-limit", "-1"],
+        ["--token-margin", "-1"],
+        ["--token-output-allowance", "-1"],
+        ["--token-comparison-offset", "-1"],
+    ],
+)
+def test_invalid_token_gate_numbers_are_rejected(extra):
+    with pytest.raises(SystemExit):
+        parse_args(["--out", "x.json", *extra])
+
+
+def test_tokenizer_and_template_must_be_supplied_together(tmp_path):
+    tokenizer = tmp_path / "tokenizer.json"
+    tokenizer.write_text("{}")
+
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                "--out",
+                "x.json",
+                "--tokenizer",
+                str(tokenizer),
+            ]
+        )
+
+
+def test_enforce_mode_does_not_send_oversize_request():
+    transport = FakeTransport([completion("must not be used")])
+
+    def gate(payload):
+        return {
+            "mode": "enforce",
+            "limit": 5000,
+            "prompt_tokens_local": 4000,
+            "comparison_offset": 35,
+            "prompt_tokens_reconciled": 4035,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 6211,
+            "over_limit": True,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        token_gate=gate,
+    )
+
+    payload = {
+        "model": runner.MODEL,
+        "messages": [{"role": "user", "content": "very long request"}],
+        "max_tokens": 2048,
+    }
+
+    entry, response = asyncio.run(endpoint.complete(payload))
+
+    assert response is None
+    assert transport.payloads == []
+    assert endpoint.sent == 0
+    assert entry["outcome"] == "context_budget_exceeded"
+    assert entry["error_kind"] == "context_budget_exceeded"
+    assert entry["token_budget"]["over_limit"] is True
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {
+            "model": runner.MODEL,
+            "messages": [
+                {"role": "user", "content": "question " * 10000},
+            ],
+            "max_tokens": 2048,
+        },
+        {
+            "model": runner.MODEL,
+            "messages": [
+                {"role": "system", "content": "system"},
+                *[
+                    {
+                        "role": "user" if i % 2 == 0 else "assistant",
+                        "content": f"history round {i} " * 500,
+                    }
+                    for i in range(20)
+                ],
+                {"role": "user", "content": "final question"},
+            ],
+            "max_tokens": 2048,
+        },
+        {
+            "model": runner.MODEL,
+            "messages": [
+                {"role": "user", "content": "use the tools"},
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": f"call-{i}",
+                            "type": "function",
+                            "function": {
+                                "name": "example_tool",
+                                "arguments": '{"place":"Fairfax"}',
+                            },
+                        }
+                        for i in range(10)
+                    ],
+                },
+                *[
+                    {
+                        "role": "tool",
+                        "tool_call_id": f"call-{i}",
+                        "content": '{"records":['
+                        + ",".join('{"value":1}' for _ in range(1000))
+                        + "]}",
+                    }
+                    for i in range(10)
+                ],
+            ],
+            "max_tokens": 2048,
+        },
+    ],
+    ids=["long-question", "long-history", "many-tool-results"],
+)
+def test_enforce_mode_never_sends_oversize_request_shapes(payload):
+    transport = FakeTransport([completion("must not be used")])
+
+    original_payload = copy.deepcopy(payload)
+
+    def gate(request_payload):
+        assert payload == original_payload
+        return {
+            "mode": "enforce",
+            "limit": 5000,
+            "prompt_tokens_local": 9000,
+            "comparison_offset": 0,
+            "prompt_tokens_reconciled": 9000,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 11176,
+            "over_limit": True,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        token_gate=gate,
+    )
+
+    entry, response = asyncio.run(endpoint.complete(payload))
+
+    assert response is None
+    assert transport.payloads == []
+    assert endpoint.sent == 0
+    assert entry["outcome"] == "context_budget_exceeded"
+    assert entry["error_kind"] == "context_budget_exceeded"
+
+
+def test_log_only_mode_still_sends_oversize_request():
+    transport = FakeTransport([completion("done")])
+
+    def gate(payload):
+        return {
+            "mode": "log-only",
+            "limit": 5000,
+            "prompt_tokens_local": 4000,
+            "comparison_offset": 35,
+            "prompt_tokens_reconciled": 4035,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 6211,
+            "over_limit": True,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        token_gate=gate,
+    )
+
+    payload = {
+        "model": runner.MODEL,
+        "messages": [{"role": "user", "content": "large but log only"}],
+        "max_tokens": 2048,
+    }
+
+    entry, response = asyncio.run(endpoint.complete(payload))
+
+    assert response is not None
+    assert len(transport.payloads) == 1
+    assert endpoint.sent == 1
+    assert entry["token_budget"]["over_limit"] is True
+
+
+def test_mcp_turn_records_context_budget_exceeded_as_failure():
+    transport = FakeTransport([completion("must not be sent")])
+
+    def gate(payload):
+        return {
+            "mode": "enforce",
+            "limit": 5000,
+            "prompt_tokens_local": 4000,
+            "comparison_offset": 35,
+            "prompt_tokens_reconciled": 4035,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 6211,
+            "over_limit": True,
+            "components": {
+                "system_prompt": 10,
+                "tool_schemas": {},
+                "history": 0,
+                "question": 20,
+                "tool_calls": 0,
+                "tool_results": 0,
+            },
+        }
+
+    outcome = run(
+        [CASES["Q01"]],
+        transport=transport,
+        token_gate=gate,
+        mcp_session=FakeClient,
+    )
+
+    [record] = outcome["records"]
+
+    assert transport.payloads == []
+    assert outcome["requests_sent"] == 0
+    assert record["failure"] == "context_budget_exceeded"
+    assert record["failure_reason"] == (
+        "request exceeds configured pre-send token budget"
+    )
+    assert record["requests"][0]["token_budget"]["over_limit"] is True
+    assert "error" not in record
+
+
+def test_baseline_context_budget_exceeded_is_failure_and_not_sent():
+    transport = FakeTransport([completion("must not be sent")])
+
+    def gate(payload):
+        return {
+            "mode": "enforce",
+            "limit": 5000,
+            "prompt_tokens_local": 4000,
+            "comparison_offset": 35,
+            "prompt_tokens_reconciled": 4035,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 6211,
+            "over_limit": True,
+            "components": {
+                "system_prompt": 10,
+                "tool_schemas": {},
+                "history": 0,
+                "question": 20,
+                "tool_calls": 0,
+                "tool_results": 0,
+            },
+        }
+
+    outcome = run(
+        [CASES["Q01"]],
+        mode=MODE_BASELINE,
+        transport=transport,
+        token_gate=gate,
+    )
+
+    [record] = outcome["records"]
+
+    assert transport.payloads == []
+    assert outcome["requests_sent"] == 0
+    assert record["failure"] == "context_budget_exceeded"
+    assert record["final_response"] is None
+    assert record["requests"][0]["token_budget"]["over_limit"] is True
+    assert "error" not in record
+
+
+def test_baseline_uses_configured_output_allowance_as_max_tokens():
+    transport = FakeTransport([completion("done")])
+
+    outcome = run(
+        [CASES["Q01"]],
+        mode=MODE_BASELINE,
+        transport=transport,
+        request_settings={"max_tokens": 1024},
+    )
+
+    assert outcome["requests_sent"] == 1
+    assert transport.payloads[0]["max_tokens"] == 1024
+
+
+def test_mcp_uses_configured_output_allowance_as_max_tokens():
+    transport = FakeTransport([completion("done")])
+
+    outcome = run(
+        [CASES["Q01"]],
+        transport=transport,
+        mcp_session=FakeClient,
+        request_settings={"max_tokens": 1024},
+    )
+
+    assert outcome["requests_sent"] == 1
+    assert transport.payloads[0]["max_tokens"] == 1024
+
+
+@pytest.mark.parametrize(
+    ("mode", "mcp_session"),
+    [
+        (MODE_BASELINE, None),
+        (MODE_MCP, FakeClient),
+    ],
+)
+def test_request_payload_never_reads_expected_answer_or_bank_labels(mode, mcp_session):
+    forbidden = {
+        "expected_answer",
+        "expected_value",
+        "bank_label",
+        "review",
+        "values",
+        "any_of",
+        "names",
+    }
+    guard = {"before_transport": True}
+
+    class ProtectedCase(dict):
+        def __getitem__(self, key):
+            if guard["before_transport"] and key in forbidden:
+                raise AssertionError(
+                    "forbidden case field read before transport: %s" % key
+                )
+            return super().__getitem__(key)
+
+        def get(self, key, default=None):
+            if guard["before_transport"] and key in forbidden:
+                raise AssertionError(
+                    "forbidden case field read before transport: %s" % key
+                )
+            return super().get(key, default)
+
+    class GuardedTransport(FakeTransport):
+        def __call__(self, url, key, payload, timeout):
+            guard["before_transport"] = False
+            return super().__call__(url, key, payload, timeout)
+
+    poisoned_case = ProtectedCase(copy.deepcopy(CASES["Q01"]))
+    poisoned_case.update(
+        {
+            "expected_answer": "SECRET_EXPECTED_ANSWER_SHOULD_NOT_BE_SENT",
+            "expected_value": "SECRET_EXPECTED_VALUE_SHOULD_NOT_BE_SENT",
+            "bank_label": "SECRET_BANK_LABEL_SHOULD_NOT_BE_SENT",
+            "review": "SECRET_REVIEW_METADATA_SHOULD_NOT_BE_SENT",
+        }
+    )
+
+    transport = GuardedTransport([completion("4.01 kWh/kWp/day")])
+
+    kwargs = {
+        "mode": mode,
+        "transport": transport,
+        "record_reasoning": True,
+    }
+    if mcp_session is not None:
+        kwargs["mcp_session"] = mcp_session
+
+    run([poisoned_case], **kwargs)
+
+    assert len(transport.payloads) == 1
+
+    payload_text = json.dumps(transport.payloads[0], sort_keys=True)
+
+    assert "SECRET_EXPECTED_ANSWER_SHOULD_NOT_BE_SENT" not in payload_text
+    assert "SECRET_EXPECTED_VALUE_SHOULD_NOT_BE_SENT" not in payload_text
+    assert "SECRET_BANK_LABEL_SHOULD_NOT_BE_SENT" not in payload_text
+    assert "SECRET_REVIEW_METADATA_SHOULD_NOT_BE_SENT" not in payload_text
+
+    assert poisoned_case["question"] in payload_text
+
+
+def test_timeout_retry_recount_can_block_oversize_retry():
+    transport = FakeTransport(
+        [
+            {"outcome": "timeout", "http_status": None},
+            completion("must not be used"),
+        ]
+    )
+    calls = []
+
+    def gate(payload):
+        calls.append(copy.deepcopy(payload))
+        over_limit = len(calls) >= 2
+        return {
+            "mode": "enforce",
+            "limit": 5000,
+            "prompt_tokens_local": 3000 if not over_limit else 9000,
+            "comparison_offset": 0,
+            "prompt_tokens_reconciled": 3000 if not over_limit else 9000,
+            "output_allowance": 2048,
+            "safety_margin": 128,
+            "budget_total": 5176 if not over_limit else 11176,
+            "over_limit": over_limit,
+        }
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY,
+        timeout=5,
+        pause=0,
+        transport=transport,
+        retry_cooldown=0,
+        token_gate=gate,
+    )
+
+    payload = {
+        "model": runner.MODEL,
+        "messages": [{"role": "user", "content": "retry me"}],
+        "max_tokens": 2048,
+    }
+
+    entry, response = asyncio.run(endpoint.complete(payload))
+
+    assert response is None
+    assert len(calls) >= 2
+    assert len(transport.payloads) == 1
+    assert endpoint.sent == 1
+    assert entry["outcome"] == "context_budget_exceeded"
+    assert entry["error_kind"] == "context_budget_exceeded"
+    assert entry["token_budget"]["over_limit"] is True
+    assert entry["timeout_retry"]["token_budget"]["over_limit"] is False
+
+
+# --------------------------------------------------------------------------- #
+# 01A-220 verifier follow-up: runs without the tokenizer files, pinned files,
+# the size of a compacted request, and the evidence of the real output allowance
+# --------------------------------------------------------------------------- #
+
+
+def _plain_main(monkeypatch, tmp_path, argv):
+    """main() with a fake campaign; returns (status, run_campaign kwargs, out)."""
+    monkeypatch.setattr(runner, "default_lock_dir", lambda: tmp_path / "lock")
+    monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
+    for name in ("CLIMATEGPT_BASE_URL", "CLIMATEGPT_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    seen = {}
+
+    async def fake_campaign(key, timeout, cases, **kwargs):
+        seen.update(kwargs)
+        return {
+            "mcp_tools": [],
+            "records": [],
+            "aborted": None,
+            "requests_sent": 0,
+            "request_errors": 0,
+        }
+
+    monkeypatch.setattr(runner, "run_campaign", fake_campaign)
+    out = tmp_path / "run.json"
+    status = runner.main(
+        ["--out", str(out), "--mode", "baseline", "--only", "Q01"] + argv
+    )
+    return status, seen, json.loads(out.read_text())
+
+
+def test_a_run_without_the_tokenizer_files_has_no_gate_and_says_disabled(
+    monkeypatch, tmp_path
+):
+    status, seen, evidence = _plain_main(monkeypatch, tmp_path, ["--no-pause"])
+
+    assert status == 0
+    assert seen["token_gate"] is None
+    assert seen["request_settings"] == {"max_tokens": 2048}
+    gate = evidence["config"]["token_gate_01A_220"]
+    assert gate["mode"] == "disabled"
+    assert gate["tokenizer"] is None
+
+
+def test_the_evidence_records_the_requested_output_allowance(monkeypatch, tmp_path):
+    _, seen, evidence = _plain_main(
+        monkeypatch, tmp_path, ["--no-pause", "--token-output-allowance", "512"]
+    )
+
+    assert seen["request_settings"] == {"max_tokens": 512}
+    assert evidence["config"]["request_settings"] == {"max_tokens": 512}
+
+
+def test_enforce_mode_without_the_files_is_refused(monkeypatch, tmp_path, capsys):
+    with pytest.raises(SystemExit) as refused:
+        _plain_main(
+            monkeypatch, tmp_path, ["--no-pause", "--token-gate-mode", "enforce"]
+        )
+
+    assert refused.value.code == 2
+    assert "required with --token-gate-mode enforce" in capsys.readouterr().err
+
+
+def test_a_tokenizer_with_another_hash_is_refused_unless_allowed(
+    monkeypatch, tmp_path, capsys
+):
+    argv = _argv(tmp_path / "x.json")[:-1]  # the files, without the allow flag
+    with pytest.raises(SystemExit) as refused:
+        _plain_main(monkeypatch, tmp_path, argv[argv.index("--no-pause") :])
+
+    assert refused.value.code == 2
+    err = capsys.readouterr().err
+    assert "expected 5f9e4d49" in err
+    assert "--allow-unpinned-token-files" in err
+
+
+def test_a_compacted_request_records_the_size_that_is_sent():
+    transport = FakeTransport([completion("done")])
+
+    def gate(payload):
+        has_tool_round = any(m.get("role") == "tool" for m in payload["messages"])
+        return {"mode": "enforce", "over_limit": has_tool_round}
+
+    endpoint = runner.Endpoint(
+        FAKE_KEY, timeout=5, pause=0, transport=transport, token_gate=gate
+    )
+    payload = {
+        "model": runner.MODEL,
+        "messages": [
+            {"role": "user", "content": "first?"},
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {"name": "t", "arguments": "{}"},
+                    }
+                ],
+            },
+            {"role": "tool", "tool_call_id": "c1", "content": "x" * 5000},
+            {"role": "assistant", "content": "answer one"},
+            {"role": "user", "content": "second?"},
+        ],
+        "max_tokens": 2048,
+    }
+
+    entry, _ = asyncio.run(endpoint.complete(payload))
+
+    sent = transport.payloads[0]
+    assert len(sent["messages"]) == 3  # the tool round collapsed
+    assert entry["messages"] == 3
+    assert entry["request_bytes"] == len(json.dumps(sent).encode())
+    assert entry["original_messages"] == 5
+    assert entry["original_request_bytes"] > 5000 > entry["request_bytes"]
+    assert (
+        entry["token_budget"]["compaction"][0]["action"] == "collapse_completed_round"
+    )
+
+
+# 01A-216: model-facing MCP result has one canonical representation
+# --------------------------------------------------------------------------- #
+
+
+def test_mcp_payload_prefers_structured_content_over_text_copy():
+    """Aurora adapter sends the structured MCP payload, not a duplicate text copy."""
+    from types import SimpleNamespace
+
+    from scripts.integration.climategpt_mcp_nl import _mcp_payload
+
+    compact = {
+        "status": "available",
+        "format_version": "01A-216-test",
+        "rows": [["A", 4.01], ["B", 3.52]],
+    }
+
+    result = SimpleNamespace(
+        structured_content=compact,
+        # Deliberately different content: if the adapter accidentally combines
+        # both representations this marker would reach the model context.
+        content=[
+            SimpleNamespace(
+                type="text",
+                text='{"FULL_DUPLICATE_SHOULD_NOT_REACH_MODEL": true}',
+            )
+        ],
+        is_error=False,
+    )
+
+    payload = _mcp_payload(result)
+
+    assert payload == compact
+    assert "FULL_DUPLICATE_SHOULD_NOT_REACH_MODEL" not in json.dumps(payload)
+
+
+def test_model_facing_tool_result_uses_dense_json():
+    client = FakeClient()
+    transport = FakeTransport(
+        [
+            completion(
+                tool_calls=[
+                    {
+                        "id": "call_dense",
+                        "type": "function",
+                        "function": {
+                            "name": AT_LOCATION,
+                            "arguments": json.dumps({"place": "Fairfax, VA (GMU)"}),
+                        },
+                    }
+                ]
+            ),
+            completion("About 4.01 kWh/kWp/day."),
+        ]
+    )
+
+    run(
+        [CASES["Q01"]],
+        mode=MODE_MCP,
+        transport=transport,
+        mcp_session=lambda: client,
+    )
+
+    tool_message = next(
+        message
+        for message in transport.payloads[1]["messages"]
+        if message["role"] == "tool"
+    )
+
+    expected = {"value": 4.01, "unit": "kWh/kWp/day"}
+    assert tool_message["content"] == json.dumps(
+        expected,
+        separators=(",", ":"),
+    )
+    assert ": " not in tool_message["content"]
+    assert ", " not in tool_message["content"]
+
+
+def test_mcp_payload_uses_text_only_when_structured_content_is_absent():
+    """Fallback remains available for MCP results without structured content."""
+    from types import SimpleNamespace
+
+    from scripts.integration.climategpt_mcp_nl import _mcp_payload
+
+    result = SimpleNamespace(
+        structured_content=None,
+        content=[SimpleNamespace(type="text", text='{"status":"available"}')],
+        is_error=False,
+    )
+
+    assert _mcp_payload(result) == {"text": ['{"status":"available"}']}

@@ -1,0 +1,142 @@
+{
+  "candidate": "01A-216-v1.2",
+  "purpose": "Period-comparison compact-result regression gate using frozen-pass questions, confirmation reruns and matched pre-v1.2 controls.",
+  "affected_panel": {
+    "runs": 24,
+    "answer_pass": 14,
+    "tool_pass": 24,
+    "errors": 0,
+    "raw_pass_to_fail_candidates": [
+      "B195",
+      "B199",
+      "B245"
+    ]
+  },
+  "transition_confirmation": {
+    "scope": [
+      "B195",
+      "B199",
+      "B245"
+    ],
+    "runs": 9,
+    "answer_pass": 5,
+    "tool_pass": 9,
+    "errors": 0,
+    "B195": {
+      "passes": 2,
+      "runs": 3
+    },
+    "B199": {
+      "passes": 2,
+      "runs": 3
+    },
+    "B245": {
+      "passes": 1,
+      "runs": 3
+    }
+  },
+  "matched_pre_v1_2_control": {
+    "commit": "6303d7887bbe5c611e0ac387f2db6200c3d65fd8",
+    "scope": [
+      "B195",
+      "B199",
+      "B245"
+    ],
+    "runs": 9,
+    "answer_pass": 6,
+    "tool_pass": 9,
+    "errors": 0,
+    "B195": {
+      "passes": 2,
+      "runs": 3
+    },
+    "B199": {
+      "passes": 2,
+      "runs": 3
+    },
+    "B245": {
+      "passes": 2,
+      "runs": 3
+    }
+  },
+  "b245_additional_matched_confirmation": {
+    "before": {
+      "passes": 3,
+      "runs": 3,
+      "tool_pass": 3
+    },
+    "after": {
+      "passes": 3,
+      "runs": 3,
+      "tool_pass": 3
+    },
+    "combined_before": "5/6",
+    "combined_after": "4/6"
+  },
+  "gate_assessment": {
+    "raw_frozen_panel_pass_to_variable_observed": [
+      "B195",
+      "B199",
+      "B245"
+    ],
+    "attributable_period_information_regression_found": false,
+    "tool_regression_found": false,
+    "recommended_disposition": "retain v1.2 with final-format follow-up evidence",
+    "rationale": "The final-format rerun completed B195, B199 and B245 at answer pass rates 2/3, 2/3 and 3/3 respectively, with 3/3 tool passes for every question and zero runtime errors. Earlier matched controls show wording-sensitive answer variability with the full-result format as well. No attributable period-comparison tool-execution or information-loss regression was identified, although the retained answer results do not satisfy a literal no-pass-to-fail criterion."
+  },
+  "all_retained_run_accounting": {
+    "B195": {
+      "before_full_result": "2/3",
+      "after_compact_result": "2/6"
+    },
+    "B199": {
+      "before_full_result": "2/3",
+      "after_compact_result": "3/6"
+    },
+    "B245": {
+      "before_full_result": "5/6",
+      "after_compact_result": "5/9"
+    },
+    "note": "Counts include the initial affected panel, transition confirmation, and additional matched confirmation where present. They supersede any wording that compared only selected 3-run confirmation panels."
+  },
+  "matched_control_evidence": {
+    "commit": "6303d7887bbe5c611e0ac387f2db6200c3d65fd8",
+    "raw_control_files": [
+      "control/pre-v1.2-control-6303d78.json",
+      "control/pre-v1.2-control-6303d78-steps.json",
+      "control/pre-v1.2-b245-confirmation.json",
+      "control/pre-v1.2-b245-confirmation-steps.json"
+    ]
+  },
+  "final_format_followup": {
+    "evidence": "final-format-regression/final-format-affected-questions.json",
+    "regrade_evidence": "final-format-regression/final-format-regraded.json",
+    "runs": 15,
+    "answer_pass": 11,
+    "tool_pass": 15,
+    "errors": 0,
+    "by_question": {
+      "B010": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B195": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B199": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B245": {
+        "answer": "3/3",
+        "tool": "3/3"
+      },
+      "B275": {
+        "answer": "2/3",
+        "tool": "3/3"
+      }
+    },
+    "interpretation": "All 15 final-format runs completed without endpoint or MCP errors and all required tool routes pass after correcting the B275 grader route configuration. Remaining misses are answer-level wording/review outcomes. This supports no attributable MCP/tool-execution regression, but does not establish a literal no-pass-to-fail answer criterion."
+  }
+}

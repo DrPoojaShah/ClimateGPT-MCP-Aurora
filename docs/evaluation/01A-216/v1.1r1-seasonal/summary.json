@@ -1,0 +1,29 @@
+{
+  "format_version": "01A-216-v1.1r1",
+  "candidate_commit": "cbbcaea855d0366e9df2cfa9d599b0947b3b1d00",
+  "tool": "get_nasa_power_seasonal_cycle_at_location",
+  "calls": 44,
+  "before": {
+    "median_bytes": 20556.5,
+    "min_bytes": 19757,
+    "max_bytes": 20895
+  },
+  "v1.1": {
+    "median_bytes": 3991.5,
+    "min_bytes": 3857,
+    "max_bytes": 4064
+  },
+  "v1.1r1": {
+    "median_bytes": 4205.5,
+    "min_bytes": 4072,
+    "max_bytes": 4278
+  },
+  "median_byte_reduction_vs_before_percent": 79.5,
+  "median_byte_change_vs_v1.1_percent": 5.4,
+  "statuses": [
+    "available"
+  ],
+  "representative_full_records_present": false,
+  "representative_json_nulls_present": false,
+  "mean_daily_over_period_present": true
+}

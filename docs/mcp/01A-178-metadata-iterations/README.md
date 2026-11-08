@@ -94,3 +94,21 @@ field, the tool-output format or the system prompt.
 5. Add a row to [`CHANGELOG.csv`](CHANGELOG.csv).
 
 The final version is recorded here for Campaign 2 (01A-174).
+
+
+## 01A-216 tool-output-format iterations
+
+01A-216 supplies the output-format element of this measured loop for Campaign
+2. Source ADR records remain unchanged. Apart from the new seasonal
+`mean_daily_over_period` output, the change is the representation sent to the
+model.
+
+| Version | Tool | Change |
+|---|---|---|
+| `01A-216-v1.1r2` | NASA POWER seasonal cycle | Shared metadata once; dense monthly values/counts; exceptions separated; full records retained only for local audit |
+| `01A-216-v1.2r1` | NASA POWER period comparison | Shared metadata; two compact period rows; compact annual rows; full records retained only for local audit |
+| `01A-216-v1.3r1` | GSA two-location comparison | Shared provenance; compact A/B values and record-specific metadata; compact comparison; no JSON nulls |
+
+Each version remains subject to the same 01A-178 gate: three repeats, one
+request at a time, and no pass-to-fail regression. The change-log decision is
+updated only after that gate is complete.

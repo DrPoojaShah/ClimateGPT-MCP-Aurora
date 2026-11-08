@@ -25,6 +25,11 @@ from src.mcp.nasa_power_data import (
     NasaPowerTemporalError,
 )
 from src.preprocessing.nasa_power_update import COLUMNS
+from src.mcp.tool_result_compaction import (
+    SEASONAL_FORMAT_VERSION,
+    append_full_result_audit,
+    compact_seasonal_cycle,
+)
 from src.schema.output_record import validate_record
 
 PLACE = "Fairfax, VA (GMU)"
@@ -206,6 +211,15 @@ def test_seasonal_cycle_matches_independent_arithmetic(store):
         assert result["monthly_means"][str(k)] == pytest.approx(expected[k])
     assert result["seasonal_range"] == pytest.approx(expected[6] - expected[12])
     assert result["ratio_min_over_max"] == pytest.approx(expected[12] / expected[6])
+
+    expected_period_mean = sum(
+        expected_annual_mean(year) for year in range(FIRST_YEAR, LAST_YEAR + 1)
+    ) / (LAST_YEAR - FIRST_YEAR + 1)
+
+    assert result["mean_daily_over_period"] == pytest.approx(expected_period_mean)
+    assert result["mean_daily_over_period_n_years"] == 10
+    assert "calendar-day-weighted" in result["mean_daily_over_period_method"]
+
     assert len(result["records"]) == 13
     for record in result["records"]:
         assert validate_record(record) == []
@@ -242,6 +256,7 @@ def test_seasonal_cycle_with_too_few_valid_years_returns_no_value(tmp_path):
     assert result["status"] == "insufficient_data"
     assert result["reason"] == "too_few_periods"
     assert result["seasonal_range"] is None and result["max_month"] is None
+    assert result["mean_daily_over_period"] is None
     for record in result["records"]:
         assert validate_record(record) == []
         assert record["value"] is None
@@ -459,7 +474,7 @@ def _call(name, arguments):
     return asyncio.run(server_module.server.call_tool(name, arguments))
 
 
-def test_seasonal_cycle_tool_returns_validated_records(store, monkeypatch):
+def test_seasonal_cycle_tool_returns_compact_result(store, monkeypatch):
     monkeypatch.setenv("NASA_POWER_STORE", str(store))
     result = _call(
         "get_nasa_power_seasonal_cycle_at_location",
@@ -470,15 +485,41 @@ def test_seasonal_cycle_tool_returns_validated_records(store, monkeypatch):
             "end_year": 2024,
         },
     )
+
     assert result.is_error is False
     payload = result.structured_content
     assert json.loads(result.content[0].text) == payload
+
+    # Top-level status is retained for runner/grader compatibility.
     assert payload["status"] == "available"
-    assert len(payload["records"]) == 13
-    assert all(validate_record(r) == [] for r in payload["records"])
-    assert payload["source_details_tool"] == (
-        "list_available_solar_and_weather_data_sources_and_locations"
+    assert "reason" not in payload
+
+    # ClimateGPT gets the compact v1.1 representation only.
+    assert payload["format_version"] == SEASONAL_FORMAT_VERSION
+    assert "records" not in payload
+    assert len(payload["rows"]) == 12
+    assert payload["row_fields"] == ["month", "value"]
+
+    # Required scientific and provenance information remains represented.
+    assert payload["summary"]["place"] == PLACE
+    assert payload["summary"]["parameter"] == "solar_irradiance_all_sky"
+    assert payload["summary"]["years"] == [2015, 2024]
+
+    expected_period_mean = sum(
+        expected_annual_mean(year) for year in range(FIRST_YEAR, LAST_YEAR + 1)
+    ) / (LAST_YEAR - FIRST_YEAR + 1)
+
+    assert payload["summary"]["mean_daily_over_period"] == pytest.approx(
+        expected_period_mean
     )
+    assert payload["summary"]["mean_daily_over_period_n_years"] == 10
+    assert "calendar-day-weighted" in payload["methods"]["period_mean"]
+
+    assert payload["header"]["source_id"] == "nasa_power"
+    assert payload["header"]["data_basis"] == "derived"
+    assert payload["header"]["unit"] == "kWh/m2/day"
+
+    _assert_no_none(payload)
 
 
 def test_period_comparison_tool_returns_validated_records(store, monkeypatch):
@@ -496,9 +537,86 @@ def test_period_comparison_tool_returns_validated_records(store, monkeypatch):
     )
     assert result.is_error is False
     payload = result.structured_content
-    assert payload["records"][2]["record_kind"] == "comparison"
-    assert payload["relative_difference"] is None
-    assert all(validate_record(r) == [] for r in payload["records"])
+
+    assert payload["format_version"] == "01A-216-v1.2r1"
+    assert "records" not in payload
+    assert payload["status"] == "available"
+
+    assert payload["summary"]["place"] == PLACE
+    assert payload["summary"]["parameter"] == "air_temperature_mean"
+    assert payload["summary"]["period_1"] == [2015, 2019]
+    assert payload["summary"]["period_2"] == [2020, 2024]
+    assert payload["summary"]["direction"] == "period 2 minus period 1"
+
+    assert payload["comparison"]["status"] == "available"
+    assert "relative_difference" not in payload["comparison"]
+    assert "arbitrary zero" in payload["explanation"]
+
+    assert payload["header"]["source_id"] == "nasa_power"
+    assert payload["header"]["data_basis"] == "derived"
+    assert payload["header"]["unit"] == "degC"
+
+    assert len(payload["period_rows"]) == 2
+    assert len(payload["annual_rows"]) == 10
+    assert payload["missing_years"] == []
+
+    _assert_no_none(payload)
+
+
+def test_period_compact_result_preserves_scientific_values(store, monkeypatch):
+    monkeypatch.setenv("NASA_POWER_STORE", str(store))
+
+    full = period_comparison(
+        PLACE,
+        "solar_irradiance_all_sky",
+        (2015, 2019),
+        (2020, 2024),
+        store,
+    )
+
+    result = _call(
+        "compare_nasa_power_periods_at_location",
+        {
+            "place": PLACE,
+            "parameter": "solar_irradiance_all_sky",
+            "period_1_start_year": 2015,
+            "period_1_end_year": 2019,
+            "period_2_start_year": 2020,
+            "period_2_end_year": 2024,
+        },
+    )
+
+    payload = result.structured_content
+
+    assert payload["period_rows"][0][3] == full["records"][0]["value"]
+    assert payload["period_rows"][1][3] == full["records"][1]["value"]
+    assert payload["comparison"]["difference"] == full["records"][2]["value"]
+    assert payload["comparison"]["relative_difference"] == full["relative_difference"]
+    assert (
+        payload["comparison"]["interannual_sd_all_years"]
+        == full["interannual_sd_all_years"]
+    )
+    assert (
+        payload["comparison"]["difference_in_sd_units"]
+        == full["difference_in_sd_units"]
+    )
+
+    expected_annual = [
+        [int(year), value]
+        for year, value in full["annual_means"].items()
+        if value is not None
+    ]
+    expected_missing = [
+        int(year) for year, value in full["annual_means"].items() if value is None
+    ]
+
+    assert payload["annual_rows"] == expected_annual
+    assert payload["missing_years"] == expected_missing
+    assert payload["thresholds"] == full["thresholds"]
+    assert payload["limitations"] == full["limitations"]
+    assert payload["source_details_tool"] == full["source_details_tool"]
+
+    _assert_no_none(payload)
 
 
 @pytest.mark.parametrize(
@@ -585,3 +703,309 @@ def test_analysis_tools_sanitize_a_missing_store(tmp_path, monkeypatch):
     assert result.is_error is True
     assert result.structured_content["reason"] == "data_access_failure"
     assert "missing" not in result.structured_content["message"]
+
+
+# ------------------------------------------------------ 01A-216 compaction v1.1
+
+
+def _assert_no_none(value):
+    """The model-facing compact representation must not contain JSON nulls."""
+    if isinstance(value, dict):
+        for child in value.values():
+            _assert_no_none(child)
+    elif isinstance(value, list):
+        for child in value:
+            _assert_no_none(child)
+    else:
+        assert value is not None
+
+
+def test_seasonal_compaction_preserves_values_counts_and_provenance(store):
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2024,
+        store,
+    )
+    compact = compact_seasonal_cycle(full)
+
+    assert compact["format_version"] == SEASONAL_FORMAT_VERSION
+    assert "records" not in compact
+
+    monthly = full["records"][:12]
+    range_record = full["records"][12]
+
+    # Scientific values are copied exactly; the compact representation does
+    # not perform display rounding or recalculate them.
+    assert compact["row_fields"] == ["month", "value"]
+    assert compact["rows"] == [
+        [month, full["monthly_means"][str(month)]] for month in range(1, 13)
+    ]
+
+    assert compact["count_fields"] == ["month", "n_expected", "n_valid"]
+    assert compact["counts"] == [
+        [record["month"], record["n_expected"], record["n_valid"]] for record in monthly
+    ]
+
+    header = compact["header"]
+    for field in (
+        "schema_version",
+        "record_kind",
+        "source_id",
+        "source_version",
+        "source_product",
+        "dataset_version",
+        "layer",
+        "unit",
+        "geometry_type",
+        "resolution_arcsec",
+        "data_basis",
+        "temporal_interpretation",
+        "temporal_resolution",
+        "period_start",
+        "period_end",
+        "time_standard",
+        "provisional",
+        "weighting",
+    ):
+        assert header[field] == monthly[0][field]
+
+    summary = compact["summary"]
+    assert compact["status"] == full["status"]
+    assert "reason" not in compact
+    assert summary["place"] == full["place"]
+    assert summary["parameter"] == full["parameter"]
+    assert summary["years"] == full["years"]
+    assert summary["max_month"] == full["max_month"]
+    assert summary["min_month"] == full["min_month"]
+    assert summary["seasonal_range"] == full["seasonal_range"]
+    assert summary["ratio_min_over_max"] == full["ratio_min_over_max"]
+    assert summary["n_expected"] == range_record["n_expected"]
+    assert summary["n_valid"] == range_record["n_valid"]
+    assert summary["n_expected"] - summary["n_valid"] == range_record["n_missing"]
+    assert (
+        round(summary["n_valid"] / summary["n_expected"], 6) == range_record["coverage"]
+    )
+
+    assert compact["exceptions"] == {}
+    assert compact["thresholds"] == full["thresholds"]
+    assert compact["limitations"] == full["limitations"]
+    assert compact["source_details_tool"] == full["source_details_tool"]
+
+    _assert_no_none(compact)
+
+
+def test_seasonal_compaction_represents_every_adr_field(store):
+    from src.schema.output_record import FIELDS
+
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2024,
+        store,
+    )
+    compact = compact_seasonal_cycle(full)
+
+    represented = (
+        set(compact["header"])
+        | set(compact["shared_null_fields"])
+        | set(compact["row_fields"])
+        | set(compact["count_fields"])
+        | set(compact["derived_fields"])
+    )
+
+    assert set(FIELDS) - represented == set()
+
+
+def test_seasonal_compaction_omits_inapplicable_temperature_ratio(store):
+    full = seasonal_cycle(
+        PLACE,
+        "air_temperature_mean",
+        2015,
+        2024,
+        store,
+    )
+    assert full["ratio_min_over_max"] is None
+
+    compact = compact_seasonal_cycle(full)
+
+    assert "ratio_min_over_max" not in compact["summary"]
+    assert "No ratio is reported for a temperature" in compact["explanation"]
+    _assert_no_none(compact)
+
+
+def test_seasonal_compaction_uses_exceptions_instead_of_null_values(tmp_path):
+    missing = {
+        ("ALLSKY_SFC_SW_DWN", date(year, 7, day))
+        for year in (2015, 2016)
+        for day in range(1, 5)
+    }
+    store = build_store(tmp_path, missing=missing)
+
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2017,
+        store,
+    )
+    compact = compact_seasonal_cycle(full)
+
+    assert compact["status"] == "insufficient_data"
+    assert compact["reason"] == "too_few_periods"
+
+    # Calculated monthly means are not reportable when the overall seasonal
+    # result is insufficient_data because the ADR record values are null.
+    assert compact["rows"] == []
+
+    # Preserve the authoritative failing month and the original explanation.
+    assert compact["failing_months"] == ["July"]
+    assert "July" in compact["explanation"]
+    assert f"{MIN_YEARS_PER_MONTH}" in compact["explanation"]
+    assert "no value is estimated" in compact["explanation"].lower()
+
+    # All months inherit the overall status/reason, so no redundant
+    # per-month exception entries are required.
+    assert compact["exceptions"] == {}
+
+    # No unavailable value is replaced by zero or JSON null.
+    _assert_no_none(compact)
+
+
+def test_seasonal_full_result_audit_is_local_and_untouched(store, tmp_path):
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2024,
+        store,
+    )
+    compact = compact_seasonal_cycle(full)
+    audit_path = tmp_path / "audit" / "full-results.jsonl"
+
+    written = append_full_result_audit(
+        "get_nasa_power_seasonal_cycle_at_location",
+        {
+            "place": PLACE,
+            "parameter": "solar_irradiance_all_sky",
+            "start_year": 2015,
+            "end_year": 2024,
+        },
+        full,
+        environ={"TEAM_AURORA_FULL_RESULT_AUDIT": str(audit_path)},
+    )
+
+    assert written == audit_path
+    entries = [
+        json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()
+    ]
+    assert len(entries) == 1
+    assert entries[0]["tool"] == "get_nasa_power_seasonal_cycle_at_location"
+    assert entries[0]["full_result"] == full
+    assert len(entries[0]["full_result"]["records"]) == 13
+
+    # The audit copy is never embedded in what will be sent to the model.
+    assert "records" not in compact
+    assert "full_result" not in compact
+
+
+def test_seasonal_full_result_audit_is_off_by_default(store, tmp_path):
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2024,
+        store,
+    )
+    audit_path = tmp_path / "should-not-exist.jsonl"
+
+    assert (
+        append_full_result_audit(
+            "get_nasa_power_seasonal_cycle_at_location",
+            {},
+            full,
+            environ={},
+        )
+        is None
+    )
+    assert not audit_path.exists()
+
+
+def test_seasonal_mcp_boundary_sends_compact_and_audits_full(store, monkeypatch):
+    import asyncio
+    import json
+
+    import src.mcp.server as server_module
+
+    full = seasonal_cycle(
+        PLACE,
+        "solar_irradiance_all_sky",
+        2015,
+        2024,
+        store,
+    )
+
+    monkeypatch.setattr(
+        server_module,
+        "list_nasa_power_places",
+        lambda: [PLACE],
+    )
+    monkeypatch.setattr(
+        server_module,
+        "list_parameter_names",
+        lambda: ["solar_irradiance_all_sky"],
+    )
+    monkeypatch.setattr(
+        server_module,
+        "_nasa_cached",
+        lambda _tool, _arguments, compute: compute(),
+    )
+    monkeypatch.setattr(
+        server_module,
+        "seasonal_cycle",
+        lambda *_args, **_kwargs: full,
+    )
+
+    audited = []
+
+    def capture_audit(tool, arguments, full_result):
+        audited.append((tool, arguments, full_result))
+
+    monkeypatch.setattr(
+        server_module,
+        "append_full_result_audit",
+        capture_audit,
+    )
+
+    arguments = {
+        "place": PLACE,
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2015,
+        "end_year": 2024,
+    }
+
+    result = asyncio.run(
+        server_module.server.call_tool(
+            "get_nasa_power_seasonal_cycle_at_location",
+            arguments,
+        )
+    )
+
+    expected = compact_seasonal_cycle(full)
+
+    assert result.is_error is False
+    assert result.structured_content == expected
+    assert json.loads(result.content[0].text) == expected
+
+    # ClimateGPT receives only the compact representation.
+    assert "records" not in result.structured_content
+    assert "full_result" not in result.structured_content
+
+    # Full validated ADR result remains available to local audit.
+    assert len(audited) == 1
+    assert audited[0][0] == "get_nasa_power_seasonal_cycle_at_location"
+    assert audited[0][1] == arguments
+    assert audited[0][2] == full
+    assert len(audited[0][2]["records"]) == 13

@@ -1,0 +1,21 @@
+{
+  "format_version": "01A-216-v1.1",
+  "tool": "get_nasa_power_seasonal_cycle_at_location",
+  "calls": 44,
+  "before": {
+    "median_bytes": 20556.5,
+    "min_bytes": 19757,
+    "max_bytes": 20895
+  },
+  "after": {
+    "median_bytes": 3991.5,
+    "min_bytes": 3857,
+    "max_bytes": 4064
+  },
+  "median_byte_reduction_percent": 80.6,
+  "statuses": [
+    "available"
+  ],
+  "full_records_in_model_payload": false,
+  "json_nulls_in_model_payload": false
+}

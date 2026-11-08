@@ -237,6 +237,43 @@ def test_bank_comparison_accepts_tool_1_per_place():
     assert runner.grade_tools(case, called) == ("pass", [])
 
 
+def test_bank_gsa_compare_accepts_comparison_tool_when_bank_lists_tool_1():
+    case = {c["id"]: c for c in runner.load_bank(BANK)}["B275"]
+    compare = bank_cases.TOOLS["5"]
+
+    assert AT_LOCATION in case["tools"]
+    assert case["tool_alternatives"][AT_LOCATION] == [compare]
+
+    called = {
+        "tool_calls": [
+            {"name": compare, "mcp_is_error": False},
+            {
+                "name": bank_cases.TOOLS["6"],
+                "mcp_is_error": False,
+            },
+        ]
+    }
+    assert runner.grade_tools(case, called) == ("pass", [])
+
+
+def test_bank_gsa_minus_area_accepts_comparison_tool_for_point_values():
+    case = {c["id"]: c for c in runner.load_bank(BANK)}["B254"]
+    compare = bank_cases.TOOLS["5"]
+    area = bank_cases.TOOLS["2"]
+
+    assert AT_LOCATION in case["tools"]
+    assert area in case["tools"]
+    assert case["tool_alternatives"][AT_LOCATION] == [compare]
+
+    called = {
+        "tool_calls": [
+            {"name": compare, "mcp_is_error": False},
+            {"name": area, "mcp_is_error": False},
+        ]
+    }
+    assert runner.grade_tools(case, called) == ("pass", [])
+
+
 def test_bank_null_value_is_an_unsupported_part():
     row = {
         "bank_id": "X1",
@@ -369,3 +406,49 @@ def test_baseline_endpoint_error_still_saves_the_context():
     rec = outcome["records"][0]
     assert rec["error"] == "http_error"
     assert [m["role"] for m in rec["messages"]] == ["system", "user"]
+
+
+def test_token_gate_evidence_survives_step_record_conversion():
+    outcome = mcp_run(
+        [tool_round(), completion("4.01 kWh/kWp/day")],
+        True,
+    )
+
+    budget = {
+        "mode": "log-only",
+        "limit": 8000,
+        "prompt_tokens_local": 5067,
+        "comparison_offset": 0,
+        "prompt_tokens_reconciled": 5067,
+        "components": {
+            "system_prompt": 41,
+            "history": 0,
+            "question": 22,
+            "tool_calls": 0,
+            "tool_results": 0,
+            "tool_schemas": {},
+        },
+        "output_allowance": 2048,
+        "safety_margin": 128,
+        "budget_total": 7243,
+        "over_limit": False,
+    }
+    outcome["records"][0]["requests"][0]["token_budget"] = budget
+
+    evidence = evidence_for(outcome)
+    policy = {
+        "mode": "log-only",
+        "limit": 8000,
+        "margin": 128,
+        "output_allowance": 2048,
+        "comparison_offset": 0,
+    }
+    evidence["config"]["token_gate_01A_220"] = policy
+
+    document = step_records.to_step_records(evidence)
+
+    assert document["run"]["token_gate_01A_220"] == policy
+    assert (
+        document["records"][0]["step_5_tool_selection"]["rounds"][0]["token_budget"]
+        == budget
+    )

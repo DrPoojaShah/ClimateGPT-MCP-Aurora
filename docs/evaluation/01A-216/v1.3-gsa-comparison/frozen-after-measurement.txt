@@ -1,0 +1,58 @@
+01A-216 GSA Two-Location Comparison Frozen Same-Request Measurement
+========================================================================
+
+Candidate: 01A-216-v1.3
+Tool: compare_global_solar_atlas_pv_power_potential_between_locations
+Frozen calls: 23
+
+Authoritative model-facing UTF-8 byte measurement
+------------------------------------------------
+Before median bytes: 4497
+Before min bytes: 4468
+Before max bytes: 4535
+After median bytes: 2782
+After min bytes: 2755
+After max bytes: 2820
+
+Median of paired per-call byte reductions: 38.1%
+Reduction from before/after median bytes: 38.1%
+
+Method
+------
+- Replayed the exact frozen requests from sample-calls-all.json.
+- Paired each request with its authoritative row in result-bytes.csv.
+- Measured the actual MCP CallToolResult TextContent.text UTF-8 bytes.
+- Full-result audit writes were disabled only for this measurement replay.
+- Scientific calculations and compact MCP return paths were unchanged.
+
+Token status
+------------
+- Exact after Qwen tokenizer counts remain pending.
+- The exact project tokenizer JSON is not available locally.
+- No chars/4 estimate is used as an authoritative frozen-call token count.
+
+Per-call measurements
+---------------------
+B010 repeat=1 round=2 call_2: 4531 -> 2817 bytes (37.8% reduction)
+B010 repeat=1 round=2 call_3: 4500 -> 2787 bytes (38.1% reduction)
+B010 repeat=1 round=2 call_4: 4515 -> 2801 bytes (38.0% reduction)
+B043 repeat=1 round=1 call_1: 4506 -> 2791 bytes (38.1% reduction)
+B048 repeat=1 round=3 call_2: 4492 -> 2782 bytes (38.1% reduction)
+B073 repeat=1 round=1 call_1: 4497 -> 2782 bytes (38.1% reduction)
+B075 repeat=1 round=1 call_1: 4479 -> 2765 bytes (38.3% reduction)
+B075 repeat=1 round=1 call_2: 4472 -> 2759 bytes (38.3% reduction)
+B075 repeat=1 round=1 call_3: 4488 -> 2775 bytes (38.2% reduction)
+B124 repeat=1 round=1 call_1: 4517 -> 2806 bytes (37.9% reduction)
+B221 repeat=1 round=2 call_4: 4487 -> 2774 bytes (38.2% reduction)
+B221 repeat=1 round=2 call_5: 4511 -> 2798 bytes (38.0% reduction)
+B221 repeat=1 round=2 call_6: 4486 -> 2773 bytes (38.2% reduction)
+B223 repeat=1 round=1 call_1: 4487 -> 2774 bytes (38.2% reduction)
+B225 repeat=1 round=1 call_1: 4504 -> 2795 bytes (37.9% reduction)
+B228 repeat=1 round=1 call_1: 4502 -> 2789 bytes (38.0% reduction)
+B251 repeat=1 round=3 call_2: 4484 -> 2771 bytes (38.2% reduction)
+B253 repeat=1 round=5 call_3: 4510 -> 2795 bytes (38.0% reduction)
+B254 repeat=1 round=2 call_4: 4468 -> 2755 bytes (38.3% reduction)
+B254 repeat=1 round=2 call_5: 4489 -> 2775 bytes (38.2% reduction)
+B264 repeat=1 round=1 call_1: 4500 -> 2784 bytes (38.1% reduction)
+B269 repeat=1 round=1 call_1: 4535 -> 2820 bytes (37.8% reduction)
+B275 repeat=1 round=1 call_1: 4497 -> 2782 bytes (38.1% reduction)

@@ -87,6 +87,7 @@ def _rounds(result, grouped):
                 "model_reasoning": request.get("reasoning"),
                 "latency_seconds": request.get("latency_seconds"),
                 "tokens": request.get("usage"),
+                "token_budget": request.get("token_budget"),
                 "timeout_retry": request.get("timeout_retry"),
             }
         )
@@ -234,6 +235,7 @@ def to_step_records(evidence, cases=None):
             "endpoint": "%s%s"
             % (config.get("endpoint_host", ""), config.get("endpoint_path", "")),
             "request_settings": config.get("request_settings"),
+            "token_gate_01A_220": config.get("token_gate_01A_220"),
             "system_prompt": config.get("system_prompt"),
             "tools_sent": config.get("tools_sent"),
             "tool_choice": config.get("tool_choice"),

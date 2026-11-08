@@ -1,0 +1,50 @@
+{
+  "format_version": "01A-216-v1.1-regression-analysis",
+  "candidate_commit": "d41fc2323625dff9a04137ec6fece7b963032c5c",
+  "campaign1_reference": "docs/evaluation/01A-223/01A-223-mcp-20261103.json",
+  "core30_reference": "docs/evaluation/01A-211/pilot-mcp-2026-10-29-vm-c317a30.json",
+  "campaign1_failed_questions": 20,
+  "campaign1_fail_to_stable_pass": [
+    "B052",
+    "B075",
+    "B086",
+    "B157",
+    "B188"
+  ],
+  "campaign1_fail_to_variable": [
+    "B027",
+    "B129",
+    "B275"
+  ],
+  "campaign1_unchanged_stable_fail": [
+    "B016",
+    "B017",
+    "B041",
+    "B070",
+    "B073",
+    "B088",
+    "B124",
+    "B182",
+    "B196",
+    "B246",
+    "B264",
+    "B269"
+  ],
+  "core30_reference_total_passes": 78,
+  "core30_v1_1_total_passes": 80,
+  "core30_stable_pass_regressions": [
+    {
+      "id": "P-B081",
+      "before": 3,
+      "after": 2,
+      "seasonal_tool_called_v1.1": false
+    },
+    {
+      "id": "P-B082",
+      "before": 3,
+      "after": 2,
+      "seasonal_tool_called_v1.1": true
+    }
+  ],
+  "core30_stable_fail_to_stable_pass": []
+}

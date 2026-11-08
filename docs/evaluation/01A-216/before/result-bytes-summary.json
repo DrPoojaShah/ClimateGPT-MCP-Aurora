@@ -1,0 +1,20 @@
+{
+  "compare_global_solar_atlas_pv_power_potential_between_locations": {
+    "calls": 23,
+    "median_bytes": 4497,
+    "min_bytes": 4468,
+    "max_bytes": 4535
+  },
+  "compare_nasa_power_periods_at_location": {
+    "calls": 10,
+    "median_bytes": 6923.0,
+    "min_bytes": 6855,
+    "max_bytes": 6988
+  },
+  "get_nasa_power_seasonal_cycle_at_location": {
+    "calls": 44,
+    "median_bytes": 20556.5,
+    "min_bytes": 19757,
+    "max_bytes": 20895
+  }
+}

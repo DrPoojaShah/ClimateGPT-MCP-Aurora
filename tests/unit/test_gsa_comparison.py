@@ -128,3 +128,106 @@ def test_threshold_is_not_claimed_as_validated_uncertainty():
     a, b = pair()
     result = compare_records(a, b)
     assert any("not validated" in text for text in result["limitations"])
+
+
+def _assert_no_none(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            assert item is not None
+            _assert_no_none(item)
+    elif isinstance(value, list):
+        for item in value:
+            assert item is not None
+            _assert_no_none(item)
+
+
+def test_gsa_compaction_preserves_values_and_metadata():
+    from src.mcp.tool_result_compaction import compact_gsa_comparison
+
+    a, b = pair()
+    full = compare_records(a, b)
+
+    compact = compact_gsa_comparison(
+        full,
+        ["Fairfax, VA (GMU)", "Richmond, VA"],
+    )
+
+    assert compact["format_version"] == "01A-216-v1.3r1"
+    assert "records" not in compact
+
+    assert compact["summary"]["places"] == [
+        "Fairfax, VA (GMU)",
+        "Richmond, VA",
+    ]
+    assert compact["summary"]["direction"] == "A minus B"
+
+    assert compact["header"]["source_id"] == "gsa"
+    assert compact["header"]["source_version"] == a["source_version"]
+    assert compact["header"]["dataset_version"] == a["dataset_version"]
+    assert compact["header"]["layer"] == "PVOUT"
+    assert compact["header"]["unit"] == "kWh/kWp/day"
+
+    assert compact["values"]["A"] == a["value"]
+    assert compact["values"]["B"] == b["value"]
+
+    comparison = full["records"][2]
+    assert compact["comparison"]["difference"] == comparison["value"]
+    assert compact["comparison"]["relative_difference"] == full["relative_difference"]
+    assert (
+        compact["comparison"]["within_uncertainty"] == comparison["within_uncertainty"]
+    )
+
+    assert compact["comparison_threshold"] == full["comparison_threshold"]
+    assert compact["limitations"] == full["limitations"]
+    assert compact["source_details"] == full["source_details"]
+
+    _assert_no_none(compact)
+
+
+def test_gsa_compaction_preserves_zero_baseline_explanation():
+    from src.mcp.tool_result_compaction import compact_gsa_comparison
+
+    a, b = pair()
+    b = {**b, "value": 0.0}
+    full = compare_records(a, b)
+
+    compact = compact_gsa_comparison(
+        full,
+        ["Fairfax, VA (GMU)", "Richmond, VA"],
+    )
+
+    assert compact["comparison"]["status"] == "available"
+    assert "relative_difference" not in compact["comparison"]
+    assert "within_uncertainty" not in compact["comparison"]
+    assert "because B is zero" in compact["explanation"]
+
+    _assert_no_none(compact)
+
+
+def test_gsa_compaction_preserves_unavailable_without_json_null():
+    from src.mcp.tool_result_compaction import compact_gsa_comparison
+
+    data = records()
+    unavailable = data["gsa:PVOUT:reykjavik"]
+    _, available = pair()
+
+    full = compare_records(unavailable, available)
+
+    compact = compact_gsa_comparison(
+        full,
+        ["Reykjavik, Iceland", "Richmond, VA"],
+    )
+
+    assert compact["status"] == "unavailable"
+    assert "A" not in compact["values"]
+    assert compact["values"]["B"] == available["value"]
+
+    assert compact["exceptions"]["A"]["reason"] == "masked_in_bounds"
+
+    assert compact["comparison"]["status"] == "unavailable"
+    assert compact["comparison"]["reason"] == "masked_in_bounds"
+    assert "difference" not in compact["comparison"]
+    assert "relative_difference" not in compact["comparison"]
+    assert "within_uncertainty" not in compact["comparison"]
+
+    _assert_no_none(compact)
