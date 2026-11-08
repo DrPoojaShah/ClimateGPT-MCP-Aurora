@@ -144,17 +144,6 @@ and `.json`, from the `report` command above.
 * [x] Agreement report committed next to the campaign 1 evidence. *In `before-sample/`.*
 * [ ] Reviewed by the verifier.
 
-## Tests
 
-`tests/unit/test_second_review.py` uses synthetic verdicts only and sends no
-request.
-
-```bash
-python -m pytest tests/unit/test_second_review.py -q
-```
-
-The commands were also rehearsed on the 01A-223 evidence, outside the repository
-and with random placeholder verdicts, to test the mechanics at 30 answers. The
-rehearsal says nothing about the grader, and none of its output is committed.
 
 
