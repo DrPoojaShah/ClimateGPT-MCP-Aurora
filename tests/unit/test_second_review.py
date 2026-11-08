@@ -138,6 +138,14 @@ def test_markdown_lists_the_figures_and_escapes_notes():
     assert "unit \\| missing entirely" in text
 
 
+def test_sheet_saved_by_excel_with_a_byte_order_mark_is_read(tmp_path):
+    graded, key, first, _ = build(["pass"], ["pass"], ["pass"])
+    path = tmp_path / "excel.csv"
+    cg.write_csv(first, path, cg.SAMPLE_COLUMNS)
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+    assert sr.read_sheet(path)[0]["sample_id"] == "S01"
+
+
 def test_command_line_writes_both_reports(tmp_path, capsys):
     verdicts = ["pass"] * 30
     graded, key, first, second = build(verdicts, verdicts, verdicts)

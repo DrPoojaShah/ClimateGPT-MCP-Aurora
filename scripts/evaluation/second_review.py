@@ -26,6 +26,7 @@ Usage (from the repository root):
 
 import argparse
 import collections
+import csv
 import sys
 from pathlib import Path
 
@@ -43,6 +44,12 @@ COMPARISONS = ((FIRST, SECOND), (FIRST, GRADER), (SECOND, GRADER))
 
 def blank_sheet(graded, key):
     return cg.sample_rows(graded, key)
+
+
+def read_sheet(path):
+    """A filled sheet. Excel's "CSV UTF-8" starts the file with a byte-order mark."""
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        return list(csv.DictReader(handle))
 
 
 def _check_same_sample(first_rows, second_rows, key):
@@ -304,7 +311,7 @@ def main(argv=None):
         print("sha256 %s" % cg.sha256_file(args.out))
         return 0
     try:
-        data = report(graded, key, cg.read_csv(args.first), cg.read_csv(args.second))
+        data = report(graded, key, read_sheet(args.first), read_sheet(args.second))
     except ValueError as error:
         print("refused: %s" % error)
         return 1

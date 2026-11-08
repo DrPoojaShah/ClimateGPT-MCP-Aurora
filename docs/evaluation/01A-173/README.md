@@ -6,9 +6,11 @@ YouTrack: [01A-173](https://daencapstone.myjetbrains.com/youtrack/issue/01A-173)
 > not depend on Campaign 1 (01A-171). It uses the 30-answer blind sample that
 > 01A-172 drew from the 01A-223 runs, in `docs/evaluation/01A-172/before-sample/`.
 > The second reviewer finished scoring on 7 November 2026. The filled sheet is not
-> committed yet, so that it cannot reach the first reviewer. No first-review scores
-> exist and no agreement figure exists. Do not use the files in `dry-run/`: they
-> are only a test on older runs.
+> committed yet, so that it cannot reach the first reviewer. On 8 November 2026
+> the verifier named Matthew as the first reviewer; the earlier scoring by
+> bdamarla is a pilot (01A-172 README) and is not the first review. No
+> agreement figure is reported until Matthew's scores are in `blind-sample.csv`.
+> Do not use the files in `dry-run/`: they are only a test on older runs.
 
 ## What this task does
 
@@ -94,6 +96,7 @@ met. It refuses to run, and writes nothing, when:
 | Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | *To be confirmed by the reviewer* |
 | Date sheet handed over, and SHA-256 printed by `sheet` | 6 November 2026, `1811ad8f5685a4c0815fb258998030968541c0f23482478ec8be46f5621b28a9` |
 | Date scoring finished | 7 November 2026 |
+| First reviewer | Matthew (named by the verifier on the card, 8 November 2026); not a flagged-sheet reviewer |
 
 Question B024 (`S025`) has no expected answer in the question bank, so it was
 scored against its evaluation criteria alone.
@@ -125,5 +128,8 @@ rehearsal says nothing about the grader, and none of its output is committed.
   are indicative.
 * Kappa falls when nearly every verdict is the same, and is undefined when both
   sides give one verdict throughout. Read it with the counts.
+* `report` reads sheets saved by Excel as "CSV UTF-8", which start with a
+  byte-order mark. Edit only the three reviewer columns: a changed answer cell
+  makes `report` refuse the sheets.
 * The sample mixes checklist and runner verdicts, while the Sprint 3 figure was
   against the checklist grader only. The report shows how many come from each.
