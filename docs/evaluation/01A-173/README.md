@@ -94,7 +94,7 @@ met. It refuses to run, and writes nothing, when:
 | Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | pranavipotnuru |
 | Date sheet handed over, and SHA-256 printed by `sheet` | 6 November 2026, `1811ad8f5685a4c0815fb258998030968541c0f23482478ec8be46f5621b28a9` |
 | Date scoring finished | 7 November 2026 |
-| First reviewer (login) | pranavipotnuru (named by the team, 8 November 2026; replaces Matthew) |
+| First reviewer (login) | pranavipotnuru (named by the team, 8 November 2026) |
 | First sheet, SHA-256 | `blind-sample.csv`, `b27f75b2ae5ffd8abbc8283ebed20c82003915c3c41a80d7abd00816cd38f802` |
 | Second sheet, SHA-256 | `blind-sample-second.csv`, `8431d1887858c15531b18ab178375c1dc3e7c48de75f01a04ef9281ed2fb5f49` |
 
