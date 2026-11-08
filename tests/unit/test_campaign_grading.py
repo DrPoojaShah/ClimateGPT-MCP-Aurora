@@ -332,22 +332,52 @@ def test_table_marks_repeat_statistics_na_with_one_run():
 
 
 def test_answers_cut_at_the_output_limit_are_marked(tmp_path):
-    cut = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 1)
+    good = "Fairfax: 4.01 kWh/kWp/day."
+    cut = stored("B028", "Fairfax: 4.0", 1)  # final answer cut
     cut["requests"] = [{"finish_reason": "stop"}, {"finish_reason": "length"}]
-    whole = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 2)
+    earlier = stored("B028", good, 2)  # earlier turn cut, final answer complete
+    earlier["requests"] = [{"finish_reason": "length"}, {"finish_reason": "stop"}]
+    whole = stored("B028", good, 3)
     whole["requests"] = [{"finish_reason": "stop"}]
-    old = stored("B028", "Fairfax: 4.01 kWh/kWp/day.", 3)  # no requests recorded
+    old = stored("B029", good, 1)  # no requests recorded
     graded = cg.grade_evidence(
-        [evidence(tmp_path, "baseline.json", runner.MODE_BASELINE, [cut, whole, old])]
+        [
+            evidence(
+                tmp_path,
+                "baseline.json",
+                runner.MODE_BASELINE,
+                [cut, earlier, whole, old],
+            )
+        ]
     )
-    marks = {r["repeat"]: r["output_limit_reached"] for r in graded["runs"]}
-    assert marks == {1: True, 2: False, 3: False}
-    assert graded["output_limit"]["finish_reason"] == "length"
-    assert len(graded["output_limit"]["runs"]) == 1
+    by_repeat = {(r["id"], r["repeat"]): r for r in graded["runs"]}
+    marks = {
+        k: (r["output_limit_reached"], r["final_answer_cut"])
+        for k, r in by_repeat.items()
+    }
+    assert marks == {
+        ("B028", 1): (True, True),
+        ("B028", 2): (True, False),
+        ("B028", 3): (False, False),
+        ("B029", 1): (False, False),
+    }
+    limit = graded["output_limit"]
+    assert limit["finish_reason"] == "length"
+    assert len(limit["runs"]) == 2 and len(limit["final_answer_cut"]) == 1
     for run in graded["runs"]:  # put every run on the sheet to see the column
         run["flags"] = run["flags"] or ["test"]
-    rows = {row["run_key"]: row for row in cg.review_rows(graded)}
-    marked = [k for k, row in rows.items() if row["output_limit_reached"] == "yes"]
-    assert marked == graded["output_limit"]["runs"]
+    labels = {
+        (row["question_id"], row["trial"]): row["output_limit_reached"]
+        for row in cg.review_rows(graded)
+    }
+    assert sorted(labels.values()) == ["", "", "earlier turn", "final answer"]
     table = cg.table_markdown(graded, cg.results(graded))
-    assert "output-token limit (`finish_reason` `length`): 1; baseline: B028." in table
+    assert "response cut at the output-token limit" in table
+    assert "(`finish_reason` `length`): 2; baseline: B028." in table
+    assert "1 had only an earlier turn cut" in table
+    assert "In 1 runs the final answer itself was cut" in table
+    passes, scored = cg._passes_without(
+        graded["runs"], "baseline", set(limit["final_answer_cut"])
+    )
+    assert scored == 3
+    assert "baseline %d of 3." % passes in table

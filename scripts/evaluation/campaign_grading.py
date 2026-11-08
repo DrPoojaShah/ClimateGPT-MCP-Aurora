@@ -71,7 +71,7 @@ from scripts.evaluation import acceptable_answer, bank_cases, hand_check  # noqa
 from scripts.evaluation import key_facts  # noqa: E402
 from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
 
-GRADING_VERSION = "01A-172.2"
+GRADING_VERSION = "01A-172.3"
 MIN_SAMPLE = 30
 MIN_PER_CATEGORY = 3
 SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
@@ -269,6 +269,17 @@ def output_limit_reached(stored):
     return any((r or {}).get("finish_reason") == "length" for r in requests)
 
 
+def final_answer_cut(stored):
+    """True when the response holding the graded final answer was cut.
+
+    The final answer comes from the last model response of the run. A run can
+    reach the limit in an earlier turn and still end with a complete answer,
+    so this is checked separately from ``output_limit_reached``.
+    """
+    requests = stored.get("requests") or []
+    return bool(requests) and (requests[-1] or {}).get("finish_reason") == "length"
+
+
 def _label(path, used):
     label = Path(path).stem
     n = 2
@@ -322,6 +333,7 @@ def grade_evidence(paths, checklists=None, cases=None):
                     "final_response": stored.get("final_response"),
                     "tool_calls": [c["name"] for c in stored.get("tool_calls") or []],
                     "output_limit_reached": output_limit_reached(stored),
+                    "final_answer_cut": final_answer_cut(stored),
                     **graded,
                     "human": None,
                 }
@@ -354,6 +366,7 @@ def grade_evidence(paths, checklists=None, cases=None):
         "output_limit": {
             "finish_reason": "length",
             "runs": [r["run_key"] for r in runs if r["output_limit_reached"]],
+            "final_answer_cut": [r["run_key"] for r in runs if r["final_answer_cut"]],
         },
         "runs": runs,
     }
@@ -394,6 +407,15 @@ def _final(run):
 def _expected(run, bank_rows):
     row = bank_rows.get(run["id"]) or {}
     return row.get("evaluation_criteria", ""), row.get("expected_answer", "")
+
+
+def _limit_label(run):
+    """Review-sheet value: which response of the run hit the output limit."""
+    if run.get("final_answer_cut"):
+        return "final answer"
+    if run.get("output_limit_reached"):
+        return "earlier turn"
+    return ""
 
 
 def review_rows(graded, bank_rows=None):
@@ -438,9 +460,7 @@ def review_rows(graded, bank_rows=None):
                     + run["tool_reasons"]
                 ),
                 "flags": ", ".join(run["flags"]),
-                "output_limit_reached": (
-                    "yes" if run.get("output_limit_reached") else ""
-                ),
+                "output_limit_reached": _limit_label(run),
                 "human_answer_verdict": human.get("answer_verdict", ""),
                 "human_tool_verdict": human.get("tool_verdict", ""),
                 "human_note": human.get("note", ""),
@@ -845,6 +865,69 @@ def _delta(cells):
     return "%+.1f pts" % (100 * (m["pass_rate"] - b["pass_rate"]))
 
 
+def _ids(runs, mode):
+    return ", ".join(sorted({r["id"] for r in runs if r["mode"] == mode}))
+
+
+def _output_limit_lines(runs, modes):
+    """Table lines on runs that hit the output-token limit (01A-172 review)."""
+    limited = [r for r in runs if r.get("output_limit_reached")]
+    cut = [r for r in limited if r.get("final_answer_cut")]
+    earlier = [r for r in limited if not r.get("final_answer_cut")]
+    lines = [
+        "",
+        "Runs with a response cut at the output-token limit"
+        " (`finish_reason` `length`): %d%s."
+        % (
+            len(limited),
+            "".join(
+                "; %s: %s" % (m, _ids(limited, m))
+                for m in modes
+                if any(r["mode"] == m for r in limited)
+            ),
+        ),
+    ]
+    if earlier:
+        lines.append(
+            "Of these, %d had only an earlier turn cut and a complete final"
+            " answer (%s)."
+            % (
+                len(earlier),
+                "; ".join(
+                    "%s: %s" % (m, _ids(earlier, m))
+                    for m in modes
+                    if any(r["mode"] == m for r in earlier)
+                ),
+            )
+        )
+    if cut:
+        lines.append(
+            "In %d runs the final answer itself was cut. A failure there shows"
+            " truncation, not wrong content. Pass rate without them: %s."
+            % (
+                len(cut),
+                "; ".join(
+                    "%s %d of %d"
+                    % ((m,) + _passes_without(runs, m, {r["run_key"] for r in cut}))
+                    for m in modes
+                    if any(r["mode"] == m for r in cut)
+                ),
+            )
+        )
+    return lines
+
+
+def _passes_without(runs, mode, excluded):
+    scored = [
+        r
+        for r in runs
+        if r["mode"] == mode
+        and r["run_key"] not in excluded
+        and r["final"]["verdict"] != "error"
+    ]
+    return sum(r["final"]["verdict"] == "pass" for r in scored), len(scored)
+
+
 def table_markdown(graded, res, agreement_report=None, title=None, note=None):
     modes = res["modes"]
     s = res["summary"]
@@ -879,22 +962,7 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
                 i["sha256"][:12],
             )
         )
-    limited = [r for r in graded["runs"] if r.get("output_limit_reached")]
-    by_mode = collections.defaultdict(list)
-    for r in limited:
-        by_mode[r["mode"]].append(r["id"])
-    lines += [
-        "",
-        "Answers cut at the output-token limit (`finish_reason` `length`): %d%s."
-        % (
-            len(limited),
-            "".join(
-                "; %s: %s" % (m, ", ".join(sorted(set(by_mode[m]))))
-                for m in modes
-                if by_mode.get(m)
-            ),
-        ),
-    ]
+    lines += _output_limit_lines(graded["runs"], modes)
     review = graded["review"]
     lines += [
         "",
@@ -1214,8 +1282,12 @@ def main(argv=None):
                 % (mode, c["runs"], c["pass"], c["errors_excluded"], c["flagged"])
             )
         print(
-            "%d runs cut at the output-token limit"
-            % len(graded["output_limit"]["runs"])
+            "%d runs with a response cut at the output-token limit"
+            " (%d final answers cut)"
+            % (
+                len(graded["output_limit"]["runs"]),
+                len(graded["output_limit"]["final_answer_cut"]),
+            )
         )
         print("-> %s" % args.out)
     elif args.cmd == "review-sheet":
