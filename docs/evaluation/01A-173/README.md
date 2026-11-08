@@ -91,7 +91,7 @@ met. It refuses to run, and writes nothing, when:
 | Item | Value |
 |---|---|
 | Second reviewer (login) | wabdelma |
-| Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | *To be confirmed by the reviewer* |
+| Declares: not the first reviewer, wrote no sampled question, saw no verdict before scoring | pranavipotnuru |
 | Date sheet handed over, and SHA-256 printed by `sheet` | 6 November 2026, `1811ad8f5685a4c0815fb258998030968541c0f23482478ec8be46f5621b28a9` |
 | Date scoring finished | 7 November 2026 |
 | First reviewer (login) | pranavipotnuru (named by the team, 8 November 2026; replaces Matthew) |
