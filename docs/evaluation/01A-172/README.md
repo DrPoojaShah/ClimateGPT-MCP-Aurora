@@ -53,18 +53,26 @@ The runner's verdicts are recomputed with the same code as its `--regrade`
 * `checklist_and_runner_disagree`: the checklist and the runner grader give
   different answer verdicts.
 
-Separately from the flags, a run is marked `output_limit_reached` when any
-model response in it stopped at the output-token limit (`finish_reason`
-`length` in the evidence; the endpoint allows 2,048 tokens). Such an answer may
-be cut short. The mark does not change any verdict and does not flag the run
-by itself; it is shown in the review sheet, listed in the graded file under
-`output_limit`, and counted in the results table, so the review and the
-failure diagnosis can see it.
+Separately from the flags, two marks show where a run reached the
+output-token limit (`finish_reason` `length` in the evidence; the endpoint
+allows 2,048 tokens):
+
+* `output_limit_reached`: any model response of the run stopped at the limit,
+  an earlier turn included;
+* `final_answer_cut`: the last response, which holds the graded final answer,
+  stopped at the limit, so the answer is cut short or empty.
+
+The marks do not change any verdict and do not flag a run by themselves. They
+are listed in the graded file under `output_limit`, shown in the review sheet
+and counted in the results table. The table also gives the pass rate without
+the runs whose final answer was cut, because their failures show truncation,
+not wrong content.
 
 ### Human review of flagged runs
 
-The sheet shows `output_limit_reached` (`yes` when the answer was cut at the
-output-token limit). The reviewer fills four columns of
+The sheet's `output_limit_reached` column says `final answer` when the graded
+answer was cut at the output-token limit and `earlier turn` when only an
+earlier response was. The reviewer fills four columns of
 `campaign1-flagged-review.csv`:
 
 | Column | Value |
@@ -174,23 +182,71 @@ files are in [`before-sample/`](before-sample/):
 
 | File | What it is | State |
 |---|---|---|
-| `graded.json` | Every run with its three automatic verdicts, flags and `output_limit_reached` | Automatic grading done |
+| `graded.json` | Every run with its three automatic verdicts, flags, `output_limit_reached` and `final_answer_cut` | Automatic grading done |
 | `flagged-review.csv` | The 82 flagged runs for the human review | Waiting for the reviewers |
 | `blind-sample.csv` | The 30 blind answers, no mode, tools or verdicts | Waiting for the first reviewer's scores |
+| `blind-sample-pilot-bdamarla.csv`, `agreement-pilot-bdamarla.json` | A pilot scoring of the same 30 answers by bdamarla | Pilot only; not the first blind scoring |
 | `blind-sample-key.json` | Which run each blind answer is, with its automatic verdict | For `agreement` and the 01A-173 second review only |
+| `results-automatic.md`, `.csv` | The results table from the automatic verdicts, built from the repository root | Replaced by `results.md` once the human verdicts are applied |
 
 Automatic grading, before any human verdict:
 
-| Mode | Runs | Pass (answer and tool) | Errors | Flagged | Cut at the output limit |
-|---|---|---|---|---|---|
-| Baseline | 102 | 21 | 0 | 42 | 13 |
-| MCP | 102 | 78 | 0 | 40 | 0 |
+| Mode | Runs | Pass (answer and tool) | Errors | Flagged | Response cut at the limit | Final answer cut |
+|---|---|---|---|---|---|---|
+| Baseline | 102 | 21 | 0 | 42 | 13 | 12 |
+| MCP | 102 | 78 | 0 | 40 | 0 | 0 |
 
-The 13 baseline answers cut at the 2,048-token limit are B028, B041, B045,
-B068, B070, B078, B105, B130, B187, B195, B230, B236 and B245. The blind sample
-has 30 answers covering 19 of the 20 category-difficulty pairs (B/challenging
-is not reachable). These numbers are unweighted and change once the human
-verdicts are applied; they are not the before-sample result.
+**Truncation.** 13 baseline runs have a response cut at the 2,048-token limit,
+and none in MCP mode:
+
+* In 12 runs the final answer itself was cut: B028, B041, B045, B070, B078,
+  B105, B130, B187, B195, B230, B236 and B245. Nine of these final answers are
+  empty; B041, B078 and B236 are partial.
+* In B068 only the earlier turn was cut. Its graded answer is complete and
+  fails on its values (checklist 6 of 18).
+
+All 12 runs with a cut final answer are graded fail. **These failures show
+truncation, not wrong content**, and the diagnosis (01A-177) and the report
+should read them that way. None of the 12 is flagged, so no reviewer sees them
+in the flagged sheet; only B068 is. The baseline pass rate without them is
+**21 of 90**. `results-automatic.md` states the same.
+
+The blind sample has 30 answers covering 19 of the 20 category-difficulty
+pairs (B/challenging is not reachable). One of them, S002 (B195), is an empty
+answer cut at the limit. A reviewer and the grader will both fail it almost
+automatically, so it is noted next to the agreement result. These numbers are
+unweighted and change once the human verdicts are applied; they are not the
+before-sample result.
+
+Pilot scoring, not the first blind scoring (2026-11-08). bdamarla scored the 30
+answers, but the verifier named Matthew for the first blind scoring, because
+bdamarla reviews the flagged sheets and 17 of the 30 blind questions are in them.
+The pilot scores are kept in
+`blind-sample-pilot-bdamarla.csv` and `agreement-pilot-bdamarla.json` and do not count
+toward the exit criterion; `blind-sample.csv` is unscored again for Matthew. The
+pilot agreed with the automatic answer verdict on 26 of 30 answers, 86.7 %
+(kappa 0.722; target 90 %). S002 (B195) is an empty answer cut at the output
+limit, so both sides fail it almost automatically. The four disagreements, all
+graded by the runner grader 01A-153.2, are handed to the grader-rule task 01A-179:
+
+| Sample | Run | Pilot | Grader | Classification |
+|---|---|---|---|---|
+| S004 | B013 baseline | fail | pass | Grader too lenient: accepts the "no map" decline although the answer adds an unsourced regional pattern |
+| S013 | B086 MCP | pass | fail | Grader miss: no value and "no Global Solar Atlas data" is a correct decline; the reason wording differs from `masked_in_bounds` |
+| S014 | B041 MCP | pass | fail | Grader miss: the criterion asks for source, provider, version and licence, which the answer gives; the grader wants the value 4.01 |
+| S018 | B148 baseline | fail | pass | Grader too lenient: passes an answer about Bristol, UK, from memory instead of the stored Bristol, VA |
+
+The first blind scoring (Matthew) and the 01A-173 second review are the
+independent checks; the agreement figure that counts comes from them.
+
+Reviewers (no one reviews a question they wrote, and Wafaa does the 01A-173
+second review, so she takes none of these):
+
+| Sheet | Reviewer |
+|---|---|
+| Flagged runs, categories A, C, D, E (40 runs) | bdamarla (named by the verifier on the card, 8 November 2026) |
+| Flagged runs, categories B, F, G, H (42 runs) | bdamarla (named by the verifier on the card, 8 November 2026) |
+| Blind sample, first scoring (30 answers) | Matthew (named by the verifier on the card, 8 November 2026); not a flagged-sheet reviewer |
 
 Rules while the review is open:
 
@@ -324,8 +380,10 @@ verdict before a rate is reported.
 * that a pair missing from the evidence is reported as not reachable;
 * that the repeat statistics show n/a when there is one run per question;
 * the review sheet keeps the repeats of a question together;
-* that answers cut at the output-token limit are marked in the graded file,
-  the review sheet and the table, without changing a verdict;
+* that runs with a response cut at the output-token limit are marked, that a
+  cut final answer is told apart from a cut earlier turn, and that the table
+  gives the pass rate without the cut final answers, without changing a
+  verdict;
 * the agreement figures and the exit-criteria check.
 
 ```bash
