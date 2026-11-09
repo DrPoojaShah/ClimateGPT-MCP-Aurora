@@ -257,6 +257,12 @@ Open the server in the MCP Inspector:
 npx @modelcontextprotocol/inspector .venv-mcp/bin/python -m src.mcp.server
 ```
 
+Run the server over HTTP instead of stdio (endpoint `http://127.0.0.1:8000/mcp`, health check `/health`, no authentication at the MCP layer; see [`docs/mcp/01A-214-http-transport.md`](docs/mcp/01A-214-http-transport.md)):
+
+```bash
+.venv-mcp/bin/python -m src.mcp.server --transport http
+```
+
 ClimateGPT runs need `CLIMATEGPT_BASE_URL`, `CLIMATEGPT_MODEL` and `CLIMATEGPT_TEAM_A_KEY` in the environment. Keys are never written to files or logs.
 
 ---

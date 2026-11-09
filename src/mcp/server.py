@@ -696,5 +696,50 @@ def compare_nasa_power_periods_at_location(
         return _analysis_limits_response(exc)
 
 
+TRANSPORT_ENV = "MCP_TRANSPORT"
+
+
+def main(argv=None) -> int:
+    """Start the server over stdio (default) or Streamable HTTP (01A-214).
+
+    ``--transport`` wins over the MCP_TRANSPORT environment variable. Without
+    either, the server runs over stdio exactly as before.
+    """
+    import argparse
+    import os
+    import sys
+
+    parser = argparse.ArgumentParser(
+        prog="python -m src.mcp.server",
+        description="Run the Team Aurora MCP server.",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "http"),
+        help=f"stdio (default) or http; overrides {TRANSPORT_ENV}",
+    )
+    args = parser.parse_args(argv)
+    transport = (
+        args.transport or os.environ.get(TRANSPORT_ENV, "").strip().lower() or "stdio"
+    )
+
+    if transport == "stdio":
+        server.run(transport="stdio")
+        return 0
+    if transport != "http":
+        print(f"error: {TRANSPORT_ENV} must be stdio or http", file=sys.stderr)
+        return 2
+
+    from src.mcp.http_transport import http_settings, run_http
+
+    try:
+        settings = http_settings()
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    run_http(server, settings)
+    return 0
+
+
 if __name__ == "__main__":
-    server.run(transport="stdio")
+    raise SystemExit(main())
