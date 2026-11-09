@@ -1,3 +1,6 @@
+# NOT USED BY THIS PROJECT. This file is the course template (Flask app, PostgreSQL, Redis, nginx).
+# The Team Aurora MCP server and test harness are packaged in docker-compose.mcp.yml and
+# docker/mcp/Dockerfile (01A-213); see docs/mcp/01A-213-docker.md.
 version: '3.8'
 
 services:

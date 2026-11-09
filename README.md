@@ -303,7 +303,7 @@ We kept the template layout and changed it where the project needed it.
 |---|---|---|
 | `config/development/`, `production/`, `testing/` | Replaced by flat JSON run configurations | One configuration per data run is simpler; there is no separate production deployment |
 | `deployment/` (Kubernetes, Terraform) | Not used | The project runs on the team VM and a local MCP server; no cloud deployment is in scope |
-| `docker/`, `docker-compose.yml` | Kept from the template, not used yet | The CI runner has its own container (`scripts/ci/Dockerfile`); a project container is future work |
+| `docker/app`, `docker/nginx`, `docker/database`, `docker-compose.yml` | Kept from the template, not used | The MCP server and test harness have their own images: `docker/mcp/Dockerfile` and `docker-compose.mcp.yml` (see [`docs/mcp/01A-213-docker.md`](docs/mcp/01A-213-docker.md)); the CI runner has its own container (`scripts/ci/Dockerfile`) |
 | `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Kept as placeholders | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database |
 | `src/mcp/`, `src/preprocessing/`, `src/schema/`, `src/validation/` | Added | MCP server, data workflows, output schema and data contracts |
 | `notebooks/exploratory/`, `notebooks/reports/` | Notebooks kept in one folder | Few notebooks, named by task |

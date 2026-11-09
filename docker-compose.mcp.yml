@@ -1,0 +1,56 @@
+# 01A-213: Team Aurora MCP server and test harness.
+# Separate from docker-compose.yml, which is the unused course template.
+#
+# Set where the NASA POWER store is on this machine, then start the server:
+#   export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
+#   export MCP_DATA_GID=1008     # group allowed to read the store (see the doc)
+#   docker compose -f docker-compose.mcp.yml up -d --build mcp-server
+#   curl http://127.0.0.1:8000/health
+#
+# Smoke test over HTTP against the running server container (no key needed):
+#   docker compose -f docker-compose.mcp.yml --profile harness run --rm --entrypoint python harness \
+#     -m scripts.mcp_validation.http_smoke --url http://mcp-server:8000/mcp
+#
+# Run the harness once (the key is read from your shell, never written here):
+#   docker compose -f docker-compose.mcp.yml --profile harness run --rm harness --help
+
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+      target: server
+    image: team-aurora-mcp-server:latest
+    ports:
+      - "${MCP_PUBLISH_PORT:-8000}:8000"
+    environment:
+      # Optional: comma-separated Host headers the endpoint accepts.
+      - MCP_HTTP_ALLOWED_HOSTS=${MCP_HTTP_ALLOWED_HOSTS:-}
+    volumes:
+      - ${NASA_POWER_STORE_DIR:?Set NASA_POWER_STORE_DIR to the NASA POWER store folder}:/app/data/processed/nasa_power_sprint3:ro
+    group_add:
+      # Group id that may read the NASA POWER store on this machine
+      # (Aurora VM: 1008, group aurora-data). Default: no extra access.
+      - "${MCP_DATA_GID:-10001}"
+    restart: unless-stopped
+
+  harness:
+    profiles: ["harness"]
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+      target: harness
+    image: team-aurora-mcp-harness:latest
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+    group_add:
+      - "${MCP_DATA_GID:-10001}"
+    environment:
+      # No value here: Docker passes each variable from your shell if it is set.
+      - CLIMATEGPT_TEAM_A_KEY
+      - CLIMATEGPT_BASE_URL
+      - CLIMATEGPT_MODEL
+    volumes:
+      - ${NASA_POWER_STORE_DIR:?Set NASA_POWER_STORE_DIR to the NASA POWER store folder}:/app/data/processed/nasa_power_sprint3:ro
+      - ./out:/app/out
