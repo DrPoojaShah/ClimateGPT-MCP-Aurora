@@ -430,7 +430,7 @@ pass and considered when interpreting the comparison.
 
 | Question | Compact | Control | Compact failure pattern | Disposition |
 |---|---:|---:|---|---|
-| B024 | 2/3; matched 5x = 3/5 | 3/3; matched 5x = 5/5 | Model stops/loops; compact result contained the needed information | Open risk, not yet attributable regression |
+| B024 | 2/3; matched 5x = 3/5; 10x = 6/10 | 3/3; matched 5x = 5/5; 10x = 6/10 | Model stops/loops; compact result contained the needed information | Not a regression: 10x loops equal (4 vs 4); compaction part closed; B024 still loops ~4/10 in both versions (carried to 01A-224 and round limits) |
 | B130 | 2/3 | 0/3 | No final answer after tool-call budget stop | Improved versus control |
 | B010 | 1/3 | 2/3 and 0/3 | Missing decline/unavailable statement | Control fails the same way |
 | B195 | 2/3 | 2/3 | Same failure pattern | Matches control |
@@ -443,7 +443,7 @@ regression only because the matched controls fail in the same way.
 
 ### B024 10-versus-10 condition
 
-B024 remains an open risk because compact seasonal responses sometimes end
+B024 was left as an open risk because compact seasonal responses sometimes end
 with the model stopping or looping even though the compact result contains the
 needed information.
 
@@ -454,3 +454,13 @@ If the compact side shows more model stops or tool loops than the matched
 control, treat that as a regression and change the seasonal compact format
 before Campaign 1. Otherwise record the difference as model variability under
 this rule.
+
+**Result (8 November 2026):** control `802b34e` 6 pass and 4 loops, compact
+`049d478` 6 pass and 4 loops, zero endpoint errors on both sides. The compact
+side does not show more stops or loops, so this is not a regression. The
+compaction part of the risk is closed and the seasonal compact format is kept.
+B024 still ends without an answer in about 4 of 10 runs in both versions; that is
+carried to the 01A-224 re-freeze and the round limits. Ten runs each cannot rule
+out a small difference (95% interval for the difference about -37 to +37 points;
+see the detectable-difference section in the evidence README).
+Evidence: [`b024-10v10/`](b024-10v10/README.md).

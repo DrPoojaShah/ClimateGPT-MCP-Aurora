@@ -1,0 +1,30 @@
+{
+  "question": "B024",
+  "rule": "01A-216 agreed regression rule, 10-versus-10 condition: more stops or loops with the compact format than with the control counts as a regression",
+  "control": {
+    "commit": "802b34e745688f13b4e81da2d4c0f3dce455c95d",
+    "tracked_files_clean": true,
+    "runs": 10,
+    "pass": 6,
+    "fail": 0,
+    "stop": 0,
+    "loop": 4,
+    "error": 0,
+    "stops_and_loops": 4,
+    "endpoint_errors": 0
+  },
+  "compact": {
+    "commit": "049d478e165cfd5ac443d49fcd5bea195d0ab4da",
+    "tracked_files_clean": true,
+    "runs": 10,
+    "pass": 6,
+    "fail": 0,
+    "stop": 0,
+    "loop": 4,
+    "error": 0,
+    "stops_and_loops": 4,
+    "endpoint_errors": 0
+  },
+  "verdict": "no_regression",
+  "problems": []
+}

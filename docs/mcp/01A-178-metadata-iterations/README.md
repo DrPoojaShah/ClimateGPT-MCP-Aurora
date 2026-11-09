@@ -112,3 +112,9 @@ model.
 Each version remains subject to the same 01A-178 gate: three repeats, one
 request at a time, and no pass-to-fail regression. The change-log decision is
 updated only after that gate is complete.
+
+**8 November 2026, `01A-216-v1.1r2` (seasonal cycle):** the B024 10-versus-10
+check under the agreed 01A-216 regression rule found no regression (control
+`802b34e` 4 loops in 10, compact `049d478` 4 loops in 10). The seasonal compact
+format is kept; B024 still loops in about 4 of 10 runs in both versions (carried to
+01A-224 and the round limits), and 10 runs each cannot rule out a small difference. Evidence: `docs/evaluation/01A-216/b024-10v10/`.
