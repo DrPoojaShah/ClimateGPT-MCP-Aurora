@@ -236,13 +236,13 @@ live comparison after Campaign 1" with the offline token result.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for `2b2d5d2`, the last commit that
-changes code or tests (`vm/tests-2b2d5d2.log`); later commits add only evidence files and this
+No ClimateGPT or other model request was sent. The table is for `10109c5`, the last commit that
+changes code or tests (`vm/tests-10109c5.log`); later commits add only evidence files and this
 README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1294 passed | 1294 passed (`vm/tests-2b2d5d2.log`; `vm/` holds one log per commit tested) |
+| `python -m pytest tests/unit tests/mcp -q` | 1296 passed | 1296 passed (`vm/tests-10109c5.log`; `vm/` holds one log per commit tested) |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
 | `black --check src tests scripts/mcp_validation` | 98 files unchanged | 98 files unchanged |
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
@@ -267,6 +267,11 @@ python -m scripts.evaluation.relative_dates --run-date 2026-11-10 \
   --store $NASA_POWER_STORE --out relative-date-bank-2026-11-10.csv
 bash scripts/evaluation/run_prompt_schema_variants.sh   # refuses: PREFLIGHT FAILED (exit 2)
 ```
+
+CI (`team-aurora/local-ci`): the runs on `014176d` and `2b2d5d2` failed in `tests/mcp/test_probe_gsa.py`
+(a file this branch does not change) with `OSError: [Errno 28] No space left on device`. The variant
+tests built a temporary NASA POWER store for every test (about 60 MB in all); `10109c5` builds it once.
+The status of the latest commit is on the pull request.
 
 Independent review: ChatGPT Astra (low effort, read-only) reviews the pull request after each push;
 its reviews are saved here as `astra-review-<round>.md`.
