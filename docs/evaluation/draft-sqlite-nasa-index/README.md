@@ -37,8 +37,8 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
   * SQLite's integrity check passes;
   * the CSV did not change during the build.
 * **Atomic:** the file and its manifest are written under temporary names,
-  then renamed. A failed build leaves nothing behind, and a SQLite file is
-  never left without its own manifest.
+  then renamed as a pair. A failed build leaves nothing behind; a failed
+  forced rebuild leaves the previous file and manifest in place.
 * **Layouts it refuses** (the in-memory index then answers): a duplicate,
   missing or extra column, a row of the wrong length, column names SQLite
   cannot keep apart.
@@ -96,8 +96,9 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
     (`EXPLAIN QUERY PLAN`, no table scan);
   * wrong pointer row count or checksum stops the build and leaves no file;
   * an existing file is not replaced without `--force`;
-  * a manifest that cannot be written or renamed leaves no SQLite file
-    without its own manifest;
+  * a manifest that cannot be written or renamed leaves the folder as it
+    was: the previous pair after a forced rebuild, nothing after a first
+    build;
   * seven layouts are refused;
   * `verify` detects a changed CSV;
   * the command line builds and verifies.
@@ -129,7 +130,8 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 * **Publication:** not built unless asked; built and verified with
   `build_sqlite`; a failed build publishes nothing; the configuration key.
 * **Benchmark material:** the scaled store has 10 times the places and the
-  original rows unchanged.
+  original rows unchanged; the scaler refuses to write into an existing
+  folder.
 
 | Where | Command | Result |
 |---|---|---|

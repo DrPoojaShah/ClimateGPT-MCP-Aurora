@@ -16,7 +16,8 @@ lets the server read that file instead.
   and size of the SQLite file itself.
 * **Built once, never edited.** :func:`build_sqlite` writes a temporary file,
   checks it and renames it into place, so a reader never sees a half-built
-  file. A published file is replaced as a whole or not at all.
+  file. A published file is replaced as a whole or not at all: if a forced
+  rebuild fails, the previous file and its manifest stay in place.
 * **Read-only.** The server opens the file with ``mode=ro&immutable=1``; it
   cannot write to it and takes no lock, so the store folder can be mounted
   read-only and shared by any number of server processes.
@@ -139,6 +140,41 @@ def _read_rows(reader, width: int, counter: list[int]):
             )
         counter[0] += 1
         yield (counter[0], *row)
+
+
+def _publish_pair(
+    temporary: Path, out_path: Path, manifest_temporary: Path, manifest_file: Path
+) -> None:
+    """Rename the new SQLite file and its manifest into place, as a pair.
+
+    If either rename fails, the pair that was there before (a forced rebuild)
+    is put back, so a working SQLite file is never lost; with nothing there
+    before, nothing is left. The previous pair is kept as hard links while
+    the renames run.
+    """
+
+    kept: list[tuple[Path, Path]] = []
+    try:
+        for current in (out_path, manifest_file):
+            if current.exists():
+                backup = current.with_name(f"{current.name}.old-{os.getpid()}")
+                backup.unlink(missing_ok=True)
+                os.link(current, backup)
+                kept.append((backup, current))
+        try:
+            os.replace(temporary, out_path)
+            os.replace(manifest_temporary, manifest_file)
+        except BaseException:
+            had = {current for _, current in kept}
+            for backup, current in kept:
+                os.replace(backup, current)
+            for current in (out_path, manifest_file):
+                if current not in had:
+                    current.unlink(missing_ok=True)
+            raise
+    finally:
+        for backup, _ in kept:
+            backup.unlink(missing_ok=True)
 
 
 def build_sqlite(
@@ -277,14 +313,7 @@ def build_sqlite(
         manifest_temporary.write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
-        os.replace(temporary, out_path)
-        try:
-            os.replace(manifest_temporary, manifest_file)
-        except BaseException:
-            # Never leave a SQLite file without its own manifest.
-            out_path.unlink(missing_ok=True)
-            manifest_file.unlink(missing_ok=True)
-            raise
+        _publish_pair(temporary, out_path, manifest_temporary, manifest_file)
     except BaseException:
         if connection is not None:
             connection.close()

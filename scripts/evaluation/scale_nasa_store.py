@@ -25,6 +25,7 @@ import argparse
 import csv
 import hashlib
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -46,11 +47,17 @@ def scale_store(source: Path, out: Path, factor: int, sqlite: bool = False) -> d
 
     if factor < 1:
         raise ValueError("factor must be 1 or more")
+    source, out = Path(source), Path(out)
+    # Never write into an existing folder: it could be a published store
+    # (or the source itself), whose current.json would be replaced.
+    if out.exists() or out.is_symlink():
+        raise FileExistsError(f"{out} already exists; choose a new folder")
     pointer = json.loads((source / "current.json").read_text(encoding="utf-8"))
     source_data = source / pointer["data_path"]
     version = f"{pointer['dataset_version']}-x{factor}"
     relative = f"versions/{version}/{source_data.name}"
     data_path = out / relative
+    out.mkdir(parents=True, exist_ok=False)
     data_path.parent.mkdir(parents=True, exist_ok=False)
 
     started = time.perf_counter()
@@ -114,11 +121,12 @@ def main(argv=None) -> int:
         "--sqlite", action="store_true", help="also build the SQLite file"
     )
     args = parser.parse_args(argv)
-    print(
-        json.dumps(
-            scale_store(args.store, args.out, args.factor, args.sqlite), indent=2
-        )
-    )
+    try:
+        summary = scale_store(args.store, args.out, args.factor, args.sqlite)
+    except (FileExistsError, ValueError) as exc:
+        print(f"FAILED: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, indent=2))
     return 0
 
 

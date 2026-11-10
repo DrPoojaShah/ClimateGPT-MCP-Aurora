@@ -204,7 +204,7 @@ def test_failed_manifest_write_leaves_the_folder_as_it_was(store, monkeypatch):
         raise OSError("No space left on device")
 
     def manifest_rename_fails(source, target):
-        if str(target).endswith(".sqlite.json"):
+        if ".tmp-" in str(source) and str(target).endswith(".sqlite.json"):
             raise OSError("rename failed")
         return real_replace(source, target)
 
@@ -220,9 +220,18 @@ def test_failed_manifest_write_leaves_the_folder_as_it_was(store, monkeypatch):
         patch.setattr(nsqlite.os, "replace", manifest_rename_fails)
         with pytest.raises(OSError):
             _build(store, overwrite=True)
-    # never a SQLite file whose manifest describes another file
+    # a failed forced rebuild keeps the previous working pair
+    after = sorted((p.name, _sha256(p)) for p in data_path.parent.iterdir())
+    assert after == before
+    assert nsqlite.verify_sqlite(data_path, version)["ok"] is True
+
+    sqlite_file.unlink()
+    nsqlite.manifest_path(sqlite_file).unlink()
+    with monkeypatch.context() as patch:  # first build: nothing is left behind
+        patch.setattr(nsqlite.os, "replace", manifest_rename_fails)
+        with pytest.raises(OSError):
+            _build(store)
     assert [p.name for p in data_path.parent.iterdir()] == [data_path.name]
-    assert not sqlite_file.exists()
     assert _build(store)["rows"] == first["rows"]
 
 
@@ -815,6 +824,13 @@ def test_scaled_store_has_ten_times_the_places_and_identical_original_rows(
     assert nsqlite.verify_sqlite(scaled_path, scaled_version)["ok"] is True
     assert len(list_places(out)) == 20
     assert _data_path(store) == (data_path, version)  # the source is untouched
+
+    pointer_before = (store / "current.json").read_text(encoding="utf-8")
+    for existing in (store, out, tmp_path):  # never into an existing folder
+        with pytest.raises(FileExistsError):
+            scale_store(store, existing, 10)
+    assert (store / "current.json").read_text(encoding="utf-8") == pointer_before
+    assert sorted(p.name for p in (store / "versions").iterdir()) == ["small"]
 
     filters = (PLACE, {"ALLSKY_SFC_SW_DWN", "T2M"}, "2016-01-01", "2016-12-31")
     original = list(scan_store_rows(data_path, *filters))
