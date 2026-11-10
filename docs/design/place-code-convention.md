@@ -90,8 +90,10 @@ These rules hold whichever codes are used:
    country. Store `country` (ISO 3166-1 alpha-3), `subdivision` (ISO 3166-2)
    and `geonames_id` in separate columns.
 2. **Self-describing code shapes.** Three letters is always a country.
-   `XX-YYY` is always a subdivision. An integer is always a GeoNames place. No
-   bare two-letter codes anywhere, because those are the ones that collide.
+   Two letters, a hyphen, then one to three letters or digits (`US-VA`,
+   `ES-MD`) is always a subdivision. An integer is always a GeoNames place.
+   No bare two-letter codes anywhere, because those are the ones that
+   collide.
 3. **One argument per kind in the tools.** `place` takes points and
    `area_name` takes areas, as today. A value of the wrong kind is rejected.
 4. **Codes describe; they are not typed by the model.** The model chooses from
