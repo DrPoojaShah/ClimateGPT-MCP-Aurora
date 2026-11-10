@@ -315,6 +315,18 @@ def three(question, passes, tokens, **kwargs):
     return [run_record(question, n + 1, n < passes, tokens, **kwargs) for n in range(3)]
 
 
+RELATIVE_IDS = ["R%03d" % n for n in range(1, 10)]
+
+
+def nine(passes, tokens, calls):
+    """Three runs of each of the nine relative-date questions."""
+    return [
+        record
+        for question in RELATIVE_IDS
+        for record in three(question, passes, tokens, calls=calls)
+    ]
+
+
 @pytest.fixture
 def runs(tmp_path):
     wrong = {**WINDOW, "start_date": "2024-10-01", "end_date": "2024-10-31"}
@@ -323,22 +335,22 @@ def runs(tmp_path):
         {
             "frozen": (
                 evidence("frozen", three("B001", 3, 5000) + three("B002", 1, 5200)),
-                evidence("frozen", three("R001", 0, 5100, calls=[wrong])),
+                evidence("frozen", nine(0, 5100, [wrong])),
             ),
             # Fixes the relative-date question, breaks nothing.
             "date": (
                 evidence("date", three("B001", 3, 5018) + three("B002", 1, 5218)),
-                evidence("date", three("R001", 3, 5118, calls=[WINDOW])),
+                evidence("date", nine(3, 5118, [WINDOW])),
             ),
             # Fewer tokens, but B001 now fails: a negative result.
             "schema": (
                 evidence("schema", three("B001", 1, 3900) + three("B002", 1, 4100)),
-                evidence("schema", three("R001", 0, 4000, calls=[wrong])),
+                evidence("schema", nine(0, 4000, [wrong])),
             ),
             # Fewer tokens, no change in quality.
             "results": (
                 evidence("results", three("B001", 3, 4800) + three("B002", 1, 5000)),
-                evidence("results", three("R001", 0, 4900, calls=[wrong])),
+                evidence("results", nine(0, 4900, [wrong])),
             ),
             # No effect at all.
             "wording": (
@@ -349,7 +361,7 @@ def runs(tmp_path):
                     + [run_record("B002", 4, False, 0, error=True)],
                 ),
                 # The right answer about the wrong month is not a pass.
-                evidence("wording", three("R001", 3, 5127, calls=[wrong])),
+                evidence("wording", nine(3, 5127, [wrong])),
             ),
         },
     )
@@ -357,9 +369,10 @@ def runs(tmp_path):
 
 
 def bank_rows(run_date="2026-11-20", window=WINDOW):
+    """A resolved bank: here every question has the same expected window."""
     return [
         {
-            "bank_id": "R001",
+            "bank_id": question,
             "run_date_utc": run_date,
             "resolved_windows": json.dumps(
                 [
@@ -373,6 +386,7 @@ def bank_rows(run_date="2026-11-20", window=WINDOW):
                 ]
             ),
         }
+        for question in RELATIVE_IDS
     ]
 
 
@@ -406,13 +420,13 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
     assert frozen["model_seconds_per_run"] == 2.0
 
     date = table["date"]["vs_frozen"]
-    assert (date["fail_to_pass"], date["pass_to_fail"]) == (["R001"], [])
+    assert (date["fail_to_pass"], date["pass_to_fail"]) == (RELATIVE_IDS, [])
     assert date["prompt_tokens_median_per_request"] == 18
     assert date["suggested_decision"].startswith("keep")
     relative = table["date"]["relative_date_questions"]
-    assert relative["date_resolution"]["runs_with_the_expected_dates"] == 3
+    assert relative["date_resolution"]["runs_with_the_expected_dates"] == 27
     assert table["frozen"]["relative_date_questions"]["date_resolution"] == {
-        "runs_scored": 3,
+        "runs_scored": 27,
         "runs_with_the_expected_dates": 0,
         "runs_not_scored_no_bank_for_their_run_date": 0,
     }
@@ -428,8 +442,13 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
     assert wording["vs_frozen"]["suggested_decision"].startswith("negative result")
     # Its relative-date answers were graded "pass" but asked for the wrong
     # month, so they are not a fail-to-pass.
-    assert wording["relative_date_questions"]["answer_pass"] == 3
+    assert wording["relative_date_questions"]["answer_pass"] == 27
     assert wording["vs_frozen"]["fail_to_pass"] == []
+    # The reported overall pass applies the date requirement too; the
+    # grader's own count stays visible beside it.
+    assert wording["relative_date_questions"]["overall_pass"] == 0
+    assert wording["relative_date_questions"]["overall_pass_by_grader_alone"] == 27
+    assert relative["overall_pass"] == relative["overall_pass_by_grader_alone"] == 27
 
 
 def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
@@ -452,7 +471,7 @@ def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
         "v2.5-compact-results",
     }
     assert "NOT COMPARABLE" not in (out / "comparison.md").read_text()
-    assert rows["v2.1-date"]["fail_to_pass"] == "1"
+    assert rows["v2.1-date"]["fail_to_pass"] == "9"
     assert rows["v2.4-short-schemas"]["pass_to_fail"] == "1"
     assert rows["v2.4-short-schemas"]["decision"].startswith("revert")
     assert rows["v2.1-date"]["commit"] == "abcdef1"
@@ -534,7 +553,7 @@ def test_an_invalid_control_blocks_every_decision(runs):
     # The control's relative run was made on another day than any bank:
     # unscored, it would look like a failure and fake a fail-to-pass.
     wrong = {**WINDOW, "start_date": "2024-10-01", "end_date": "2024-10-31"}
-    stale = evidence("frozen", three("R001", 0, 5100, calls=[wrong]), "2026-11-19")
+    stale = evidence("frozen", nine(0, 5100, [wrong]), "2026-11-19")
     (runs / "frozen--relative.json").write_text(json.dumps(stale))
     result = psv.compare(psv.load_runs(runs), [bank_rows()])
     assert all(d.startswith("no decision") for d in decisions(result).values())
@@ -582,13 +601,51 @@ def test_runs_that_agree_but_are_not_the_intended_ones_get_no_decision(runs):
     none = psv.compare(
         psv.load_runs(runs), [bank_rows()], expected_ids=["B001", "B002"], repeats=3
     )
-    assert "frozen: relative-date questions not run: R001" in none["not_comparable"]
+    assert any(
+        p.startswith("frozen: relative-date questions not run: R001, R002")
+        for p in none["not_comparable"]
+    )
     assert all(d.startswith("no decision") for d in decisions(none).values())
     # And without any resolved bank there is nothing to score against.
     bare = psv.compare(
         psv.load_runs(runs), [], expected_ids=["B001", "B002"], repeats=3
     )
     assert "frozen: no resolved relative-date bank" in bare["not_comparable"]
+
+
+def test_a_truncated_relative_bank_does_not_pass_as_complete(runs):
+    # Banks and runs that both hold only R001: R002 to R009 are still required.
+    for path in runs.glob("*--relative.json"):
+        data = json.loads(path.read_text())
+        data["results"] = [r for r in data["results"] if r["id"] == "R001"]
+        path.write_text(json.dumps(data))
+    result = psv.compare(
+        psv.load_runs(runs),
+        [[row for row in bank_rows() if row["bank_id"] == "R001"]],
+        expected_ids=["B001", "B002"],
+        repeats=3,
+    )
+    assert any(
+        p.startswith("frozen: relative-date questions not run: R002, R003")
+        for p in result["not_comparable"]
+    )
+    assert all(d.startswith("no decision") for d in decisions(result).values())
+
+
+def test_a_variant_without_its_benchmark_batch_is_reported_not_a_crash(runs):
+    (runs / "results--batch1.json").unlink()
+    result = psv.compare(
+        psv.load_runs(runs), [bank_rows()], expected_ids=["B001", "B002"], repeats=3
+    )
+    assert decisions(result)["results"].startswith("no decision")
+    assert "results: benchmark questions not run: B001, B002" in (
+        result["not_comparable"]
+    )
+    row = next(
+        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+    )
+    assert row["commit"] == "abcdef1" and row["decision"].startswith("no decision")
+    assert "| `results` |" in psv.comparison_markdown(result)
 
 
 def test_compare_needs_a_control(tmp_path):

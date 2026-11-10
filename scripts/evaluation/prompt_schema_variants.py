@@ -56,6 +56,7 @@ import statistics
 import sys
 from pathlib import Path
 
+from scripts.evaluation import relative_dates
 from scripts.evaluation.token_profile import pct, round_ends
 from scripts.integration import climategpt_mcp_nl as runner
 from scripts.integration.token_budget import (
@@ -611,7 +612,12 @@ def run_metrics(evidences):
         "errors": len(records) - len(graded),
         "answer_pass": sum(r["answer"]["verdict"] == "pass" for r in graded),
         "tool_pass": sum(r["tool"]["verdict"] == "pass" for r in graded),
-        "overall_pass": sum(r["verdict"] == "pass" for r in graded),
+        # A relative-date run that asked for the wrong dates is not a pass
+        # (score_dates); the grader's own count is kept beside it.
+        "overall_pass": sum(
+            r["verdict"] == "pass" and r.get(DATES_OK, True) for r in graded
+        ),
+        "overall_pass_by_grader_alone": sum(r["verdict"] == "pass" for r in graded),
         "requests": len(requests),
         "prompt_tokens_total": sum(prompt),
         "prompt_tokens_median_per_request": (
@@ -842,7 +848,9 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
     if expected_ids is not None and not repeats:
         raise ValueError("expected_ids needs the intended number of repeats")
     banks = banks or []
-    relative_ids = sorted({row["bank_id"] for rows in banks for row in rows})
+    # The relative-date questions every variant must run are the committed
+    # ones, whatever the supplied banks happen to contain.
+    relative_ids = [row["bank_id"] for row in relative_dates.read_template()[1]]
     table, rows, problems, not_comparable = {}, [], [], []
     dates, blockers = {}, collections.defaultdict(list)
     for name, run in runs.items():
@@ -869,7 +877,7 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
             blockers[name] += intended_problems(
                 run[RELATIVE], relative_ids, repeats, "relative-date"
             )
-            if not relative_ids:
+            if not banks:
                 blockers[name].append("no resolved relative-date bank")
     # A control that is not valid makes every comparison with it invalid.
     for name in runs:
@@ -938,7 +946,13 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
                     {
                         "version": variant.version,
                         "date": today or dt.date.today().isoformat(),
-                        "commit": (run["bank"][0]["config"].get("commit") or "")[:7],
+                        "commit": next(
+                            (
+                                (e["config"].get("commit") or "")[:7]
+                                for e in run["bank"] + run[RELATIVE]
+                            ),
+                            "",
+                        ),
                         "element": variant.element,
                         "change": variant.change,
                         "failure_pattern": "Partner request 10 Nov 2026: smaller "
