@@ -1,0 +1,953 @@
+"""Prompt and schema variants: offline token replay and the live comparison.
+
+Draft card "Optimise the System Prompt and Tool Schemas, and Give the Model
+Today's Date" (partner meeting, 10 November 2026). It extends the 01A-178
+measured loop: one element changes per version, and each version is compared
+with the frozen control.
+
+Variants (each is one change; ``all`` is every change together):
+
+    frozen          control: the Campaign 1 prompt, descriptions and results
+    date            today's date (UTC) in the system prompt
+    wording         system prompt names both tool families
+    qualifications  fixed qualifications in the tool descriptions, not in results
+    schema          shorter tool descriptions and schemas
+    results         compact results (no empty fields or repeated fixed notes)
+
+``replay`` (offline, sends no request). Every model request of a stored run
+(``--steps`` file written by the runner with ``--steps-out``) is rebuilt under
+each variant: the system prompt is replaced, the tool descriptions and schemas
+are read from the server under the variant's settings, and every stored tool
+call is executed again on the local server so its result has the variant's
+format. The model's own messages are kept as stored. Each rebuilt request is
+rendered with the model's chat template and counted with its tokenizer, as in
+01A-220. This measures prompt tokens per request before and after each step.
+It cannot measure answer quality: the model was not asked again.
+
+``compare`` (offline, reads evidence of live runs). For each variant: prompt
+tokens, answer pass, tool pass, runtime, and the questions that changed from
+fail to pass or pass to fail against the control, with a row for the 01A-178
+change log. Live runs are made with
+scripts/evaluation/run_prompt_schema_variants.sh, only after Campaign 1.
+
+``args`` and ``env`` print the runner arguments and the server settings of one
+variant (used by the run script).
+
+    python -m scripts.evaluation.prompt_schema_variants replay \\
+        --tokenizer ~/01A-220-tokenizer/tokenizer.json \\
+        --chat-template ~/01A-220-tokenizer/tokenizer_config.json --out OUT_DIR
+    python -m scripts.evaluation.prompt_schema_variants compare --runs RUN_DIR --out OUT_DIR
+"""
+
+import argparse
+import asyncio
+import collections
+import contextlib
+import csv
+import dataclasses
+import datetime as dt
+import json
+import os
+import statistics
+import sys
+from pathlib import Path
+
+from scripts.evaluation.token_profile import pct, round_ends
+from scripts.integration import climategpt_mcp_nl as runner
+from scripts.integration.token_budget import (
+    PINNED_CHAT_TEMPLATE_SHA256,
+    PINNED_TOKENIZER_SHA256,
+    count_request,
+    load_chat_template,
+    load_tokenizer,
+    sha256_file,
+)
+from src.mcp import model_facing
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_STEPS = ROOT / "docs/evaluation/01A-223/01A-223-mcp-20261103-steps.json"
+CHANGELOG = ROOT / "docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv"
+CHANGELOG_FIELDS = (
+    "version,date,commit,element,change,failure_pattern,questions_targeted,"
+    "fail_to_pass,pass_to_fail,decision,evidence_file"
+).split(",")
+CONTROL = "frozen"
+RELATIVE = "relative"
+
+
+@dataclasses.dataclass(frozen=True)
+class Variant:
+    name: str
+    version: str  # label in the 01A-178 change log
+    element: str
+    change: str
+    prompt_version: str = runner.PROMPT_VERSION_FROZEN
+    prompt_date: str = runner.PROMPT_DATE_OFF
+    descriptions: str = model_facing.FROZEN
+    qualifications: str = model_facing.IN_RESULT
+    result_format: str = model_facing.FROZEN
+
+    def runner_args(self):
+        return [
+            "--system-prompt-version",
+            self.prompt_version,
+            "--system-prompt-date",
+            self.prompt_date,
+        ]
+
+    def server_env(self):
+        return {
+            model_facing.DESCRIPTIONS_ENV: self.descriptions,
+            model_facing.QUALIFICATIONS_ENV: self.qualifications,
+            model_facing.RESULT_FORMAT_ENV: self.result_format,
+        }
+
+    def prompts(self, run_date):
+        dated = self.prompt_date == runner.PROMPT_DATE_RUN
+        return runner.system_prompts(self.prompt_version, run_date if dated else None)
+
+
+_DATE = {"prompt_date": runner.PROMPT_DATE_RUN}
+_WORDING = {"prompt_version": runner.PROMPT_VERSION_BOTH_FAMILIES}
+_QUALIFICATIONS = {"qualifications": model_facing.IN_DESCRIPTION}
+_SCHEMA = {"descriptions": model_facing.SHORT_V1}
+_RESULTS = {"result_format": model_facing.COMPACT_V1}
+
+SINGLE = [
+    Variant(
+        CONTROL,
+        "",
+        "none",
+        "Control: frozen Campaign 1 system prompt, tool descriptions and results",
+    ),
+    Variant(
+        "date",
+        "v2.1-date",
+        "system prompt",
+        "System prompt ends with today's date (UTC, ISO), read once from the "
+        "run clock and the same in every request of the run",
+        **_DATE,
+    ),
+    Variant(
+        "wording",
+        "v2.2-prompt-wording",
+        "system prompt",
+        "System prompt names both tool families (Global Solar Atlas and NASA "
+        "POWER) instead of the Global Solar Atlas tools only",
+        **_WORDING,
+    ),
+    Variant(
+        "qualifications",
+        "v2.3-qualifications-in-descriptions",
+        "tool description; tool-output format",
+        "Fixed qualification sentences removed from every successful result "
+        "and stated once in the tool description; result-specific caveats "
+        "stay in the result",
+        **_QUALIFICATIONS,
+    ),
+    Variant(
+        "schema",
+        "v2.4-short-schemas",
+        "tool description",
+        "Shorter tool and parameter descriptions (no worked examples or "
+        "result-layout text) and no schema title keys; constraints unchanged",
+        **_SCHEMA,
+    ),
+    Variant(
+        "results",
+        "v2.5-compact-results",
+        "tool-output format",
+        "Compact results: null and empty fields, fixed reconstruction notes "
+        "and repeated provenance removed; daily rows give constant fields once",
+        **_RESULTS,
+    ),
+]
+# The same changes added one after another, to show the effect of each step.
+CUMULATIVE = [
+    Variant("step-1-date", "", "cumulative", "date", **_DATE),
+    Variant("step-2-wording", "", "cumulative", "+ wording", **_DATE, **_WORDING),
+    Variant(
+        "step-3-qualifications",
+        "",
+        "cumulative",
+        "+ qualifications in descriptions",
+        **_DATE,
+        **_WORDING,
+        **_QUALIFICATIONS,
+    ),
+    Variant(
+        "step-4-schema",
+        "",
+        "cumulative",
+        "+ short schemas",
+        **_DATE,
+        **_WORDING,
+        **_QUALIFICATIONS,
+        **_SCHEMA,
+    ),
+    Variant(
+        "all",
+        "v2-all",
+        "system prompt; tool description; tool-output format",
+        "All five changes together (date, wording, qualifications in "
+        "descriptions, short schemas, compact results)",
+        **_DATE,
+        **_WORDING,
+        **_QUALIFICATIONS,
+        **_SCHEMA,
+        **_RESULTS,
+    ),
+]
+VARIANTS = {v.name: v for v in SINGLE + CUMULATIVE}
+# The versions run live: each single change and all of them together.
+LIVE = [v.name for v in SINGLE] + ["all"]
+
+
+# --------------------------------------------------------------------------- #
+# Offline token replay
+# --------------------------------------------------------------------------- #
+
+
+@contextlib.contextmanager
+def server_settings(variant):
+    """The in-process server under one variant's settings; restored after."""
+    saved = {name: os.environ.get(name) for name in model_facing.ENVIRONMENT}
+    os.environ.update(variant.server_env())
+    try:
+        yield
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+class LocalServer:
+    """Tool listings and tool results of the in-process MCP server, cached."""
+
+    def __init__(self):
+        from src.mcp.server import server
+
+        self.server = server
+        self.loop = asyncio.new_event_loop()
+        self.tools = {}
+        self.results = {}
+        self.executed = 0
+
+    def close(self):
+        self.loop.close()
+
+    def _key(self, variant):
+        return _canonical(variant.server_env())
+
+    def openai_tools(self, variant):
+        key = self._key(variant)
+        if key not in self.tools:
+            with server_settings(variant):
+                listed = self.loop.run_until_complete(self.server.list_tools())
+            self.tools[key] = runner.openai_tools(
+                [
+                    {
+                        "name": t.name,
+                        "description": t.description,
+                        "input_schema": t.input_schema,
+                    }
+                    for t in listed
+                ]
+            )
+        return self.tools[key]
+
+    def result_text(self, variant, name, arguments):
+        """The tool message content the runner would send for this call."""
+        key = (self._key(variant), name, _canonical(arguments))
+        if key not in self.results:
+            with server_settings(variant):
+                result = self.loop.run_until_complete(
+                    self.server.call_tool(name, arguments)
+                )
+            self.executed += 1
+            self.results[key] = json.dumps(
+                runner._mcp_payload(result), separators=(",", ":")
+            )
+        return self.results[key]
+
+
+def stored_requests(steps):
+    """Every model request of a steps file: its messages and stored usage."""
+    for record in steps["records"]:
+        messages = record["context"]["messages"]
+        rounds = record["step_5_tool_selection"].get("rounds", [])
+        calls = {}
+        for message in messages:
+            for call in message.get("tool_calls") or []:
+                arguments = call["function"].get("arguments")
+                if isinstance(arguments, str):
+                    arguments = json.loads(arguments or "{}")
+                calls[call["id"]] = (call["function"]["name"], arguments)
+        for index, end in enumerate(round_ends(messages, len(rounds))):
+            yield {
+                "question": record["question_id"],
+                "repeat": record.get("repeat"),
+                "round": rounds[index]["round"],
+                "messages": messages[:end],
+                "calls": calls,
+                "stored_prompt_tokens": (rounds[index].get("tokens") or {}).get(
+                    "prompt_tokens"
+                ),
+            }
+
+
+def rebuild(request, variant, server, run_date, mode=runner.MODE_MCP):
+    """The payload of one stored request as this variant would send it."""
+    prompts = variant.prompts(run_date)
+    messages = []
+    for message in request["messages"]:
+        message = dict(message)
+        if message["role"] == "system":
+            message["content"] = prompts[mode]
+        elif message["role"] == "tool" and message.get("tool_call_id") in (
+            request["calls"]
+        ):
+            name, arguments = request["calls"][message["tool_call_id"]]
+            message["content"] = server.result_text(variant, name, arguments)
+        messages.append(message)
+    return {"messages": messages, "tools": server.openai_tools(variant)}
+
+
+def _numbers(values):
+    values = [v for v in values if v is not None]
+    if not values:
+        return {"requests": 0}
+    return {
+        "requests": len(values),
+        "total": sum(values),
+        "mean": round(statistics.fmean(values), 1),
+        "median": statistics.median(values),
+        "p95": round(pct(values, 95), 1),
+        "max": max(values),
+    }
+
+
+def replay(steps, count_tokens, render_chat, run_date, variants=None, server=None):
+    """Token counts of every stored request under every variant. Offline."""
+    variants = [VARIANTS[name] for name in (variants or VARIANTS)]
+    owned = server is None
+    server = server or LocalServer()
+    rows = []
+    try:
+        for request in stored_requests(steps):
+            row = {
+                "question": request["question"],
+                "repeat": request["repeat"],
+                "round": request["round"],
+                "tool_results": sum(m["role"] == "tool" for m in request["messages"]),
+                "stored_prompt_tokens": request["stored_prompt_tokens"],
+                "tokens": {},
+                "components": {},
+            }
+            for variant in variants:
+                payload = rebuild(request, variant, server, run_date)
+                counted = count_request(payload, count_tokens, render_chat)
+                parts = counted["components"]
+                row["tokens"][variant.name] = counted["prompt_tokens_local"]
+                row["components"][variant.name] = {
+                    "system_prompt": parts["system_prompt"],
+                    "tool_schemas": sum(parts["tool_schemas"].values()),
+                    "tool_results": parts["tool_results"],
+                }
+            rows.append(row)
+    finally:
+        if owned:
+            server.close()
+
+    summary = {}
+    for variant in variants:
+        name = variant.name
+        tokens = [row["tokens"][name] for row in rows]
+        entry = _numbers(tokens)
+        entry["settings"] = {
+            "system_prompt_version": variant.prompt_version,
+            "system_prompt_date": variant.prompt_date,
+            **variant.server_env(),
+        }
+        entry["change"] = variant.change
+        entry["median_by_component"] = {
+            part: statistics.median(row["components"][name][part] for row in rows)
+            for part in ("system_prompt", "tool_schemas")
+        }
+        carrying = [row for row in rows if row["tool_results"]]
+        entry["requests_with_tool_results"] = _numbers(
+            [row["tokens"][name] for row in carrying]
+        )
+        entry["requests_with_tool_results"]["median_tool_result_tokens"] = (
+            statistics.median(
+                row["components"][name]["tool_results"] for row in carrying
+            )
+            if carrying
+            else None
+        )
+        entry["requests_without_tool_results"] = _numbers(
+            [row["tokens"][name] for row in rows if not row["tool_results"]]
+        )
+        summary[name] = entry
+    if CONTROL in summary and rows:
+        base = summary[CONTROL]
+        for name, entry in summary.items():
+            entry["vs_frozen"] = {
+                "total": entry["total"] - base["total"],
+                "total_percent": round(
+                    100 * (entry["total"] - base["total"]) / base["total"], 2
+                ),
+                "median": entry["median"] - base["median"],
+                "requests_higher": sum(
+                    row["tokens"][name] > row["tokens"][CONTROL] for row in rows
+                ),
+                "requests_lower": sum(
+                    row["tokens"][name] < row["tokens"][CONTROL] for row in rows
+                ),
+            }
+    stored = [row for row in rows if row["stored_prompt_tokens"] is not None]
+    check = {"requests_with_stored_count": len(stored)}
+    if CONTROL in summary:
+        first = [row for row in stored if not row["tool_results"]]
+        check.update(
+            first_requests=len(first),
+            first_requests_equal_to_server_count=sum(
+                row["tokens"][CONTROL] == row["stored_prompt_tokens"] for row in first
+            ),
+            all_requests_equal_to_server_count=sum(
+                row["tokens"][CONTROL] == row["stored_prompt_tokens"] for row in stored
+            ),
+            stored_total=sum(row["stored_prompt_tokens"] for row in stored),
+        )
+    return {
+        "variants": summary,
+        "frozen_replay_against_server_counts": check,
+        "tool_calls_executed_locally": server.executed,
+        "requests": rows,
+    }
+
+
+def replay_markdown(result, header):
+    lines = [
+        "| Variant | Requests | Total prompt tokens | vs frozen | Median per "
+        "request | Median, no tool result | Median, with tool results | "
+        "Median tool-result tokens | System prompt | Tool schemas |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name, entry in result["variants"].items():
+        versus = entry.get("vs_frozen")
+        lines.append(
+            "| `%s` | %d | %s | %s | %s | %s | %s | %s | %s | %s |"
+            % (
+                name,
+                entry["requests"],
+                format(entry["total"], ","),
+                (
+                    "%+d (%+.2f %%)" % (versus["total"], versus["total_percent"])
+                    if versus
+                    else ""
+                ),
+                entry["median"],
+                entry["requests_without_tool_results"].get("median", ""),
+                entry["requests_with_tool_results"].get("median", ""),
+                entry["requests_with_tool_results"]["median_tool_result_tokens"],
+                entry["median_by_component"]["system_prompt"],
+                entry["median_by_component"]["tool_schemas"],
+            )
+        )
+    return "\n".join(header + [""] + lines) + "\n"
+
+
+def write_replay(out, result, settings):
+    out.mkdir(parents=True, exist_ok=True)
+    requests = result["requests"]
+    names = list(result["variants"])
+    with (out / "token-replay-requests.csv").open("w", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(
+            ["question", "repeat", "round", "tool_results", "stored_prompt_tokens"]
+            + names
+        )
+        for row in requests:
+            writer.writerow(
+                [
+                    row["question"],
+                    row["repeat"],
+                    row["round"],
+                    row["tool_results"],
+                    row["stored_prompt_tokens"],
+                ]
+                + [row["tokens"][name] for name in names]
+            )
+    body = {
+        "settings": settings,
+        **{k: v for k, v in result.items() if k != "requests"},
+    }
+    (out / "token-replay.json").write_text(
+        json.dumps(body, indent=2) + "\n", encoding="utf-8"
+    )
+    check = result["frozen_replay_against_server_counts"]
+    header = [
+        "# Offline token replay of the prompt and schema variants",
+        "",
+        "No model request was sent. Source: `%s` (%d requests). Run date in the "
+        "dated prompts: %s. NASA POWER store: `%s`. Host: %s."
+        % (
+            settings["steps"],
+            len(requests),
+            settings["run_date"],
+            settings["nasa_power_dataset_version"],
+            settings["host"],
+        ),
+        "",
+        "Check of the counting: the frozen variant rebuilt here equals the "
+        "server's own `prompt_tokens` in %s of %s first requests (no tool "
+        "result yet) and in %s of %s requests overall; later requests differ "
+        "where the result format or the store changed after the stored run."
+        % (
+            check.get("first_requests_equal_to_server_count"),
+            check.get("first_requests"),
+            check.get("all_requests_equal_to_server_count"),
+            check["requests_with_stored_count"],
+        ),
+    ]
+    (out / "token-replay.md").write_text(
+        replay_markdown(result, header), encoding="utf-8"
+    )
+
+
+def _store_version():
+    try:
+        from src.mcp.nasa_power_data import load_pointer, resolve_store
+
+        return load_pointer(resolve_store())["dataset_version"]
+    except Exception:  # noqa: BLE001 - recorded, and the replay then fails loudly
+        return None
+
+
+def cmd_replay(args):
+    for path, pinned in (
+        (args.tokenizer, PINNED_TOKENIZER_SHA256),
+        (args.chat_template, PINNED_CHAT_TEMPLATE_SHA256),
+    ):
+        if sha256_file(path) != pinned:
+            raise SystemExit("%s is not the pinned file (01A-220)" % path)
+    steps = json.loads(args.steps.read_text(encoding="utf-8"))
+    run_date = args.run_date or steps["run"]["started_at"][:10]
+    result = replay(
+        steps,
+        load_tokenizer(args.tokenizer),
+        load_chat_template(args.chat_template),
+        run_date,
+    )
+    steps_path = args.steps.resolve()
+    settings = {
+        "steps": (
+            str(steps_path.relative_to(ROOT))
+            if steps_path.is_relative_to(ROOT)
+            else str(args.steps)
+        ),
+        "steps_sha256": sha256_file(args.steps),
+        "run_date": run_date,
+        "tokenizer_sha256": PINNED_TOKENIZER_SHA256,
+        "chat_template_sha256": PINNED_CHAT_TEMPLATE_SHA256,
+        "nasa_power_dataset_version": _store_version(),
+        "commit": runner._git_head(),
+        "host": "%s, Python %s"
+        % (runner.host_info()["os"], runner.host_info()["python"]),
+        "model_requests_sent": 0,
+    }
+    write_replay(args.out, result, settings)
+    print((args.out / "token-replay.md").read_text(encoding="utf-8"))
+    return 0
+
+
+# --------------------------------------------------------------------------- #
+# Comparison of live runs
+# --------------------------------------------------------------------------- #
+
+
+def _seconds(start, end):
+    try:
+        return round(
+            (
+                dt.datetime.fromisoformat(end) - dt.datetime.fromisoformat(start)
+            ).total_seconds(),
+            1,
+        )
+    except (TypeError, ValueError):
+        return None
+
+
+def run_metrics(evidences):
+    """Tokens, pass counts and runtime of one variant (one or more batches)."""
+    records = [r for e in evidences for r in e["results"]]
+    requests = [q for r in records for q in r["requests"]]
+    prompt = [
+        (q.get("usage") or {}).get("prompt_tokens")
+        for q in requests
+        if (q.get("usage") or {}).get("prompt_tokens") is not None
+    ]
+    completion = [
+        (q.get("usage") or {}).get("completion_tokens") or 0 for q in requests
+    ]
+    graded = [r for r in records if r["verdict"] != "error"]
+    wall = [
+        _seconds(e["config"]["started_at"], e["config"]["finished_at"])
+        for e in evidences
+    ]
+    return {
+        "runs": len(records),
+        "errors": len(records) - len(graded),
+        "answer_pass": sum(r["answer"]["verdict"] == "pass" for r in graded),
+        "tool_pass": sum(r["tool"]["verdict"] == "pass" for r in graded),
+        "overall_pass": sum(r["verdict"] == "pass" for r in graded),
+        "requests": len(requests),
+        "prompt_tokens_total": sum(prompt),
+        "prompt_tokens_median_per_request": (
+            statistics.median(prompt) if prompt else None
+        ),
+        "prompt_tokens_p95_per_request": round(pct(prompt, 95), 1) if prompt else None,
+        "completion_tokens_total": sum(completion),
+        "model_seconds": round(sum(q.get("latency_seconds") or 0 for q in requests), 1),
+        "tool_seconds": round(
+            sum(
+                c.get("duration_seconds") or 0 for r in records for c in r["tool_calls"]
+            ),
+            1,
+        ),
+        "wall_seconds": (round(sum(wall), 1) if wall and None not in wall else None),
+        "model_seconds_per_run": (
+            round(
+                sum(q.get("latency_seconds") or 0 for q in requests) / len(records), 2
+            )
+            if records
+            else None
+        ),
+    }
+
+
+def question_passes(evidences):
+    """question -> True when it passes in more than half of its graded runs."""
+    counts = collections.defaultdict(lambda: [0, 0])
+    for evidence in evidences:
+        for record in evidence["results"]:
+            if record["verdict"] == "error":
+                continue
+            counts[record["id"]][0] += record["verdict"] == "pass"
+            counts[record["id"]][1] += 1
+    return {q: passed * 2 > runs for q, (passed, runs) in counts.items()}
+
+
+def transitions(control, variant):
+    """(fail_to_pass, pass_to_fail) question IDs against the control."""
+    before, after = question_passes(control), question_passes(variant)
+    shared = sorted(set(before) & set(after))
+    return (
+        [q for q in shared if not before[q] and after[q]],
+        [q for q in shared if before[q] and not after[q]],
+    )
+
+
+def _window_requested(window, record):
+    for call in record["tool_calls"]:
+        arguments = call.get("arguments") or {}
+        if (
+            call["name"] == window["tool"]
+            and arguments.get("place") == window["place"]
+            and arguments.get("start_date") == window["start_date"]
+            and arguments.get("end_date") == window["end_date"]
+            and window["parameter"] in (arguments.get("parameters") or [])
+        ):
+            return True
+    return False
+
+
+def date_resolution(evidences, bank_rows):
+    """Runs of the relative-date questions that asked for the right dates.
+
+    A run counts when, for every window of the question, the model called the
+    daily tool with exactly the expected place, parameter and dates. A run
+    whose recorded run date differs from the bank's is not scored: its
+    expected dates would be wrong.
+    """
+    windows = {row["bank_id"]: json.loads(row["resolved_windows"]) for row in bank_rows}
+    bank_dates = {row["run_date_utc"] for row in bank_rows}
+    scored = resolved = mismatched = 0
+    for evidence in evidences:
+        ok = {evidence["config"].get("run_date_utc")} == bank_dates
+        for record in evidence["results"]:
+            if record["id"] not in windows or record["verdict"] == "error":
+                continue
+            if not ok:
+                mismatched += 1
+                continue
+            scored += 1
+            resolved += all(
+                _window_requested(window, record) for window in windows[record["id"]]
+            )
+    return {
+        "runs_scored": scored,
+        "runs_with_the_expected_dates": resolved,
+        "runs_not_scored_run_date_differs_from_bank": mismatched,
+    }
+
+
+def suggest(fail_to_pass, pass_to_fail, token_change):
+    """The 01A-178 rule, with the token result stated; a person decides."""
+    if pass_to_fail:
+        return "revert: pass-to-fail > 0 (01A-178 rule 4)"
+    if fail_to_pass:
+        return "keep: fail-to-pass > 0 and pass-to-fail = 0 (01A-178 rule 4)"
+    if token_change is not None and token_change < 0:
+        return (
+            "no quality change; fewer prompt tokens: keep only if agreed (no "
+            "pass-to-fail, as in 01A-216)"
+        )
+    return "negative result: no quality change and no token saving; revert"
+
+
+def load_runs(folder):
+    """{variant: {"bank": [evidence...], "relative": [evidence...]}}.
+
+    Files are named ``<variant>--<batch>.json``; the batch ``relative`` holds
+    the relative-date questions. ``-steps.json`` files are ignored.
+    """
+    runs = collections.defaultdict(lambda: {"bank": [], RELATIVE: []})
+    for path in sorted(Path(folder).glob("*--*.json")):
+        if path.name.endswith("-steps.json"):
+            continue
+        name, batch = path.stem.split("--", 1)
+        if name not in VARIANTS:
+            raise ValueError("%s: unknown variant %r" % (path.name, name))
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        evidence["file"] = path.name
+        runs[name][RELATIVE if batch == RELATIVE else "bank"].append(evidence)
+    return runs
+
+
+def check_settings(variant, evidence):
+    """Problems if a run was not made with its variant's settings."""
+    config = evidence["config"]
+    problems = []
+    if config.get("system_prompt_version") != variant.prompt_version:
+        problems.append("system_prompt_version")
+    if config.get("system_prompt_date") != variant.prompt_date:
+        problems.append("system_prompt_date")
+    prompts = variant.prompts(config.get("run_date_utc"))
+    if config.get("system_prompt") != prompts[config["mode"]]:
+        problems.append("system_prompt text")
+    recorded = config.get("mcp_server_settings") or {}
+    for name, value in variant.server_env().items():
+        if (recorded.get(name) or "").split(" ")[0] != value:
+            problems.append(name)
+    return ["%s: %s" % (evidence.get("file", "?"), p) for p in problems]
+
+
+def compare(runs, bank_rows=None, today=None):
+    """The comparison of every variant with the control, and change-log rows."""
+    if CONTROL not in runs or not runs[CONTROL]["bank"]:
+        raise ValueError("no control run (%s--<batch>.json)" % CONTROL)
+    control = runs[CONTROL]
+    base = run_metrics(control["bank"])
+    table, rows, problems = {}, [], []
+    for name in [n for n in VARIANTS if n in runs]:
+        variant, run = VARIANTS[name], runs[name]
+        for evidence in run["bank"] + run[RELATIVE]:
+            problems += check_settings(variant, evidence)
+        metrics = run_metrics(run["bank"])
+        entry = {"change": variant.change, "benchmark": metrics}
+        if run[RELATIVE]:
+            entry["relative_date_questions"] = run_metrics(run[RELATIVE])
+            if bank_rows:
+                entry["relative_date_questions"]["date_resolution"] = date_resolution(
+                    run[RELATIVE], bank_rows
+                )
+        if name != CONTROL:
+            fail_to_pass, pass_to_fail = transitions(
+                control["bank"] + control[RELATIVE], run["bank"] + run[RELATIVE]
+            )
+            token_change = (
+                metrics["prompt_tokens_median_per_request"]
+                - base["prompt_tokens_median_per_request"]
+                if None
+                not in (
+                    metrics["prompt_tokens_median_per_request"],
+                    base["prompt_tokens_median_per_request"],
+                )
+                else None
+            )
+            entry["vs_frozen"] = {
+                "fail_to_pass": fail_to_pass,
+                "pass_to_fail": pass_to_fail,
+                "answer_pass": metrics["answer_pass"] - base["answer_pass"],
+                "tool_pass": metrics["tool_pass"] - base["tool_pass"],
+                "prompt_tokens_median_per_request": token_change,
+                "model_seconds_per_run": (
+                    round(
+                        metrics["model_seconds_per_run"]
+                        - base["model_seconds_per_run"],
+                        2,
+                    )
+                    if None
+                    not in (
+                        metrics["model_seconds_per_run"],
+                        base["model_seconds_per_run"],
+                    )
+                    else None
+                ),
+                "suggested_decision": suggest(fail_to_pass, pass_to_fail, token_change),
+            }
+            if variant.version:
+                rows.append(
+                    {
+                        "version": variant.version,
+                        "date": today or dt.date.today().isoformat(),
+                        "commit": (run["bank"][0]["config"].get("commit") or "")[:7],
+                        "element": variant.element,
+                        "change": variant.change,
+                        "failure_pattern": "Partner request 10 Nov 2026: smaller "
+                        "requests, today's date, measured prompt and schema variants",
+                        "questions_targeted": "%d benchmark runs; %d relative-date runs"
+                        % (
+                            metrics["runs"],
+                            entry.get("relative_date_questions", {}).get("runs", 0),
+                        ),
+                        "fail_to_pass": len(fail_to_pass),
+                        "pass_to_fail": len(pass_to_fail),
+                        "decision": entry["vs_frozen"]["suggested_decision"]
+                        + "; median prompt tokens per request %+d"
+                        % (token_change or 0),
+                        "evidence_file": "",
+                    }
+                )
+        table[name] = entry
+    return {"variants": table, "changelog_rows": rows, "settings_problems": problems}
+
+
+def comparison_markdown(result):
+    lines = [
+        "| Variant | Runs | Answer pass | Tool pass | Overall pass | Errors | "
+        "Median prompt tokens per request | Model s per run | Fail to pass | "
+        "Pass to fail | Right dates (relative) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name, entry in result["variants"].items():
+        metrics, versus = entry["benchmark"], entry.get("vs_frozen", {})
+        dates = entry.get("relative_date_questions", {}).get("date_resolution")
+        lines.append(
+            "| `%s` | %d | %d | %d | %d | %d | %s | %s | %s | %s | %s |"
+            % (
+                name,
+                metrics["runs"],
+                metrics["answer_pass"],
+                metrics["tool_pass"],
+                metrics["overall_pass"],
+                metrics["errors"],
+                metrics["prompt_tokens_median_per_request"],
+                metrics["model_seconds_per_run"],
+                len(versus["fail_to_pass"]) if versus else "",
+                len(versus["pass_to_fail"]) if versus else "",
+                (
+                    "%d / %d"
+                    % (dates["runs_with_the_expected_dates"], dates["runs_scored"])
+                    if dates
+                    else ""
+                ),
+            )
+        )
+    for name, entry in result["variants"].items():
+        if "vs_frozen" in entry:
+            versus = entry["vs_frozen"]
+            lines.append("")
+            lines.append(
+                "`%s`: %s. Fail to pass: %s. Pass to fail: %s."
+                % (
+                    name,
+                    versus["suggested_decision"],
+                    ", ".join(versus["fail_to_pass"]) or "none",
+                    ", ".join(versus["pass_to_fail"]) or "none",
+                )
+            )
+    if result["settings_problems"]:
+        lines += ["", "SETTINGS PROBLEMS (the comparison is not valid):"]
+        lines += ["- " + problem for problem in result["settings_problems"]]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_compare(args):
+    bank_rows = None
+    if args.relative_bank:
+        with args.relative_bank.open(newline="", encoding="utf-8") as handle:
+            bank_rows = list(csv.DictReader(handle))
+    result = compare(load_runs(args.runs), bank_rows)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "comparison.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    (args.out / "comparison.md").write_text(
+        comparison_markdown(result), encoding="utf-8"
+    )
+    with (args.out / "changelog-rows.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=CHANGELOG_FIELDS, lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(result["changelog_rows"])
+    print(comparison_markdown(result))
+    return 1 if result["settings_problems"] else 0
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    one = commands.add_parser("replay", help="offline token replay (no requests)")
+    one.add_argument("--steps", type=Path, default=DEFAULT_STEPS)
+    one.add_argument("--tokenizer", type=Path, required=True)
+    one.add_argument("--chat-template", type=Path, required=True)
+    one.add_argument(
+        "--run-date",
+        help="date in the dated prompts (default: the UTC date the stored run "
+        "started)",
+    )
+    one.add_argument("--out", type=Path, required=True)
+
+    two = commands.add_parser("compare", help="compare live runs (no requests)")
+    two.add_argument("--runs", type=Path, required=True)
+    two.add_argument("--relative-bank", type=Path)
+    two.add_argument("--out", type=Path, required=True)
+
+    for name in ("args", "env"):
+        sub = commands.add_parser(name, help="print one variant's %s" % name)
+        sub.add_argument("variant", choices=sorted(VARIANTS))
+    commands.add_parser("list", help="print the live variants")
+
+    args = parser.parse_args(argv)
+    if args.command == "replay":
+        return cmd_replay(args)
+    if args.command == "compare":
+        return cmd_compare(args)
+    if args.command == "list":
+        print(" ".join(LIVE))
+    elif args.command == "args":
+        print(" ".join(VARIANTS[args.variant].runner_args()))
+    else:
+        for name, value in VARIANTS[args.variant].server_env().items():
+            print("export %s=%s" % (name, value))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

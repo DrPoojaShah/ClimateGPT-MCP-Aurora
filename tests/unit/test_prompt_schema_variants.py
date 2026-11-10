@@ -1,0 +1,477 @@
+"""Prompt and schema variants: offline replay and comparison (draft card).
+
+No model request and no network: the replay uses the in-process MCP server
+with the GSA snapshot and a character-count "tokenizer"; the comparison reads
+evidence built here.
+"""
+
+import csv
+import json
+import subprocess
+
+import pytest
+
+from scripts.evaluation import prompt_schema_variants as psv
+from scripts.evaluation import relative_dates as rd
+from scripts.integration import climategpt_mcp_nl as runner
+from src.mcp import model_facing
+
+AT_LOCATION = runner.AT_LOCATION
+SCRIPT = psv.ROOT / "scripts/evaluation/run_prompt_schema_variants.sh"
+
+
+# --------------------------------------------------------------------------- #
+# The variants
+# --------------------------------------------------------------------------- #
+
+
+def test_each_single_variant_changes_exactly_one_setting():
+    control = psv.VARIANTS[psv.CONTROL]
+    fields = (
+        "prompt_version",
+        "prompt_date",
+        "descriptions",
+        "qualifications",
+        "result_format",
+    )
+    changed = {}
+    for variant in psv.SINGLE[1:]:
+        differs = [f for f in fields if getattr(variant, f) != getattr(control, f)]
+        assert len(differs) == 1, variant.name
+        changed[variant.name] = differs[0]
+    assert changed == {
+        "date": "prompt_date",
+        "wording": "prompt_version",
+        "qualifications": "qualifications",
+        "schema": "descriptions",
+        "results": "result_format",
+    }
+    assert control.prompts("2026-11-10") == runner.SYSTEM_PROMPTS
+    assert model_facing.settings(control.server_env()).frozen
+    everything = psv.VARIANTS["all"]
+    assert all(getattr(everything, f) != getattr(control, f) for f in fields)
+    # Each cumulative step adds one change to the step before it.
+    previous = control
+    for variant in psv.CUMULATIVE:
+        added = [f for f in fields if getattr(variant, f) != getattr(previous, f)]
+        assert len(added) == 1, variant.name
+        previous = variant
+
+
+def test_variant_settings_are_valid_runner_and_server_settings(capsys):
+    for variant in psv.VARIANTS.values():
+        _, args = runner.parse_args(["--out", "x.json"] + variant.runner_args())
+        assert args.system_prompt_version == variant.prompt_version
+        assert args.system_prompt_date == variant.prompt_date
+        assert model_facing.settings(variant.server_env()).as_config() == (
+            variant.server_env()
+        )
+        assert set(variant.server_env()) <= set(runner.SERVER_ENV_PASSTHROUGH)
+    assert psv.main(["env", "all"]) == 0
+    assert "export TEAM_AURORA_RESULT_FORMAT=compact-v1" in capsys.readouterr().out
+    assert psv.main(["args", "date"]) == 0
+    assert capsys.readouterr().out.split() == [
+        "--system-prompt-version",
+        "frozen",
+        "--system-prompt-date",
+        "run",
+    ]
+
+
+def test_run_script_uses_the_live_variants_and_refuses_without_approval():
+    printed = subprocess.run(
+        ["bash", str(SCRIPT), "--print-variants"], capture_output=True, text=True
+    )
+    assert printed.stdout.split() == psv.LIVE
+    for env in ({}, {"CAMPAIGN_1_COMPLETE": "yes"}):
+        refused = subprocess.run(
+            ["bash", str(SCRIPT)],
+            capture_output=True,
+            text=True,
+            env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", **env},
+        )
+        assert refused.returncode == 2
+        assert "PREFLIGHT FAILED" in refused.stderr
+    text = SCRIPT.read_text()
+    # The key is loaded only after every check has passed.
+    assert text.index("LIVE_COMPARISON_APPROVED_BY_MATT:-") < text.index(
+        "/etc/team-aurora/.env"
+    )
+    assert "--mode mcp" in text and "relative_dates" in text
+
+
+# --------------------------------------------------------------------------- #
+# Offline token replay
+# --------------------------------------------------------------------------- #
+
+
+def words(text):
+    """A stand-in tokenizer: one token per character."""
+    return len(text)
+
+
+def render(messages, tools, strip_additional_properties=True):
+    return " ".join(
+        [json.dumps(tool) for tool in tools or ()]
+        + [m.get("content") or json.dumps(m.get("tool_calls")) for m in messages]
+    )
+
+
+def steps_file():
+    """A stored run of one question: a tool call, its result, the answer."""
+    call = {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+            "name": AT_LOCATION,
+            "arguments": json.dumps({"place": "Fairfax, VA (GMU)"}),
+        },
+    }
+    messages = [
+        {"role": "system", "content": runner.SYSTEM_PROMPT},
+        {"role": "user", "content": "PV potential in Fairfax?"},
+        {"role": "assistant", "content": None, "tool_calls": [call]},
+        {"role": "tool", "tool_call_id": "call_1", "content": '{"stored":"result"}'},
+        {"role": "assistant", "content": "About 4.01 kWh/kWp/day."},
+    ]
+    rounds = [
+        {"round": 1, "tokens": {"prompt_tokens": 111}},
+        {"round": 2, "tokens": {"prompt_tokens": 222}},
+    ]
+    return {
+        "run": {"started_at": "2026-11-03T17:36:23+00:00"},
+        "records": [
+            {
+                "question_id": "B001",
+                "repeat": 1,
+                "context": {"messages": messages},
+                "step_5_tool_selection": {"rounds": rounds},
+            }
+        ],
+    }
+
+
+@pytest.fixture(scope="module")
+def replayed():
+    for name in model_facing.ENVIRONMENT:
+        assert name not in __import__("os").environ
+    return psv.replay(steps_file(), words, render, "2026-11-03")
+
+
+def test_replay_rebuilds_every_stored_request_under_every_variant(replayed):
+    first, second = replayed["requests"]
+    assert (first["round"], first["tool_results"]) == (1, 0)
+    assert (second["round"], second["tool_results"]) == (2, 1)
+    assert (first["stored_prompt_tokens"], second["stored_prompt_tokens"]) == (111, 222)
+    assert set(first["tokens"]) == set(psv.VARIANTS)
+    # One tool call, executed once per distinct server setting, not per variant.
+    settings = {json.dumps(v.server_env()) for v in psv.VARIANTS.values()}
+    assert replayed["tool_calls_executed_locally"] == len(settings)
+    # The environment is restored after the replay.
+    assert model_facing.settings().frozen
+
+
+def test_replay_measures_each_step_before_and_after(replayed):
+    summary = replayed["variants"]
+    frozen = summary["frozen"]
+    assert frozen["requests"] == 2 and frozen["vs_frozen"]["total"] == 0
+    part = {name: entry["median_by_component"] for name, entry in summary.items()}
+
+    # date and wording change only the system prompt.
+    for name in ("date", "wording"):
+        assert part[name]["system_prompt"] > part["frozen"]["system_prompt"]
+        assert part[name]["tool_schemas"] == part["frozen"]["tool_schemas"]
+    date_words = words(runner.PROMPT_DATE_SENTENCE % "2026-11-03")
+    assert summary["date"]["vs_frozen"]["total"] == 2 * date_words
+
+    # Short schemas: fewer schema tokens in every request, results unchanged.
+    assert part["schema"]["tool_schemas"] < part["frozen"]["tool_schemas"]
+    assert summary["schema"]["vs_frozen"]["requests_lower"] == 2
+
+    def result_tokens(name):
+        return summary[name]["requests_with_tool_results"]["median_tool_result_tokens"]
+
+    assert result_tokens("schema") == result_tokens("frozen")
+    # Moving the qualifications: smaller result, longer descriptions.
+    assert result_tokens("qualifications") < result_tokens("frozen")
+    assert part["qualifications"]["tool_schemas"] > part["frozen"]["tool_schemas"]
+    # Compact results: smaller result.
+    assert result_tokens("results") < result_tokens("frozen")
+    assert result_tokens("all") < result_tokens("results")
+    # The cumulative steps end at "all".
+    assert summary["step-1-date"]["total"] == summary["date"]["total"]
+    assert summary["step-2-wording"]["total"] > summary["step-1-date"]["total"]
+
+
+def test_replay_writes_the_table_the_requests_and_the_settings(replayed, tmp_path):
+    settings = {
+        "steps": "steps.json",
+        "run_date": "2026-11-03",
+        "nasa_power_dataset_version": None,
+        "host": "test",
+        "model_requests_sent": 0,
+    }
+    psv.write_replay(tmp_path, replayed, settings)
+    with (tmp_path / "token-replay-requests.csv").open() as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2 and set(psv.VARIANTS) <= set(rows[0])
+    assert int(rows[1]["frozen"]) == replayed["requests"][1]["tokens"]["frozen"]
+    saved = json.loads((tmp_path / "token-replay.json").read_text())
+    assert saved["settings"]["model_requests_sent"] == 0
+    assert "requests" not in saved and set(saved["variants"]) == set(psv.VARIANTS)
+    table = (tmp_path / "token-replay.md").read_text()
+    assert "No model request was sent" in table
+    for name in psv.VARIANTS:
+        assert "| `%s` |" % name in table
+
+
+def test_replay_refuses_unpinned_tokenizer_files(tmp_path):
+    fake = tmp_path / "tokenizer.json"
+    fake.write_text("{}")
+    with pytest.raises(SystemExit, match="not the pinned file"):
+        psv.main(
+            [
+                "replay",
+                "--tokenizer",
+                str(fake),
+                "--chat-template",
+                str(fake),
+                "--out",
+                str(tmp_path / "out"),
+            ]
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Comparison of live runs (evidence built here; nothing is sent)
+# --------------------------------------------------------------------------- #
+
+WINDOW = {
+    "place": "Fairfax, VA (GMU)",
+    "parameters": ["air_temperature_mean"],
+    "start_date": "2026-10-01",
+    "end_date": "2026-10-31",
+}
+
+
+def run_record(question, repeat, passed, tokens, calls=(), error=False):
+    verdict = "error" if error else ("pass" if passed else "fail")
+    return {
+        "id": question,
+        "repeat": repeat,
+        "verdict": verdict,
+        "answer": {"verdict": verdict},
+        "tool": {"verdict": "error" if error else "pass"},
+        # An endpoint error has no usage.
+        "requests": [
+            {"latency_seconds": 2.0}
+            | (
+                {}
+                if error
+                else {"usage": {"prompt_tokens": tokens, "completion_tokens": 50}}
+            )
+        ],
+        "tool_calls": [
+            {"name": rd.DAILY_TOOL, "arguments": a, "duration_seconds": 0.5}
+            for a in calls
+        ],
+    }
+
+
+def evidence(variant, records, run_date="2026-11-20"):
+    chosen = psv.VARIANTS[variant]
+    return {
+        "config": {
+            "mode": "mcp",
+            "commit": "abcdef1234567",
+            "started_at": "2026-11-20T10:00:00+00:00",
+            "finished_at": "2026-11-20T10:10:00+00:00",
+            "run_date_utc": run_date,
+            "system_prompt_version": chosen.prompt_version,
+            "system_prompt_date": chosen.prompt_date,
+            "system_prompt": chosen.prompts(run_date)["mcp"],
+            "mcp_server_settings": {
+                name: value + (" (default)" if variant == "frozen" else "")
+                for name, value in chosen.server_env().items()
+            },
+        },
+        "results": records,
+    }
+
+
+def write_runs(folder, runs):
+    for name, (bank, relative) in runs.items():
+        (folder / f"{name}--batch1.json").write_text(json.dumps(bank))
+        (folder / f"{name}--batch1-steps.json").write_text("{}")
+        if relative:
+            (folder / f"{name}--relative.json").write_text(json.dumps(relative))
+
+
+def three(question, passes, tokens, **kwargs):
+    return [run_record(question, n + 1, n < passes, tokens, **kwargs) for n in range(3)]
+
+
+@pytest.fixture
+def runs(tmp_path):
+    wrong = {**WINDOW, "start_date": "2024-10-01", "end_date": "2024-10-31"}
+    write_runs(
+        tmp_path,
+        {
+            "frozen": (
+                evidence("frozen", three("B001", 3, 5000) + three("B002", 1, 5200)),
+                evidence("frozen", three("R001", 0, 5100, calls=[wrong])),
+            ),
+            # Fixes the relative-date question, breaks nothing.
+            "date": (
+                evidence("date", three("B001", 3, 5018) + three("B002", 1, 5218)),
+                evidence("date", three("R001", 3, 5118, calls=[WINDOW])),
+            ),
+            # Fewer tokens, but B001 now fails: a negative result.
+            "schema": (
+                evidence("schema", three("B001", 1, 3900) + three("B002", 1, 4100)),
+                None,
+            ),
+            # Fewer tokens, no change in quality.
+            "results": (
+                evidence("results", three("B001", 3, 4800) + three("B002", 1, 5000)),
+                None,
+            ),
+            # No effect at all.
+            "wording": (
+                evidence(
+                    "wording",
+                    three("B001", 3, 5027)
+                    + three("B002", 1, 5227)
+                    + [run_record("B003", 1, False, 0, error=True)],
+                ),
+                None,
+            ),
+        },
+    )
+    return tmp_path
+
+
+def bank_rows():
+    return [
+        {
+            "bank_id": "R001",
+            "run_date_utc": "2026-11-20",
+            "resolved_windows": json.dumps(
+                [
+                    {
+                        "tool": rd.DAILY_TOOL,
+                        "place": WINDOW["place"],
+                        "parameter": "air_temperature_mean",
+                        "start_date": WINDOW["start_date"],
+                        "end_date": WINDOW["end_date"],
+                    }
+                ]
+            ),
+        }
+    ]
+
+
+def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
+    result = psv.compare(psv.load_runs(runs), bank_rows(), today="2026-11-21")
+    assert result["settings_problems"] == []
+    table = result["variants"]
+    frozen = table["frozen"]["benchmark"]
+    assert (frozen["runs"], frozen["answer_pass"], frozen["overall_pass"]) == (6, 4, 4)
+    assert frozen["prompt_tokens_median_per_request"] == 5100
+    assert frozen["model_seconds"] == 12.0 and frozen["wall_seconds"] == 600.0
+    assert frozen["model_seconds_per_run"] == 2.0
+
+    date = table["date"]["vs_frozen"]
+    assert (date["fail_to_pass"], date["pass_to_fail"]) == (["R001"], [])
+    assert date["prompt_tokens_median_per_request"] == 18
+    assert date["suggested_decision"].startswith("keep")
+    relative = table["date"]["relative_date_questions"]
+    assert relative["date_resolution"]["runs_with_the_expected_dates"] == 3
+    assert table["frozen"]["relative_date_questions"]["date_resolution"] == {
+        "runs_scored": 3,
+        "runs_with_the_expected_dates": 0,
+        "runs_not_scored_run_date_differs_from_bank": 0,
+    }
+
+    # Negative results are reported, not dropped.
+    schema = table["schema"]["vs_frozen"]
+    assert schema["pass_to_fail"] == ["B001"] and schema["answer_pass"] == -2
+    assert schema["prompt_tokens_median_per_request"] == -1100
+    assert schema["suggested_decision"].startswith("revert")
+    assert "fewer prompt tokens" in table["results"]["vs_frozen"]["suggested_decision"]
+    wording = table["wording"]
+    assert wording["benchmark"]["errors"] == 1  # an error run is not a failure
+    assert wording["vs_frozen"]["suggested_decision"].startswith("negative result")
+
+
+def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
+    out = tmp_path / "comparison"
+    bank = tmp_path / "relative.csv"
+    with bank.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(bank_rows()[0]))
+        writer.writeheader()
+        writer.writerows(bank_rows())
+    code = psv.main(
+        ["compare", "--runs", str(runs), "--relative-bank", str(bank)]
+        + ["--out", str(out)]
+    )
+    assert code == 0
+    with psv.CHANGELOG.open(newline="") as handle:
+        header = csv.DictReader(handle).fieldnames
+    with (out / "changelog-rows.csv").open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == header == psv.CHANGELOG_FIELDS
+        rows = {row["version"]: row for row in reader}
+    assert set(rows) == {
+        "v2.1-date",
+        "v2.2-prompt-wording",
+        "v2.4-short-schemas",
+        "v2.5-compact-results",
+    }
+    assert rows["v2.1-date"]["fail_to_pass"] == "1"
+    assert rows["v2.4-short-schemas"]["pass_to_fail"] == "1"
+    assert rows["v2.4-short-schemas"]["decision"].startswith("revert")
+    assert rows["v2.1-date"]["commit"] == "abcdef1"
+    report = (out / "comparison.md").read_text()
+    assert "| `schema` |" in report and "Pass to fail: B001" in report
+    assert json.loads((out / "comparison.json").read_text())["changelog_rows"]
+
+
+def test_compare_rejects_a_run_made_with_the_wrong_settings(runs):
+    mislabelled = evidence("frozen", three("B001", 3, 5000))
+    (runs / "all--batch1.json").write_text(json.dumps(mislabelled))
+    problems = psv.compare(psv.load_runs(runs))["settings_problems"]
+    assert any("all--batch1.json: system_prompt_date" in p for p in problems)
+    assert any(model_facing.RESULT_FORMAT_ENV in p for p in problems)
+    (runs / "typo--batch1.json").write_text("{}")
+    with pytest.raises(ValueError, match="unknown variant"):
+        psv.load_runs(runs)
+
+
+def test_a_relative_run_on_another_date_is_not_scored(runs):
+    late = evidence("date", three("R001", 3, 5118, calls=[WINDOW]), "2026-11-21")
+    score = psv.date_resolution([late], bank_rows())
+    assert score == {
+        "runs_scored": 0,
+        "runs_with_the_expected_dates": 0,
+        "runs_not_scored_run_date_differs_from_bank": 3,
+    }
+
+
+def test_compare_needs_a_control(tmp_path):
+    with pytest.raises(ValueError, match="no control run"):
+        psv.compare(psv.load_runs(tmp_path))
+
+
+def test_every_versioned_variant_has_a_row_in_the_01a_178_change_log():
+    with psv.CHANGELOG.open(newline="") as handle:
+        rows = {row["version"]: row for row in csv.DictReader(handle)}
+    versioned = [v for v in psv.VARIANTS.values() if v.version]
+    assert [v.name for v in versioned] == psv.LIVE[1:]
+    for variant in versioned:
+        row = rows[variant.version]
+        assert row["change"] == variant.change and row["element"] == variant.element
+        # No live comparison yet: no pass counts are claimed.
+        assert row["decision"].startswith("pending live comparison after Campaign 1")
+        assert row["fail_to_pass"] == row["pass_to_fail"] == ""
+        assert (psv.ROOT / row["evidence_file"]).is_file()

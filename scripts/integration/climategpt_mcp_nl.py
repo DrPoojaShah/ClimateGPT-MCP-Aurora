@@ -189,6 +189,169 @@ BASELINE_SYSTEM_PROMPT = (
     "do not invent values."
 )
 SYSTEM_PROMPTS = {MODE_MCP: SYSTEM_PROMPT, MODE_BASELINE: BASELINE_SYSTEM_PROMPT}
+
+# Draft card "Optimise the System Prompt and Tool Schemas" (partner meeting,
+# 10 November 2026). Both settings are opt-in: without them every request
+# carries SYSTEM_PROMPTS above, unchanged, which is the frozen Campaign 1 text.
+#
+# --system-prompt-version v2-both-families: the frozen MCP prompt names only
+# the Global Solar Atlas tools although the NASA POWER tools are sent too. The
+# baseline has no tool sentence, so its wording does not change.
+# --system-prompt-date run: one sentence with the UTC date of the run, read
+# once from the run clock when the run starts, is added to the prompt of both
+# modes (a system-prompt change applies to the baseline too, 01A-178).
+PROMPT_VERSION_FROZEN = "frozen"
+PROMPT_VERSION_BOTH_FAMILIES = "v2-both-families"
+BOTH_FAMILIES_SYSTEM_PROMPT = (
+    "You can call Team Aurora tools for two sources: Global Solar Atlas "
+    "long-term PV power potential, and NASA POWER daily solar and weather "
+    "values with their seasonal-cycle and period-comparison summaries. Use a "
+    "tool when it can answer the question. Report values with their units. If "
+    "the tools cannot answer, say so plainly and do not invent values."
+)
+PROMPT_VERSIONS = {
+    PROMPT_VERSION_FROZEN: SYSTEM_PROMPTS,
+    PROMPT_VERSION_BOTH_FAMILIES: {
+        MODE_MCP: BOTH_FAMILIES_SYSTEM_PROMPT,
+        MODE_BASELINE: BASELINE_SYSTEM_PROMPT,
+    },
+}
+PROMPT_DATE_OFF = "off"
+PROMPT_DATE_RUN = "run"
+PROMPT_DATE_CHOICES = (PROMPT_DATE_OFF, PROMPT_DATE_RUN)
+PROMPT_DATE_SENTENCE = " Today's date is %s (UTC)."
+
+
+def run_clock():
+    """The run clock: the current time, timezone-aware, in UTC."""
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def utc_date(moment):
+    """ISO date (YYYY-MM-DD) in UTC of a timezone-aware moment."""
+    if moment.tzinfo is None:
+        raise ValueError("the run clock must return a timezone-aware time")
+    return moment.astimezone(datetime.timezone.utc).date().isoformat()
+
+
+def system_prompts(version=PROMPT_VERSION_FROZEN, run_date=None):
+    """The system prompt of each mode for one run.
+
+    `run_date` (an ISO date) adds the date sentence; None leaves it out. The
+    result is built once per run and every request of the run uses it, so the
+    date cannot change between requests, even across midnight.
+    """
+    prompts = dict(PROMPT_VERSIONS[version])
+    if run_date is not None:
+        datetime.date.fromisoformat(run_date)
+        prompts = {m: p + PROMPT_DATE_SENTENCE % run_date for m, p in prompts.items()}
+    return prompts
+
+
+def prompts_for(args):
+    """The prompts a run uses, from its settings and its recorded run date."""
+    dated = getattr(args, "system_prompt_date", PROMPT_DATE_OFF) == PROMPT_DATE_RUN
+    return system_prompts(
+        getattr(args, "system_prompt_version", PROMPT_VERSION_FROZEN),
+        getattr(args, "run_date_utc", None) if dated else None,
+    )
+
+
+# Server settings of the opt-in variants (src/mcp/model_facing.py) and the
+# value each has when it is unset.
+VARIANT_SERVER_DEFAULTS = {
+    "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+    "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+    "TEAM_AURORA_RESULT_FORMAT": "frozen",
+}
+
+
+# --prompt-schema-variant: one switch for the follow-up run after Campaign 2.
+# "off", the default, changes nothing. "short-schemas-date" is the planned
+# follow-up: the short tool descriptions and schemas, and today's date in the
+# system prompt. "all-five" turns on every opt-in change of this card (also
+# the both-families wording, qualifications in the descriptions and compact
+# results). The single settings above stay available.
+PROMPT_SCHEMA_VARIANT_OFF = "off"
+PROMPT_SCHEMA_VARIANTS = {
+    "short-schemas-date": {
+        "system_prompt_version": PROMPT_VERSION_FROZEN,
+        "system_prompt_date": PROMPT_DATE_RUN,
+        "server": {"TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1"},
+    },
+    "all-five": {
+        "system_prompt_version": PROMPT_VERSION_BOTH_FAMILIES,
+        "system_prompt_date": PROMPT_DATE_RUN,
+        "server": {
+            "TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1",
+            "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-description",
+            "TEAM_AURORA_RESULT_FORMAT": "compact-v1",
+        },
+    },
+}
+
+
+def apply_prompt_schema_variant(args, environ=None):
+    """Turn on the settings of --prompt-schema-variant; None if all is well.
+
+    Returns an error text when a single setting was also given with another
+    value, so that one run never mixes the switch with other choices. The
+    server settings are put in `environ`, from where the server process
+    started by this run reads them.
+    """
+    environ = os.environ if environ is None else environ
+    name = getattr(args, "prompt_schema_variant", PROMPT_SCHEMA_VARIANT_OFF)
+    if name == PROMPT_SCHEMA_VARIANT_OFF:
+        return None
+    preset = PROMPT_SCHEMA_VARIANTS[name]
+    given = {
+        "--system-prompt-version": (
+            args.system_prompt_version,
+            PROMPT_VERSION_FROZEN,
+            preset["system_prompt_version"],
+        ),
+        "--system-prompt-date": (
+            args.system_prompt_date,
+            PROMPT_DATE_OFF,
+            preset["system_prompt_date"],
+        ),
+    }
+    for variable in VARIANT_SERVER_DEFAULTS:
+        wanted = preset["server"].get(variable, "")
+        given[variable] = (environ.get(variable, "").strip(), "", wanted)
+    for setting, (value, unset, wanted) in given.items():
+        if value not in (unset, wanted):
+            return "--prompt-schema-variant %s sets %s to %s, but it is %s" % (
+                name,
+                setting,
+                wanted or "its default",
+                value,
+            )
+    args.system_prompt_version = preset["system_prompt_version"]
+    args.system_prompt_date = preset["system_prompt_date"]
+    environ.update(preset["server"])
+    return None
+
+
+def variant_settings_recorded(args):
+    """Whether the evidence gets the keys added for the opt-in variants.
+
+    False for a default run: its evidence settings then have exactly the keys
+    they had before the variants existed. True when a variant setting is
+    used (a prompt option, --expect-run-date, or one of the server settings in
+    the environment) or when --record-variant-settings asks for it, which the
+    comparison does for its frozen control.
+    """
+    return bool(
+        getattr(args, "record_variant_settings", False)
+        or getattr(args, "system_prompt_version", PROMPT_VERSION_FROZEN)
+        != PROMPT_VERSION_FROZEN
+        or getattr(args, "system_prompt_date", PROMPT_DATE_OFF) != PROMPT_DATE_OFF
+        or getattr(args, "expect_run_date", None)
+        or any(os.environ.get(name, "").strip() for name in VARIANT_SERVER_DEFAULTS)
+    )
+
+
 SYSTEM_PROMPT_CHOICE = (
     "Shared answer instructions in both modes. The baseline drops only the two "
     "tool sentences and says 'If you cannot answer' instead of 'If the tools "
@@ -1085,6 +1248,10 @@ SERVER_ENV_PASSTHROUGH = (
     "NASA_POWER_RESULT_CACHE",
     "NASA_POWER_SQLITE",
     "TEAM_AURORA_FULL_RESULT_AUDIT",
+    # Opt-in model-facing variants (src/mcp/model_facing.py); unset = frozen.
+    "TEAM_AURORA_TOOL_DESCRIPTIONS",
+    "TEAM_AURORA_RESULT_QUALIFICATIONS",
+    "TEAM_AURORA_RESULT_FORMAT",
 )
 
 
@@ -1477,9 +1644,9 @@ def _final_text(message):
     return content.strip() if isinstance(content, str) else None
 
 
-def _messages(mode, case, question=None):
+def _messages(mode, case, question=None, prompts=None):
     return [
-        {"role": "system", "content": SYSTEM_PROMPTS[mode]},
+        {"role": "system", "content": (prompts or SYSTEM_PROMPTS)[mode]},
         {"role": "user", "content": question or case["question"]},
     ]
 
@@ -1544,9 +1711,10 @@ async def _run_baseline_case(
     record_reasoning=False,
     limits=NO_LIMITS,
     request_settings=REQUEST_SETTINGS,
+    prompts=None,
 ):
     record = _new_record(case, repeat)
-    messages = _messages(MODE_BASELINE, case, _turns(case)[0])
+    messages = _messages(MODE_BASELINE, case, _turns(case)[0], prompts)
     final = None
     for turn, question in enumerate(_turns(case)):
         if limits.max_user_turns is not None and turn >= limits.max_user_turns:
@@ -1612,6 +1780,7 @@ async def _run_mcp_case(
     limits=NO_LIMITS,
     request_settings=REQUEST_SETTINGS,
     memory=None,
+    prompts=None,
 ):
     """The 01A-121 tool loop, unchanged apart from going through Endpoint.
 
@@ -1622,7 +1791,7 @@ async def _run_mcp_case(
     if memory is not None:
         record["conversation_memory"] = {**memory.as_config(), "ledgers": []}
     turns = _turns(case)
-    messages = _messages(MODE_MCP, case, turns[0])
+    messages = _messages(MODE_MCP, case, turns[0], prompts)
     final = None
     try:
         for turn, question in enumerate(turns):
@@ -1875,8 +2044,12 @@ async def run_campaign(
     request_settings=REQUEST_SETTINGS,
     memory=None,
     target="climategpt",
+    system_prompts=None,
 ):
     """Run every case `repeats` times, strictly one request at a time.
+
+    `system_prompts` (mode -> text) is fixed for the whole run; None sends the
+    frozen SYSTEM_PROMPTS.
 
     Repeats are the outer loop (all questions, then all again). The campaign
     stops at the first endpoint error or when the request budget is spent.
@@ -1963,6 +2136,7 @@ async def run_campaign(
                 record_reasoning,
                 limits,
                 request_settings,
+                prompts=system_prompts,
             )
         )
     else:
@@ -1989,7 +2163,8 @@ async def run_campaign(
                     record_reasoning,
                     limits,
                     request_settings,
-                    memory,
+                    memory=memory,
+                    prompts=system_prompts,
                 )
             )
     outcome["requests_sent"] = endpoint.sent
@@ -2164,6 +2339,7 @@ def memory_config(mode, args):
 
 
 def build_config(mode, args, started_at, finished_at, mcp_tools=()):
+    prompts = prompts_for(args)
     config = {
         "task": "01A-152",
         "mode": mode,
@@ -2202,11 +2378,11 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         + ([] if mode == MODE_MCP else ["tools", "tool_choice"]),
         "tool_choice": "auto" if mode == MODE_MCP else None,
         "max_model_requests_per_question": MAX_ROUNDS if mode == MODE_MCP else 1,
-        "system_prompt": SYSTEM_PROMPTS[mode],
-        "system_prompt_sha256": sha256(SYSTEM_PROMPTS[mode]),
-        "system_prompt_sha256_by_mode": {
-            m: sha256(p) for m, p in SYSTEM_PROMPTS.items()
-        },
+        # The prompt exactly as sent in every request of this run, and its
+        # hash. With the default settings this is the frozen prompt.
+        "system_prompt": prompts[mode],
+        "system_prompt_sha256": sha256(prompts[mode]),
+        "system_prompt_sha256_by_mode": {m: sha256(p) for m, p in prompts.items()},
         "system_prompt_choice": SYSTEM_PROMPT_CHOICE,
         "commit": _git_head(),
         "tracked_files_clean": _git("status", "--porcelain", "--untracked-files=no")
@@ -2275,6 +2451,24 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             "tool_checks": "MCP mode only; reported as the tool verdict",
         },
     }
+    if variant_settings_recorded(args):
+        # Written only for a run that uses or records the opt-in variants, so
+        # the evidence of a default run has the same keys as before them.
+        dated = getattr(args, "system_prompt_date", PROMPT_DATE_OFF) == PROMPT_DATE_RUN
+        config["prompt_schema_variant"] = getattr(
+            args, "prompt_schema_variant", PROMPT_SCHEMA_VARIANT_OFF
+        )
+        config["system_prompt_version"] = getattr(
+            args, "system_prompt_version", PROMPT_VERSION_FROZEN
+        )
+        config["system_prompt_date"] = getattr(
+            args, "system_prompt_date", PROMPT_DATE_OFF
+        )
+        # UTC date read from the run clock when the run started.
+        config["run_date_utc"] = getattr(args, "run_date_utc", None)
+        config["run_date_in_system_prompt"] = (
+            getattr(args, "run_date_utc", None) if dated else None
+        )
     limits = limits_from_args(args)
     if limits.active:
         config["limits_01A_217"] = limits.as_config()
@@ -2299,6 +2493,23 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             config["mcp_server_settings"]["NASA_POWER_SQLITE"] = os.environ[
                 "NASA_POWER_SQLITE"
             ]
+        if variant_settings_recorded(args):
+            for name, default in VARIANT_SERVER_DEFAULTS.items():
+                config["mcp_server_settings"][name] = os.environ.get(
+                    name, "%s (default)" % default
+                )
+            # Hash of the tool descriptions and schemas exactly as sent.
+            config["tools_sent_sha256"] = sha256(
+                json.dumps(openai_tools(mcp_tools), sort_keys=True)
+            )
+            # The published NASA POWER version the server reads, so that a
+            # comparison can tell runs on different stores apart.
+            try:
+                from src.mcp.nasa_power_data import load_pointer
+
+                config["nasa_power_dataset_version"] = load_pointer()["dataset_version"]
+            except Exception:  # noqa: BLE001 - recorded as unknown
+                config["nasa_power_dataset_version"] = None
         try:
             from importlib.metadata import version
 
@@ -2621,6 +2832,43 @@ def parse_args(argv=None):
         "and the ledger says so (default %(default)s)",
     )
     parser.add_argument(
+        "--prompt-schema-variant",
+        choices=[PROMPT_SCHEMA_VARIANT_OFF] + sorted(PROMPT_SCHEMA_VARIANTS),
+        default=PROMPT_SCHEMA_VARIANT_OFF,
+        help="one switch for the follow-up run: short-schemas-date starts the "
+        "server with the short tool descriptions and adds today's date to the "
+        "system prompt; all-five also uses the both-families wording, "
+        "qualifications in the descriptions and compact results; recorded in "
+        "the evidence settings (default %(default)s: nothing changes)",
+    )
+    parser.add_argument(
+        "--system-prompt-version",
+        choices=sorted(PROMPT_VERSIONS),
+        default=PROMPT_VERSION_FROZEN,
+        help="system prompt wording (default %(default)s, the Campaign 1 text); "
+        "v2-both-families names the Global Solar Atlas and NASA POWER tools",
+    )
+    parser.add_argument(
+        "--system-prompt-date",
+        choices=PROMPT_DATE_CHOICES,
+        default=PROMPT_DATE_OFF,
+        help="'run' adds today's date (UTC, from the run clock, the same in "
+        "every request of the run) to the system prompt (default %(default)s)",
+    )
+    parser.add_argument(
+        "--record-variant-settings",
+        action="store_true",
+        help="also record the variant settings, the run date (UTC) and the hash "
+        "of the tools sent in the evidence of a run that uses none of them "
+        "(the frozen control of a variant comparison); changes no request",
+    )
+    parser.add_argument(
+        "--expect-run-date",
+        type=datetime.date.fromisoformat,
+        help="stop before any request unless the run date (UTC) is this date; "
+        "for a bank whose expected answers were calculated for one date",
+    )
+    parser.add_argument(
         "--regrade",
         type=Path,
         help="re-grade an existing evidence file offline (no requests are sent)",
@@ -2711,7 +2959,21 @@ def run_lock(lock_dir=None):
         yield
 
 
-def main(argv=None):
+def main(argv=None, clock=run_clock):
+    # --prompt-schema-variant puts the server settings in the environment for
+    # the server this run starts; they are taken out again afterwards.
+    before = {name: os.environ.get(name) for name in VARIANT_SERVER_DEFAULTS}
+    try:
+        return _main(argv, clock)
+    finally:
+        for name, value in before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
+def _main(argv, clock):
     parser, args = parse_args(argv)
     if args.regrade:
         result = regrade(json.loads(args.regrade.read_text(encoding="utf-8")))
@@ -2736,6 +2998,9 @@ def main(argv=None):
         parser.error("Output file already exists; choose a new path")
     if args.steps_out and args.steps_out.exists():
         parser.error("Steps output file already exists; choose a new path")
+    problem = apply_prompt_schema_variant(args)
+    if problem:
+        parser.error(problem + "; no request was sent")
     cases = cases_for(args)
 
     # 01A-220: pre-send accounting is enabled when the pinned tokenizer
@@ -2786,7 +3051,18 @@ def main(argv=None):
                 token_budget_config,
             )
 
-    started = _utcnow()
+    # The run clock is read once. The run date and the prompts are fixed here
+    # for the whole run and recorded in the evidence settings.
+    now = clock()
+    started = now.isoformat()
+    args.run_date_utc = utc_date(now)
+    expected_date = getattr(args, "expect_run_date", None)
+    if expected_date and expected_date.isoformat() != args.run_date_utc:
+        parser.error(
+            "the run date is %s (UTC), not the expected %s; no request was sent"
+            % (args.run_date_utc, expected_date.isoformat())
+        )
+    prompts = prompts_for(args)
     with contextlib.ExitStack() as held:
         try:
             held.enter_context(run_lock())
@@ -2809,6 +3085,7 @@ def main(argv=None):
                 request_settings=request_settings,
                 memory=memory_from_args(args) if args.mode == MODE_MCP else None,
                 target=target,
+                system_prompts=prompts,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
