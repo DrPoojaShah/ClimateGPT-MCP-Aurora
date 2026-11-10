@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import random
+import shutil
 import sqlite3
 from datetime import date
 
@@ -40,6 +41,20 @@ def fresh(monkeypatch):
     nindex.clear_index()
     nindex.RESULT_CACHE.clear()
     nsqlite.close_sqlite()
+
+
+@pytest.fixture(autouse=True)
+def small_footprint(tmp_path):
+    """Remove each test's stores at once: CI runs on a small temporary disk."""
+    yield
+    for path in tmp_path.iterdir():
+        if path.is_dir():
+            for folder in [path, *path.rglob("*")]:
+                if folder.is_dir():
+                    folder.chmod(0o755)
+            shutil.rmtree(path, ignore_errors=True)
+        else:
+            path.unlink()
 
 
 @pytest.fixture
@@ -727,10 +742,30 @@ def test_runner_forwards_and_records_the_sqlite_setting():
 
 
 def test_scaled_store_has_ten_times_the_places_and_identical_original_rows(
-    store, tmp_path, sqlite_on
+    tmp_path, sqlite_on
 ):
     from scripts.evaluation.scale_nasa_store import scale_store
 
+    store = tmp_path / "source"
+    rows = [
+        _row(place, parameter, date(2016, month, day), 1.5)
+        for place in (PLACE, OTHER)
+        for parameter in ("ALLSKY_SFC_SW_DWN", "T2M")
+        for month in (1, 6, 12)
+        for day in range(1, 29)
+    ]
+    relative = "versions/small/nasa_power_daily.csv"
+    _write_csv(store / relative, rows)
+    (store / "current.json").write_text(
+        json.dumps(
+            {
+                "data_path": relative,
+                "dataset_version": "small",
+                "latest_validated_date": {},
+            }
+        ),
+        encoding="utf-8",
+    )
     data_path, version = _data_path(store)
     with data_path.open(newline="", encoding="utf-8") as handle:
         source_rows = sum(1 for _ in csv.DictReader(handle))
