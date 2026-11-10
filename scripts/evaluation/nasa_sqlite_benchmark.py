@@ -207,14 +207,23 @@ def main(argv=None) -> int:
     def run(*extra, env):
         environment = {**os.environ, **env}
         environment.pop(RESULT_CACHE_ENV, None)
+        started = time.perf_counter()
         completed = subprocess.run(
             [sys.executable, "-m", "scripts.evaluation.nasa_sqlite_benchmark", *extra],
             cwd=ROOT,
             capture_output=True,
             text=True,
             env=environment,
-            check=True,
         )
+        if completed.returncode != 0:
+            # A mode that cannot finish is a result too (for example the stdio
+            # client's read timeout while a large in-memory index is built).
+            return {
+                "failed": True,
+                "returncode": completed.returncode,
+                "seconds_until_failure": round(time.perf_counter() - started, 1),
+                "error": completed.stderr.strip().splitlines()[-12:],
+            }
         return json.loads(completed.stdout.strip().splitlines()[-1])
 
     report = {
@@ -258,6 +267,17 @@ def main(argv=None) -> int:
     report["host"]["load_average_at_end"] = list(os.getloadavg())
 
     modes = report["modes"]
+    if modes["load"].get("failed") or any(modes[r].get("failed") for r in readers):
+        print(json.dumps(report, indent=2), file=sys.stderr)
+        return 1
+
+    def stdio(reader, key):
+        return modes[f"stdio_{reader}"].get(key)
+
+    def stdio_warm(reader, label):
+        calls = modes[f"stdio_{reader}"].get("calls")
+        return calls[label]["warm"]["median"] if calls else None
+
     sqlite_only = (
         modes["sqlite"]["sqlite_stats"]["fallbacks"] == 0
         and modes["sqlite"]["sqlite_stats"]["served"] > 0
@@ -277,10 +297,11 @@ def main(argv=None) -> int:
         },
         "cold_start_seconds": {
             "in_process": {r: modes[r]["cold_start_seconds"] for r in readers},
-            "stdio": {r: modes[f"stdio_{r}"]["cold_start_seconds"] for r in readers},
+            "stdio": {r: stdio(r, "cold_start_seconds") for r in readers},
             "stdio_start_and_list_tools": {
-                r: modes[f"stdio_{r}"]["start_and_list_tools_seconds"] for r in readers
+                r: stdio(r, "start_and_list_tools_seconds") for r in readers
             },
+            "stdio_failed": {r: bool(stdio(r, "failed")) for r in readers},
         },
         "peak_memory_mib": {r: modes[r]["peak_memory_mib"] for r in readers},
         "peak_memory_after_import_mib": {
@@ -297,12 +318,8 @@ def main(argv=None) -> int:
                 ],
                 "index_warm_median": modes["index"]["calls"][label]["warm"]["median"],
                 "sqlite_warm_median": modes["sqlite"]["calls"][label]["warm"]["median"],
-                "stdio_index_warm_median": modes["stdio_index"]["calls"][label]["warm"][
-                    "median"
-                ],
-                "stdio_sqlite_warm_median": modes["stdio_sqlite"]["calls"][label][
-                    "warm"
-                ]["median"],
+                "stdio_index_warm_median": stdio_warm("index", label),
+                "stdio_sqlite_warm_median": stdio_warm("sqlite", label),
             }
             for label in CALLS
         },
