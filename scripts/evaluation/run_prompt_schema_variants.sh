@@ -15,7 +15,7 @@
 #   1. the benchmark questions of IDS_FILE (one batch per invocation; the
 #      runner allows at most 1000 requests per run), three repeats;
 #   2. the nine relative-date questions, resolved for today's UTC date
-#      against the store, three repeats.
+#      against the store, three repeats, every variant on the same date.
 # Evidence: $OUT/<variant>--<batch>.json and $OUT/<variant>--relative.json,
 # each with its -steps.json. Then the comparison is written to $OUT/comparison.
 # Nothing here changes the frozen defaults: every variant is a setting.
@@ -77,16 +77,22 @@ run() {  # run <variant> <batch> <bank> [--only IDs...]
   ) || fail "$variant ($batch) stopped; fix the cause before the next variant"
 }
 
+if [ "${SKIP_BENCHMARK:-}" != "yes" ]; then
+  for variant in $VARIANTS; do
+    run "$variant" "$BATCH" "$BANK" --only "${ONLY[@]}"
+  done
+fi
+
+# The relative-date questions: every variant on the same UTC date, one after
+# another, so that all of them are asked about the same dates and graded
+# against the same expected answers. The runner stops before any request if
+# its own run date is not $today (midnight passed): then delete this date's
+# relative runs and start the script again with SKIP_BENCHMARK=yes.
+today=$(date -u +%F)
+relative=$OUT/relative-date-bank-$today.csv
+"$PY" -m scripts.evaluation.relative_dates --run-date "$today" \
+  --store "$NASA_POWER_STORE" --out "$relative" || fail "relative-date bank"
 for variant in $VARIANTS; do
-  run "$variant" "$BATCH" "$BANK" --only "${ONLY[@]}"
-  # The relative-date bank is resolved for the UTC date of this run, just
-  # before it, and the comparison scores each run against its own bank.
-  today=$(date -u +%F)
-  relative=$OUT/relative-date-bank-$variant-$today.csv
-  "$PY" -m scripts.evaluation.relative_dates --run-date "$today" \
-    --store "$NASA_POWER_STORE" --out "$relative" || fail "relative-date bank"
-  # The runner stops before any request if its own run date is not $today
-  # (midnight passed since the bank was resolved); then run the script again.
   run "$variant" relative "$relative" --expect-run-date "$today"
 done
 

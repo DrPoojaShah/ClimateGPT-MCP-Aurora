@@ -699,6 +699,24 @@ def coverage_problems(control, variant):
     return problems
 
 
+def duplicate_runs(evidences):
+    """(question, repeat) pairs recorded more than once.
+
+    The same run counted twice could turn one passing observation into a
+    majority.
+    """
+    seen = collections.Counter(
+        (record["id"], record.get("repeat"))
+        for evidence in evidences
+        for record in evidence["results"]
+    )
+    return sorted("%s repeat %s" % pair for pair, count in seen.items() if count > 1)
+
+
+def relative_run_dates(evidences):
+    return sorted({str(e["config"].get("run_date_utc")) for e in evidences})
+
+
 def intended_problems(evidences, expected_ids, repeats, what):
     """Why a set of runs is not the intended one: every expected question,
     each with `repeats` graded runs, and nothing else."""
@@ -870,6 +888,11 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
                     "%d relative-date runs have no resolved bank for their run "
                     "date" % unscored
                 )
+        duplicated = duplicate_runs(run["bank"] + run[RELATIVE])
+        if duplicated:
+            blockers[name].append(
+                "runs recorded more than once: " + ", ".join(duplicated)
+            )
         if expected_ids is not None:
             blockers[name] += intended_problems(
                 run["bank"], expected_ids, repeats, "benchmark"
@@ -880,9 +903,21 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
             if not banks:
                 blockers[name].append("no resolved relative-date bank")
     # A control that is not valid makes every comparison with it invalid.
-    for name in runs:
-        if name != CONTROL and blockers[CONTROL]:
+    # The relative-date questions mean different dates on different run
+    # dates, so a variant is paired with the control only on the same date.
+    control_dates = relative_run_dates(runs[CONTROL][RELATIVE])
+    for name, run in runs.items():
+        if name == CONTROL:
+            continue
+        if blockers[CONTROL]:
             blockers[name].append("the control is not valid")
+        own_dates = relative_run_dates(run[RELATIVE])
+        if run[RELATIVE] and own_dates != control_dates:
+            blockers[name].append(
+                "relative-date runs were made on %s, the control's on %s: the "
+                "questions asked about different dates"
+                % (", ".join(own_dates), ", ".join(control_dates) or "no date")
+            )
     not_comparable += [
         "%s: %s" % (name, gap) for name in runs for gap in blockers.get(name, [])
     ]

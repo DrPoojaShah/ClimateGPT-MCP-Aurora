@@ -101,6 +101,11 @@ def test_run_script_uses_the_live_variants_and_refuses_without_approval():
     # The relative bank and the run must be for the same UTC date, and the
     # comparison is told which questions and repeats were intended.
     assert '--expect-run-date "$today"' in text
+    # One bank and one date for the relative runs of every variant.
+    assert text.count("scripts.evaluation.relative_dates") == 1
+    assert text.index("relative_dates --run-date") < text.index(
+        'run "$variant" relative'
+    )
     assert '--ids-file "$IDS_FILE" --repeats "$REPEATS"' in text
 
 
@@ -646,6 +651,46 @@ def test_a_variant_without_its_benchmark_batch_is_reported_not_a_crash(runs):
     )
     assert row["commit"] == "abcdef1" and row["decision"].startswith("no decision")
     assert "| `results` |" in psv.comparison_markdown(result)
+
+
+def test_relative_runs_on_another_date_than_the_control_are_not_paired(runs):
+    # The variant ran after midnight on the last day of the month: its "last
+    # month" is another month than the control's, so a difference between
+    # them says nothing about the variant.
+    november = {**WINDOW, "start_date": "2026-11-01", "end_date": "2026-11-30"}
+    late = evidence("date", nine(3, 5118, [november]), "2026-12-01")
+    (runs / "date--relative.json").write_text(json.dumps(late))
+    banks = [bank_rows(), bank_rows("2026-12-01", november)]
+    result = psv.compare(psv.load_runs(runs), banks)
+    scored = result["variants"]["date"]["relative_date_questions"]["date_resolution"]
+    assert scored["runs_with_the_expected_dates"] == 27  # right for its own date
+    versus = result["variants"]["date"]["vs_frozen"]
+    assert versus["comparable"] is False
+    assert "made on 2026-12-01, the control's on 2026-11-20" in (
+        versus["suggested_decision"]
+    )
+    assert decisions(result)["schema"].startswith("revert")  # others unaffected
+
+
+def test_a_run_recorded_twice_does_not_count_twice(runs):
+    # Three copies of repeat 1 are one observation, not three repeats.
+    copies = [run_record("B001", 1, True, 4800) for _ in range(3)]
+    doubled = evidence("results", copies + three("B002", 1, 5000))
+    (runs / "results--batch1.json").write_text(json.dumps(doubled))
+    result = psv.compare(
+        psv.load_runs(runs), [bank_rows()], expected_ids=["B001", "B002"], repeats=3
+    )
+    assert "results: runs recorded more than once: B001 repeat 1" in (
+        result["not_comparable"]
+    )
+    assert decisions(result)["results"].startswith("no decision")
+    assert decisions(result)["date"].startswith("keep")
+    # The same batch loaded twice is caught too, also in the control.
+    (runs / "frozen--batch2.json").write_text(
+        (runs / "frozen--batch1.json").read_text()
+    )
+    result = psv.compare(psv.load_runs(runs), [bank_rows()])
+    assert all(d.startswith("no decision") for d in decisions(result).values())
 
 
 def test_compare_needs_a_control(tmp_path):
