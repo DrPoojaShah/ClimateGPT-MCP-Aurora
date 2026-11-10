@@ -42,23 +42,25 @@ stored beside it in separate, typed columns.
 
 ## Failures seen
 
-Counts below were taken from the committed run files (`tool_calls` whose
-result is a rejected place value).
+Counts below were taken from the committed run files: `tool_calls` whose
+place argument was rejected. They are split into wrong names (a short or
+reworded form of a place) and an area passed where a place is expected.
 
-| Run | Server state | Runs | Rejected place labels |
-|---|---|---|---|
-| 13 October, `docs/evaluation/01A-152/mcp-2026-10-13.json` | before the `enum` | 33 | **18**, in 13 runs |
-| 14 October, `docs/evaluation/01A-152/multi-tool-mcp-2026-10-14.json` | before the `enum` | 15 | **11**, in 5 runs |
-| 29 October, `docs/evaluation/01A-211/pilot-mcp-2026-10-29-vm-c317a30.json` | `enum` and new descriptions | 90 | **0** |
-| 3 November, `docs/evaluation/01A-219/pilot-rerun-2-frozen-reference/pilot-rerun-2-frozen-2026-11-03-vm.json` | frozen Campaign 1 configuration | 30 | **0** |
+| Run | Server state | Runs | Wrong place name | Area passed as a place |
+|---|---|---|---|---|
+| 13 October, `docs/evaluation/01A-152/mcp-2026-10-13.json` | before the `enum` | 33 | **18**, in 13 runs | 0 |
+| 14 October, `docs/evaluation/01A-152/multi-tool-mcp-2026-10-14.json` | before the `enum` | 15 | **11**, in 5 runs | 0 |
+| 29 October, `docs/evaluation/01A-211/pilot-mcp-2026-10-29-vm-c317a30.json` | `enum` and new descriptions | 90 | **0** | 0 |
+| 3 November, `docs/evaluation/01A-219/pilot-rerun-2-frozen-reference/pilot-rerun-2-frozen-2026-11-03-vm.json` | frozen Campaign 1 configuration | 30 | **0** | **4**, in 1 run |
 
 - The 18 calls of 01A-152 finding 8 were short or reworded labels: `Fairfax`,
   `Fairfax, Virginia`, `George Mason University, Fairfax`, `Richmond`,
   `Madrid`, `Nairobi`, `Reykjavik`. The model retried with the exact label in
   12 of 13 runs; Q06 repeat 1 did not and failed.
 - After the `enum` (01A-147) and the description rule (01A-115) the model sent
-  no wrong place label in the 120 later runs above.
-- **What is still rejected:** in the 3 November run the model passed
+  no wrong place name in the 120 later runs above.
+- **What is still rejected:** the four calls in the last column. In the 3
+  November run the model passed
   `Virginia bounding box` as a place to the two-place comparison tool four
   times (P-B110 repeat 1). The server rejected all four, and nothing was
   resolved silently. This is an area used as a place, not a naming problem. A
@@ -95,16 +97,21 @@ These rules hold whichever codes are used:
 4. **Codes describe; they are not typed by the model.** The model chooses from
    readable labels. The server maps the label to the codes and returns them in
    the record, so the answer can say exactly which place was used.
-5. **Never guess.** A name that matches several places returns the candidates
-   (requirement R-S6). A name that matches none returns an error.
+5. **Never guess.** A name that is not an exact match is rejected, never
+   mapped to the nearest place.
 
-Rules 3 and 5 are already in place. Rules 1, 2 and 4 only matter once codes
-are stored.
+Rules 3 and 5 are already in place: a value that is not an exact label is
+rejected with the full list of allowed labels. The server does not yet pick
+out the matching candidates for an ambiguous name, which requirement R-S6
+asks for. That needs the place-search tool described below and belongs with
+the convention. Rules 1, 2 and 4 only matter once codes are stored.
 
 ## Why it is not needed now
 
-- **The failure is fixed.** Wrong place labels fell from 18 in 33 runs to 0 in
-  120 runs with the `enum` and the description rule.
+- **The failure is fixed.** Wrong place names fell from 18 in 33 runs to 0 in
+  120 runs with the `enum` and the description rule. The four remaining
+  rejections are an area passed as a place, which a place code does not
+  address.
 - **No mix-up is possible in the delivered data.** All 26 places are points.
   No tool takes a country or a state, and every label is unique.
 - **It would work against the other partner request.** The partner asked for
