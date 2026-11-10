@@ -28,9 +28,9 @@ It cannot measure answer quality: the model was not asked again.
 tokens, answer pass, tool pass, runtime, and the questions that changed from
 fail to pass or pass to fail against the control, with a row for the 01A-178
 change log. A relative-date run passes only if it also asked for the expected
-dates, scored against the bank resolved for its own run date. A variant that
-does not cover the control's questions with the same number of graded runs
-gets no decision. Live runs are made with
+dates, scored against the bank resolved for its own run date. No decision is
+given unless the control and the variant were made with their own settings
+and hold every intended question with the intended number of graded runs. Live runs are made with
 scripts/evaluation/run_prompt_schema_variants.sh, only after Campaign 1.
 
 ``args`` and ``env`` print the runner arguments and the server settings of one
@@ -39,7 +39,8 @@ variant (used by the run script).
     python -m scripts.evaluation.prompt_schema_variants replay \\
         --tokenizer ~/01A-220-tokenizer/tokenizer.json \\
         --chat-template ~/01A-220-tokenizer/tokenizer_config.json --out OUT_DIR
-    python -m scripts.evaluation.prompt_schema_variants compare --runs RUN_DIR --out OUT_DIR
+    python -m scripts.evaluation.prompt_schema_variants compare --runs RUN_DIR \\
+        --ids-file IDS.txt --repeats 3 --out OUT_DIR
 """
 
 import argparse
@@ -692,6 +693,26 @@ def coverage_problems(control, variant):
     return problems
 
 
+def intended_problems(evidences, expected_ids, repeats, what):
+    """Why a set of runs is not the intended one: every expected question,
+    each with `repeats` graded runs, and nothing else."""
+    counts = graded_runs(evidences)
+    problems = []
+    missing = sorted(set(expected_ids) - set(counts))
+    extra = sorted(set(counts) - set(expected_ids))
+    short = sorted(q for q in set(expected_ids) & set(counts) if counts[q] != repeats)
+    if missing:
+        problems.append("%s questions not run: %s" % (what, ", ".join(missing)))
+    if extra:
+        problems.append("%s questions not expected: %s" % (what, ", ".join(extra)))
+    if short:
+        problems.append(
+            "%s questions without %d graded runs: %s"
+            % (what, repeats, ", ".join("%s (%d)" % (q, counts[q]) for q in short))
+        )
+    return problems
+
+
 def transitions(control, variant):
     """(fail_to_pass, pass_to_fail) question IDs against the control."""
     before, after = question_passes(control), question_passes(variant)
@@ -805,33 +826,62 @@ def check_settings(variant, evidence):
     return ["%s: %s" % (evidence.get("file", "?"), p) for p in problems]
 
 
-def compare(runs, banks=None, today=None):
+def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
     """The comparison of every variant with the control, and change-log rows.
 
     `banks`: the resolved relative-date banks of the runs (lists of rows).
-    A variant that does not cover the control's questions with the same
-    number of graded runs gets no decision.
+    `expected_ids` and `repeats`: the benchmark questions the runs were meant
+    to cover and the number of repeats. No decision is given for a variant
+    unless (1) the control and the variant were made with their own
+    settings, (2) both hold every intended benchmark question and every
+    relative-date question with `repeats` graded runs, and (3) every
+    relative-date run could be scored against the bank of its run date.
     """
     if CONTROL not in runs or not runs[CONTROL]["bank"]:
         raise ValueError("no control run (%s--<batch>.json)" % CONTROL)
+    if expected_ids is not None and not repeats:
+        raise ValueError("expected_ids needs the intended number of repeats")
     banks = banks or []
+    relative_ids = sorted({row["bank_id"] for rows in banks for row in rows})
     table, rows, problems, not_comparable = {}, [], [], []
-    dates = {}
+    dates, blockers = {}, collections.defaultdict(list)
     for name, run in runs.items():
+        settings = [
+            problem
+            for evidence in run["bank"] + run[RELATIVE]
+            for problem in check_settings(VARIANTS[name], evidence)
+        ]
+        problems += settings
+        if settings:
+            blockers[name].append("runs not made with this variant's settings")
         if run[RELATIVE]:
             dates[name] = score_dates(run[RELATIVE], banks)
             unscored = dates[name]["runs_not_scored_no_bank_for_their_run_date"]
             if unscored:
-                not_comparable.append(
-                    "%s: %d relative-date runs have no resolved bank for their "
-                    "run date" % (name, unscored)
+                blockers[name].append(
+                    "%d relative-date runs have no resolved bank for their run "
+                    "date" % unscored
                 )
+        if expected_ids is not None:
+            blockers[name] += intended_problems(
+                run["bank"], expected_ids, repeats, "benchmark"
+            )
+            blockers[name] += intended_problems(
+                run[RELATIVE], relative_ids, repeats, "relative-date"
+            )
+            if not relative_ids:
+                blockers[name].append("no resolved relative-date bank")
+    # A control that is not valid makes every comparison with it invalid.
+    for name in runs:
+        if name != CONTROL and blockers[CONTROL]:
+            blockers[name].append("the control is not valid")
+    not_comparable += [
+        "%s: %s" % (name, gap) for name in runs for gap in blockers.get(name, [])
+    ]
     control = runs[CONTROL]
     base = run_metrics(control["bank"])
     for name in [n for n in VARIANTS if n in runs]:
         variant, run = VARIANTS[name], runs[name]
-        for evidence in run["bank"] + run[RELATIVE]:
-            problems += check_settings(variant, evidence)
         metrics = run_metrics(run["bank"])
         entry = {"change": variant.change, "benchmark": metrics}
         if run[RELATIVE]:
@@ -842,10 +892,9 @@ def compare(runs, banks=None, today=None):
                 control["bank"] + control[RELATIVE],
                 run["bank"] + run[RELATIVE],
             )
-            gaps = coverage_problems(*everything)
-            if dates.get(name, {}).get("runs_not_scored_no_bank_for_their_run_date"):
-                gaps.append("relative-date runs without a bank for their run date")
-            not_comparable += ["%s: %s" % (name, gap) for gap in gaps]
+            coverage = coverage_problems(*everything)
+            not_comparable += ["%s: %s" % (name, gap) for gap in coverage]
+            gaps = blockers[name] + coverage
             fail_to_pass, pass_to_fail = transitions(*everything)
             token_change = (
                 metrics["prompt_tokens_median_per_request"]
@@ -979,7 +1028,17 @@ def load_banks(folder):
 
 
 def cmd_compare(args):
-    result = compare(load_runs(args.runs), load_banks(args.banks or args.runs))
+    expected = [
+        line.strip()
+        for line in args.ids_file.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    result = compare(
+        load_runs(args.runs),
+        load_banks(args.banks or args.runs),
+        expected_ids=expected,
+        repeats=args.repeats,
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "comparison.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
@@ -1019,6 +1078,18 @@ def main(argv=None):
 
     two = commands.add_parser("compare", help="compare live runs (no requests)")
     two.add_argument("--runs", type=Path, required=True)
+    two.add_argument(
+        "--ids-file",
+        type=Path,
+        required=True,
+        help="the benchmark question IDs every variant was meant to run",
+    )
+    two.add_argument(
+        "--repeats",
+        type=int,
+        required=True,
+        help="the repeats every question was meant to have",
+    )
     two.add_argument(
         "--banks",
         type=Path,

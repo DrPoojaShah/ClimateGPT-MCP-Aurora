@@ -98,6 +98,10 @@ def test_run_script_uses_the_live_variants_and_refuses_without_approval():
         "/etc/team-aurora/.env"
     )
     assert "--mode mcp" in text and "relative_dates" in text
+    # The relative bank and the run must be for the same UTC date, and the
+    # comparison is told which questions and repeats were intended.
+    assert '--expect-run-date "$today"' in text
+    assert '--ids-file "$IDS_FILE" --repeats "$REPEATS"' in text
 
 
 # --------------------------------------------------------------------------- #
@@ -372,6 +376,12 @@ def bank_rows(run_date="2026-11-20", window=WINDOW):
     ]
 
 
+def ids_file(folder, ids=("B001", "B002")):
+    path = folder / "ids.txt"
+    path.write_text("\n".join(ids) + "\n")
+    return ["--ids-file", str(path), "--repeats", "3"]
+
+
 def write_bank(folder, rows, name="relative-date-bank-frozen-2026-11-20.csv"):
     with (folder / name).open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
@@ -380,7 +390,13 @@ def write_bank(folder, rows, name="relative-date-bank-frozen-2026-11-20.csv"):
 
 
 def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
-    result = psv.compare(psv.load_runs(runs), [bank_rows()], today="2026-11-21")
+    result = psv.compare(
+        psv.load_runs(runs),
+        [bank_rows()],
+        today="2026-11-21",
+        expected_ids=["B001", "B002"],
+        repeats=3,
+    )
     assert result["settings_problems"] == [] == result["not_comparable"]
     table = result["variants"]
     frozen = table["frozen"]["benchmark"]
@@ -419,7 +435,9 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
 def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
     out = tmp_path / "comparison"
     write_bank(runs, bank_rows())
-    code = psv.main(["compare", "--runs", str(runs), "--out", str(out)])
+    code = psv.main(
+        ["compare", "--runs", str(runs), "--out", str(out)] + ids_file(tmp_path)
+    )
     assert code == 0
     with psv.CHANGELOG.open(newline="") as handle:
         header = csv.DictReader(handle).fieldnames
@@ -499,8 +517,78 @@ def test_a_variant_that_misses_questions_or_runs_gets_no_decision(runs, tmp_path
     # The other variants are still compared, and the command reports failure.
     assert result["variants"]["date"]["vs_frozen"]["comparable"] is True
     out = tmp_path / "out"
-    assert psv.main(["compare", "--runs", str(runs), "--out", str(out)]) == 1
+    argv = ["compare", "--runs", str(runs), "--out", str(out)] + ids_file(tmp_path)
+    assert psv.main(argv) == 1
     assert "NOT COMPARABLE" in (out / "comparison.md").read_text()
+
+
+def decisions(result):
+    return {
+        name: entry["vs_frozen"]["suggested_decision"]
+        for name, entry in result["variants"].items()
+        if "vs_frozen" in entry
+    }
+
+
+def test_an_invalid_control_blocks_every_decision(runs):
+    # The control's relative run was made on another day than any bank:
+    # unscored, it would look like a failure and fake a fail-to-pass.
+    wrong = {**WINDOW, "start_date": "2024-10-01", "end_date": "2024-10-31"}
+    stale = evidence("frozen", three("R001", 0, 5100, calls=[wrong]), "2026-11-19")
+    (runs / "frozen--relative.json").write_text(json.dumps(stale))
+    result = psv.compare(psv.load_runs(runs), [bank_rows()])
+    assert all(d.startswith("no decision") for d in decisions(result).values())
+    assert "date: the control is not valid" in result["not_comparable"]
+    assert result["variants"]["date"]["vs_frozen"]["comparable"] is False
+    assert all(row["fail_to_pass"] == "" for row in result["changelog_rows"])
+
+
+def test_a_run_with_the_wrong_settings_gets_no_decision(runs):
+    # A "results" file that was really a frozen run with fewer tokens.
+    mislabelled = evidence("frozen", three("B001", 3, 4800) + three("B002", 1, 5000))
+    (runs / "results--batch1.json").write_text(json.dumps(mislabelled))
+    result = psv.compare(psv.load_runs(runs), [bank_rows()])
+    assert result["settings_problems"]
+    assert decisions(result)["results"].startswith("no decision")
+    assert decisions(result)["date"].startswith("keep")
+    row = next(
+        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+    )
+    assert row["decision"].startswith("no decision") and row["pass_to_fail"] == ""
+
+    # The same mistake in the control invalidates everything.
+    wrong_control = evidence("date", three("B001", 3, 5000) + three("B002", 1, 5200))
+    (runs / "frozen--batch1.json").write_text(json.dumps(wrong_control))
+    result = psv.compare(psv.load_runs(runs), [bank_rows()])
+    assert all(d.startswith("no decision") for d in decisions(result).values())
+
+
+def test_runs_that_agree_but_are_not_the_intended_ones_get_no_decision(runs):
+    loaded = psv.load_runs(runs)
+    # Every variant ran B001 and B002 three times, but B003 was intended too.
+    intended = ["B001", "B002", "B003"]
+    short = psv.compare(loaded, [bank_rows()], expected_ids=intended, repeats=3)
+    with pytest.raises(ValueError, match="repeats"):
+        psv.compare(loaded, [bank_rows()], expected_ids=intended)
+    assert all(d.startswith("no decision") for d in decisions(short).values())
+    assert "frozen: benchmark questions not run: B003" in short["not_comparable"]
+    # Two repeats were run where five were intended.
+    few = psv.compare(loaded, [bank_rows()], expected_ids=["B001", "B002"], repeats=5)
+    assert any("without 5 graded runs" in p for p in few["not_comparable"])
+    assert all(d.startswith("no decision") for d in decisions(few).values())
+    # No relative-date batch anywhere: the nine questions cannot be skipped.
+    for path in runs.glob("*--relative.json"):
+        path.unlink()
+    none = psv.compare(
+        psv.load_runs(runs), [bank_rows()], expected_ids=["B001", "B002"], repeats=3
+    )
+    assert "frozen: relative-date questions not run: R001" in none["not_comparable"]
+    assert all(d.startswith("no decision") for d in decisions(none).values())
+    # And without any resolved bank there is nothing to score against.
+    bare = psv.compare(
+        psv.load_runs(runs), [], expected_ids=["B001", "B002"], repeats=3
+    )
+    assert "frozen: no resolved relative-date bank" in bare["not_comparable"]
 
 
 def test_compare_needs_a_control(tmp_path):

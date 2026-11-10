@@ -267,3 +267,31 @@ def test_variant_settings_reach_the_server_and_the_evidence(monkeypatch, tmp_pat
     _, _, variant = run_main(monkeypatch, folder, ["--only", "Q01"], clock)
     recorded = variant["config"]["mcp_server_settings"]
     assert {k: recorded[k] for k in VARIANT_SETTINGS} == VARIANT_SETTINGS
+
+
+def test_a_run_on_another_date_than_expected_stops_before_any_request(
+    monkeypatch, tmp_path, capsys
+):
+    """A bank resolved for one date is not run on another (midnight passed)."""
+    clock = TickingClock(datetime.datetime(2026, 11, 11, 0, 0, 5, tzinfo=UTC))
+    argv = ["--only", "Q01", "--system-prompt-date", "run", "--expect-run-date"]
+    monkeypatch.setattr(runner, "default_lock_dir", lambda: tmp_path / "lock")
+    monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
+
+    async def must_not_run(*args, **kwargs):
+        raise AssertionError("a request would have been sent")
+
+    monkeypatch.setattr(runner, "run_campaign", must_not_run)
+    out = tmp_path / "refused.json"
+    with pytest.raises(SystemExit) as refused:
+        runner.main(["--out", str(out)] + argv + ["2026-11-10"], clock=clock)
+    assert refused.value.code == 2 and not out.exists()
+    assert "not the expected 2026-11-10; no request was sent" in capsys.readouterr().err
+
+    monkeypatch.setattr(runner, "run_campaign", REAL_CAMPAIGN)
+    clock = TickingClock(datetime.datetime(2026, 11, 11, 0, 0, 5, tzinfo=UTC))
+    status, payloads, evidence = run_main(
+        monkeypatch, tmp_path, argv + ["2026-11-11"], clock
+    )
+    assert status == 0 and len(payloads) == 1
+    assert evidence["config"]["run_date_utc"] == "2026-11-11"

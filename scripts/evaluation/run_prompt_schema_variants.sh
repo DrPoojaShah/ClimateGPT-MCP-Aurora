@@ -85,8 +85,10 @@ for variant in $VARIANTS; do
   relative=$OUT/relative-date-bank-$variant-$today.csv
   "$PY" -m scripts.evaluation.relative_dates --run-date "$today" \
     --store "$NASA_POWER_STORE" --out "$relative" || fail "relative-date bank"
-  run "$variant" relative "$relative"
+  # The runner stops before any request if its own run date is not $today
+  # (midnight passed since the bank was resolved); then run the script again.
+  run "$variant" relative "$relative" --expect-run-date "$today"
 done
 
 # Each relative run is scored against the bank resolved for its own run date.
-"$PY" -m "$MODULE" compare --runs "$OUT" --out "$OUT/comparison"
+"$PY" -m "$MODULE" compare --runs "$OUT" --ids-file "$IDS_FILE" --repeats "$REPEATS" --out "$OUT/comparison"

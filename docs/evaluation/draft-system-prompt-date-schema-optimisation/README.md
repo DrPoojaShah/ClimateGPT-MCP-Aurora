@@ -172,15 +172,20 @@ pass, overall pass, errors, model and tool time, the questions that went from
 fail to pass and from pass to fail, and how many relative-date runs asked for
 the right dates. It writes rows in the 01A-178 change-log format with a
 suggested decision under rule 4 of that loop. A variant with a pass-to-fail,
-or with no benefit, is reported as such, not dropped. Three safeguards (the
-last three were added after the first Astra review):
+or with no benefit, is reported as such, not dropped. It gives **no decision**
+for a variant (and exits with an error) unless all of these hold; the checks
+were added after the Astra reviews:
 
-- a run whose recorded settings are not those of its variant is rejected;
-- a variant gets no decision unless it covers the control's questions with
-  the same number of graded runs (a missing question or a run lost to an
-  endpoint error could hide a regression);
-- each relative-date run is scored against the bank resolved for its own run
-  date, so a comparison that crosses midnight stays valid;
+- the control and the variant were each made with their own settings (a
+  problem in the control blocks every decision);
+- both hold every intended benchmark question (`--ids-file`) and all nine
+  relative-date questions, each with the intended number of graded runs
+  (`--repeats`), so a missing question or a run lost to an endpoint error
+  cannot hide a regression;
+- every relative-date run can be scored against the bank resolved for its own
+  run date. The run script passes `--expect-run-date` to the runner, which
+  stops before any request if midnight (UTC) has passed since the bank was
+  resolved;
 - a relative-date run counts as a pass only if it also asked for the expected
   dates: a good-looking answer about the wrong month is not a pass.
 
@@ -224,17 +229,18 @@ live comparison after Campaign 1" with the offline token result.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. Commit tested: `4b61868`.
+No ClimateGPT or other model request was sent. The table is for the latest commit of the branch;
+the token replay was run at `4b61868` and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1284 passed | 1284 passed (`vm/tests-4b61868.log`) |
+| `python -m pytest tests/unit tests/mcp -q` | 1290 passed | 1290 passed (`vm/` holds one log per commit tested there) |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
 | `black --check src tests scripts/mcp_validation` | 98 files unchanged | 98 files unchanged |
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
 
-New tests: `tests/unit/test_system_prompt_date.py` (10), `tests/mcp/test_model_facing_variants.py` (35),
-`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (15).
+New tests: `tests/unit/test_system_prompt_date.py` (11), `tests/mcp/test_model_facing_variants.py` (35),
+`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (18).
 
 Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
 revision `995ad96` of `Qwen/Qwen3.6-35B-A3B`, because the `main` branch of that repository changed
@@ -260,3 +266,4 @@ its reviews are saved here as `astra-review-<round>.md`.
 | Round | Reviewed commit | Astra's verdict | Action |
 |---|---|---|---|
 | 1 | `014176d` | Criteria 1 to 4 met; 5 not met (live comparison not run); 6 and 7 open. Three bugs in the comparison of live runs. | All three fixed with tests: coverage check, per-run-date banks, wrong-date answers not counted as passes. |
+| 2 | `bfd53f5` | Same verdicts on the criteria. Four more defects in the comparison of live runs. | All four fixed with tests: an invalid control blocks every decision, wrong settings give no decision, coverage is checked against the intended questions and repeats, and the runner refuses a relative-date bank resolved for another date. |
