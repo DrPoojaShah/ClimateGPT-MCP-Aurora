@@ -76,13 +76,18 @@ SUCCESSFUL = {
 }
 
 
-@pytest.fixture
-def server(tmp_path, monkeypatch):
-    """call(env, tool, arguments) and tools(env) on the in-process server."""
-    monkeypatch.setenv(
-        "NASA_POWER_STORE",
-        str(build_store(tmp_path, provisional_from=date(2024, 7, 4))),
+@pytest.fixture(scope="module")
+def nasa_store(tmp_path_factory):
+    """One temporary NASA POWER store for the whole module (it is 7 MB)."""
+    return build_store(
+        tmp_path_factory.mktemp("nasa_power"), provisional_from=date(2024, 7, 4)
     )
+
+
+@pytest.fixture
+def server(nasa_store, monkeypatch):
+    """call(env, tool, arguments) and tools(env) on the in-process server."""
+    monkeypatch.setenv("NASA_POWER_STORE", str(nasa_store))
 
     def use(env):
         for name in model_facing.ENVIRONMENT:
