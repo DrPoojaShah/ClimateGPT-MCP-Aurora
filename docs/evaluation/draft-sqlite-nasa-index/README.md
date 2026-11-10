@@ -36,8 +36,9 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
   * the table's row count equals the CSV's;
   * SQLite's integrity check passes;
   * the CSV did not change during the build.
-* **Atomic:** written under a temporary name, then renamed. A failed build
-  leaves nothing behind.
+* **Atomic:** the file and its manifest are written under temporary names,
+  then renamed. A failed build leaves nothing behind, and a SQLite file is
+  never left without its own manifest.
 * **Layouts it refuses** (the in-memory index then answers): a duplicate,
   missing or extra column, a row of the wrong length, column names SQLite
   cannot keep apart.
@@ -68,7 +69,8 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
   * fails during a query.
 * **New version, no restart:** every call reads `current.json` and looks for
   the SQLite file beside the data file it names. A new version is opened on
-  the next call and the previous file is closed.
+  the next call and the previous file is closed, also when the new version
+  has no usable SQLite file.
 * **`NASA_POWER_INDEX=off`** still restores the old CSV scan and takes
   precedence.
 
@@ -84,7 +86,7 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 
 ## 2. Tests
 
-`tests/unit/test_nasa_power_sqlite.py` (55 tests) and four tests added to
+`tests/unit/test_nasa_power_sqlite.py` (56 tests) and four tests added to
 `tests/unit/test_nasa_power_update.py`:
 
 * **Builder:**
@@ -94,6 +96,8 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
     (`EXPLAIN QUERY PLAN`, no table scan);
   * wrong pointer row count or checksum stops the build and leaves no file;
   * an existing file is not replaced without `--force`;
+  * a manifest that cannot be written or renamed leaves no SQLite file
+    without its own manifest;
   * seven layouts are refused;
   * `verify` detects a changed CSV;
   * the command line builds and verifies.
@@ -129,14 +133,18 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15, SQLite 3.50.4) | `pytest tests/unit tests/mcp` | TESTS_MAC |
+| Mac (Python 3.11.15, SQLite 3.50.4) | `pytest tests/unit tests/mcp` | 1274 passed at `6005664` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82` | 0 problems |
 | Mac | `black --check src tests scripts/mcp_validation` | unchanged |
-| Aurora VM (`~/venv-full`, Python 3.14.4, SQLite 3.46.1, worktree `~/draft-sqlite-nasa-index-wt`) | `pytest tests/unit tests/mcp` | TESTS_VM |
+| Aurora VM (`~/venv-full`, Python 3.14.4, SQLite 3.46.1, worktree `~/draft-sqlite-nasa-index-wt`) | `pytest tests/unit tests/mcp` | 1274 passed at `6005664` ([run-vm-6005664.txt](run-vm-6005664.txt)); 1273 at `fe6fbbe`, before the test added after review round 1 |
 | Aurora VM | flake8 and black as above | 0 problems; unchanged |
-| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | CI_STATUS |
+| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `6005664` (10 November 2026, 23:47 UTC): flake8, black, pytest passed |
 
-`main` at `1bc98e7` has 1214 tests; this branch adds 59.
+`main` at `1bc98e7` has 1214 tests; this branch adds 60.
+
+CI failed on `fe6fbbe` and `e7f6282` with `No space left on device`: the new
+tests filled CI's small temporary disk. Each test now removes its stores at
+once (`44be5ec`).
 
 ## 3. Replay: every stored NASA POWER call, index against SQLite
 
@@ -170,6 +178,11 @@ was built during pass 2.
   byte-identical on the VM) is reported but is not the criterion. Those
   differences are the same with the index and with SQLite; the likely cause
   is output changes merged after 01A-219 (01A-216), which was not checked.
+
+* **Confirmation at the final code:** after the two fixes of review round 1
+  (`6005664`), the VM replay was run again: 170 of 170 identical, 628 SQLite
+  reads, 0 fallbacks, 0 index builds
+  ([replay-vm-6005664.json](replay-vm-6005664.json)).
 
 Evidence: [replay-vm.json](replay-vm.json), [replay-mac.json](replay-mac.json).
 
@@ -273,12 +286,18 @@ Measured with `/usr/bin/time` on the VM ([build-memory-vm.txt](build-memory-vm.t
 The 10× build took 125 s in the first run and 237 s here, while the benchmark
 load was higher. Builder memory does not grow with the store.
 
+**Confirmation at the final code** (`6005664`, published store,
+[benchmark-vm-6005664.json](benchmark-vm-6005664.json)): cold start 12.08 s
+(index) against 0.73 s (SQLite) in process and 12.75 s against 1.51 s over
+stdio; peak memory 131.8 MiB against 98.4 MiB. The 10× benchmark was not
+repeated: the two fixes do not touch the read path.
+
 Evidence: [benchmark-vm.json](benchmark-vm.json),
 [benchmark-vm-x10.json](benchmark-vm-x10.json),
 [benchmark-mac.json](benchmark-mac.json) (Mac, for comparison),
 [build-vm.json](build-vm.json), [manifest-vm.json](manifest-vm.json),
-[manifest-vm-x10.json](manifest-vm-x10.json), [run-vm.log](run-vm.log),
-[run-vm-x10.log](run-vm-x10.log).
+[manifest-vm-x10.json](manifest-vm-x10.json), [run-vm.txt](run-vm.txt),
+[run-vm-x10.txt](run-vm-x10.txt).
 
 ## 5. Partner documentation
 
@@ -318,13 +337,13 @@ Copied from the draft card. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
 folder) agree.
 
-* [ ] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json))
-* [ ] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2)
-* [ ] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac)
-* [ ] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4)
-* [ ] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5)
-* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1 (section 2; review and merge wait for Campaign 1, 01A-171)
-* [ ] Verifier: @ppotnuru
+* [x] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json); Astra round 1: met)
+* [x] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2; Astra round 1: met)
+* [x] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac; Astra round 1: met)
+* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4; Astra round 1: met)
+* [x] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5; Astra round 1: met)
+* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 60 tests added, `team-aurora/local-ci` passed on `6005664` (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
+* [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
 ## 7. Reproduction
 

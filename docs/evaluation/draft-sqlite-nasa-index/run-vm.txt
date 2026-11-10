@@ -1,0 +1,148 @@
+== commit fe6fbbef4282aca7583e2b85427197d9cac9df83 clean=0 python Python 3.14.4 load 0.34 0.66 0.73
+== flake8
+0
+== black
+95 files would be left unchanged.
+== pytest
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1273 passed, 1 warning in 153.79s (0:02:33)
+== build SQLite (nasa-power-daily-20261027-r20261030T061501236256Z)
+== verify
+verify exit 0
+== replay
+167/170 OK  get_nasa_power_daily_solar_and_weather index 0.016s sqlite 0.019s
+168/170 OK  get_nasa_power_daily_solar_and_weather index 0.014s sqlite 0.016s
+169/170 OK  get_nasa_power_seasonal_cycle index 0.075s sqlite 0.085s
+170/170 OK  get_nasa_power_seasonal_cycle index 0.019s sqlite 0.018s
+{
+  "stored_nasa_calls": 453,
+  "distinct_calls": 170,
+  "identical_index_and_sqlite": 170,
+  "different": 0,
+  "sqlite_pass_served_by_sqlite_only": true,
+  "calls_that_read_sqlite": 170,
+  "by_tool": {
+    "get_nasa_power_daily_solar_and_weather_at_location": 127,
+    "get_nasa_power_seasonal_cycle_at_location": 35,
+    "compare_nasa_power_periods_at_location": 8
+  },
+  "errors_or_status_replayed": 54,
+  "index_seconds_total": 15.31,
+  "sqlite_seconds_total": 4.4,
+  "stored_at_this_version": {
+    "distinct_calls": 38,
+    "identical_to_stored_result": 14
+  }
+}
+replay exit 0
+== benchmark, published store
+  "cold_load_seconds_median": {
+    "index_build": 5.5695,
+    "sqlite_open": 0.0003
+  },
+  "cold_start_seconds": {
+    "in_process": {
+      "index": 12.053,
+      "sqlite": 0.714
+    },
+    "stdio": {
+      "index": 12.751,
+      "sqlite": 1.486
+    },
+    "stdio_start_and_list_tools": {
+      "index": 7.194,
+      "sqlite": 1.467
+    }
+  },
+  "peak_memory_mib": {
+    "index": 131.8,
+    "sqlite": 98.5
+  },
+  "peak_memory_after_import_mib": {
+    "index": 79.3,
+    "sqlite": 79.3
+  },
+  "index_memory_estimate_mib": 24.5,
+  "per_call_seconds": {
+    "daily_31_days_1_parameter": {
+      "index_first_call": 11.3678,
+      "sqlite_first_call": 0.0206,
+      "index_warm_median": 0.0176,
+      "sqlite_warm_median": 0.0101,
+      "stdio_index_warm_median": 0.0236,
+      "stdio_sqlite_warm_median": 0.012
+    },
+    "daily_7_days_3_parameters": {
+      "index_first_call": 0.0191,
+      "sqlite_first_call": 0.0096,
+      "index_warm_median": 0.0128,
+      "sqlite_warm_median": 0.0093,
+      "stdio_index_warm_median": 0.0252,
+      "stdio_sqlite_warm_median": 0.0113
+    },
+    "seasonal_cycle_10_years": {
+      "index_first_call": 0.0341,
+      "sqlite_first_call": 0.0845,
+      "index_warm_median": 0.0495,
+      "sqlite_warm_median": 0.0877,
+      "stdio_index_warm_median": 0.056,
+      "stdio_sqlite_warm_median": 0.0513
+    },
+    "seasonal_cycle_24_years": {
+      "index_first_call": 0.0652,
+      "sqlite_first_call": 0.1388,
+      "index_warm_median": 0.0648,
+      "sqlite_warm_median": 0.1303,
+      "stdio_index_warm_median": 0.0571,
+      "stdio_sqlite_warm_median": 0.0857
+    },
+    "period_comparison_2x10_years": {
+      "index_first_call": 0.0668,
+      "sqlite_first_call": 0.1427,
+      "index_warm_median": 0.1036,
+      "sqlite_warm_median": 0.0878,
+      "stdio_index_warm_median": 0.0601,
+      "stdio_sqlite_warm_median": 0.0857
+    }
+  }
+}
+bench exit 0
+== scale x10
+{
+  "store": "/home/jkope/sqlite-bench/store-x10",
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+  "factor": 10,
+  "rows": 17139720,
+  "places": 260,
+  "csv_bytes": 2954065107,
+  "csv_sha256": "c7db582117fca4a5c753dab9bbb9d0b95cba54694f2301dc40f7dbfa3e9c5fe6",
+  "write_seconds": 91.5,
+  "sqlite_bytes": 4123107328,
+  "sqlite_build_seconds": 124.95
+}
+== benchmark, 10x store
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/jkope/draft-sqlite-nasa-index-wt/scripts/evaluation/nasa_sqlite_benchmark.py", line 319, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/jkope/draft-sqlite-nasa-index-wt/scripts/evaluation/nasa_sqlite_benchmark.py", line 257, in main
+    report["modes"][f"stdio_{reader}"] = run("--stdio", "--repeats", "5", env=env)
+                                         ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jkope/draft-sqlite-nasa-index-wt/scripts/evaluation/nasa_sqlite_benchmark.py", line 210, in run
+    completed = subprocess.run(
+        [sys.executable, "-m", "scripts.evaluation.nasa_sqlite_benchmark", *extra],
+    ...<4 lines>...
+        check=True,
+    )
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/jkope/venv-full/bin/python', '-m', 'scripts.evaluation.nasa_sqlite_benchmark', '--stdio', '--repeats', '5']' returned non-zero exit status 1.
+running load
+running index
+running stdio index
+bench10 exit 1
+6.6G	/home/jkope/sqlite-bench/store-x10
+== DONE 2026-11-10T23:08:54Z

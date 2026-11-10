@@ -1,0 +1,107 @@
+== commit 6005664cffef21be86d8024b1d1b9b89d8ca1e37 clean=0 python Python 3.14.4 load 1.15 1.93 2.09
+== flake8
+0
+== black
+95 files would be left unchanged.
+== pytest
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1274 passed, 1 warning in 153.44s (0:02:33)
+== replay
+167/170 OK  get_nasa_power_daily_solar_and_weather index 0.020s sqlite 0.019s
+168/170 OK  get_nasa_power_daily_solar_and_weather index 0.016s sqlite 0.016s
+169/170 OK  get_nasa_power_seasonal_cycle index 0.062s sqlite 0.082s
+170/170 OK  get_nasa_power_seasonal_cycle index 0.016s sqlite 0.013s
+{
+  "stored_nasa_calls": 453,
+  "distinct_calls": 170,
+  "identical_index_and_sqlite": 170,
+  "different": 0,
+  "sqlite_pass_served_by_sqlite_only": true,
+  "calls_that_read_sqlite": 170,
+  "by_tool": {
+    "get_nasa_power_daily_solar_and_weather_at_location": 127,
+    "get_nasa_power_seasonal_cycle_at_location": 35,
+    "compare_nasa_power_periods_at_location": 8
+  },
+  "errors_or_status_replayed": 54,
+  "index_seconds_total": 15.2,
+  "sqlite_seconds_total": 4.07,
+  "stored_at_this_version": {
+    "distinct_calls": 38,
+    "identical_to_stored_result": 14
+  }
+}
+replay exit 0
+== benchmark, published store
+  "cold_start_seconds": {
+    "in_process": {
+      "index": 12.082,
+      "sqlite": 0.729
+    },
+    "stdio": {
+      "index": 12.752,
+      "sqlite": 1.507
+    },
+    "stdio_start_and_list_tools": {
+      "index": 7.216,
+      "sqlite": 1.488
+    },
+    "stdio_failed": {
+      "index": false,
+      "sqlite": false
+    }
+  },
+  "peak_memory_mib": {
+    "index": 131.8,
+    "sqlite": 98.4
+  },
+  "peak_memory_after_import_mib": {
+    "index": 79.3,
+    "sqlite": 79.4
+  },
+  "index_memory_estimate_mib": 24.5,
+  "per_call_seconds": {
+    "daily_31_days_1_parameter": {
+      "index_first_call": 11.3859,
+      "sqlite_first_call": 0.0217,
+      "index_warm_median": 0.0174,
+      "sqlite_warm_median": 0.0101,
+      "stdio_index_warm_median": 0.0234,
+      "stdio_sqlite_warm_median": 0.0123
+    },
+    "daily_7_days_3_parameters": {
+      "index_first_call": 0.0196,
+      "sqlite_first_call": 0.0097,
+      "index_warm_median": 0.0227,
+      "sqlite_warm_median": 0.0093,
+      "stdio_index_warm_median": 0.0245,
+      "stdio_sqlite_warm_median": 0.0115
+    },
+    "seasonal_cycle_10_years": {
+      "index_first_call": 0.0655,
+      "sqlite_first_call": 0.0829,
+      "index_warm_median": 0.0593,
+      "sqlite_warm_median": 0.0853,
+      "stdio_index_warm_median": 0.0572,
+      "stdio_sqlite_warm_median": 0.0567
+    },
+    "seasonal_cycle_24_years": {
+      "index_first_call": 0.0671,
+      "sqlite_first_call": 0.1069,
+      "index_warm_median": 0.0722,
+      "sqlite_warm_median": 0.0971,
+      "stdio_index_warm_median": 0.0636,
+      "stdio_sqlite_warm_median": 0.0889
+    },
+    "period_comparison_2x10_years": {
+      "index_first_call": 0.0793,
+      "sqlite_first_call": 0.0869,
+      "index_warm_median": 0.0578,
+      "sqlite_warm_median": 0.0868,
+      "stdio_index_warm_median": 0.062,
+      "stdio_sqlite_warm_median": 0.0884
+    }
+  }
+}
+bench exit 0
+== DONE 2026-11-10T23:35:56Z
