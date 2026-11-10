@@ -32,6 +32,7 @@ import json
 import math
 import os
 import shutil
+import sqlite3
 import sys
 import time
 import urllib.error
@@ -59,6 +60,7 @@ CONFIG_KEYS = (
     "initial_start",
     "parameters",
     "keep_versions",
+    "build_sqlite",
 )
 
 # The 15 parameters selected in task 01A-100 (docs/eda/nasa_power/findings.md,
@@ -213,6 +215,10 @@ def load_config(path):
         if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
             raise UpdateError("configuration keep_versions must be 1 or more")
         settings["keep_versions"] = keep
+    if "build_sqlite" in config:
+        if not isinstance(config["build_sqlite"], bool):
+            raise UpdateError("configuration build_sqlite must be true or false")
+        settings["build_sqlite"] = config["build_sqlite"]
     return settings
 
 
@@ -501,8 +507,13 @@ def merge(existing, incoming, parameters, refresh_days=0):
     return rows, counts
 
 
-def publish(store, rows, parameters, run_id, request_floor):
-    """Write a new immutable version, verify it, then switch the pointer."""
+def publish(store, rows, parameters, run_id, request_floor, build_sqlite=False):
+    """Write a new immutable version, verify it, then switch the pointer.
+
+    ``build_sqlite`` (off by default) also builds the version's read-only
+    SQLite file (``src/mcp/nasa_power_sqlite.py``) in the staging folder, so
+    the version appears with it or not at all.
+    """
     store = Path(store)
     marks = watermarks(rows, parameters)
     newest = max(m for m in marks.values() if m).replace("-", "")
@@ -517,6 +528,15 @@ def publish(store, rows, parameters, run_id, request_floor):
     if len(written) != len(rows) or len({key_of(r) for r in written}) != len(rows):
         raise UpdateError("written dataset failed the row and duplicate check")
     digest = sha256_bytes(data_path.read_bytes())
+    if build_sqlite:
+        from src.mcp import nasa_power_sqlite
+
+        try:
+            nasa_power_sqlite.build_sqlite(
+                data_path, version, expected_rows=len(rows), expected_sha256=digest
+            )
+        except (nasa_power_sqlite.SqliteBuildError, OSError, sqlite3.Error) as exc:
+            raise UpdateError(f"the SQLite file could not be built: {exc}") from exc
 
     final = store / "versions" / version
     final.parent.mkdir(parents=True, exist_ok=True)
@@ -592,8 +612,13 @@ def run_update(
     api_url=API_URL,
     pause=1.0,
     keep_versions=None,
+    build_sqlite=False,
 ):
     """Run one update and return its run record (also written to runs/).
+
+    ``build_sqlite`` (off by default) also builds the read-only SQLite file of
+    a newly published version (``python -m src.mcp.nasa_power_sqlite build``
+    does the same for a version that is already published).
 
     ``keep_versions`` (optional) removes the oldest published versions after a
     successful publication, keeping that many; by default every version stays.
@@ -738,7 +763,14 @@ def run_update(
                 reason="the API has published no new values since the last update",
             )
             return record
-        pointer = publish(store, rows, parameters, run_id, floor.isoformat())
+        pointer = publish(
+            store,
+            rows,
+            parameters,
+            run_id,
+            floor.isoformat(),
+            build_sqlite=build_sqlite,
+        )
         record.update(
             outcome="published",
             new_version=pointer["dataset_version"],
@@ -834,6 +866,12 @@ def main(argv=None):
     parser.add_argument("--parameters", nargs="+", metavar="NAME")
     parser.add_argument("--keep-versions", type=positive_int, metavar="N")
     parser.add_argument("--api-url", default=API_URL)
+    parser.add_argument(
+        "--build-sqlite",
+        action="store_true",
+        help="also build the read-only SQLite file of a newly published version "
+        "(or set build_sqlite to true in the configuration file)",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -851,6 +889,7 @@ def main(argv=None):
             refresh_days=args.refresh_days,
             api_url=args.api_url,
             keep_versions=keep_versions,
+            build_sqlite=args.build_sqlite or settings.get("build_sqlite") is True,
         )
     except UpdateError as exc:
         print("FAILED:", exc)

@@ -753,3 +753,65 @@ def test_a_long_initial_load_can_be_staged_with_end(tmp_path, places, api):
 
     assert outcomes == ["published"] * 3
     assert observations(staged / "store") == observations(tmp_path / "one" / "store")
+
+
+# --------------------------------------------------------------------------- #
+# Optional SQLite file of a published version (draft card after 01A-219)
+# --------------------------------------------------------------------------- #
+
+
+def test_sqlite_file_is_not_built_unless_asked(tmp_path, places, api):
+    first_load(tmp_path, places, api)
+    store = tmp_path / "store"
+    assert not list(store.rglob("*.sqlite*"))
+
+
+def test_build_sqlite_publishes_the_version_with_its_sqlite_file(tmp_path, places, api):
+    from src.mcp import nasa_power_sqlite
+
+    record = update(
+        tmp_path, places, api, date(2026, 9, 30), initial_start=START, build_sqlite=True
+    )
+    store = tmp_path / "store"
+    pointer = npu.read_pointer(store)
+    data_path = store / pointer["data_path"]
+    assert record["outcome"] == "published"
+
+    report = nasa_power_sqlite.verify_sqlite(data_path, pointer["dataset_version"])
+    assert report["ok"] is True
+    assert report["rows"] == pointer["rows"] == len(npu.read_current(store))
+    manifest = json.loads(
+        nasa_power_sqlite.manifest_path(
+            nasa_power_sqlite.sqlite_path(data_path)
+        ).read_text()
+    )
+    assert manifest["source_csv_sha256"] == pointer["sha256"]
+    assert not (store / "staging" / pointer["dataset_version"]).exists()
+
+
+def test_failed_sqlite_build_publishes_nothing(tmp_path, places, api, monkeypatch):
+    from src.mcp import nasa_power_sqlite
+
+    first_load(tmp_path, places, api)
+    store = tmp_path / "store"
+    before = data_digest(store)
+
+    def fail(*args, **kwargs):
+        raise nasa_power_sqlite.SqliteBuildError("disk full")
+
+    monkeypatch.setattr(nasa_power_sqlite, "build_sqlite", fail)
+    api.published["T2M"] = date(2026, 9, 30)
+    record = update(tmp_path, places, api, date(2026, 10, 3), build_sqlite=True)
+    assert record["outcome"] == "failed"
+    assert "SQLite" in record["reason"]
+    assert data_digest(store) == before
+    assert len(list((store / "versions").iterdir())) == 1
+
+
+def test_build_sqlite_configuration_key(tmp_path):
+    config = tmp_path / "config.json"
+    config.write_text('{"build_sqlite": true}')
+    assert npu.load_config(config)["build_sqlite"] is True
+    config.write_text('{"build_sqlite": "yes"}')
+    with pytest.raises(npu.UpdateError, match="build_sqlite"):
+        npu.load_config(config)
