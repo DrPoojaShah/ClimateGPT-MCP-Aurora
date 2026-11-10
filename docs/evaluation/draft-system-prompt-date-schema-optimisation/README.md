@@ -233,12 +233,13 @@ live comparison after Campaign 1" with the offline token result.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for the latest commit of the branch;
-the token replay was run at `4b61868` and the later commits do not change what it measures.
+No ClimateGPT or other model request was sent. The table is for `2b2d5d2`, the last commit that
+changes code or tests (`vm/tests-2b2d5d2.log`); later commits add only evidence files and this
+README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1294 passed | 1294 passed (`vm/` holds one log per commit tested there) |
+| `python -m pytest tests/unit tests/mcp -q` | 1294 passed | 1294 passed (`vm/tests-2b2d5d2.log`; `vm/` holds one log per commit tested) |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
 | `black --check src tests scripts/mcp_validation` | 98 files unchanged | 98 files unchanged |
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
