@@ -1,20 +1,249 @@
 Draft card (not yet on YouTrack): Optimise the System Prompt and Tool Schemas, and Give the Model Today's Date. Do not merge until Campaign 1 (01A-171) is complete.
 
-## Summary
-Preparation for dated prompts and isolated schema/result variants. No model requests authorized. Extends the 01A-178 measured loop.
+# Prompt and schema variants: what was built and what was measured
 
-## Files
-Implementation and offline evidence will be added on this draft branch.
+Partner meeting, 10 November 2026: put today's date in the system prompt,
+shorten the tool schemas, make tool results more compact, and compare prompt
+and schema variants, reporting negative results too. This work extends the
+01A-178 measured loop and uses its change log.
+
+**Status.** Everything that needs no model request is built, tested and
+measured. The live comparison of the variants has not been run: it sends
+ClimateGPT requests, and it waits for Campaign 1 (01A-171) and Matt's approval.
+No model request was sent for this work.
+
+**Nothing changes by default.** Every change is a setting that is off unless
+selected. Without the settings the runner sends the Campaign 1 system prompt
+(SHA-256 `9dfafc38…48081`, the same hash as in the stored 01A-223 evidence) and
+the server advertises the same descriptions and returns the same results.
+
+## The five changes
+
+| Variant | Setting | What changes |
+|---|---|---|
+| `date` | runner `--system-prompt-date run` | The system prompt ends with `Today's date is YYYY-MM-DD (UTC).` The date is read once from the run clock when the run starts, so every request of the run carries the same date, even across midnight. Applies to both modes. |
+| `wording` | runner `--system-prompt-version v2-both-families` | The MCP prompt names both tool families. The frozen prompt says "Team Aurora Global Solar Atlas tools" although the NASA POWER tools are sent too. The baseline prompt has no tool sentence and does not change. |
+| `qualifications` | server `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` | A successful result no longer carries its fixed `limitations` sentences (the same text in every result of a tool). The tool description states them once. Status, reason, message, provisional flags, counts, coverage and the explanation stay in the result. |
+| `schema` | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | Shorter tool and parameter descriptions (no worked examples, no description of the result layout) and no `title` keys in the schemas. Enums, required fields, patterns and limits are unchanged, so validation is the same. |
+| `results` | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` | Null and empty fields are left out, as are the fixed reconstruction notes of the 01A-216 formats (`shared_null_fields`, `derived_fields`, `reconstruct`, `rounding`, source pointers) and `schema_version` / `source_unit`. Daily rows give a field that is the same on every day once (`constant_fields`). `value: null` is kept, because there it is the answer. |
+
+`all` is the five together. Errors are identical under every setting.
+
+The runner passes the three server settings to the MCP server and records
+them, with the run date, the prompt text, the prompt hash and a hash of the
+tools as sent, in the evidence settings (`config`):
+
+```json
+"system_prompt": "You can call Team Aurora Global Solar Atlas tools. ... Today's date is 2026-11-10 (UTC).",
+"system_prompt_sha256": "…",
+"system_prompt_version": "frozen",
+"system_prompt_date": "run",
+"run_date_utc": "2026-11-10",
+"run_date_in_system_prompt": "2026-11-10",
+"mcp_server_settings": {"TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen (default)", "…": "…"},
+"tools_sent_sha256": "…"
+```
+
+### Where each fixed qualification went
+
+`src/mcp/tool_descriptions.py` (`QUALIFICATION_COVERAGE`) lists, for each of
+the 23 limitation sentences the six value tools return, the words of the tool
+description that state it. A test checks the table against the real results
+and descriptions, for the frozen and the short descriptions. Most of the
+sentences were already in the descriptions; only what was missing was added
+(for example "~1 km grid-cell estimate", "land, grid connection, demand and
+permits are not included", "days unavailable in the source are excluded, never
+replaced by zero"). The NASA POWER daily description already said all three of
+its sentences, so nothing was added to it.
+
+## Offline token measurement (no model request)
+
+Method, as in 01A-219 and 01A-220: every one of the 237 model requests of the
+stored 01A-223 run (102-question sample, MCP mode, 3 November) was rebuilt
+under each variant. The system prompt was replaced, the tool descriptions and
+schemas were read from the server under the variant's settings, and each stored
+tool call was executed again on the local server, so its result has the
+variant's format. The model's own messages are kept as stored. Each rebuilt
+request was rendered with the pinned Qwen3.6-35B-A3B chat template and counted
+with its tokenizer.
+
+Check of the method: the frozen variant rebuilt this way equals the server's
+own `prompt_tokens` in 102 of 102 first requests on both machines.
+
+| Variant | Total prompt tokens, Mac | Total, VM | Change vs frozen | Median per request | Median tool-result tokens | Tool schemas | System prompt |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `frozen` | 1,449,597 | 1,449,585 | +0 (+0.00 %) | 5609 | 1326 | 4785 | 41 |
+| `date` | 1,453,863 | 1,453,851 | +4266 (+0.29 %) | 5627 | 1326 | 4785 | 59 |
+| `wording` | 1,455,996 | 1,455,984 | +6399 (+0.44 %) | 5636 | 1326 | 4785 | 68 |
+| `qualifications` | 1,482,044 | 1,482,032 | +32447 (+2.24 %) | 5745 | 1242 | 5006 | 41 |
+| `schema` | 1,176,810 | 1,176,798 | -272787 (-18.82 %) | 4458 | 1326 | 3634 | 41 |
+| `results` | 1,414,854 | 1,414,842 | -34743 (-2.40 %) | 5566 | 1092 | 4857 | 41 |
+| `step-1-date` | 1,453,863 | 1,453,851 | +4266 (+0.29 %) | 5627 | 1326 | 4785 | 59 |
+| `step-2-wording` | 1,460,262 | 1,460,250 | +10665 (+0.74 %) | 5654 | 1326 | 4785 | 86 |
+| `step-3-qualifications` | 1,492,709 | 1,492,697 | +43112 (+2.97 %) | 5790 | 1242 | 5006 | 86 |
+| `step-4-schema` | 1,221,107 | 1,221,095 | -228490 (-15.76 %) | 4644 | 1242 | 3860 | 86 |
+| `all` | 1,186,223 | 1,186,211 | -263374 (-18.17 %) | 4599 | 864 | 3931 | 86 |
+
+The first six rows are each one change against the frozen control. `step-1` to `all` add the
+changes one after another (before and after each step). The Mac store is
+`nasa-power-daily-20261021…`, the VM store `nasa-power-daily-20261027…` (the version of the stored
+run); the totals differ by 12 tokens and every difference from frozen and every median is identical.
+
+What the numbers say:
+
+- **Short schemas are the large saving**: about 1,150 tokens off every request
+  (tool schemas 4,785 to 3,634).
+- **The date costs 18 tokens per request and the new wording 27.**
+- **Moving the qualifications into the descriptions is a negative result for
+  tokens.** Results get about 84 tokens smaller (median), but the descriptions
+  grow by 221 tokens and are sent with every request, so the total rises by
+  about 2 %. It only pays when a request carries three or more results, or if
+  the endpoint caches the tool descriptions (the partner said some setups do;
+  ours is not confirmed).
+- **Compact results save about 2 % in total**: the median tool-result part
+  falls from 1,326 to 1,092 tokens, and to 864 with the qualifications also
+  moved; four reading notes add 72 tokens to the schemas.
+- **All five together: about 18 % fewer prompt tokens**, slightly less than
+  short schemas alone, because of the qualification text.
+
+Limits of this measurement: it counts tokens only. The model was not asked
+again, so it says nothing about answer quality, tool choice or runtime, and a
+different prompt could lead the model to make different calls. The place-name
+lists (26 labels in five tools) are still the largest part of the schemas and
+were not shortened: they are what stops invalid place names (01A-115).
+
+Files: `token-replay-mac/` and `token-replay-vm/` each hold `token-replay.md`
+(the table), `token-replay.json` (settings, hashes, per-variant numbers) and
+`token-replay-requests.csv` (every request under every variant).
+
+## Relative-date questions
+
+`benchmark/relative_date_questions.csv` adds nine questions in the bank's
+format, three each for "last month", "this year" and "the past 30 days"
+(IDs R001 to R009, `relative_date = yes`). The question bank file itself is not
+edited, because PR #136 (01A-179) is changing it.
+
+Each `answer_spec` is a template with placeholders such as
+`{last_month_start}`. `scripts/evaluation/relative_dates.py` fills them from
+the run date and calculates the expected answer from our own data with
+`compute_expected_answers.py`, as for the bank. The same question therefore
+has a different expected answer on a different run date:
+
+| Phrase | Meaning used |
+|---|---|
+| last month | the previous calendar month |
+| this year | the calendar year of the run date |
+| the past 30 days | the 30 days that end the day before the run date |
+
+If a window ends after the latest stored day, the expected answer is a decline
+(`unsupported / temporal_not_available`), never a value, because that is what
+the tool returns. The resolved file also records the place, parameter and dates
+a correct tool call uses (`resolved_windows`), which the comparison uses to
+score whether the model asked for the right dates.
+
+| ID | Question | Run date 2026-11-10 (VM store, through late October) | Run date 2026-08-15 (Mac store) |
+|---|---|---|---|
+| R001 | What was the average daily all-sky solar irradiance in Fairfax last month? | 2026-10-01 to 2026-10-31: decline (not stored yet) | 2026-07-01 to 2026-07-31: 5.741 |
+| R002 | What was the highest daily maximum temperature in Richmond last month, and on which day? | 2026-10-01 to 2026-10-31: decline (not stored yet) | 2026-07-01 to 2026-07-31: 41.27 |
+| R003 | On how many days last month did Norfolk get more than 1 mm of precipitation? | 2026-10-01 to 2026-10-31: decline (not stored yet) | 2026-07-01 to 2026-07-31: 16 |
+| R004 | What was the mean air temperature in Fairfax in January this year? | 2026-01-01 to 2026-01-31: -2.0484 | 2026-01-01 to 2026-01-31: -2.0484 |
+| R005 | Was July this year hotter on average than July last year in Berlin? | 2026-07-01 to 2026-07-31, 2025-07-01 to 2025-07-31: 20.7042, 20.1723 | 2026-07-01 to 2026-07-31, 2025-07-01 to 2025-07-31: 20.7042, 20.1723 |
+| R006 | What was the highest daily all-sky solar irradiance in Phoenix in June this year? | 2026-06-01 to 2026-06-30: 8.9782 | 2026-06-01 to 2026-06-30: 8.9782 |
+| R007 | What was the mean air temperature in Madrid over the past 30 days? | 2026-10-11 to 2026-11-09: decline (not stored yet) | 2026-07-16 to 2026-08-14: 28.407 |
+| R008 | How many of the past 30 days had more than 1 mm of precipitation in Jakarta? | 2026-10-11 to 2026-11-09: decline (not stored yet) | 2026-07-16 to 2026-08-14: 0 |
+| R009 | What was the lowest daily minimum temperature in Seattle in the past 30 days? | 2026-10-11 to 2026-11-09: decline (not stored yet) | 2026-07-16 to 2026-08-14: 8.62 |
+
+The 15 August column only shows that the expected answers move with the run date: it uses a store
+published later than that date. Files: `benchmark/relative-date-bank-2026-11-10-vm.csv`,
+`-2026-11-10-mac.csv` and `-2026-08-15-mac.csv`.
+
+## Live comparison (built, not run)
+
+`scripts/evaluation/run_prompt_schema_variants.sh` runs, for each of `frozen`,
+`date`, `wording`, `qualifications`, `schema`, `results` and `all`, the
+benchmark questions of one batch and the nine relative-date questions, in MCP
+mode, three repeats, one request at a time. It refuses to start unless
+`CAMPAIGN_1_COMPLETE=yes` and `LIVE_COMPARISON_APPROVED_BY_MATT=yes` are set,
+and loads the key only after every check has passed.
+
+`python -m scripts.evaluation.prompt_schema_variants compare` then reports,
+for each variant against the frozen control: prompt tokens, answer pass, tool
+pass, overall pass, errors, model and tool time, the questions that went from
+fail to pass and from pass to fail, and how many relative-date runs asked for
+the right dates. It writes rows in the 01A-178 change-log format with a
+suggested decision under rule 4 of that loop. A variant with a pass-to-fail,
+or with no benefit, is reported as such, not dropped. It also refuses a run
+whose recorded settings are not those of its variant.
+
+Size of the run, for Matt's decision: on the 102-question sample (the 01A-223
+run needed 237 requests and 31 minutes for one repeat) seven variants at three
+repeats are about 5,000 requests plus about 600 for the relative-date
+questions, roughly 11 to 12 hours of endpoint time. The full 277-question bank
+is about 2.7 times that.
+
+## 01A-178 change log
+
+Six pending rows were added to
+`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` (`v2.1-date` to
+`v2.5-compact-results`, and `v2-all`), in its existing format. Their
+fail-to-pass and pass-to-fail cells are empty and the decision says "pending
+live comparison after Campaign 1" with the offline token result.
+
+## Overlap with open pull requests (checked 10 November)
+
+| PR | Overlap |
+|---|---|
+| No open PR for 01A-178 | Its merged work (metadata v1, change log) is reused, not repeated. |
+| #113 (01A-209) | Also edits `scripts/integration/climategpt_mcp_nl.py` and its test file. Different functions; a textual merge conflict is possible. |
+| #136 (01A-179) | Also edits the runner and its test file, `bank_cases.py` and `question_bank.csv`. The relative-date questions are in their own file for this reason. |
+| #134 (01A-177), #105 (01A-171) | Documents only; no shared files. |
+| #137, draft place-code branch | Other draft cards from the same meeting; no shared files. |
 
 ## Exit criteria
 
-- [ ] System prompt includes the run date (UTC, ISO format) and names both tool families; the date and prompt hash are recorded in each run's evidence settings
-- [ ] Unit tests check that the date is present, comes from the run clock (testable with a fixed clock) and is the same for every request in a run
-- [ ] Relative-date questions ("last month", "this year", "the past 30 days") added or tagged in the benchmark, with expected answers that depend on the run date
-- [ ] Invariant qualifications moved from result text into the tool descriptions; empty fields and repeated provenance or limitation text removed; prompt tokens per request measured before and after each step
+- [x] System prompt includes the run date (UTC, ISO format) and names both tool families; the date and prompt hash are recorded in each run's evidence settings
+  - Behind `--system-prompt-date run` and `--system-prompt-version v2-both-families`; the default stays the frozen Campaign 1 prompt.
+- [x] Unit tests check that the date is present, comes from the run clock (testable with a fixed clock) and is the same for every request in a run
+- [x] Relative-date questions ("last month", "this year", "the past 30 days") added or tagged in the benchmark, with expected answers that depend on the run date
+- [x] Invariant qualifications moved from result text into the tool descriptions; empty fields and repeated provenance or limitation text removed; prompt tokens per request measured before and after each step
+  - Behind server settings; measured offline by token replay (table above).
 - [ ] Each variant (date, prompt wording, schema shortening, result compaction) compared one at a time on the expanded benchmark: tokens, answer pass, tool pass and runtime, with negative results reported; entries added to the 01A-178 change log
+  - **Blocked.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for Campaign 1 and Matt's approval. Done so far: the comparison harness and run script, the offline token comparison of each variant, and pending change-log rows.
 - [ ] Unit tests passing in CI; pull request reviewed and merged after Campaign 1
+  - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1.
 - [ ] Verifier: (to be assigned)
 
 ## Verification
-Open PR overlap checked before implementation: #113 modifies the same runner; #136 modifies benchmark/grading; #134 supplies failure diagnosis; #105 tracks Campaign 1. No open 01A-178 PR. Live comparison blocked until Campaign 1 completes and Matt approves. No verifier assigned.
+
+No ClimateGPT or other model request was sent. Commit tested: `4b61868`.
+
+| Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1284 passed | 1284 passed (`vm/tests-4b61868.log`) |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 98 files unchanged | 98 files unchanged |
+| Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
+
+New tests: `tests/unit/test_system_prompt_date.py` (10), `tests/mcp/test_model_facing_variants.py` (35),
+`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (13).
+
+Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
+revision `995ad96` of `Qwen/Qwen3.6-35B-A3B`, because the `main` branch of that repository changed
+its `tokenizer_config.json` on 7 November and no longer matches the pin):
+
+```sh
+python -m pytest tests/unit tests/mcp -q
+flake8 src tests --count --select=E9,F63,F7,F82 --statistics
+black --check src tests scripts/mcp_validation
+
+export NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3
+python -m scripts.evaluation.prompt_schema_variants replay \
+  --tokenizer ~/01A-220-tokenizer/tokenizer.json \
+  --chat-template ~/01A-220-tokenizer/tokenizer_config.json --out OUT_DIR
+python -m scripts.evaluation.relative_dates --run-date 2026-11-10 \
+  --store $NASA_POWER_STORE --out relative-date-bank-2026-11-10.csv
+bash scripts/evaluation/run_prompt_schema_variants.sh   # refuses: PREFLIGHT FAILED (exit 2)
+```
+
+Independent review: ChatGPT Astra (low effort) reviews the pull request after each push; its reviews
+are saved here as `astra-review-<round>.md`.
