@@ -693,6 +693,48 @@ def test_a_run_recorded_twice_does_not_count_twice(runs):
     assert all(d.startswith("no decision") for d in decisions(result).values())
 
 
+def test_relative_runs_spread_over_two_dates_are_not_compared(runs):
+    # Control and variant both ran on 20 November and 1 December, but each
+    # question on opposite days: the same set of dates, different questions.
+    november = {**WINDOW, "start_date": "2026-11-01", "end_date": "2026-11-30"}
+    banks = [bank_rows(), bank_rows("2026-12-01", november)]
+    for name, first, second in (("frozen", 0, 0), ("date", 3, 3)):
+        (runs / f"{name}--relative.json").write_text(
+            json.dumps(evidence(name, nine(first, 5100, [WINDOW])[:12]))
+        )
+        (runs / f"{name}--relative2.json").write_text(
+            json.dumps(
+                evidence(name, nine(second, 5100, [november])[12:], "2026-12-01")
+            )
+        )
+    loaded = psv.load_runs(runs)
+    loaded["frozen"]["relative"] += loaded["frozen"]["bank"][-1:]
+    loaded["date"]["relative"] += loaded["date"]["bank"][-1:]
+    del loaded["frozen"]["bank"][-1], loaded["date"]["bank"][-1]
+    result = psv.compare(loaded, banks)
+    assert any("span several run dates" in p for p in result["not_comparable"])
+    assert all(d.startswith("no decision") for d in decisions(result).values())
+
+
+def test_a_setting_that_is_not_the_variants_must_match_the_control(runs):
+    # The "results" runs used another sampling setting: a difference from the
+    # control could come from that, not from the compact results.
+    path = runs / "results--batch1.json"
+    hot = json.loads(path.read_text())
+    hot["config"]["request_settings"] = {"max_tokens": 2048, "temperature": 1}
+    path.write_text(json.dumps(hot))
+    result = psv.compare(psv.load_runs(runs), [bank_rows()])
+    assert decisions(result)["results"].startswith("no decision")
+    assert (
+        "results: settings other than the variant's differ from the control: "
+        "request_settings" in result["not_comparable"]
+    )
+    assert decisions(result)["date"].startswith("keep")
+    # Another commit or data source is a difference too.
+    for key in ("commit", "mcp_data_source", "model"):
+        assert key in psv.INVARIANTS
+
+
 def test_compare_needs_a_control(tmp_path):
     with pytest.raises(ValueError, match="no control run"):
         psv.compare(psv.load_runs(tmp_path))

@@ -717,6 +717,32 @@ def relative_run_dates(evidences):
     return sorted({str(e["config"].get("run_date_utc")) for e in evidences})
 
 
+# Settings that must be the same in the control and in every variant: a
+# difference in any of them, not the variant, could explain a difference.
+INVARIANTS = (
+    "mode",
+    "model",
+    "endpoint_host",
+    "request_settings",
+    "parameters_sent",
+    "tool_choice",
+    "max_model_requests_per_question",
+    "repeats",
+    "timeout_seconds",
+    "limits_01A_217",
+    "commit",
+    "mcp_data_source",
+)
+
+
+def invariant_settings(evidences):
+    """setting -> the distinct values recorded in these runs (canonical JSON)."""
+    return {
+        key: sorted({_canonical(e["config"].get(key)) for e in evidences})
+        for key in INVARIANTS
+    }
+
+
 def intended_problems(evidences, expected_ids, repeats, what):
     """Why a set of runs is not the intended one: every expected question,
     each with `repeats` graded runs, and nothing else."""
@@ -906,11 +932,33 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
     # The relative-date questions mean different dates on different run
     # dates, so a variant is paired with the control only on the same date.
     control_dates = relative_run_dates(runs[CONTROL][RELATIVE])
+    if len(control_dates) > 1:
+        blockers[CONTROL].append(
+            "relative-date runs span several run dates: " + ", ".join(control_dates)
+        )
+    control_settings = invariant_settings(
+        runs[CONTROL]["bank"] + runs[CONTROL][RELATIVE]
+    )
+    mixed = sorted(k for k, values in control_settings.items() if len(values) > 1)
+    if mixed:
+        blockers[CONTROL].append(
+            "settings differ between the control's runs: " + ", ".join(mixed)
+        )
     for name, run in runs.items():
         if name == CONTROL:
             continue
         if blockers[CONTROL]:
             blockers[name].append("the control is not valid")
+        differing = sorted(
+            key
+            for key, values in invariant_settings(run["bank"] + run[RELATIVE]).items()
+            if values != control_settings[key]
+        )
+        if differing:
+            blockers[name].append(
+                "settings other than the variant's differ from the control: "
+                + ", ".join(differing)
+            )
         own_dates = relative_run_dates(run[RELATIVE])
         if run[RELATIVE] and own_dates != control_dates:
             blockers[name].append(

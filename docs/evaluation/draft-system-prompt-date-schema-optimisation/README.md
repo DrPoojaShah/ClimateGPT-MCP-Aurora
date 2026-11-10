@@ -191,7 +191,10 @@ were added after the Astra reviews:
 - the relative-date runs of a variant and of the control were made on the same
   UTC date (the run script runs them one after another against one bank), so
   both were asked about the same dates;
-- no run (question and repeat) is recorded twice.
+- no run (question and repeat) is recorded twice;
+- every other recorded setting (model, request settings, repeats, timeout,
+  limits, commit, data source) is the same as the control's, and the
+  relative-date runs of each version were all made on one date.
 
 Size of the run, for Matt's decision: on the 102-question sample (the 01A-223
 run needed 237 requests and 31 minutes for one repeat) seven variants at three
@@ -245,7 +248,7 @@ README. The token replay was run at `4b61868`, and the later commits do not chan
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
 
 New tests: `tests/unit/test_system_prompt_date.py` (11), `tests/mcp/test_model_facing_variants.py` (35),
-`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (22).
+`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (24).
 
 Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
 revision `995ad96` of `Qwen/Qwen3.6-35B-A3B`, because the `main` branch of that repository changed
@@ -274,3 +277,9 @@ its reviews are saved here as `astra-review-<round>.md`.
 | 2 | `bfd53f5` | Same verdicts on the criteria. Four more defects in the comparison of live runs. | All four fixed with tests: an invalid control blocks every decision, wrong settings give no decision, coverage is checked against the intended questions and repeats, and the runner refuses a relative-date bank resolved for another date. |
 | 3 | `e36e73c` | Same verdicts on the criteria. Three smaller defects in the comparison report. | All three fixed with tests: the nine relative-date questions are required from the committed template, a variant without its benchmark batch is reported instead of crashing, and the reported overall pass applies the date requirement (the grader's own count is kept beside it). |
 | 4 | `ae062d1` | Same verdicts on the criteria. Two more defects in the comparison of live runs, and the note that the VM log was for an earlier commit. | Both fixed with tests: relative-date runs are paired with the control only on the same run date, and a run recorded twice blocks the decision. `vm/` now has the log of the last code commit. |
+| 5 | `0732b7a` | Criteria 1 to 4 met; 5 not met (live comparison not run); 6 and 7 open. Two more defects in the comparison of live runs. Last line: NOT DONE, because of criterion 5. | Both fixed with tests in the next commit: relative-date runs of a version must all be on one date, and settings other than the variant's must equal the control's. Five rounds was the agreed limit, so these two fixes have not been reviewed by Astra. |
+
+Across the five rounds Astra and the evidence here agree on every criterion: 1 to 4 met, 5 blocked
+until the live runs, 6 and 7 open. All 14 defects it reported were in the comparison of live runs
+(`prompt_schema_variants.py compare` and the run script), which has not been used yet; none was in
+the prompt, the server settings, the relative-date questions or the token replay.
