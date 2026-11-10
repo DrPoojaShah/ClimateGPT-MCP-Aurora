@@ -80,7 +80,7 @@ run() {  # run <variant> <batch> <bank> [--only IDs...]
 for variant in $VARIANTS; do
   run "$variant" "$BATCH" "$BANK" --only "${ONLY[@]}"
   # The relative-date bank is resolved for the UTC date of this run, just
-  # before it; the comparison does not score a run whose date differs.
+  # before it, and the comparison scores each run against its own bank.
   today=$(date -u +%F)
   relative=$OUT/relative-date-bank-$variant-$today.csv
   "$PY" -m scripts.evaluation.relative_dates --run-date "$today" \
@@ -88,4 +88,5 @@ for variant in $VARIANTS; do
   run "$variant" relative "$relative"
 done
 
-"$PY" -m "$MODULE" compare --runs "$OUT" --relative-bank "$relative" --out "$OUT/comparison"
+# Each relative run is scored against the bank resolved for its own run date.
+"$PY" -m "$MODULE" compare --runs "$OUT" --out "$OUT/comparison"

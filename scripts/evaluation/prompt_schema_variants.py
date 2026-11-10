@@ -27,7 +27,10 @@ It cannot measure answer quality: the model was not asked again.
 ``compare`` (offline, reads evidence of live runs). For each variant: prompt
 tokens, answer pass, tool pass, runtime, and the questions that changed from
 fail to pass or pass to fail against the control, with a row for the 01A-178
-change log. Live runs are made with
+change log. A relative-date run passes only if it also asked for the expected
+dates, scored against the bank resolved for its own run date. A variant that
+does not cover the control's questions with the same number of graded runs
+gets no decision. Live runs are made with
 scripts/evaluation/run_prompt_schema_variants.sh, only after Campaign 1.
 
 ``args`` and ``env`` print the runner arguments and the server settings of one
@@ -633,16 +636,60 @@ def run_metrics(evidences):
     }
 
 
+DATES_OK = "expected_dates_requested"
+
+
 def question_passes(evidences):
-    """question -> True when it passes in more than half of its graded runs."""
+    """question -> True when it passes in more than half of its graded runs.
+
+    A run of a relative-date question passes only if it also asked for the
+    expected dates (set by score_dates): an acceptable-looking answer about
+    the wrong month is not a pass.
+    """
     counts = collections.defaultdict(lambda: [0, 0])
     for evidence in evidences:
         for record in evidence["results"]:
             if record["verdict"] == "error":
                 continue
-            counts[record["id"]][0] += record["verdict"] == "pass"
+            passed = record["verdict"] == "pass" and record.get(DATES_OK, True)
+            counts[record["id"]][0] += bool(passed)
             counts[record["id"]][1] += 1
     return {q: passed * 2 > runs for q, (passed, runs) in counts.items()}
+
+
+def graded_runs(evidences):
+    """question -> number of graded (non-error) runs."""
+    counts = collections.Counter()
+    for evidence in evidences:
+        for record in evidence["results"]:
+            counts[record["id"]] += record["verdict"] != "error"
+    return dict(counts)
+
+
+def coverage_problems(control, variant):
+    """Why a variant cannot be compared with the control, if it cannot.
+
+    Both must have the same questions, each with the same number of graded
+    runs: a question that is missing, or lost to an endpoint error, could
+    otherwise hide a regression.
+    """
+    before, after = graded_runs(control), graded_runs(variant)
+    problems = []
+    missing = sorted(set(before) - set(after))
+    extra = sorted(set(after) - set(before))
+    uneven = sorted(q for q in set(before) & set(after) if before[q] != after[q])
+    if missing:
+        problems.append("questions not run: " + ", ".join(missing))
+    if extra:
+        problems.append("questions not in the control: " + ", ".join(extra))
+    if uneven:
+        problems.append(
+            "graded runs differ from the control: "
+            + ", ".join("%s %d vs %d" % (q, after[q], before[q]) for q in uneven)
+        )
+    if any(count == 0 for count in before.values()):
+        problems.append("the control has a question with no graded run")
+    return problems
 
 
 def transitions(control, variant):
@@ -669,33 +716,41 @@ def _window_requested(window, record):
     return False
 
 
-def date_resolution(evidences, bank_rows):
-    """Runs of the relative-date questions that asked for the right dates.
+def score_dates(evidences, banks):
+    """Mark each relative-date run with whether it asked for the right dates.
 
-    A run counts when, for every window of the question, the model called the
-    daily tool with exactly the expected place, parameter and dates. A run
-    whose recorded run date differs from the bank's is not scored: its
-    expected dates would be wrong.
+    `banks` is a list of resolved banks (lists of rows). Each run is scored
+    against the bank resolved for its own recorded run date, so runs made on
+    different days are each scored with their own expected dates. A run
+    counts when, for every window of the question, the model called the daily
+    tool with exactly the expected place, parameter and dates. A run with no
+    bank for its date is not scored and is reported.
     """
-    windows = {row["bank_id"]: json.loads(row["resolved_windows"]) for row in bank_rows}
-    bank_dates = {row["run_date_utc"] for row in bank_rows}
-    scored = resolved = mismatched = 0
+    by_date = {}
+    for rows in banks:
+        for row in rows:
+            by_date.setdefault(row["run_date_utc"], {})[row["bank_id"]] = json.loads(
+                row["resolved_windows"]
+            )
+    scored = resolved = unscored = 0
     for evidence in evidences:
-        ok = {evidence["config"].get("run_date_utc")} == bank_dates
+        windows = by_date.get(evidence["config"].get("run_date_utc"))
         for record in evidence["results"]:
-            if record["id"] not in windows or record["verdict"] == "error":
+            if record["verdict"] == "error":
                 continue
-            if not ok:
-                mismatched += 1
+            if windows is None or record["id"] not in windows:
+                record[DATES_OK] = False
+                unscored += 1
                 continue
-            scored += 1
-            resolved += all(
+            record[DATES_OK] = all(
                 _window_requested(window, record) for window in windows[record["id"]]
             )
+            scored += 1
+            resolved += record[DATES_OK]
     return {
         "runs_scored": scored,
         "runs_with_the_expected_dates": resolved,
-        "runs_not_scored_run_date_differs_from_bank": mismatched,
+        "runs_not_scored_no_bank_for_their_run_date": unscored,
     }
 
 
@@ -750,13 +805,29 @@ def check_settings(variant, evidence):
     return ["%s: %s" % (evidence.get("file", "?"), p) for p in problems]
 
 
-def compare(runs, bank_rows=None, today=None):
-    """The comparison of every variant with the control, and change-log rows."""
+def compare(runs, banks=None, today=None):
+    """The comparison of every variant with the control, and change-log rows.
+
+    `banks`: the resolved relative-date banks of the runs (lists of rows).
+    A variant that does not cover the control's questions with the same
+    number of graded runs gets no decision.
+    """
     if CONTROL not in runs or not runs[CONTROL]["bank"]:
         raise ValueError("no control run (%s--<batch>.json)" % CONTROL)
+    banks = banks or []
+    table, rows, problems, not_comparable = {}, [], [], []
+    dates = {}
+    for name, run in runs.items():
+        if run[RELATIVE]:
+            dates[name] = score_dates(run[RELATIVE], banks)
+            unscored = dates[name]["runs_not_scored_no_bank_for_their_run_date"]
+            if unscored:
+                not_comparable.append(
+                    "%s: %d relative-date runs have no resolved bank for their "
+                    "run date" % (name, unscored)
+                )
     control = runs[CONTROL]
     base = run_metrics(control["bank"])
-    table, rows, problems = {}, [], []
     for name in [n for n in VARIANTS if n in runs]:
         variant, run = VARIANTS[name], runs[name]
         for evidence in run["bank"] + run[RELATIVE]:
@@ -765,14 +836,17 @@ def compare(runs, bank_rows=None, today=None):
         entry = {"change": variant.change, "benchmark": metrics}
         if run[RELATIVE]:
             entry["relative_date_questions"] = run_metrics(run[RELATIVE])
-            if bank_rows:
-                entry["relative_date_questions"]["date_resolution"] = date_resolution(
-                    run[RELATIVE], bank_rows
-                )
+            entry["relative_date_questions"]["date_resolution"] = dates[name]
         if name != CONTROL:
-            fail_to_pass, pass_to_fail = transitions(
-                control["bank"] + control[RELATIVE], run["bank"] + run[RELATIVE]
+            everything = (
+                control["bank"] + control[RELATIVE],
+                run["bank"] + run[RELATIVE],
             )
+            gaps = coverage_problems(*everything)
+            if dates.get(name, {}).get("runs_not_scored_no_bank_for_their_run_date"):
+                gaps.append("relative-date runs without a bank for their run date")
+            not_comparable += ["%s: %s" % (name, gap) for gap in gaps]
+            fail_to_pass, pass_to_fail = transitions(*everything)
             token_change = (
                 metrics["prompt_tokens_median_per_request"]
                 - base["prompt_tokens_median_per_request"]
@@ -783,7 +857,13 @@ def compare(runs, bank_rows=None, today=None):
                 )
                 else None
             )
+            decision = (
+                "no decision: not comparable with the control (%s)" % "; ".join(gaps)
+                if gaps
+                else suggest(fail_to_pass, pass_to_fail, token_change)
+            )
             entry["vs_frozen"] = {
+                "comparable": not gaps,
                 "fail_to_pass": fail_to_pass,
                 "pass_to_fail": pass_to_fail,
                 "answer_pass": metrics["answer_pass"] - base["answer_pass"],
@@ -802,7 +882,7 @@ def compare(runs, bank_rows=None, today=None):
                     )
                     else None
                 ),
-                "suggested_decision": suggest(fail_to_pass, pass_to_fail, token_change),
+                "suggested_decision": decision,
             }
             if variant.version:
                 rows.append(
@@ -819,16 +899,21 @@ def compare(runs, bank_rows=None, today=None):
                             metrics["runs"],
                             entry.get("relative_date_questions", {}).get("runs", 0),
                         ),
-                        "fail_to_pass": len(fail_to_pass),
-                        "pass_to_fail": len(pass_to_fail),
-                        "decision": entry["vs_frozen"]["suggested_decision"]
+                        "fail_to_pass": "" if gaps else len(fail_to_pass),
+                        "pass_to_fail": "" if gaps else len(pass_to_fail),
+                        "decision": decision
                         + "; median prompt tokens per request %+d"
                         % (token_change or 0),
                         "evidence_file": "",
                     }
                 )
         table[name] = entry
-    return {"variants": table, "changelog_rows": rows, "settings_problems": problems}
+    return {
+        "variants": table,
+        "changelog_rows": rows,
+        "settings_problems": problems,
+        "not_comparable": not_comparable,
+    }
 
 
 def comparison_markdown(result):
@@ -878,15 +963,23 @@ def comparison_markdown(result):
     if result["settings_problems"]:
         lines += ["", "SETTINGS PROBLEMS (the comparison is not valid):"]
         lines += ["- " + problem for problem in result["settings_problems"]]
+    if result["not_comparable"]:
+        lines += ["", "NOT COMPARABLE (no decision is given for these variants):"]
+        lines += ["- " + problem for problem in result["not_comparable"]]
     return "\n".join(lines) + "\n"
 
 
+def load_banks(folder):
+    """Every resolved relative-date bank the run script wrote into a folder."""
+    banks = []
+    for path in sorted(Path(folder).glob("relative-date-bank-*.csv")):
+        with path.open(newline="", encoding="utf-8") as handle:
+            banks.append(list(csv.DictReader(handle)))
+    return banks
+
+
 def cmd_compare(args):
-    bank_rows = None
-    if args.relative_bank:
-        with args.relative_bank.open(newline="", encoding="utf-8") as handle:
-            bank_rows = list(csv.DictReader(handle))
-    result = compare(load_runs(args.runs), bank_rows)
+    result = compare(load_runs(args.runs), load_banks(args.banks or args.runs))
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "comparison.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
@@ -901,7 +994,7 @@ def cmd_compare(args):
         writer.writeheader()
         writer.writerows(result["changelog_rows"])
     print(comparison_markdown(result))
-    return 1 if result["settings_problems"] else 0
+    return 1 if result["settings_problems"] or result["not_comparable"] else 0
 
 
 # --------------------------------------------------------------------------- #
@@ -926,7 +1019,12 @@ def main(argv=None):
 
     two = commands.add_parser("compare", help="compare live runs (no requests)")
     two.add_argument("--runs", type=Path, required=True)
-    two.add_argument("--relative-bank", type=Path)
+    two.add_argument(
+        "--banks",
+        type=Path,
+        help="folder with the relative-date-bank-*.csv files of the runs "
+        "(default: the --runs folder)",
+    )
     two.add_argument("--out", type=Path, required=True)
 
     for name in ("args", "env"):

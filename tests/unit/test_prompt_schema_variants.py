@@ -329,12 +329,12 @@ def runs(tmp_path):
             # Fewer tokens, but B001 now fails: a negative result.
             "schema": (
                 evidence("schema", three("B001", 1, 3900) + three("B002", 1, 4100)),
-                None,
+                evidence("schema", three("R001", 0, 4000, calls=[wrong])),
             ),
             # Fewer tokens, no change in quality.
             "results": (
                 evidence("results", three("B001", 3, 4800) + three("B002", 1, 5000)),
-                None,
+                evidence("results", three("R001", 0, 4900, calls=[wrong])),
             ),
             # No effect at all.
             "wording": (
@@ -342,28 +342,29 @@ def runs(tmp_path):
                     "wording",
                     three("B001", 3, 5027)
                     + three("B002", 1, 5227)
-                    + [run_record("B003", 1, False, 0, error=True)],
+                    + [run_record("B002", 4, False, 0, error=True)],
                 ),
-                None,
+                # The right answer about the wrong month is not a pass.
+                evidence("wording", three("R001", 3, 5127, calls=[wrong])),
             ),
         },
     )
     return tmp_path
 
 
-def bank_rows():
+def bank_rows(run_date="2026-11-20", window=WINDOW):
     return [
         {
             "bank_id": "R001",
-            "run_date_utc": "2026-11-20",
+            "run_date_utc": run_date,
             "resolved_windows": json.dumps(
                 [
                     {
                         "tool": rd.DAILY_TOOL,
-                        "place": WINDOW["place"],
+                        "place": window["place"],
                         "parameter": "air_temperature_mean",
-                        "start_date": WINDOW["start_date"],
-                        "end_date": WINDOW["end_date"],
+                        "start_date": window["start_date"],
+                        "end_date": window["end_date"],
                     }
                 ]
             ),
@@ -371,9 +372,16 @@ def bank_rows():
     ]
 
 
+def write_bank(folder, rows, name="relative-date-bank-frozen-2026-11-20.csv"):
+    with (folder / name).open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
-    result = psv.compare(psv.load_runs(runs), bank_rows(), today="2026-11-21")
-    assert result["settings_problems"] == []
+    result = psv.compare(psv.load_runs(runs), [bank_rows()], today="2026-11-21")
+    assert result["settings_problems"] == [] == result["not_comparable"]
     table = result["variants"]
     frozen = table["frozen"]["benchmark"]
     assert (frozen["runs"], frozen["answer_pass"], frozen["overall_pass"]) == (6, 4, 4)
@@ -390,7 +398,7 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
     assert table["frozen"]["relative_date_questions"]["date_resolution"] == {
         "runs_scored": 3,
         "runs_with_the_expected_dates": 0,
-        "runs_not_scored_run_date_differs_from_bank": 0,
+        "runs_not_scored_no_bank_for_their_run_date": 0,
     }
 
     # Negative results are reported, not dropped.
@@ -402,19 +410,16 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
     wording = table["wording"]
     assert wording["benchmark"]["errors"] == 1  # an error run is not a failure
     assert wording["vs_frozen"]["suggested_decision"].startswith("negative result")
+    # Its relative-date answers were graded "pass" but asked for the wrong
+    # month, so they are not a fail-to-pass.
+    assert wording["relative_date_questions"]["answer_pass"] == 3
+    assert wording["vs_frozen"]["fail_to_pass"] == []
 
 
 def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
     out = tmp_path / "comparison"
-    bank = tmp_path / "relative.csv"
-    with bank.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(bank_rows()[0]))
-        writer.writeheader()
-        writer.writerows(bank_rows())
-    code = psv.main(
-        ["compare", "--runs", str(runs), "--relative-bank", str(bank)]
-        + ["--out", str(out)]
-    )
+    write_bank(runs, bank_rows())
+    code = psv.main(["compare", "--runs", str(runs), "--out", str(out)])
     assert code == 0
     with psv.CHANGELOG.open(newline="") as handle:
         header = csv.DictReader(handle).fieldnames
@@ -428,6 +433,7 @@ def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
         "v2.4-short-schemas",
         "v2.5-compact-results",
     }
+    assert "NOT COMPARABLE" not in (out / "comparison.md").read_text()
     assert rows["v2.1-date"]["fail_to_pass"] == "1"
     assert rows["v2.4-short-schemas"]["pass_to_fail"] == "1"
     assert rows["v2.4-short-schemas"]["decision"].startswith("revert")
@@ -448,14 +454,53 @@ def test_compare_rejects_a_run_made_with_the_wrong_settings(runs):
         psv.load_runs(runs)
 
 
-def test_a_relative_run_on_another_date_is_not_scored(runs):
-    late = evidence("date", three("R001", 3, 5118, calls=[WINDOW]), "2026-11-21")
-    score = psv.date_resolution([late], bank_rows())
-    assert score == {
-        "runs_scored": 0,
-        "runs_with_the_expected_dates": 0,
-        "runs_not_scored_run_date_differs_from_bank": 3,
+def test_each_relative_run_is_scored_against_the_bank_of_its_own_date():
+    # The run crossed midnight: the later variant has other expected dates.
+    november = {**WINDOW, "start_date": "2026-11-01", "end_date": "2026-11-30"}
+    banks = [bank_rows(), bank_rows("2026-12-01", november)]
+    early = evidence("date", three("R001", 3, 5118, calls=[WINDOW]))
+    late = evidence("date", three("R001", 3, 5118, calls=[november]), "2026-12-01")
+    stale = evidence("date", three("R001", 3, 5118, calls=[WINDOW]), "2026-12-01")
+    assert psv.score_dates([early, late], banks) == {
+        "runs_scored": 6,
+        "runs_with_the_expected_dates": 6,
+        "runs_not_scored_no_bank_for_their_run_date": 0,
     }
+    # October dates on a 1 December run are the wrong dates.
+    assert psv.score_dates([stale], banks)["runs_with_the_expected_dates"] == 0
+    assert psv.question_passes([stale]) == {"R001": False}
+    assert psv.question_passes([late]) == {"R001": True}
+
+
+def test_a_relative_run_without_a_bank_for_its_date_gives_no_decision(runs):
+    result = psv.compare(psv.load_runs(runs), [bank_rows("2026-11-19")])
+    assert any("no resolved bank" in p for p in result["not_comparable"])
+    date = result["variants"]["date"]["vs_frozen"]
+    assert date["comparable"] is False
+    assert date["suggested_decision"].startswith("no decision")
+
+
+def test_a_variant_that_misses_questions_or_runs_gets_no_decision(runs, tmp_path):
+    # "results" lost B001 (a control pass) and one graded run of B002.
+    partial = evidence("results", three("B002", 1, 5000)[:2])
+    (runs / "results--batch1.json").write_text(json.dumps(partial))
+    write_bank(runs, bank_rows())
+    result = psv.compare(psv.load_runs(runs), psv.load_banks(runs))
+    versus = result["variants"]["results"]["vs_frozen"]
+    assert versus["comparable"] is False and versus["pass_to_fail"] == []
+    assert versus["suggested_decision"].startswith("no decision: not comparable")
+    assert "results: questions not run: B001" in result["not_comparable"]
+    assert any("B002 2 vs 3" in p for p in result["not_comparable"])
+    row = next(
+        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+    )
+    assert row["fail_to_pass"] == row["pass_to_fail"] == ""
+    assert row["decision"].startswith("no decision")
+    # The other variants are still compared, and the command reports failure.
+    assert result["variants"]["date"]["vs_frozen"]["comparable"] is True
+    out = tmp_path / "out"
+    assert psv.main(["compare", "--runs", str(runs), "--out", str(out)]) == 1
+    assert "NOT COMPARABLE" in (out / "comparison.md").read_text()
 
 
 def test_compare_needs_a_control(tmp_path):
