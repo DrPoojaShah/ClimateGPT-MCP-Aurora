@@ -173,8 +173,11 @@ def build_sqlite(
         )
 
     temporary = out_path.with_name(f"{out_path.name}.tmp-{os.getpid()}")
-    if temporary.exists():
-        temporary.unlink()
+    manifest_file = manifest_path(out_path)
+    manifest_temporary = manifest_file.with_name(
+        f"{manifest_file.name}.tmp-{os.getpid()}"
+    )
+    temporary.unlink(missing_ok=True)
     connection = None
     try:
         with data_path.open(newline="", encoding="utf-8") as handle:
@@ -269,20 +272,25 @@ def build_sqlite(
             "sqlite_sha256": file_sha256(temporary),
             "build_seconds": round(time.perf_counter() - started, 2),
         }
+        # The manifest is written before anything is published, so a failure
+        # to write it leaves the folder as it was.
+        manifest_temporary.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
         os.replace(temporary, out_path)
+        try:
+            os.replace(manifest_temporary, manifest_file)
+        except BaseException:
+            # Never leave a SQLite file without its own manifest.
+            out_path.unlink(missing_ok=True)
+            manifest_file.unlink(missing_ok=True)
+            raise
     except BaseException:
         if connection is not None:
             connection.close()
-        if temporary.exists():
-            temporary.unlink()
+        temporary.unlink(missing_ok=True)
+        manifest_temporary.unlink(missing_ok=True)
         raise
-
-    manifest_file = manifest_path(out_path)
-    manifest_temporary = manifest_file.with_name(f"{manifest_file.name}.tmp")
-    manifest_temporary.write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
-    os.replace(manifest_temporary, manifest_file)
     return manifest
 
 
@@ -416,6 +424,9 @@ _STATS: dict[str, Any] = {"opens": 0, "served": 0, "fallbacks": 0, "reasons": {}
 
 
 def _fallback(key: tuple, reason: str) -> None:
+    # Whatever was open belongs to another version or is no longer usable.
+    # Closing it lets a pruned version's disk space be reclaimed.
+    _close_all()
     _STATS["fallbacks"] += 1
     _STATS["reasons"][reason] = _STATS["reasons"].get(reason, 0) + 1
     if (key, reason) not in _WARNED:
@@ -494,7 +505,6 @@ def matching_rows(
         try:
             rows = store.matching_rows(place, codes, first, last)
         except sqlite3.Error:
-            _close_all()
             _fallback((str(dataset_version), str(store.path)), "SQLite query failed")
             return None
         _STATS["served"] += 1
@@ -511,7 +521,6 @@ def places(data_path: Path, dataset_version: str) -> tuple[str, ...] | None:
         try:
             names = store.places()
         except sqlite3.Error:
-            _close_all()
             _fallback((str(dataset_version), str(store.path)), "SQLite query failed")
             return None
         if not names:

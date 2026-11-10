@@ -193,6 +193,39 @@ def test_builder_does_not_replace_a_file_unless_forced(store):
     assert _build(store, overwrite=True)["rows"] == first["rows"]
 
 
+def test_failed_manifest_write_leaves_the_folder_as_it_was(store, monkeypatch):
+    data_path, version = _data_path(store)
+    first = _build(store)
+    sqlite_file = nsqlite.sqlite_path(data_path)
+    before = sorted((p.name, _sha256(p)) for p in data_path.parent.iterdir())
+    real_replace = nsqlite.os.replace
+
+    def write_fails(self, *args, **kwargs):
+        raise OSError("No space left on device")
+
+    def manifest_rename_fails(source, target):
+        if str(target).endswith(".sqlite.json"):
+            raise OSError("rename failed")
+        return real_replace(source, target)
+
+    with monkeypatch.context() as patch:  # the manifest cannot be written
+        patch.setattr(nsqlite.Path, "write_text", write_fails)
+        with pytest.raises(OSError):
+            _build(store, overwrite=True)
+    after = sorted((p.name, _sha256(p)) for p in data_path.parent.iterdir())
+    assert after == before  # the published file and its manifest are untouched
+    assert nsqlite.verify_sqlite(data_path, version)["ok"] is True
+
+    with monkeypatch.context() as patch:  # the manifest cannot be renamed
+        patch.setattr(nsqlite.os, "replace", manifest_rename_fails)
+        with pytest.raises(OSError):
+            _build(store, overwrite=True)
+    # never a SQLite file whose manifest describes another file
+    assert [p.name for p in data_path.parent.iterdir()] == [data_path.name]
+    assert not sqlite_file.exists()
+    assert _build(store)["rows"] == first["rows"]
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -633,7 +666,9 @@ def test_a_new_version_without_a_sqlite_file_uses_the_index_until_one_is_built(
     series = _daily(store, "2016-02-01", "2016-02-03", ["air_temperature_mean"])
     assert [v[1] for v in series["parameter_series"][0]["values"]] == [5.0] * 3
     assert nindex.index_stats()["builds"] == 1
-    assert nsqlite.sqlite_stats()["served"] == 1  # only the first version
+    stats = nsqlite.sqlite_stats()
+    assert stats["served"] == 1  # only the first version
+    assert stats["open_files"] == 0  # the first version's file was closed
 
     _build(store)
     again = _daily(store, "2016-02-01", "2016-02-03", ["air_temperature_mean"])
