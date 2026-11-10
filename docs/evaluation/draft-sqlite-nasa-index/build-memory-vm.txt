@@ -1,0 +1,6 @@
+store build: 14.54 s, peak 141516 KiB
+  "ok": true
+store verify: 9.58 s, peak 27152 KiB
+store-x10 build: 237.47 s, peak 142452 KiB
+store-x10 verify: 93.19 s, peak 27108 KiB
+  "ok": true

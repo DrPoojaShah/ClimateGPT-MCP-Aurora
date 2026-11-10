@@ -1,0 +1,21 @@
+{
+  "sqlite_file": "/home/jkope/sqlite-bench/store/versions/nasa-power-daily-20261027-r20261030T061501236256Z/nasa_power_daily.sqlite",
+  "checks": {
+    "dataset_version": true,
+    "csv_bytes": true,
+    "csv_sha256": true,
+    "manifest_sqlite_sha256": true,
+    "manifest_rows": true,
+    "index_used": true,
+    "rows_identical": true,
+    "row_count": true
+  },
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "rows": 1713972,
+  "query_plan": [
+    "SEARCH nasa_power_daily USING INDEX nasa_power_daily_place_parameter_date (place=? AND parameter=? AND date>? AND date<?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "rows_compared": 1713972,
+  "ok": true
+}

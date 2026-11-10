@@ -97,6 +97,7 @@ it writes have the same owner as the scheduled runs.
 |---|---|
 | Normal update (what the Monday to Saturday line runs) | `python -m src.preprocessing.nasa_power_update --config config/nasa_power_sprint3.json --store /srv/team-aurora/data/nasa_power_sprint3` |
 | Revision refresh (what the Sunday line runs) | The same command with `--refresh-days 120` |
+| Optional: build the read-only SQLite file of the current version (off by default; `docs/mcp/nasa-power-sqlite-store.md`) | `python -m src.mcp.nasa_power_sqlite build --store /srv/team-aurora/data/nasa_power_sprint3`, or add `--build-sqlite` to the update command |
 | Validate the current version (22 checks) | `python scripts/validation/check_nasa_power_store.py --store /srv/team-aurora/data/nasa_power_sprint3 --config config/nasa_power_sprint3.json --out /tmp/nasa-power-validation.json` |
 | Test run without touching the shared store | Add `--store /tmp/nasa_check --end 20010131` to the update command (26 real requests, about 30 seconds) |
 

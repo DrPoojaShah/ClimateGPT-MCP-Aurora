@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "source_csv": "nasa_power_daily.csv",
+  "source_csv_bytes": 281523486,
+  "source_csv_sha256": "f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d",
+  "rows": 1713972,
+  "places": 26,
+  "parameters": 7,
+  "columns": [
+    "place",
+    "query_lat",
+    "query_lon",
+    "grid_lat",
+    "grid_lon",
+    "parameter",
+    "date",
+    "value",
+    "status",
+    "reason",
+    "unit",
+    "source_unit",
+    "community",
+    "api_version",
+    "sources",
+    "time_standard",
+    "provisional",
+    "retrieved_at"
+  ],
+  "index": {
+    "name": "nasa_power_daily_place_parameter_date",
+    "columns": [
+      "place",
+      "parameter",
+      "date"
+    ]
+  },
+  "built_at": "2026-11-10T22:58:08Z",
+  "sqlite_library_version": "3.46.1",
+  "sqlite_file": "nasa_power_daily.sqlite",
+  "sqlite_bytes": 381378560,
+  "sqlite_sha256": "acc8008f99b91308dd01ce190cd2ab846805691b4379625b9059330323ed7989",
+  "build_seconds": 12.6
+}
