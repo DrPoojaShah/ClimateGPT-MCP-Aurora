@@ -539,3 +539,19 @@ def test_symbols_that_cannot_be_read_are_refused_not_ignored(query):
 )
 def test_ordinary_punctuation_only_separates_words(query, label):
     assert REAL.resolve(query).label == label
+
+
+def test_accents_typed_either_way_are_the_same_name():
+    """Precomposed and decomposed accents resolve alike."""
+
+    import unicodedata
+
+    composed = "Reykjav\u00edk"
+    decomposed = "Reykjavi\u0301k"
+    assert composed != decomposed
+    assert unicodedata.normalize("NFC", decomposed) == composed
+    for name in (composed, decomposed, f"{decomposed}, Iceland", f"{decomposed} (ISL)"):
+        assert REAL.resolve(name).label == "Reykjavik, Iceland", name
+    assert REAL.resolve("Bei\u0301jing").label == "Beijing, China"
+    # A combining mark does not smuggle in an unreadable symbol.
+    assert _refused(REAL, "Madrid \u0301\U0001f1e9\U0001f1ea").kind == "unknown"

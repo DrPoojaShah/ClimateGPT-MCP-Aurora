@@ -275,7 +275,13 @@ class Resolver:
         # Only letters, digits, spaces and ordinary name punctuation can be
         # read. Anything else (a flag emoji, a symbol) might carry meaning,
         # so the name is refused instead of being matched without it.
-        if UNREADABLE.search(text):
+        # Accents are checked after they are separated from their letters, so
+        # "Reykjavík" is readable whether the accent is typed as part of the
+        # letter or as a combining mark after it.
+        decomposed = unicodedata.normalize("NFKD", text)
+        if UNREADABLE.search(
+            "".join(c for c in decomposed if not unicodedata.combining(c))
+        ):
             raise self._error("unknown", query)
         # Text in brackets is a qualifier, not noise: the place is resolved
         # without it and must then agree with every qualifier.
