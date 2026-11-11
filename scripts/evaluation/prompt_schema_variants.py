@@ -31,7 +31,7 @@ change log. A relative-date run passes only if it also asked for the expected
 dates, scored against the bank resolved for its own run date. No decision is
 given unless the control and the variant were made with their own settings
 and hold every intended question with the intended number of graded runs. Live runs are made with
-scripts/evaluation/run_prompt_schema_variants.sh, only after Campaign 1.
+scripts/evaluation/run_prompt_schema_variants.sh, only after Campaign 2.
 
 ``args`` and ``env`` print the runner arguments and the server settings of one
 variant (used by the run script).

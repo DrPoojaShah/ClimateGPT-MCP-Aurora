@@ -9,7 +9,8 @@ and schema variants, reporting negative results too. This work extends the
 
 **Status.** Everything that needs no model request is built, tested and
 measured. The live comparison of the variants has not been run: it sends
-ClimateGPT requests, and it waits for Campaign 1 (01A-171) and Matt's approval.
+ClimateGPT requests, and it is blocked until Campaign 2 is complete and Matt
+approves it (Matt, 11 November 2026).
 No model request was sent for this work.
 
 ## No effect on results
@@ -234,7 +235,7 @@ published later than that date. Files: `benchmark/relative-date-bank-2026-11-10-
 `date`, `wording`, `qualifications`, `schema`, `results` and `all`, the
 benchmark questions of one batch and the nine relative-date questions, in MCP
 mode, three repeats, one request at a time. It refuses to start unless
-`CAMPAIGN_1_COMPLETE=yes` and `LIVE_COMPARISON_APPROVED_BY_MATT=yes` are set,
+`CAMPAIGN_2_COMPLETE=yes` and `LIVE_COMPARISON_APPROVED_BY_MATT=yes` are set,
 and loads the key only after every check has passed.
 
 `python -m scripts.evaluation.prompt_schema_variants compare` then reports,
@@ -273,13 +274,38 @@ repeats are about 5,000 requests plus about 600 for the relative-date
 questions, roughly 11 to 12 hours of endpoint time. The full 277-question bank
 is about 2.7 times that.
 
+## Plan: rebuild the short schemas on 01A-178's final wording
+
+`short-v1` was written from the tool descriptions on `main` at `1bc98e7`
+(01A-178 metadata v1). 01A-178 is still iterating on that wording. When its
+final wording is merged into `main`, and not before:
+
+1. Rebase this branch on that `main`. It is not rebased now.
+2. Write the default-path snapshot again from the new `main` and set
+   `MAIN_COMMIT` in `tests/mcp/test_default_path_matches_main.py` (see "No
+   effect on results"). The frozen default then is 01A-178's final wording.
+3. Rebuild the short descriptions from the final wording as `short-v2` in
+   `src/mcp/tool_descriptions.py`: same rule as v1 (drop worked examples and
+   result-layout text, keep source, unit, temporal meaning, routing, the
+   "Cannot answer" boundary and statuses). `short-v1` stays as measured, so
+   its offline numbers remain reproducible.
+4. Redo the same for the qualification text (`QUALIFICATIONS`,
+   `QUALIFICATION_COVERAGE`) if 01A-178 changed the limitation sentences of
+   the results; the coverage test in `tests/mcp/test_model_facing_variants.py`
+   fails if a sentence is no longer stated in the description.
+5. Run the offline token replay again and replace the pending change-log rows
+   with rows for the rebuilt variants.
+
+The live comparison (after Campaign 2) uses the rebuilt variants, so no live
+run is spent on wording that 01A-178 has replaced.
+
 ## 01A-178 change log
 
 Six pending rows were added to
 `docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` (`v2.1-date` to
 `v2.5-compact-results`, and `v2-all`), in its existing format. Their
 fail-to-pass and pass-to-fail cells are empty and the decision says "pending
-live comparison after Campaign 1" with the offline token result.
+live comparison after Campaign 2" with the offline token result.
 
 ## Overlap with open pull requests (checked 10 November)
 
@@ -300,7 +326,7 @@ live comparison after Campaign 1" with the offline token result.
 - [x] Invariant qualifications moved from result text into the tool descriptions; empty fields and repeated provenance or limitation text removed; prompt tokens per request measured before and after each step
   - Behind server settings; measured offline by token replay (table above).
 - [ ] Each variant (date, prompt wording, schema shortening, result compaction) compared one at a time on the expanded benchmark: tokens, answer pass, tool pass and runtime, with negative results reported; entries added to the 01A-178 change log
-  - **Blocked.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for Campaign 1 and Matt's approval. Done so far: the comparison harness and run script, the offline token comparison of each variant, and pending change-log rows.
+  - **Blocked until after Campaign 2.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for the end of Campaign 2 and Matt's approval; they were not run. Done so far: the comparison harness and run script, the offline token comparison of each variant, and pending change-log rows.
 - [ ] Unit tests passing in CI; pull request reviewed and merged after Campaign 1
   - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1.
 - [ ] Verifier: @pshah33 (GitHub @DrPoojaShah)

@@ -3,9 +3,9 @@
 # System Prompt and Tool Schemas", partner meeting 10 November 2026).
 #
 # NOT RUN YET. It sends ClimateGPT requests, so it refuses to start unless
-# Campaign 1 (01A-171) is complete and Matt has approved the run:
+# Campaign 2 is complete and Matt has approved the run:
 #
-#   CAMPAIGN_1_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+#   CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
 #   IDS_FILE=docs/evaluation/01A-223/inputs/sample-ids.txt BATCH=sample102 \
 #   MAX_REQUESTS=1000 bash scripts/evaluation/run_prompt_schema_variants.sh
 #
@@ -40,7 +40,7 @@ MODULE=scripts.evaluation.prompt_schema_variants
 fail() { echo "PREFLIGHT FAILED: $*" >&2; exit 2; }
 
 [ "${1:-}" = "--print-variants" ] && { echo "$VARIANTS"; exit 0; }
-[ "${CAMPAIGN_1_COMPLETE:-}" = "yes" ] || fail "Campaign 1 (01A-171) must be complete first: set CAMPAIGN_1_COMPLETE=yes only then"
+[ "${CAMPAIGN_2_COMPLETE:-}" = "yes" ] || fail "Campaign 2 must be complete first: set CAMPAIGN_2_COMPLETE=yes only then"
 [ "${LIVE_COMPARISON_APPROVED_BY_MATT:-}" = "yes" ] || fail "Matt has not approved the live comparison (LIVE_COMPARISON_APPROVED_BY_MATT=yes)"
 [ -n "$IDS_FILE" ] && [ -f "$IDS_FILE" ] || fail "IDS_FILE not set or not found (question IDs of this batch)"
 [ -n "$MAX_REQUESTS" ] || fail "MAX_REQUESTS not set (at most 1000 per run)"

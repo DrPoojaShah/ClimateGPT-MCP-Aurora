@@ -84,7 +84,7 @@ def test_run_script_uses_the_live_variants_and_refuses_without_approval():
         ["bash", str(SCRIPT), "--print-variants"], capture_output=True, text=True
     )
     assert printed.stdout.split() == psv.LIVE
-    for env in ({}, {"CAMPAIGN_1_COMPLETE": "yes"}):
+    for env in ({}, {"CAMPAIGN_2_COMPLETE": "yes"}, {"CAMPAIGN_1_COMPLETE": "yes"}):
         refused = subprocess.run(
             ["bash", str(SCRIPT)],
             capture_output=True,
@@ -750,6 +750,6 @@ def test_every_versioned_variant_has_a_row_in_the_01a_178_change_log():
         row = rows[variant.version]
         assert row["change"] == variant.change and row["element"] == variant.element
         # No live comparison yet: no pass counts are claimed.
-        assert row["decision"].startswith("pending live comparison after Campaign 1")
+        assert row["decision"].startswith("pending live comparison after Campaign 2")
         assert row["fail_to_pass"] == row["pass_to_fail"] == ""
         assert (psv.ROOT / row["evidence_file"]).is_file()
