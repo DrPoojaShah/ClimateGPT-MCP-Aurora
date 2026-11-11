@@ -15,18 +15,18 @@ request was sent for any of this.
 
 ## Tests
 
+Stacked on pull request 137, so the counts include its tests.
+
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `0a65851` | `pytest tests/unit tests/mcp -q` | 1556 passed, 2 skipped |
-| Aurora VM | `0a65851` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 105 files unchanged |
-| Mac | `0a65851` | `pytest tests/unit tests/mcp -q` | 1555 passed, 2 skipped, 1 failed |
-| Mac | `0a65851` | flake8 and black, same commands | 0; 105 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `b48c485` | `pytest tests/unit tests/mcp -q` | 1664 passed, 1 skipped |
+| Aurora VM | `b48c485` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 111 files unchanged |
+| Mac | `b48c485` | `pytest tests/unit tests/mcp -q` | 1663 passed, 1 skipped, 1 failed |
+| Mac | `b48c485` | flake8 and black, same commands | 0; 111 files unchanged |
 
 The VM run is kept as `vm-test-log.txt`.
 
-- The two skipped tests: the `pycountry` check (run separately, above) and the
-  real SQLite store check (the store is not on this branch; see the trial
-  below).
+- The skipped test is the `pycountry` check (run separately, above).
 - The Mac failure is
   `tests/unit/test_token_budget.py::test_real_tokenizer_and_template_files_are_loaded_and_rendered`:
   `tokenizers` is not installed in that environment. It passes on the VM and
@@ -150,6 +150,7 @@ the same relative paths and will be uploaded to SharePoint.
 | `docs/evaluation/draft-place-code-convention/astra-review-3.md` | Astra review, saved unedited | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
 | `docs/evaluation/draft-place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
 | `docs/evaluation/draft-place-code-convention/astra-review-5.md` | Astra review, saved unedited | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
+| `docs/evaluation/draft-place-code-convention/astra-review-6-after-trim.md` | Astra review after the evidence trim, before stacking on 137 (was astra-review-latest.md) | `5cb1153227bdbbda25339f0e1bbd7c3c05c211155018e6d6b49be46a4f476a0b` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
