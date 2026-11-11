@@ -1,0 +1,124 @@
+"""01A-178: prompt tokens of the first request, for the change-log columns.
+
+Lists the tools of a checkout over the real stdio transport (optionally under
+server settings), renders the first request of a question as the runner sends
+it (MCP system prompt + tool schemas + the question, Qwen chat template,
+``additionalProperties`` stripped as in 01A-220) and counts it with the
+pinned Qwen3.6-35B-A3B tokenizer. No model request is sent.
+
+Usage (from the repository root, in an environment with requirements-mcp.in):
+    python -m scripts.evaluation.first_request_tokens \\
+        --tokenizer ~/01A-220-tokenizer/tokenizer.json \\
+        --chat-template ~/01A-220-tokenizer/tokenizer_config.json \\
+        [--checkout PATH] [--env NAME=VALUE ...] [--out report.json]
+
+``--checkout`` is a worktree of the commit to measure (default: this
+repository); its server is started with its own code. The counting code and
+the system prompt are always this repository's, so every commit is counted
+the same way.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from scripts.integration.climategpt_mcp_nl import SYSTEM_PROMPT, openai_tools
+from scripts.integration.token_budget import (
+    PINNED_CHAT_TEMPLATE_SHA256,
+    PINNED_TOKENIZER_SHA256,
+    component_counts,
+    load_chat_template,
+    load_tokenizer,
+    verify_sha256,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+QUESTION = "What is the long-term PV power potential in Madrid?"
+
+
+def list_tools(checkout: Path, env: dict[str, str]) -> list[dict]:
+    from mcp import Client
+    from mcp.client.stdio import StdioServerParameters
+
+    async def run():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "src.mcp.server"],
+            cwd=str(checkout),
+            env={**os.environ, "PYTHONPATH": str(checkout), **env},
+        )
+        async with Client(params, read_timeout_seconds=30) as client:
+            return [
+                {
+                    "name": t.name,
+                    "description": t.description,
+                    "input_schema": t.input_schema,
+                }
+                for t in (await client.list_tools()).tools
+            ]
+
+    return asyncio.run(run())
+
+
+def measure(tools: list[dict], count, render) -> dict:
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": QUESTION},
+    ]
+    functions = openai_tools(tools)
+    parts = component_counts({"messages": messages, "tools": functions}, count)
+    return {
+        "first_request_prompt_tokens": count(render(messages, functions)),
+        "tool_schema_tokens_total": sum(parts["tool_schemas"].values()),
+        "tool_schema_tokens": parts["tool_schemas"],
+        "system_prompt_tokens": parts["system_prompt"],
+        "question_tokens": parts["question"],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    parser.add_argument("--chat-template", type=Path, required=True)
+    parser.add_argument("--checkout", type=Path, default=ROOT)
+    parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    env = {}
+    for pair in args.env:
+        name, sep, value = pair.partition("=")
+        if not sep or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
+            parser.error(f"--env takes NAME=VALUE, not {pair!r}")
+        env[name] = value
+
+    tokenizer = args.tokenizer.expanduser()
+    template = args.chat_template.expanduser()
+    verify_sha256(tokenizer, PINNED_TOKENIZER_SHA256)
+    verify_sha256(template, PINNED_CHAT_TEMPLATE_SHA256)
+    checkout = args.checkout.expanduser().resolve()
+    report = {
+        "checkout": str(checkout),
+        "settings": env,
+        "question": QUESTION,
+        **measure(
+            list_tools(checkout, env),
+            load_tokenizer(tokenizer),
+            load_chat_template(template),
+        ),
+    }
+    text = json.dumps(report, indent=2) + "\n"
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+    print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

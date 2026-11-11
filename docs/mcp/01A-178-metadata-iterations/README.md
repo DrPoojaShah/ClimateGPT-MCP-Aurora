@@ -118,3 +118,62 @@ check under the agreed 01A-216 regression rule found no regression (control
 `802b34e` 4 loops in 10, compact `049d478` 4 loops in 10). The seasonal compact
 format is kept; B024 still loops in about 4 of 10 runs in both versions (carried to
 01A-224 and the round limits), and 10 runs each cannot rule out a small difference. Evidence: `docs/evaluation/01A-216/b024-10v10/`.
+
+## Token columns in the change log
+
+Every change is measured two ways: pass/fail on the regression set and
+prompt tokens before and after. [`CHANGELOG.csv`](CHANGELOG.csv) records the
+tokens in four columns (all Qwen3.6-35B-A3B, tokenizer and chat template
+checked against the 01A-220 SHA-256 pins; no model request sent):
+
+- `first_request_tokens_before` / `_after`: the first request of a question
+  (MCP system prompt + all tool schemas + the question, as the runner sends
+  it). The question is the only part that differs between questions, so one
+  question ("What is the long-term PV power potential in Madrid?", 11
+  tokens) stands for all; the baseline before any change is the system
+  prompt (41) plus the tool schemas.
+- `median_result_tokens_before` / `_after`: the median size of one tool
+  result, for changes to the tool-output format. These affect the later
+  requests of a question, not the first.
+
+Measured on 10 November 2026 (Mac) by listing the tools over stdio at each
+commit with the same prepared data, and rendering the first request:
+
+| Commit | What it is | First request | Tool schemas |
+|---|---|---:|---:|
+| `5018f59` | `main` before metadata v1 (the baseline) | 4,902 | 4,631 |
+| `5291e28` | metadata v1 merged (#109) | 5,056 | 4,785 |
+| `049d478~1` / `049d478` | before / after the 01A-216 compaction (#128) | 5,056 / 5,056 | 4,785 / 4,785 |
+| `1bc98e7` | `main` on 10 November | 5,056 | 4,785 |
+
+Metadata v1 added 154 tokens (the `Cannot answer:` lines); its result
+limitations also lengthen available GSA point and area results, which is not
+measured here. The 01A-216 output-format rows leave the first request
+unchanged; their result sizes are the exact medians over the frozen 01A-223
+calls from [01A-216](../../evaluation/01A-216/README.md) (seasonal 7,962 →
+1,608.5 over 44 calls, period comparison 2,784 → 1,853.5 over 10, GSA
+comparison 1,570 → 866 over 23). They are given on the final revisions
+(`v1.1r2`, `v1.2r1`, `v1.3r1`); the earlier revisions were not measured
+separately. Partner guidance next to these numbers: input plus output
+allowance under about 5,000 tokens, about 10,000 as a possible upper limit
+(hard maximum not yet confirmed).
+
+Reproduce a row (any commit, through a worktree; any server setting):
+
+```sh
+git worktree add --detach /tmp/wt-5018f59 5018f59
+python -m scripts.evaluation.first_request_tokens \
+  --tokenizer ~/01A-220-tokenizer/tokenizer.json \
+  --chat-template ~/01A-220-tokenizer/tokenizer_config.json \
+  --checkout /tmp/wt-5018f59
+```
+
+Re-run on 11 November 2026: `main` (`6dc9346`) 5,056 and `5018f59` 4,902, as
+in the table. The place step of this card is taken by the place-code
+convention (pull request 139, `TEAM_AURORA_PLACE_CODES=on`): measured the same
+way at `7799e5e`, the first request falls from 5,056 to 4,230 tokens (tool
+schemas 4,785 to 3,959). Its change-log row is added when it merges.
+
+The pinned `tokenizer_config.json` is at the model's revision
+`995ad96eacd98c81ed38be0c5b274b04031597b0`; the file on `main` changed on
+7 November 2026 and no longer matches the pin.
