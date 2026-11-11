@@ -13,7 +13,7 @@ This change implements the grader/question-bank corrections identified by
   - `outside the prepared data bounds`
   - reversed invalid-range wording such as `the date range ... is invalid`
   - `not sufficient to determine ...`
-  - Do not require numeric values or units when the question does not ask for
+- Do not require numeric values or units when the question does not ask for
   them (B041, B052).
 - Accept the sources-list tool for source/version/licence questions (B041).
 - Preserve compare-tool alternatives for B264, B269 and B275.
