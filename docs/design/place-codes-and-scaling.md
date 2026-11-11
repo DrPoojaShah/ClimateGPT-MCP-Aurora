@@ -79,6 +79,10 @@ Rules worth knowing:
 - A city inside the area of the same name is the city: `Madrid` is the city,
   although the region is also called Madrid. A city and a *different* area
   of the same name are ambiguous: `Washington`.
+- Every word counts. Text in brackets must agree with the place: `Madrid
+  (Spain)` and `Fairfax (GMU)` resolve, `Madrid (Germany)` and `Fairfax, VA
+  (not GMU)` are refused. `North Madrid` and `Madrid, Spain, Germany` are
+  unknown.
 - The same rules were tested on an invented list with Paris (France, Texas,
   Tennessee), Springfield, Georgia (the country, the state and a town),
   Singapore, Luxembourg, Mexico and Mexico City

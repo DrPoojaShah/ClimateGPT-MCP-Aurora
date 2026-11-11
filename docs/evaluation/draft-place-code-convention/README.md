@@ -17,10 +17,10 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `d989cd4` | `pytest tests/unit tests/mcp -q` | 1490 passed, 2 skipped |
-| Aurora VM | `d989cd4` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
-| Mac | `d989cd4` | `pytest tests/unit tests/mcp -q` | 1489 passed, 2 skipped, 1 failed |
-| Mac | `d989cd4` | flake8 and black, same commands | 0; 104 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `ceea236` | `pytest tests/unit tests/mcp -q` | 1523 passed, 2 skipped |
+| Aurora VM | `ceea236` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
+| Mac | `ceea236` | `pytest tests/unit tests/mcp -q` | 1522 passed, 2 skipped, 1 failed |
+| Mac | `ceea236` | flake8 and black, same commands | 0; 104 files unchanged |
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -110,6 +110,10 @@ request was sent for any of this.
 - Round 3 found no further defect. It judges criteria 1, 3 and 4 met and
   criterion 2 not met, because the real SQLite table is filled only once
   pull request 137 and the two-line call are in the same checkout.
+- Current scope, round 1 found one defect, corrected in `ceea236` with tests:
+  text in brackets was dropped before matching, so `Madrid (Germany)`
+  resolved to Madrid, Spain. A bracketed qualifier must now agree with the
+  place, and no word of a name is dropped.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   the current scope (codes used behind the setting), saved unedited.
 - `stored-codes-stage/`: the three reviews of the stored-but-unused scope,
