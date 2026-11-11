@@ -91,6 +91,7 @@ def test_city_name_alone_resolves_unless_it_is_also_another_area():
         ("Washington D.C.", "Washington, DC"),
         ("Richmond VA", "Richmond, VA"),
         ("Madrid Spain", "Madrid, Spain"),
+        ("Madrid;Spain", "Madrid, Spain"),  # punctuation separates, as a space
         ("Phoenix, U.S.", "Phoenix, US"),
         ("Phoenix, Arizona", "Phoenix, US"),
         ("Seattle, Washington", "Seattle, US"),
@@ -371,3 +372,75 @@ def test_normalise():
     assert pr.normalise("U.S.") == "us"
     assert pr.normalise("US-VA") == "us va"
     assert pr.normalise("St. Louis") == "st louis"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Madrid (Germany)",
+        "Bristol (Tennessee)",
+        "Fairfax, VA (not GMU)",
+        "Fairfax (Texas)",
+        "Madrid, Spain (Germany)",
+        "Calama, Chile (Antarctica)",
+        "Richmond (GMU)",
+        "Madrid (Spain) (Germany)",
+        "Madrid ()",
+        "Madrid (Spain",
+        "Madrid Spain)",
+        "Madrid ((Spain))",
+    ],
+)
+def test_a_bracketed_qualifier_that_does_not_fit_is_refused(query):
+    """Brackets are not ignored: a qualifier must agree with the place."""
+
+    error = _refused(REAL, query)
+    assert error.kind == "unknown"
+
+
+@pytest.mark.parametrize(
+    "query, label",
+    [
+        ("Madrid (Spain)", "Madrid, Spain"),
+        ("Madrid (ESP)", "Madrid, Spain"),
+        ("Fairfax (GMU)", "Fairfax, VA (GMU)"),
+        ("Fairfax (Virginia)", "Fairfax, VA (GMU)"),
+        ("Fairfax, Virginia (GMU)", "Fairfax, VA (GMU)"),
+        ("Fairfax, VA (George Mason University)", "Fairfax, VA (GMU)"),
+        ("Calama (Atacama)", "Calama, Chile (Atacama)"),
+        ("Calama, CHL (Atacama)", "Calama, Chile (Atacama)"),
+        ("Bristol (Virginia)", "Bristol, VA"),
+        ("Madrid (Spain) (ES-MD)", "Madrid, Spain"),
+    ],
+)
+def test_a_bracketed_qualifier_that_fits_is_accepted(query, label):
+    assert REAL.resolve(query).label == label
+
+
+def test_a_refused_qualifier_lists_the_place_it_did_not_fit():
+    error = _refused(REAL, "Madrid (Germany)")
+    assert [m["place"] for m in error.matches] == ["Madrid, Spain"]
+    # The same holds for the invented list.
+    assert _refused(WORLD, "Paris (Germany)").kind == "ambiguous"
+    assert _refused(WORLD, "Atlanta (GEO)").kind == "unknown"
+    assert WORLD.resolve("Atlanta (US-GA)").label == "Atlanta, GA"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Madrid Germany",
+        "Madrid, Spain, Germany",
+        "Richmond, VA, UK",
+        "North Madrid",
+        "Fairfax County",
+        "Madrid Madrid Germany",
+        "Not Madrid",
+        "geonames:3117735 Germany",
+        "geonames:3117735, Germany",
+    ],
+)
+def test_extra_words_are_never_dropped(query):
+    """Every word of a name must be accounted for, or it is refused."""
+
+    assert _refused(REAL, query).kind == "unknown"

@@ -74,6 +74,7 @@ class City:
     country_iso3: str
     subdivision_iso: str
     names: frozenset[str]
+    qualifier: str = ""  # the bracketed part of the label, normalised
 
     def match(self) -> dict:
         return {
@@ -177,6 +178,9 @@ class Resolver:
                     country_iso3=row["country_iso3"],
                     subdivision_iso=row["subdivision_iso"],
                     names=frozenset(names - {""}),
+                    qualifier=normalise(
+                        " ".join(re.findall(r"\(([^()]*)\)", row["place"]))
+                    ),
                 )
             )
         if extra:
@@ -265,9 +269,36 @@ class Resolver:
         exact = self._by_label.get(text.casefold())
         if exact is not None:
             return exact
+        # Text in brackets is a qualifier, not noise: the place is resolved
+        # without it and must then agree with every qualifier.
+        qualifiers = [normalise(q) for q in re.findall(r"\(([^()]*)\)", text)]
+        if "(" in text or ")" in text:
+            rest = re.sub(r"\([^()]*\)", " ", text)
+            if "(" in rest or ")" in rest or not all(qualifiers):
+                raise self._error("unknown", query)
+            city = self._resolve_plain(rest, query)
+            for qualifier in qualifiers:
+                if not self._agrees(city, qualifier):
+                    raise self._error("unknown", query, [city])
+            return city
+        return self._resolve_plain(text, query)
+
+    def _agrees(self, city: City, qualifier: str) -> bool:
+        """True if ``qualifier`` is a name of the city or of an area holding it."""
+
+        if qualifier in city.names or qualifier == city.qualifier:
+            return True
+        return any(area.contains(city) for area in self._areas_named(qualifier))
+
+    def _resolve_plain(self, text: str, query: str) -> City:
+        """Resolve a name that has no brackets."""
+
+        exact = self._by_label.get(" ".join(text.split()).casefold())
+        if exact is not None and not exact.qualifier:
+            return exact
 
         # "City, Region": the region must be a known area holding the city.
-        plain = re.sub(r"\([^()]*\)", "", text)
+        plain = text
         if "," in plain:
             head, _, tail = plain.partition(",")
             head, tail = normalise(head), normalise(tail)
