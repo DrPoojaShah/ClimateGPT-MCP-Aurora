@@ -114,7 +114,7 @@ Each of the four one-place tools is about 158 tokens shorter and the
 two-place comparison tool 190 shorter; the other two tools are unchanged.
 
 Not measured: whether the model answers better with the setting on. That
-needs live model runs, after Campaign 1. With the list of labels gone from
+needs live model runs, after Campaign 2. With the list of labels gone from
 the schemas, the model learns the prepared places from the discovery tool or
 from an error, which may cost a call; this is the trade-off to measure.
 
@@ -425,7 +425,7 @@ by its ISO code, never from a city inside it.
 
 Each step is switched on by a setting, measured against the previous step,
 and reported with negative results. Steps 3 and 6 change what the model
-sees, so they need live model runs, which can only happen after Campaign 1.
+sees, so they need live model runs, which can only happen after Campaign 2.
 
 ## 8. Open questions for the ClimateGPT team
 

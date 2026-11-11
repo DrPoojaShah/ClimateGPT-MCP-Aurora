@@ -138,7 +138,11 @@ The last round of each stage found no defect, and neither did the round
 after the evidence trim. Every one of those rounds judged
 criterion 2 not met for one reason: the real SQLite table could not be
 filled on a branch without pull request 137. Stacking on 137 removes that
-reason; the rounds after stacking are in `astra-review-latest.md`.
+reason. Two rounds were run on the stacked branch: the first found that
+codes with the right shape and the wrong meaning would be stored (fixed
+with tests); the second found no defect and judges criteria 1 to 4 met
+(`astra-review-latest.md`). Its last line is NOT DONE because it cannot see
+the CI status from its sandbox, and because of the merge and the verifier.
 
 ## Archived evidence
 
@@ -156,6 +160,7 @@ the same relative paths and will be uploaded to SharePoint.
 | `docs/evaluation/draft-place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
 | `docs/evaluation/draft-place-code-convention/astra-review-5.md` | Astra review, saved unedited | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
 | `docs/evaluation/draft-place-code-convention/astra-review-6-after-trim.md` | Astra review after the evidence trim, before stacking on 137 (was astra-review-latest.md) | `5cb1153227bdbbda25339f0e1bbd7c3c05c211155018e6d6b49be46a4f476a0b` |
+| `docs/evaluation/draft-place-code-convention/astra-review-stacked-1.md` | Astra review, round 1 on the branch stacked on 137 | `f674170a23e6bc0f4854c68262bf8b38618fa3d9b5c540feab42a4cd244acc02` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
