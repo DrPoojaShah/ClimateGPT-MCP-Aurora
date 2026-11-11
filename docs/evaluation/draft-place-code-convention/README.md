@@ -125,9 +125,10 @@ review is kept here; the earlier rounds are archived (below).
 |---|---|---|
 | Note only | 3 | Three wording errors in the first design note |
 | Codes stored, not used | 3 | `nan` and infinite numbers passed validation; a rebuild did not check the recorded `pycountry` database and crosswalk; the match note claimed containment; `--check --download` could replace source files |
-| Codes used behind the setting | 5 | Brackets were dropped (`Madrid (Germany)` resolved to Madrid); words in other scripts were dropped; a bracket could not choose between matches; a bracket that fits nothing gave the wrong error kind; an accent typed as a combining mark was refused |
+| Codes used behind the setting | 5, plus 1 after the evidence trim | Brackets were dropped (`Madrid (Germany)` resolved to Madrid); words in other scripts were dropped; a bracket could not choose between matches; a bracket that fits nothing gave the wrong error kind; an accent typed as a combining mark was refused |
 
-The last round of each stage found no defect. Every round judged criterion 2
+The last round of each stage found no defect, and neither did the round
+after the evidence trim (`astra-review-latest.md`). Every round judged criterion 2
 not met for one reason: the real SQLite table is filled only once pull
 request 137 and the two-line call are in the same checkout.
 
@@ -145,6 +146,7 @@ the same relative paths and will be uploaded to SharePoint.
 | `docs/evaluation/draft-place-code-convention/astra-review-2.md` | Astra review, saved unedited | `fdf7e6678dd0cebff28821ce2025d35197abebcdd20140fe060b812291fb88b4` |
 | `docs/evaluation/draft-place-code-convention/astra-review-3.md` | Astra review, saved unedited | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
 | `docs/evaluation/draft-place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
+| `docs/evaluation/draft-place-code-convention/astra-review-5.md` | Astra review, saved unedited | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
