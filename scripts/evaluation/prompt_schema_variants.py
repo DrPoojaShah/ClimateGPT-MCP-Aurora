@@ -732,6 +732,8 @@ INVARIANTS = (
     "repeats",
     "timeout_seconds",
     "limits_01A_217",
+    # The token gate can block a request: mode, limits and tokenizer files.
+    "token_gate_01A_220",
     "commit",
     "mcp_data_source",
 )

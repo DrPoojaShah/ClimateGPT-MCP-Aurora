@@ -58,11 +58,6 @@
        "value_tolerance_kwh_per_kwp_day": 0.05,
        "version": "01A-216.1"
       },
-      "host": {
-       "machine": "arm64",
-       "os": "macOS 15.7.4",
-       "os_release": "24.6.0"
-      },
       "max_model_requests_per_question": 1,
       "max_requests": 100,
       "mode": "baseline",
@@ -370,11 +365,275 @@
       "tool_pass": null
      }
     },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
     "requests": [
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"max_tokens\": 2048}",
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"max_tokens\": 2048}",
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"max_tokens\": 2048}",
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"max_tokens\": 2048}"
+    ],
+    "status": 0
+   },
+   "baseline_multi_turn": {
+    "config_keys": [
+     "task",
+     "mode",
+     "model",
+     "endpoint_host",
+     "endpoint_path",
+     "request_settings",
+     "parameters_sent",
+     "parameters_not_sent",
+     "tool_choice",
+     "max_model_requests_per_question",
+     "system_prompt",
+     "system_prompt_sha256",
+     "system_prompt_sha256_by_mode",
+     "system_prompt_choice",
+     "commit",
+     "tracked_files_clean",
+     "host",
+     "started_at",
+     "finished_at",
+     "repeats",
+     "pause_seconds",
+     "pause_option",
+     "max_requests",
+     "timeout_seconds",
+     "retry_cooldown_seconds",
+     "token_gate_01A_220",
+     "concurrency",
+     "retries",
+     "continue_on_client_error",
+     "question_set",
+     "question_bank",
+     "questions",
+     "reasoning_recorded",
+     "grader"
+    ],
+    "evidence": {
+     "config": {
+      "concurrency": "serial; one request at a time; local advisory lock",
+      "continue_on_client_error": false,
+      "endpoint_host": "models.climategpt.app",
+      "endpoint_path": "/v1/chat/completions",
+      "grader": {
+       "annual_equivalent_accepted": "value x 365, tolerance x 365",
+       "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+       ],
+       "places_min": 24,
+       "tool_checks": "MCP mode only; reported as the tool verdict",
+       "value_tolerance_kwh_per_kwp_day": 0.05,
+       "version": "01A-216.1"
+      },
+      "max_model_requests_per_question": 1,
+      "max_requests": 100,
+      "mode": "baseline",
+      "model": "climategpt4-moe36-int4",
+      "parameters_not_sent": [
+       "temperature",
+       "top_p",
+       "seed",
+       "stop",
+       "stream",
+       "tools",
+       "tool_choice"
+      ],
+      "parameters_sent": [
+       "model",
+       "messages",
+       "max_tokens"
+      ],
+      "pause_option": null,
+      "pause_seconds": 0.0,
+      "question_bank": null,
+      "question_set": "pilot",
+      "questions": [
+       "P-T01"
+      ],
+      "reasoning_recorded": false,
+      "repeats": 1,
+      "request_settings": {
+       "max_tokens": 2048
+      },
+      "retries": "none; the campaign stops at the first endpoint error",
+      "retry_cooldown_seconds": 120.0,
+      "system_prompt": "Report values with their units. If you cannot answer, say so plainly and do not invent values.",
+      "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+      "system_prompt_sha256": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+      "system_prompt_sha256_by_mode": {
+       "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+       "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081"
+      },
+      "task": "01A-152",
+      "timeout_seconds": 60,
+      "token_gate_01A_220": {
+       "chat_template": null,
+       "chat_template_sha256": null,
+       "comparison_offset": 0,
+       "limit": 8000,
+       "mode": "disabled",
+       "output_allowance": 2048,
+       "safety_margin": 128,
+       "tokenizer": null,
+       "tokenizer_sha256": null
+      },
+      "tool_choice": null
+     },
+     "execution": {
+      "aborted": null,
+      "client_errors_continued": [],
+      "request_errors": 0,
+      "requests_sent": 2,
+      "runs_planned": 1,
+      "runs_recorded": 1,
+      "timeouts_retried": []
+     },
+     "results": [
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:3.9276": false,
+         "pvout_unit": true
+        },
+        "reasons": [
+         "expected_value_missing:3.9276"
+        ],
+        "verdict": "fail"
+       },
+       "category": "multi_turn_follow_up",
+       "earlier_turns": [
+        {
+         "final_response": "About 4.01 kWh/kWp/day.",
+         "question": "What is the typical solar PV potential in Fairfax, Virginia?"
+        }
+       ],
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+       ],
+       "http_statuses": [
+        200,
+        200
+       ],
+       "id": "P-T01",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What about the Virginia average?",
+       "reasons": [
+        "expected_value_missing:3.9276"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 291,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        },
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 4,
+         "outcome": "success",
+         "request_bytes": 417,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [],
+       "tool": {
+        "reasons": [],
+        "verdict": "n/a"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      }
+     ],
+     "scope": "controlled evaluation pilot (01A-153); not the Sprint 4 benchmark",
+     "summary": {
+      "answer_pass": 0,
+      "by_category": {
+       "multi_turn_follow_up": {
+        "answer_pass": 0,
+        "runs": 1
+       }
+      },
+      "by_question": [
+       {
+        "answer_consistent": true,
+        "answer_pass": 0,
+        "answer_verdicts": [
+         "fail"
+        ],
+        "category": "multi_turn_follow_up",
+        "errors": 0,
+        "id": "P-T01",
+        "overall_pass": 0,
+        "review_flags": [],
+        "runs": 1,
+        "tool_pass": null
+       }
+      ],
+      "errors": 0,
+      "overall_pass": 0,
+      "requests": 2,
+      "runs": 1,
+      "runs_flagged_for_review": 0,
+      "tool_pass": null
+     }
+    },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "requests": [
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential in Fairfax, Virginia?\"}], \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"Report values with their units. If you cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential in Fairfax, Virginia?\"}, {\"role\": \"assistant\", \"content\": \"About 4.01 kWh/kWp/day.\"}, {\"role\": \"user\", \"content\": \"What about the Virginia average?\"}], \"max_tokens\": 2048}"
     ],
     "status": 0
    },
@@ -439,11 +698,6 @@
        "tool_checks": "MCP mode only; reported as the tool verdict",
        "value_tolerance_kwh_per_kwp_day": 0.05,
        "version": "01A-216.1"
-      },
-      "host": {
-       "machine": "arm64",
-       "os": "macOS 15.7.4",
-       "os_release": "24.6.0"
       },
       "max_model_requests_per_question": 4,
       "max_requests": 100,
@@ -804,6 +1058,178 @@
       "tool_pass": 0
      }
     },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "regraded": {
+     "config_keys": [],
+     "evidence": {
+      "grader_version": "01A-216.1",
+      "mode": "mcp",
+      "results": [
+       {
+        "answer": {
+         "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+         },
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "id": "Q01",
+        "repeat": 1,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "stored_verdict": "fail",
+        "tool": {
+         "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "verdict": "fail"
+        },
+        "verdict": "fail"
+       },
+       {
+        "answer": {
+         "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+         },
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "id": "Q02",
+        "repeat": 1,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "stored_verdict": "fail",
+        "tool": {
+         "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "verdict": "fail"
+        },
+        "verdict": "fail"
+       },
+       {
+        "answer": {
+         "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+         },
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "id": "Q01",
+        "repeat": 2,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "stored_verdict": "fail",
+        "tool": {
+         "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "verdict": "fail"
+        },
+        "verdict": "fail"
+       },
+       {
+        "answer": {
+         "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+         },
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "id": "Q02",
+        "repeat": 2,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "stored_verdict": "fail",
+        "tool": {
+         "reasons": [
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "verdict": "fail"
+        },
+        "verdict": "fail"
+       }
+      ],
+      "summary": {
+       "answer_pass": 4,
+       "by_category": {
+        "direct_retrieval": {
+         "answer_pass": 4,
+         "runs": 4
+        }
+       },
+       "by_question": [
+        {
+         "answer_consistent": true,
+         "answer_pass": 2,
+         "answer_verdicts": [
+          "pass",
+          "pass"
+         ],
+         "category": "direct_retrieval",
+         "errors": 0,
+         "id": "Q01",
+         "overall_pass": 0,
+         "review_flags": [
+          "answer_pass_but_tool_fail"
+         ],
+         "runs": 2,
+         "tool_pass": 0
+        },
+        {
+         "answer_consistent": true,
+         "answer_pass": 2,
+         "answer_verdicts": [
+          "pass",
+          "pass"
+         ],
+         "category": "direct_retrieval",
+         "errors": 0,
+         "id": "Q02",
+         "overall_pass": 0,
+         "review_flags": [
+          "answer_pass_but_tool_fail"
+         ],
+         "runs": 2,
+         "tool_pass": 0
+        }
+       ],
+       "errors": 0,
+       "overall_pass": 0,
+       "runs": 4,
+       "runs_flagged_for_review": 4,
+       "tool_pass": 0
+      }
+     },
+     "left_out": [],
+     "status": 0
+    },
     "requests": [
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
@@ -811,9 +1237,2162 @@
      "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}"
     ],
     "status": 0
+   },
+   "mcp_empty_settings": {
+    "config_keys": [
+     "task",
+     "mode",
+     "model",
+     "endpoint_host",
+     "endpoint_path",
+     "request_settings",
+     "parameters_sent",
+     "parameters_not_sent",
+     "tool_choice",
+     "max_model_requests_per_question",
+     "system_prompt",
+     "system_prompt_sha256",
+     "system_prompt_sha256_by_mode",
+     "system_prompt_choice",
+     "commit",
+     "tracked_files_clean",
+     "host",
+     "started_at",
+     "finished_at",
+     "repeats",
+     "pause_seconds",
+     "pause_option",
+     "max_requests",
+     "timeout_seconds",
+     "retry_cooldown_seconds",
+     "token_gate_01A_220",
+     "concurrency",
+     "retries",
+     "continue_on_client_error",
+     "question_set",
+     "question_bank",
+     "questions",
+     "reasoning_recorded",
+     "grader",
+     "tool_names_sent",
+     "mcp_server",
+     "mcp_server_settings",
+     "mcp_sdk_version",
+     "mcp_data_source"
+    ],
+    "evidence": {
+     "config": {
+      "concurrency": "serial; one request at a time; local advisory lock",
+      "continue_on_client_error": false,
+      "endpoint_host": "models.climategpt.app",
+      "endpoint_path": "/v1/chat/completions",
+      "grader": {
+       "annual_equivalent_accepted": "value x 365, tolerance x 365",
+       "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+       ],
+       "places_min": 24,
+       "tool_checks": "MCP mode only; reported as the tool verdict",
+       "value_tolerance_kwh_per_kwp_day": 0.05,
+       "version": "01A-216.1"
+      },
+      "max_model_requests_per_question": 4,
+      "max_requests": 100,
+      "mcp_data_source": {
+       "kind": "validated_snapshot",
+       "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+      },
+      "mcp_sdk_version": "2.2.0",
+      "mcp_server": "python -m src.mcp.server (stdio)",
+      "mcp_server_settings": {
+       "NASA_POWER_INDEX": "on (default)",
+       "NASA_POWER_RESULT_CACHE": "0 (default, off)"
+      },
+      "mode": "mcp",
+      "model": "climategpt4-moe36-int4",
+      "parameters_not_sent": [
+       "temperature",
+       "top_p",
+       "seed",
+       "stop",
+       "stream"
+      ],
+      "parameters_sent": [
+       "model",
+       "messages",
+       "tools",
+       "tool_choice",
+       "max_tokens"
+      ],
+      "pause_option": null,
+      "pause_seconds": 0.0,
+      "question_bank": null,
+      "question_set": "smoke",
+      "questions": [
+       "Q01",
+       "Q02"
+      ],
+      "reasoning_recorded": false,
+      "repeats": 2,
+      "request_settings": {
+       "max_tokens": 2048
+      },
+      "retries": "none; the campaign stops at the first endpoint error",
+      "retry_cooldown_seconds": 120.0,
+      "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+      "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+      "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "system_prompt_sha256_by_mode": {
+       "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+       "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081"
+      },
+      "task": "01A-152",
+      "timeout_seconds": 60,
+      "token_gate_01A_220": {
+       "chat_template": null,
+       "chat_template_sha256": null,
+       "comparison_offset": 0,
+       "limit": 8000,
+       "mode": "disabled",
+       "output_allowance": 2048,
+       "safety_margin": 128,
+       "tokenizer": null,
+       "tokenizer_sha256": null
+      },
+      "tool_choice": "auto",
+      "tool_names_sent": [
+       {
+        "length": 60,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+       },
+       {
+        "length": 58,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+       },
+       {
+        "length": 59,
+        "name": "list_available_solar_and_weather_data_sources_and_locations"
+       }
+      ]
+     },
+     "execution": {
+      "aborted": null,
+      "client_errors_continued": [],
+      "request_errors": 0,
+      "requests_sent": 4,
+      "runs_planned": 4,
+      "runs_recorded": 4,
+      "timeouts_retried": []
+     },
+     "results": [
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200
+       ],
+       "id": "Q01",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+       "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 876,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [
+        "answer_pass_but_tool_fail"
+       ],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      },
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200
+       ],
+       "id": "Q02",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+       "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 873,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [
+        "answer_pass_but_tool_fail"
+       ],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      },
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200
+       ],
+       "id": "Q01",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+       "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+       ],
+       "repeat": 2,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 876,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [
+        "answer_pass_but_tool_fail"
+       ],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      },
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200
+       ],
+       "id": "Q02",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+       "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+       ],
+       "repeat": 2,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 873,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [
+        "answer_pass_but_tool_fail"
+       ],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      }
+     ],
+     "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 benchmark",
+     "summary": {
+      "answer_pass": 4,
+      "by_category": {
+       "direct_retrieval": {
+        "answer_pass": 4,
+        "runs": 4
+       }
+      },
+      "by_question": [
+       {
+        "answer_consistent": true,
+        "answer_pass": 2,
+        "answer_verdicts": [
+         "pass",
+         "pass"
+        ],
+        "category": "direct_retrieval",
+        "errors": 0,
+        "id": "Q01",
+        "overall_pass": 0,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "runs": 2,
+        "tool_pass": 0
+       },
+       {
+        "answer_consistent": true,
+        "answer_pass": 2,
+        "answer_verdicts": [
+         "pass",
+         "pass"
+        ],
+        "category": "direct_retrieval",
+        "errors": 0,
+        "id": "Q02",
+        "overall_pass": 0,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "runs": 2,
+        "tool_pass": 0
+       }
+      ],
+      "errors": 0,
+      "overall_pass": 0,
+      "requests": 4,
+      "runs": 4,
+      "runs_flagged_for_review": 4,
+      "tool_pass": 0
+     }
+    },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "requests": [
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}"
+    ],
+    "status": 0
+   },
+   "mcp_endpoint_error": {
+    "config_keys": [
+     "task",
+     "mode",
+     "model",
+     "endpoint_host",
+     "endpoint_path",
+     "request_settings",
+     "parameters_sent",
+     "parameters_not_sent",
+     "tool_choice",
+     "max_model_requests_per_question",
+     "system_prompt",
+     "system_prompt_sha256",
+     "system_prompt_sha256_by_mode",
+     "system_prompt_choice",
+     "commit",
+     "tracked_files_clean",
+     "host",
+     "started_at",
+     "finished_at",
+     "repeats",
+     "pause_seconds",
+     "pause_option",
+     "max_requests",
+     "timeout_seconds",
+     "retry_cooldown_seconds",
+     "token_gate_01A_220",
+     "concurrency",
+     "retries",
+     "continue_on_client_error",
+     "question_set",
+     "question_bank",
+     "questions",
+     "reasoning_recorded",
+     "grader",
+     "tool_names_sent",
+     "mcp_server",
+     "mcp_server_settings",
+     "mcp_sdk_version",
+     "mcp_data_source"
+    ],
+    "evidence": {
+     "config": {
+      "concurrency": "serial; one request at a time; local advisory lock",
+      "continue_on_client_error": false,
+      "endpoint_host": "models.climategpt.app",
+      "endpoint_path": "/v1/chat/completions",
+      "grader": {
+       "annual_equivalent_accepted": "value x 365, tolerance x 365",
+       "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+       ],
+       "places_min": 24,
+       "tool_checks": "MCP mode only; reported as the tool verdict",
+       "value_tolerance_kwh_per_kwp_day": 0.05,
+       "version": "01A-216.1"
+      },
+      "max_model_requests_per_question": 4,
+      "max_requests": 100,
+      "mcp_data_source": {
+       "kind": "validated_snapshot",
+       "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+      },
+      "mcp_sdk_version": "2.2.0",
+      "mcp_server": "python -m src.mcp.server (stdio)",
+      "mcp_server_settings": {
+       "NASA_POWER_INDEX": "on (default)",
+       "NASA_POWER_RESULT_CACHE": "0 (default, off)"
+      },
+      "mode": "mcp",
+      "model": "climategpt4-moe36-int4",
+      "parameters_not_sent": [
+       "temperature",
+       "top_p",
+       "seed",
+       "stop",
+       "stream"
+      ],
+      "parameters_sent": [
+       "model",
+       "messages",
+       "tools",
+       "tool_choice",
+       "max_tokens"
+      ],
+      "pause_option": null,
+      "pause_seconds": 0.0,
+      "question_bank": null,
+      "question_set": "smoke",
+      "questions": [
+       "Q01",
+       "Q02"
+      ],
+      "reasoning_recorded": false,
+      "repeats": 2,
+      "request_settings": {
+       "max_tokens": 2048
+      },
+      "retries": "none; the campaign stops at the first endpoint error",
+      "retry_cooldown_seconds": 120.0,
+      "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+      "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+      "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "system_prompt_sha256_by_mode": {
+       "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+       "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081"
+      },
+      "task": "01A-152",
+      "timeout_seconds": 60,
+      "token_gate_01A_220": {
+       "chat_template": null,
+       "chat_template_sha256": null,
+       "comparison_offset": 0,
+       "limit": 8000,
+       "mode": "disabled",
+       "output_allowance": 2048,
+       "safety_margin": 128,
+       "tokenizer": null,
+       "tokenizer_sha256": null
+      },
+      "tool_choice": "auto",
+      "tool_names_sent": [
+       {
+        "length": 60,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+       },
+       {
+        "length": 58,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+       },
+       {
+        "length": 59,
+        "name": "list_available_solar_and_weather_data_sources_and_locations"
+       }
+      ]
+     },
+     "execution": {
+      "aborted": {
+       "at": "Q02 repeat 1",
+       "http_status": 429,
+       "reason": "http_error"
+      },
+      "client_errors_continued": [],
+      "request_errors": 1,
+      "requests_sent": 2,
+      "runs_planned": 4,
+      "runs_recorded": 2,
+      "timeouts_retried": []
+     },
+     "results": [
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200
+       ],
+       "id": "Q01",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+       "reasons": [
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "request_bytes": 876,
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [
+        "answer_pass_but_tool_fail"
+       ],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_at_location"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [],
+       "verdict": "fail"
+      },
+      {
+       "answer": {
+        "checks": {},
+        "reasons": [
+         "http_error"
+        ],
+        "review_flags": [],
+        "verdict": "error"
+       },
+       "category": "direct_retrieval",
+       "error": "http_error",
+       "final_response": null,
+       "history": [],
+       "http_statuses": [
+        429
+       ],
+       "id": "Q02",
+       "mcp_errors_seen": 0,
+       "numbers_in_answer": [],
+       "question": "What is the typical PVOUT at George Mason University's Fairfax location?",
+       "reasons": [
+        "http_error"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "http_status": 429,
+         "messages": 2,
+         "outcome": "http_error",
+         "request_bytes": 873
+        }
+       ],
+       "review_flags": [],
+       "tool": {
+        "reasons": [
+         "http_error"
+        ],
+        "verdict": "error"
+       },
+       "tool_calls": [],
+       "verdict": "error"
+      }
+     ],
+     "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 benchmark",
+     "summary": {
+      "answer_pass": 1,
+      "by_category": {
+       "direct_retrieval": {
+        "answer_pass": 1,
+        "runs": 2
+       }
+      },
+      "by_question": [
+       {
+        "answer_consistent": true,
+        "answer_pass": 1,
+        "answer_verdicts": [
+         "pass"
+        ],
+        "category": "direct_retrieval",
+        "errors": 0,
+        "id": "Q01",
+        "overall_pass": 0,
+        "review_flags": [
+         "answer_pass_but_tool_fail"
+        ],
+        "runs": 1,
+        "tool_pass": 0
+       },
+       {
+        "answer_consistent": true,
+        "answer_pass": 0,
+        "answer_verdicts": [
+         "error"
+        ],
+        "category": "direct_retrieval",
+        "errors": 1,
+        "id": "Q02",
+        "overall_pass": 0,
+        "review_flags": [],
+        "runs": 1,
+        "tool_pass": 0
+       }
+      ],
+      "errors": 1,
+      "overall_pass": 0,
+      "requests": 2,
+      "runs": 2,
+      "runs_flagged_for_review": 1,
+      "tool_pass": 0
+     }
+    },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "requests": [
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical PVOUT at George Mason University's Fairfax location?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}"
+    ],
+    "status": 1
+   },
+   "mcp_multi_turn": {
+    "config_keys": [
+     "task",
+     "mode",
+     "model",
+     "endpoint_host",
+     "endpoint_path",
+     "request_settings",
+     "parameters_sent",
+     "parameters_not_sent",
+     "tool_choice",
+     "max_model_requests_per_question",
+     "system_prompt",
+     "system_prompt_sha256",
+     "system_prompt_sha256_by_mode",
+     "system_prompt_choice",
+     "commit",
+     "tracked_files_clean",
+     "host",
+     "started_at",
+     "finished_at",
+     "repeats",
+     "pause_seconds",
+     "pause_option",
+     "max_requests",
+     "timeout_seconds",
+     "retry_cooldown_seconds",
+     "token_gate_01A_220",
+     "concurrency",
+     "retries",
+     "continue_on_client_error",
+     "question_set",
+     "question_bank",
+     "questions",
+     "reasoning_recorded",
+     "grader",
+     "tool_names_sent",
+     "tools_sent",
+     "mcp_server",
+     "mcp_server_settings",
+     "mcp_sdk_version",
+     "mcp_data_source"
+    ],
+    "evidence": {
+     "config": {
+      "concurrency": "serial; one request at a time; local advisory lock",
+      "continue_on_client_error": false,
+      "endpoint_host": "models.climategpt.app",
+      "endpoint_path": "/v1/chat/completions",
+      "grader": {
+       "annual_equivalent_accepted": "value x 365, tolerance x 365",
+       "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+       ],
+       "places_min": 24,
+       "tool_checks": "MCP mode only; reported as the tool verdict",
+       "value_tolerance_kwh_per_kwp_day": 0.05,
+       "version": "01A-216.1"
+      },
+      "max_model_requests_per_question": 4,
+      "max_requests": 100,
+      "mcp_data_source": {
+       "kind": "validated_snapshot",
+       "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+      },
+      "mcp_sdk_version": "2.2.0",
+      "mcp_server": "python -m src.mcp.server (stdio)",
+      "mcp_server_settings": {
+       "NASA_POWER_INDEX": "on (default)",
+       "NASA_POWER_RESULT_CACHE": "0 (default, off)"
+      },
+      "mode": "mcp",
+      "model": "climategpt4-moe36-int4",
+      "parameters_not_sent": [
+       "temperature",
+       "top_p",
+       "seed",
+       "stop",
+       "stream"
+      ],
+      "parameters_sent": [
+       "model",
+       "messages",
+       "tools",
+       "tool_choice",
+       "max_tokens"
+      ],
+      "pause_option": null,
+      "pause_seconds": 0.0,
+      "question_bank": null,
+      "question_set": "pilot",
+      "questions": [
+       "P-T01"
+      ],
+      "reasoning_recorded": true,
+      "repeats": 1,
+      "request_settings": {
+       "max_tokens": 2048
+      },
+      "retries": "none; the campaign stops at the first endpoint error",
+      "retry_cooldown_seconds": 120.0,
+      "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+      "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+      "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "system_prompt_sha256_by_mode": {
+       "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+       "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081"
+      },
+      "task": "01A-152",
+      "timeout_seconds": 60,
+      "token_gate_01A_220": {
+       "chat_template": null,
+       "chat_template_sha256": null,
+       "comparison_offset": 0,
+       "limit": 8000,
+       "mode": "disabled",
+       "output_allowance": 2048,
+       "safety_margin": 128,
+       "tokenizer": null,
+       "tokenizer_sha256": null
+      },
+      "tool_choice": "auto",
+      "tool_names_sent": [
+       {
+        "length": 60,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+       },
+       {
+        "length": 58,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+       },
+       {
+        "length": 59,
+        "name": "list_available_solar_and_weather_data_sources_and_locations"
+       }
+      ],
+      "tools_sent": [
+       {
+        "function": {
+         "description": "d",
+         "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+         "parameters": {}
+        },
+        "type": "function"
+       },
+       {
+        "function": {
+         "description": "d",
+         "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+         "parameters": {}
+        },
+        "type": "function"
+       },
+       {
+        "function": {
+         "description": "d",
+         "name": "list_available_solar_and_weather_data_sources_and_locations",
+         "parameters": {}
+        },
+        "type": "function"
+       }
+      ]
+     },
+     "execution": {
+      "aborted": null,
+      "client_errors_continued": [],
+      "request_errors": 0,
+      "requests_sent": 3,
+      "runs_planned": 1,
+      "runs_recorded": 1,
+      "timeouts_retried": []
+     },
+     "results": [
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:3.9276": false,
+         "pvout_unit": true
+        },
+        "reasons": [
+         "expected_value_missing:3.9276"
+        ],
+        "verdict": "fail"
+       },
+       "category": "multi_turn_follow_up",
+       "earlier_turns": [
+        {
+         "final_response": "About 4.01.",
+         "question": "What is the typical solar PV potential in Fairfax, Virginia?"
+        }
+       ],
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [
+        "What is the typical solar PV potential in Fairfax, Virginia?"
+       ],
+       "http_statuses": [
+        200,
+        200,
+        200
+       ],
+       "id": "P-T01",
+       "mcp_errors_seen": 0,
+       "messages": [
+        {
+         "content": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+         "role": "system"
+        },
+        {
+         "content": "What is the typical solar PV potential in Fairfax, Virginia?",
+         "role": "user"
+        },
+        {
+         "content": null,
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "function": {
+            "arguments": "{\"place\": \"Fairfax, VA (GMU)\"}",
+            "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+           },
+           "id": "call_1",
+           "type": "function"
+          }
+         ]
+        },
+        {
+         "content": "{\"value\":4.01,\"unit\":\"kWh/kWp/day\"}",
+         "role": "tool",
+         "tool_call_id": "call_1"
+        },
+        {
+         "content": "About 4.01.",
+         "role": "assistant"
+        },
+        {
+         "content": "What about the Virginia average?",
+         "role": "user"
+        },
+        {
+         "content": "About 4.01 kWh/kWp/day.",
+         "role": "assistant"
+        }
+       ],
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What about the Virginia average?",
+       "reasons": [
+        "expected_value_missing:3.9276",
+        "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_area_mean"
+       ],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "reasoning": "hidden",
+         "request_bytes": 861,
+         "selected_tool_names": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        },
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 4,
+         "outcome": "success",
+         "reasoning": "hidden",
+         "request_bytes": 1192,
+         "selected_tool_names": [],
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        },
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 6,
+         "outcome": "success",
+         "reasoning": "hidden",
+         "request_bytes": 1306,
+         "selected_tool_names": [],
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [],
+       "tool": {
+        "reasons": [
+         "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_area_mean"
+        ],
+        "verdict": "fail"
+       },
+       "tool_calls": [
+        {
+         "arguments": {
+          "place": "Fairfax, VA (GMU)"
+         },
+         "mcp_is_error": false,
+         "mcp_result": {
+          "unit": "kWh/kWp/day",
+          "value": 4.01
+         },
+         "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+         "request_index": 0
+        }
+       ],
+       "verdict": "fail"
+      }
+     ],
+     "scope": "controlled evaluation pilot (01A-153); not the Sprint 4 benchmark",
+     "summary": {
+      "answer_pass": 0,
+      "by_category": {
+       "multi_turn_follow_up": {
+        "answer_pass": 0,
+        "runs": 1
+       }
+      },
+      "by_question": [
+       {
+        "answer_consistent": true,
+        "answer_pass": 0,
+        "answer_verdicts": [
+         "fail"
+        ],
+        "category": "multi_turn_follow_up",
+        "errors": 0,
+        "id": "P-T01",
+        "overall_pass": 0,
+        "review_flags": [],
+        "runs": 1,
+        "tool_pass": 0
+       }
+      ],
+      "errors": 0,
+      "overall_pass": 0,
+      "requests": 3,
+      "runs": 1,
+      "runs_flagged_for_review": 0,
+      "tool_pass": 0
+     }
+    },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".results[].tool_calls[].called_at",
+     ".results[].tool_calls[].duration_seconds",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "requests": [
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential in Fairfax, Virginia?\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"arguments\": \"{\\\"place\\\": \\\"Fairfax, VA (GMU)\\\"}\"}}]}, {\"role\": \"tool\", \"tool_call_id\": \"call_0\", \"content\": \"{\\\"value\\\":4.01,\\\"unit\\\":\\\"kWh/kWp/day\\\"}\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential in Fairfax, Virginia?\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"arguments\": \"{\\\"place\\\": \\\"Fairfax, VA (GMU)\\\"}\"}}]}, {\"role\": \"tool\", \"tool_call_id\": \"call_0\", \"content\": \"{\\\"value\\\":4.01,\\\"unit\\\":\\\"kWh/kWp/day\\\"}\"}, {\"role\": \"assistant\", \"content\": \"About 4.01.\"}, {\"role\": \"user\", \"content\": \"What about the Virginia average?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}"
+    ],
+    "status": 0,
+    "steps": {
+     "config_keys": [],
+     "evidence": {
+      "description": "End-to-end evaluation record (01A-210). One object per run in `records`. Steps 1, 3, 5, 7 and 10 come from the runner, and `context` holds every message as sent (system prompt and tool schemas are in `run`); reviewers fill only `human_evaluation`.",
+      "records": [
+       {
+        "application_family": null,
+        "automatic_grade": {
+         "answer_verdict": "fail",
+         "overall_verdict": "fail",
+         "reasons": [
+          "expected_value_missing:3.9276",
+          "expected_tool_not_called:get_global_solar_atlas_annual_pv_power_potential_area_mean"
+         ],
+         "review_flags": [],
+         "tool_verdict": "fail"
+        },
+        "category": "multi_turn_follow_up",
+        "context": {
+         "messages": [
+          {
+           "content": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+           "role": "system"
+          },
+          {
+           "content": "What is the typical solar PV potential in Fairfax, Virginia?",
+           "role": "user"
+          },
+          {
+           "content": null,
+           "role": "assistant",
+           "tool_calls": [
+            {
+             "function": {
+              "arguments": "{\"place\": \"Fairfax, VA (GMU)\"}",
+              "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+             },
+             "id": "call_1",
+             "type": "function"
+            }
+           ]
+          },
+          {
+           "content": "{\"value\":4.01,\"unit\":\"kWh/kWp/day\"}",
+           "role": "tool",
+           "tool_call_id": "call_1"
+          },
+          {
+           "content": "About 4.01.",
+           "role": "assistant"
+          },
+          {
+           "content": "What about the Virginia average?",
+           "role": "user"
+          },
+          {
+           "content": "About 4.01 kWh/kWp/day.",
+           "role": "assistant"
+          }
+         ],
+         "recorded": true,
+         "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+         "tools_sent": "run.tools_sent"
+        },
+        "difficulty": "intermediate",
+        "expected": {
+         "tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+         ],
+         "values": [
+          3.9276
+         ]
+        },
+        "human_evaluation": {
+         "overall": {
+          "failure_step": null,
+          "notes": "",
+          "verdict": null
+         },
+         "reviewed_at": "",
+         "reviewer": "",
+         "step_10_final_response": {
+          "faithful_to_tool_data": null,
+          "matches_expected_answer": null,
+          "notes": "",
+          "verdict": null
+         },
+         "step_1_user_query": {
+          "notes": "",
+          "verdict": null
+         },
+         "step_3_tools_list": {
+          "notes": "",
+          "verdict": null
+         },
+         "step_5_tool_selection": {
+          "correct_parameters": null,
+          "correct_tool": null,
+          "notes": "",
+          "reasoning_sound": null,
+          "verdict": null
+         },
+         "step_7_tool_response": {
+          "notes": "",
+          "verdict": null
+         }
+        },
+        "mode": "mcp",
+        "persona": null,
+        "question_id": "P-T01",
+        "repeat": 1,
+        "step_10_final_response": {
+         "error": null,
+         "finish_reason": "stop",
+         "text": "About 4.01 kWh/kWp/day.",
+         "total_latency_seconds": 0.0,
+         "total_model_requests": 3,
+         "truncated": false
+        },
+        "step_1_user_query": {
+         "earlier_turns": [
+          "What is the typical solar PV potential in Fairfax, Virginia?"
+         ],
+         "text": "What about the Virginia average?"
+        },
+        "step_3_tools_list": {
+         "applies": true,
+         "available_count": 3,
+         "count_label": "3/7",
+         "expected_count": 7,
+         "tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "list_available_solar_and_weather_data_sources_and_locations"
+         ]
+        },
+        "step_5_tool_selection": {
+         "applies": true,
+         "calls": [
+          {
+           "arguments": {
+            "place": "Fairfax, VA (GMU)"
+           },
+           "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+          }
+         ],
+         "no_tool_called_reason": null,
+         "reasoning_recorded": true,
+         "rounds": [
+          {
+           "attempted_tools": [
+            "get_global_solar_atlas_annual_pv_power_potential_at_location"
+           ],
+           "calls": [
+            {
+             "arguments": {
+              "place": "Fairfax, VA (GMU)"
+             },
+             "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+            }
+           ],
+           "finish_reason": "stop",
+           "http_status": 200,
+           "model_reasoning": "hidden",
+           "outcome": "success",
+           "round": 1,
+           "timeout_retry": null,
+           "token_budget": null,
+           "tokens": {
+            "completion_tokens": 5,
+            "prompt_tokens": 10,
+            "total_tokens": 15
+           },
+           "tool_called": true
+          },
+          {
+           "attempted_tools": [],
+           "calls": [],
+           "finish_reason": "stop",
+           "http_status": 200,
+           "model_reasoning": "hidden",
+           "outcome": "success",
+           "round": 2,
+           "timeout_retry": null,
+           "token_budget": null,
+           "tokens": {
+            "completion_tokens": 5,
+            "prompt_tokens": 10,
+            "total_tokens": 15
+           },
+           "tool_called": false
+          },
+          {
+           "attempted_tools": [],
+           "calls": [],
+           "finish_reason": "stop",
+           "http_status": 200,
+           "model_reasoning": "hidden",
+           "outcome": "success",
+           "round": 3,
+           "timeout_retry": null,
+           "token_budget": null,
+           "tokens": {
+            "completion_tokens": 5,
+            "prompt_tokens": 10,
+            "total_tokens": 15
+           },
+           "tool_called": false
+          }
+         ],
+         "rounds_grouped": true,
+         "selected_tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "selection_failure": null
+        },
+        "step_7_tool_response": [
+         {
+          "is_error": false,
+          "result": {
+           "unit": "kWh/kWp/day",
+           "value": 4.01
+          },
+          "round": 1,
+          "status": null,
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         }
+        ]
+       }
+      ],
+      "run": {
+       "endpoint": "models.climategpt.app/v1/chat/completions",
+       "execution": {
+        "aborted": null,
+        "client_errors_continued": [],
+        "request_errors": 0,
+        "requests_sent": 3,
+        "runs_planned": 1,
+        "runs_recorded": 1,
+        "timeouts_retried": []
+       },
+       "grader_version": "01A-216.1",
+       "max_tool_rounds": 4,
+       "mcp_data_source": {
+        "kind": "validated_snapshot",
+        "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+       },
+       "mcp_server": "python -m src.mcp.server (stdio)",
+       "mode": "mcp",
+       "model": "climategpt4-moe36-int4",
+       "question_bank": null,
+       "question_set": "pilot",
+       "reasoning_recorded": true,
+       "repeats": 1,
+       "request_settings": {
+        "max_tokens": 2048
+       },
+       "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+       "task": "01A-152",
+       "token_gate_01A_220": {
+        "chat_template": null,
+        "chat_template_sha256": null,
+        "comparison_offset": 0,
+        "limit": 8000,
+        "mode": "disabled",
+        "output_allowance": 2048,
+        "safety_margin": 128,
+        "tokenizer": null,
+        "tokenizer_sha256": null
+       },
+       "tool_choice": "auto",
+       "tools_sent": [
+        {
+         "function": {
+          "description": "d",
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "parameters": {}
+         },
+         "type": "function"
+        },
+        {
+         "function": {
+          "description": "d",
+          "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "parameters": {}
+         },
+         "type": "function"
+        },
+        {
+         "function": {
+          "description": "d",
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "parameters": {}
+         },
+         "type": "function"
+        }
+       ]
+      },
+      "schema_version": "1.0"
+     },
+     "left_out": [
+      ".records[].step_10_final_response.timestamp",
+      ".records[].step_1_user_query.timestamp",
+      ".records[].step_5_tool_selection.rounds[].latency_seconds",
+      ".records[].step_5_tool_selection.rounds[].timestamp",
+      ".records[].step_7_tool_response[].timestamp",
+      ".run.evidence_file",
+      ".run.finished_at",
+      ".run.git_commit",
+      ".run.started_at"
+     ]
+    }
+   },
+   "mcp_tool_round_trip": {
+    "config_keys": [
+     "task",
+     "mode",
+     "model",
+     "endpoint_host",
+     "endpoint_path",
+     "request_settings",
+     "parameters_sent",
+     "parameters_not_sent",
+     "tool_choice",
+     "max_model_requests_per_question",
+     "system_prompt",
+     "system_prompt_sha256",
+     "system_prompt_sha256_by_mode",
+     "system_prompt_choice",
+     "commit",
+     "tracked_files_clean",
+     "host",
+     "started_at",
+     "finished_at",
+     "repeats",
+     "pause_seconds",
+     "pause_option",
+     "max_requests",
+     "timeout_seconds",
+     "retry_cooldown_seconds",
+     "token_gate_01A_220",
+     "concurrency",
+     "retries",
+     "continue_on_client_error",
+     "question_set",
+     "question_bank",
+     "questions",
+     "reasoning_recorded",
+     "grader",
+     "tool_names_sent",
+     "tools_sent",
+     "mcp_server",
+     "mcp_server_settings",
+     "mcp_sdk_version",
+     "mcp_data_source"
+    ],
+    "evidence": {
+     "config": {
+      "concurrency": "serial; one request at a time; local advisory lock",
+      "continue_on_client_error": false,
+      "endpoint_host": "models.climategpt.app",
+      "endpoint_path": "/v1/chat/completions",
+      "grader": {
+       "annual_equivalent_accepted": "value x 365, tolerance x 365",
+       "heuristic_checks": [
+        "declines",
+        "no_numeric_solar_value",
+        "no_monthly_values",
+        "order",
+        "any_of"
+       ],
+       "places_min": 24,
+       "tool_checks": "MCP mode only; reported as the tool verdict",
+       "value_tolerance_kwh_per_kwp_day": 0.05,
+       "version": "01A-216.1"
+      },
+      "max_model_requests_per_question": 4,
+      "max_requests": 100,
+      "mcp_data_source": {
+       "kind": "validated_snapshot",
+       "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+      },
+      "mcp_sdk_version": "2.2.0",
+      "mcp_server": "python -m src.mcp.server (stdio)",
+      "mcp_server_settings": {
+       "NASA_POWER_INDEX": "on (default)",
+       "NASA_POWER_RESULT_CACHE": "0 (default, off)"
+      },
+      "mode": "mcp",
+      "model": "climategpt4-moe36-int4",
+      "parameters_not_sent": [
+       "temperature",
+       "top_p",
+       "seed",
+       "stop",
+       "stream"
+      ],
+      "parameters_sent": [
+       "model",
+       "messages",
+       "tools",
+       "tool_choice",
+       "max_tokens"
+      ],
+      "pause_option": null,
+      "pause_seconds": 0.0,
+      "question_bank": null,
+      "question_set": "smoke",
+      "questions": [
+       "Q01"
+      ],
+      "reasoning_recorded": true,
+      "repeats": 1,
+      "request_settings": {
+       "max_tokens": 2048
+      },
+      "retries": "none; the campaign stops at the first endpoint error",
+      "retry_cooldown_seconds": 120.0,
+      "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+      "system_prompt_choice": "Shared answer instructions in both modes. The baseline drops only the two tool sentences and says 'If you cannot answer' instead of 'If the tools cannot answer'. The MCP prompt is byte-identical to 01A-121.",
+      "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+      "system_prompt_sha256_by_mode": {
+       "baseline": "4ac5b3ada2fbc274c3ae09e8cf9ce318d0d0239d538f4e8feca70b43db68d67e",
+       "mcp": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081"
+      },
+      "task": "01A-152",
+      "timeout_seconds": 60,
+      "token_gate_01A_220": {
+       "chat_template": null,
+       "chat_template_sha256": null,
+       "comparison_offset": 0,
+       "limit": 8000,
+       "mode": "disabled",
+       "output_allowance": 2048,
+       "safety_margin": 128,
+       "tokenizer": null,
+       "tokenizer_sha256": null
+      },
+      "tool_choice": "auto",
+      "tool_names_sent": [
+       {
+        "length": 60,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+       },
+       {
+        "length": 58,
+        "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+       },
+       {
+        "length": 59,
+        "name": "list_available_solar_and_weather_data_sources_and_locations"
+       }
+      ],
+      "tools_sent": [
+       {
+        "function": {
+         "description": "d",
+         "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+         "parameters": {}
+        },
+        "type": "function"
+       },
+       {
+        "function": {
+         "description": "d",
+         "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+         "parameters": {}
+        },
+        "type": "function"
+       },
+       {
+        "function": {
+         "description": "d",
+         "name": "list_available_solar_and_weather_data_sources_and_locations",
+         "parameters": {}
+        },
+        "type": "function"
+       }
+      ]
+     },
+     "execution": {
+      "aborted": null,
+      "client_errors_continued": [],
+      "request_errors": 0,
+      "requests_sent": 2,
+      "runs_planned": 1,
+      "runs_recorded": 1,
+      "timeouts_retried": []
+     },
+     "results": [
+      {
+       "answer": {
+        "checks": {
+         "answer_present": true,
+         "expected_value:4.01": true,
+         "pvout_unit": true
+        },
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "category": "direct_retrieval",
+       "final_response": "About 4.01 kWh/kWp/day.",
+       "final_response_chars": 23,
+       "final_response_truncated": false,
+       "history": [],
+       "http_statuses": [
+        200,
+        200
+       ],
+       "id": "Q01",
+       "mcp_errors_seen": 0,
+       "messages": [
+        {
+         "content": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+         "role": "system"
+        },
+        {
+         "content": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+         "role": "user"
+        },
+        {
+         "content": null,
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "function": {
+            "arguments": "{\"place\": \"Fairfax, VA (GMU)\"}",
+            "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+           },
+           "id": "call_1",
+           "type": "function"
+          }
+         ]
+        },
+        {
+         "content": "{\"value\":4.01,\"unit\":\"kWh/kWp/day\"}",
+         "role": "tool",
+         "tool_call_id": "call_1"
+        },
+        {
+         "content": "About 4.01 kWh/kWp/day.",
+         "role": "assistant"
+        }
+       ],
+       "numbers_in_answer": [
+        4.01
+       ],
+       "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+       "reasons": [],
+       "repeat": 1,
+       "requests": [
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 2,
+         "outcome": "success",
+         "reasoning": "hidden",
+         "request_bytes": 876,
+         "selected_tool_names": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        },
+        {
+         "finish_reason": "stop",
+         "http_status": 200,
+         "messages": 4,
+         "outcome": "success",
+         "reasoning": "hidden",
+         "request_bytes": 1207,
+         "selected_tool_names": [],
+         "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 10,
+          "total_tokens": 15
+         }
+        }
+       ],
+       "review_flags": [],
+       "tool": {
+        "reasons": [],
+        "verdict": "pass"
+       },
+       "tool_calls": [
+        {
+         "arguments": {
+          "place": "Fairfax, VA (GMU)"
+         },
+         "mcp_is_error": false,
+         "mcp_result": {
+          "unit": "kWh/kWp/day",
+          "value": 4.01
+         },
+         "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+         "request_index": 0
+        }
+       ],
+       "verdict": "pass"
+      }
+     ],
+     "scope": "integration smoke-test comparison (01A-152); not the Sprint 4 benchmark",
+     "summary": {
+      "answer_pass": 1,
+      "by_category": {
+       "direct_retrieval": {
+        "answer_pass": 1,
+        "runs": 1
+       }
+      },
+      "by_question": [
+       {
+        "answer_consistent": true,
+        "answer_pass": 1,
+        "answer_verdicts": [
+         "pass"
+        ],
+        "category": "direct_retrieval",
+        "errors": 0,
+        "id": "Q01",
+        "overall_pass": 1,
+        "review_flags": [],
+        "runs": 1,
+        "tool_pass": 1
+       }
+      ],
+      "errors": 0,
+      "overall_pass": 1,
+      "requests": 2,
+      "runs": 1,
+      "runs_flagged_for_review": 0,
+      "tool_pass": 1
+     }
+    },
+    "left_out": [
+     ".config.commit",
+     ".config.finished_at",
+     ".config.host",
+     ".config.started_at",
+     ".config.tracked_files_clean",
+     ".results[].finished_at",
+     ".results[].latency_seconds",
+     ".results[].requests[].latency_seconds",
+     ".results[].requests[].request_at",
+     ".results[].requests[].response_at",
+     ".results[].started_at",
+     ".results[].tool_calls[].called_at",
+     ".results[].tool_calls[].duration_seconds",
+     ".summary.request_latency_seconds",
+     ".summary.run_latency_seconds"
+    ],
+    "regraded": {
+     "config_keys": [],
+     "evidence": {
+      "grader_version": "01A-216.1",
+      "mode": "mcp",
+      "results": [
+       {
+        "answer": {
+         "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+         },
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "id": "Q01",
+        "repeat": 1,
+        "review_flags": [],
+        "stored_verdict": "pass",
+        "tool": {
+         "reasons": [],
+         "verdict": "pass"
+        },
+        "verdict": "pass"
+       }
+      ],
+      "summary": {
+       "answer_pass": 1,
+       "by_category": {
+        "direct_retrieval": {
+         "answer_pass": 1,
+         "runs": 1
+        }
+       },
+       "by_question": [
+        {
+         "answer_consistent": true,
+         "answer_pass": 1,
+         "answer_verdicts": [
+          "pass"
+         ],
+         "category": "direct_retrieval",
+         "errors": 0,
+         "id": "Q01",
+         "overall_pass": 1,
+         "review_flags": [],
+         "runs": 1,
+         "tool_pass": 1
+        }
+       ],
+       "errors": 0,
+       "overall_pass": 1,
+       "runs": 1,
+       "runs_flagged_for_review": 0,
+       "tool_pass": 1
+      }
+     },
+     "left_out": [],
+     "status": 0
+    },
+    "requests": [
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}",
+     "{\"model\": \"climategpt4-moe36-int4\", \"messages\": [{\"role\": \"system\", \"content\": \"You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.\"}, {\"role\": \"user\", \"content\": \"What is the typical solar PV potential at my location in Fairfax, Virginia?\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"arguments\": \"{\\\"place\\\": \\\"Fairfax, VA (GMU)\\\"}\"}}]}, {\"role\": \"tool\", \"tool_call_id\": \"call_0\", \"content\": \"{\\\"value\\\":4.01,\\\"unit\\\":\\\"kWh/kWp/day\\\"}\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_at_location\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"get_global_solar_atlas_annual_pv_power_potential_area_mean\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"list_available_solar_and_weather_data_sources_and_locations\", \"description\": \"d\", \"parameters\": {}}}], \"tool_choice\": \"auto\", \"max_tokens\": 2048}"
+    ],
+    "status": 0,
+    "steps": {
+     "config_keys": [],
+     "evidence": {
+      "description": "End-to-end evaluation record (01A-210). One object per run in `records`. Steps 1, 3, 5, 7 and 10 come from the runner, and `context` holds every message as sent (system prompt and tool schemas are in `run`); reviewers fill only `human_evaluation`.",
+      "records": [
+       {
+        "application_family": null,
+        "automatic_grade": {
+         "answer_verdict": "pass",
+         "overall_verdict": "pass",
+         "reasons": [],
+         "review_flags": [],
+         "tool_verdict": "pass"
+        },
+        "category": "direct_retrieval",
+        "context": {
+         "messages": [
+          {
+           "content": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+           "role": "system"
+          },
+          {
+           "content": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+           "role": "user"
+          },
+          {
+           "content": null,
+           "role": "assistant",
+           "tool_calls": [
+            {
+             "function": {
+              "arguments": "{\"place\": \"Fairfax, VA (GMU)\"}",
+              "name": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+             },
+             "id": "call_1",
+             "type": "function"
+            }
+           ]
+          },
+          {
+           "content": "{\"value\":4.01,\"unit\":\"kWh/kWp/day\"}",
+           "role": "tool",
+           "tool_call_id": "call_1"
+          },
+          {
+           "content": "About 4.01 kWh/kWp/day.",
+           "role": "assistant"
+          }
+         ],
+         "recorded": true,
+         "system_prompt_sha256": "9dfafc38daa3a9365daf550d9763fa079d7cbcd9cf9f44f6a3a6593c40948081",
+         "tools_sent": "run.tools_sent"
+        },
+        "difficulty": null,
+        "expected": {
+         "tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "values": [
+          4.01
+         ]
+        },
+        "human_evaluation": {
+         "overall": {
+          "failure_step": null,
+          "notes": "",
+          "verdict": null
+         },
+         "reviewed_at": "",
+         "reviewer": "",
+         "step_10_final_response": {
+          "faithful_to_tool_data": null,
+          "matches_expected_answer": null,
+          "notes": "",
+          "verdict": null
+         },
+         "step_1_user_query": {
+          "notes": "",
+          "verdict": null
+         },
+         "step_3_tools_list": {
+          "notes": "",
+          "verdict": null
+         },
+         "step_5_tool_selection": {
+          "correct_parameters": null,
+          "correct_tool": null,
+          "notes": "",
+          "reasoning_sound": null,
+          "verdict": null
+         },
+         "step_7_tool_response": {
+          "notes": "",
+          "verdict": null
+         }
+        },
+        "mode": "mcp",
+        "persona": null,
+        "question_id": "Q01",
+        "repeat": 1,
+        "step_10_final_response": {
+         "error": null,
+         "finish_reason": "stop",
+         "text": "About 4.01 kWh/kWp/day.",
+         "total_latency_seconds": 0.0,
+         "total_model_requests": 2,
+         "truncated": false
+        },
+        "step_1_user_query": {
+         "earlier_turns": [],
+         "text": "What is the typical solar PV potential at my location in Fairfax, Virginia?"
+        },
+        "step_3_tools_list": {
+         "applies": true,
+         "available_count": 3,
+         "count_label": "3/7",
+         "expected_count": 7,
+         "tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "list_available_solar_and_weather_data_sources_and_locations"
+         ]
+        },
+        "step_5_tool_selection": {
+         "applies": true,
+         "calls": [
+          {
+           "arguments": {
+            "place": "Fairfax, VA (GMU)"
+           },
+           "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+          }
+         ],
+         "no_tool_called_reason": null,
+         "reasoning_recorded": true,
+         "rounds": [
+          {
+           "attempted_tools": [
+            "get_global_solar_atlas_annual_pv_power_potential_at_location"
+           ],
+           "calls": [
+            {
+             "arguments": {
+              "place": "Fairfax, VA (GMU)"
+             },
+             "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+            }
+           ],
+           "finish_reason": "stop",
+           "http_status": 200,
+           "model_reasoning": "hidden",
+           "outcome": "success",
+           "round": 1,
+           "timeout_retry": null,
+           "token_budget": null,
+           "tokens": {
+            "completion_tokens": 5,
+            "prompt_tokens": 10,
+            "total_tokens": 15
+           },
+           "tool_called": true
+          },
+          {
+           "attempted_tools": [],
+           "calls": [],
+           "finish_reason": "stop",
+           "http_status": 200,
+           "model_reasoning": "hidden",
+           "outcome": "success",
+           "round": 2,
+           "timeout_retry": null,
+           "token_budget": null,
+           "tokens": {
+            "completion_tokens": 5,
+            "prompt_tokens": 10,
+            "total_tokens": 15
+           },
+           "tool_called": false
+          }
+         ],
+         "rounds_grouped": true,
+         "selected_tools": [
+          "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         ],
+         "selection_failure": null
+        },
+        "step_7_tool_response": [
+         {
+          "is_error": false,
+          "result": {
+           "unit": "kWh/kWp/day",
+           "value": 4.01
+          },
+          "round": 1,
+          "status": null,
+          "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location"
+         }
+        ]
+       }
+      ],
+      "run": {
+       "endpoint": "models.climategpt.app/v1/chat/completions",
+       "execution": {
+        "aborted": null,
+        "client_errors_continued": [],
+        "request_errors": 0,
+        "requests_sent": 2,
+        "runs_planned": 1,
+        "runs_recorded": 1,
+        "timeouts_retried": []
+       },
+       "grader_version": "01A-216.1",
+       "max_tool_rounds": 4,
+       "mcp_data_source": {
+        "kind": "validated_snapshot",
+        "path": "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
+       },
+       "mcp_server": "python -m src.mcp.server (stdio)",
+       "mode": "mcp",
+       "model": "climategpt4-moe36-int4",
+       "question_bank": null,
+       "question_set": "smoke",
+       "reasoning_recorded": true,
+       "repeats": 1,
+       "request_settings": {
+        "max_tokens": 2048
+       },
+       "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
+       "task": "01A-152",
+       "token_gate_01A_220": {
+        "chat_template": null,
+        "chat_template_sha256": null,
+        "comparison_offset": 0,
+        "limit": 8000,
+        "mode": "disabled",
+        "output_allowance": 2048,
+        "safety_margin": 128,
+        "tokenizer": null,
+        "tokenizer_sha256": null
+       },
+       "tool_choice": "auto",
+       "tools_sent": [
+        {
+         "function": {
+          "description": "d",
+          "name": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+          "parameters": {}
+         },
+         "type": "function"
+        },
+        {
+         "function": {
+          "description": "d",
+          "name": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+          "parameters": {}
+         },
+         "type": "function"
+        },
+        {
+         "function": {
+          "description": "d",
+          "name": "list_available_solar_and_weather_data_sources_and_locations",
+          "parameters": {}
+         },
+         "type": "function"
+        }
+       ]
+      },
+      "schema_version": "1.0"
+     },
+     "left_out": [
+      ".records[].step_10_final_response.timestamp",
+      ".records[].step_1_user_query.timestamp",
+      ".records[].step_5_tool_selection.rounds[].latency_seconds",
+      ".records[].step_5_tool_selection.rounds[].timestamp",
+      ".records[].step_7_tool_response[].timestamp",
+      ".run.evidence_file",
+      ".run.finished_at",
+      ".run.git_commit",
+      ".run.started_at"
+     ]
+    }
    }
   },
-  "server_env_passthrough_set": [],
   "system_prompts": {
    "baseline": "Report values with their units. If you cannot answer, say so plainly and do not invent values.",
    "mcp": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values."

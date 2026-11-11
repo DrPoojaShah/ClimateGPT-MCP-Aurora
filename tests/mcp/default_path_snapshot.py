@@ -13,15 +13,22 @@ Captured, with no setting of the opt-in variants in the environment:
   * the exact result text of one successful call per tool family and of two
     errors, against the validated GSA snapshot and a temporary NASA POWER
     store built by the unit-test helper;
-  * the system prompts, and every request payload of an offline run of the
-    runner (MCP and baseline mode) over a fake transport;
-  * the evidence of those runs: every settings key and value, and the
-    records, without the fields that differ on every run (times, the commit,
-    package versions, paths).
+  * the system prompts, and every request payload of offline runs of the
+    runner over a fake transport: MCP and baseline mode, a tool round trip,
+    two-turn conversations, an endpoint error that stops the run, and a run
+    with the variant settings set to the empty string;
+  * the exit status and the evidence of those runs (settings keys in file
+    order, every value, the records, the steps evidence, and the evidence
+    graded again with --regrade), without the fields that differ on every
+    run or machine (times, latencies, the commit, the host, package versions,
+    paths). Where those fields are is recorded, so a removed one is noticed.
+
+Not covered: the live endpoint and the stdio transport (no request may be
+sent), timeouts and their retry, the token gate, the request and round
+limits, and questions from a bank file.
 """
 
 import asyncio
-import inspect
 import json
 import os
 import sys
@@ -104,6 +111,11 @@ VOLATILE = frozenset(
         "steps_out",
         "elapsed_seconds",
         "duration_seconds",
+        "called_at",
+        "evidence_file",
+        "git_commit",
+        "host",
+        "timestamp",
         "request_latency_seconds",
         "run_latency_seconds",
     }
@@ -151,8 +163,77 @@ def server_side(store):
     return {"tools": listed, "tools_as_sent": json.dumps(listed), "results": results}
 
 
+def _scenarios():
+    """Offline runs: name -> (arguments, scripted responses, environment)."""
+    from tests.unit.test_climategpt_mcp_nl import completion, message
+
+    def calls(name, arguments):
+        return completion(None, message((name, json.dumps(arguments)))["tool_calls"])
+
+    two = ["--only", "Q01", "Q02", "--repeats", "2"]
+    empty = {name: "" for name in VARIANT_ENVIRONMENT}
+    return {
+        "mcp": (["--mode", "mcp"] + two, (), {}),
+        "baseline": (["--mode", "baseline"] + two, (), {}),
+        # A variant setting that is set but empty is still off.
+        "mcp_empty_settings": (["--mode", "mcp"] + two, (), empty),
+        # One tool round trip (call, result, answer), with the steps evidence.
+        "mcp_tool_round_trip": (
+            ["--mode", "mcp", "--only", "Q01", "--steps"],
+            (calls(AT_LOCATION, {"place": PLACE}),),
+            {},
+        ),
+        # Two user turns in one conversation, the first with a tool call.
+        "mcp_multi_turn": (
+            ["--mode", "mcp", "--set", "pilot", "--only", "P-T01", "--steps"],
+            (calls(AT_LOCATION, {"place": PLACE}), completion("About 4.01.")),
+            {},
+        ),
+        "baseline_multi_turn": (
+            ["--mode", "baseline", "--set", "pilot", "--only", "P-T01"],
+            (),
+            {},
+        ),
+        # The endpoint fails on the second request: the run stops.
+        "mcp_endpoint_error": (
+            ["--mode", "mcp"] + two,
+            (
+                completion("About 4.01 kWh/kWp/day."),
+                {"outcome": "http_error", "http_status": 429},
+            ),
+            {},
+        ),
+    }
+
+
+def _volatile_paths(value, path=""):
+    """Where the left-out fields are, so that a missing one is still noticed."""
+    found = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            here = "%s.%s" % (path, key)
+            if key in VOLATILE:
+                found.add(here)
+            else:
+                found |= _volatile_paths(item, here)
+    elif isinstance(value, list):
+        for item in value:
+            found |= _volatile_paths(item, path + "[]")
+    return found
+
+
+def _evidence(path):
+    text = path.read_text(encoding="utf-8")
+    value = json.loads(text)
+    return {
+        "config_keys": list(value.get("config", {})),
+        "left_out": sorted(_volatile_paths(value)),
+        "evidence": _stable(value),
+    }
+
+
 def runner_side(work):
-    """Requests and evidence of an offline default run in each mode."""
+    """Requests, exit status and evidence of offline default runs."""
     import scripts.integration.climategpt_mcp_nl as runner
     from tests.unit.test_climategpt_mcp_nl import (
         FAKE_KEY,
@@ -167,8 +248,8 @@ def runner_side(work):
     runner.default_lock_dir = lambda: work / "lock"
     runs = {}
     try:
-        for mode in ("mcp", "baseline"):
-            transport = FakeTransport(())
+        for name, (arguments, responses, environment) in _scenarios().items():
+            transport = FakeTransport(responses)
 
             async def offline(key, timeout, cases, transport=transport, **kwargs):
                 return await real_campaign(
@@ -181,31 +262,41 @@ def runner_side(work):
                 )
 
             runner.run_campaign = offline
-            out = work / ("%s.json" % mode)
-            argv = ["--mode", mode, "--out", str(out), "--pause", "0"]
-            argv += ["--only", "Q01", "Q02", "--repeats", "2"]
-            # main() on this branch takes the run clock; on main it does not.
-            if "clock" in inspect.signature(runner.main).parameters:
-                status = runner.main(argv, clock=runner.run_clock)
-            else:
+            out = work / ("%s.json" % name)
+            steps = work / ("%s-steps.json" % name)
+            argv = ["--out", str(out), "--pause", "0"]
+            for argument in arguments:
+                argv += (
+                    ["--steps-out", str(steps)] if argument == "--steps" else [argument]
+                )
+            os.environ.update(environment)
+            try:
+                # Called exactly as on main: no argument of this branch.
                 status = runner.main(argv)
-            evidence = json.loads(out.read_text(encoding="utf-8"))
-            runs[mode] = {
+            except SystemExit as stop:
+                status = "SystemExit %s" % stop.code
+            finally:
+                for variable in environment:
+                    os.environ.pop(variable, None)
+            runs[name] = {
                 "status": status,
                 # Serialised as the runner does, so the key order is kept.
                 "requests": [json.dumps(p) for p in transport.payloads],
-                "config_keys": list(evidence["config"]),
-                "evidence": _stable(evidence),
             }
+            if out.exists():
+                runs[name].update(_evidence(out))
+            if steps.exists():
+                runs[name]["steps"] = _evidence(steps)
+            if out.exists() and name in ("mcp", "mcp_tool_round_trip"):
+                # Grading again from the stored evidence (--regrade).
+                again = work / ("%s-regraded.json" % name)
+                status = runner.main(["--regrade", str(out), "--out", str(again)])
+                regraded = _evidence(again)
+                regraded["evidence"].pop("source", None)
+                runs[name]["regraded"] = {"status": status, **regraded}
     finally:
         runner.run_campaign = real_campaign
-    return {
-        "system_prompts": dict(runner.SYSTEM_PROMPTS),
-        "server_env_passthrough_set": sorted(
-            name for name in runner.server_env() if name in VARIANT_ENVIRONMENT
-        ),
-        "runs": runs,
-    }
+    return {"system_prompts": dict(runner.SYSTEM_PROMPTS), "runs": runs}
 
 
 def snapshot(work, store=None):

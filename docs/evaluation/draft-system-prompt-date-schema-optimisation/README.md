@@ -29,26 +29,51 @@ system prompts, every request and the evidence settings are byte-identical to
 | Qualifications in the tool descriptions, not in each result | in each result | server `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` |
 | Short tool descriptions and schemas | Campaign 1 descriptions and schemas | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` |
 | Compact results | Campaign 1 results | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` |
-| Extra evidence keys (variant settings, run date, hash of the tools sent) | not written | written when any setting above is used, with `--expect-run-date`, or with `--record-variant-settings` |
+| Extra evidence keys (variant settings, run date, hash of the tools sent) | not written | written when a prompt option above is used, when one of the three server variables is set to any non-empty value (also its default, such as `frozen`), with `--expect-run-date`, or with `--record-variant-settings` |
 | Stop if the run date is not the expected one | no check | runner `--expect-run-date YYYY-MM-DD` |
 
 The three server settings are environment variables of the MCP server; the
 runner forwards them only when they are set. Unset or empty means off, and an
 unknown value is an error, not a silent default.
 
-**Proof.** `tests/mcp/test_default_path_matches_main.py` (8 tests) compares
-this branch, with every setting unset, against
-`tests/fixtures/mcp/default-path-main-1bc98e7.json`. That file was written by
-running `tests/mcp/default_path_snapshot.py` against a checkout of `main`; the
-script uses nothing this branch added. It holds the real server's tool list,
-the exact result text of seven successful calls and two errors, the system
-prompts, every request of an offline run in MCP and baseline mode (serialised,
-so key order is compared), and that run's evidence settings and records. Only
-fields that differ on every run are left out (times, latencies, the commit,
-package versions, paths). A last test turns one setting on and checks that the
-snapshot then differs.
+**Test.** `tests/mcp/test_default_path_matches_main.py` (10 tests) builds one
+snapshot of the default path from this branch, with every setting unset, and
+compares it two ways:
 
-To write the snapshot again from `main`:
+1. With `main` itself, on the same machine: the test extracts the files of
+   `main` (`1bc98e7`) from git, runs `tests/mcp/default_path_snapshot.py` on
+   them in a separate process, and requires the same bytes as this branch
+   gives. It is skipped where that commit is not in the local repository.
+2. With `tests/fixtures/mcp/default-path-main-1bc98e7.json`, the same snapshot
+   written from `main` on the Mac. This runs everywhere. Numbers in tool
+   results are compared to 14 significant digits, because the means of the
+   temporary NASA POWER store differ in the last digit between arm64 and
+   x86-64, on `main` as on this branch; everything else is compared exactly.
+
+The snapshot script calls only what `main` also has. It holds:
+
+- the real server's tool list (also serialised, so key order is compared);
+- the result of seven successful calls and two errors;
+- the system prompts and every request of seven offline runs: MCP and baseline
+  mode, a tool round trip, two-turn conversations, an endpoint error that stops
+  the run, and a run with the three server settings set to the empty string;
+- for each run the exit status, the evidence settings (keys in file order) and
+  records, the steps evidence, and the evidence graded again with `--regrade`.
+
+Fields that differ on every run or machine are left out (times, latencies, the
+commit, the host, paths); where they are is recorded, so a removed one is
+noticed. A last test turns one setting on and checks that the snapshot differs.
+
+**Limits of the test.** It samples the default path; it is not a proof for
+every input. Not covered: the live endpoint and the stdio transport (no
+request may be sent), timeouts and their retry, the token gate, the request
+and round limits, and questions read from a bank file. For those the argument
+is the diff: the only default-path code changes are that the run clock is read
+once through a function, that the prompts are passed as an argument whose
+default is the frozen text, and one `if` in the server that is false unless a
+setting is on.
+
+To write the stored snapshot again from `main`:
 
 ```sh
 git worktree add --detach /tmp/main-wt origin/main
@@ -57,7 +82,8 @@ cp tests/mcp/default_path_snapshot.py /tmp/snapshot.py
 ```
 
 If `main` changes what a default run sends before the merge, the test fails
-after the rebase, and the snapshot must be written again from the new `main`.
+after the rebase. Then set `MAIN_COMMIT` in the test to the new commit and
+write the snapshot again from it.
 
 ## The five changes
 
