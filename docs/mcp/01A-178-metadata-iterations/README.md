@@ -96,6 +96,50 @@ field, the tool-output format or the system prompt.
 The final version is recorded here for Campaign 2 (01A-174).
 
 
+## Cannot-answer check for shortened descriptions
+
+Exit criterion: shortened tool descriptions keep every statement of what the
+tool cannot answer, checked by the verifier against the v1 text. The check is
+[`scripts/evaluation/cannot_answer_check.py`](../../../scripts/evaluation/cannot_answer_check.py):
+
+- `INVENTORY` lists the 40 boundary statements of the v1 descriptions (what a
+  tool cannot answer, what its value is not, what must not be estimated or
+  claimed), seven tools, ids `P1`-`P12` (GSA point), `A1`-`A5` (GSA area),
+  `D1`-`D3` (discovery), `N1`-`N5` (NASA POWER daily), `C1`-`C6` (GSA
+  comparison), `S1`-`S5` (seasonal cycle), `T1`-`T4` (period comparison).
+  Each item quotes v1 word for word and names the phrases a shortened text
+  must keep. **The verifier reviews this list once against v1**; after that
+  the check is mechanical.
+- `tests/unit/test_cannot_answer_check.py` fails if a quote is no longer in
+  the v1 text, if a keep phrase is not from v1, or if the check misses a
+  dropped or reworded statement.
+- A tool's text is its description plus its parameter descriptions (the
+  model reads both), so a statement moved into a parameter description still
+  counts. Matching ignores case and whitespace; every keep phrase must be
+  present.
+
+Results (11 November 2026, Mac), tools listed over stdio:
+
+| Text checked | Setting | Kept | Evidence |
+|---|---|---:|---|
+| `main` `1bc98e7` (frozen v1) | none | 40 / 40 | [`main-frozen.json`](cannot-answer-check/main-frozen.json) |
+| `draft-system-prompt-date-schema-optimisation` `d5d4c92` | `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | 40 / 40 | [`draft-short-v1.json`](cannot-answer-check/draft-short-v1.json) |
+| same | `short-v1`, `in-description`, `compact-v1` | 40 / 40 | [`draft-all-three.json`](cannot-answer-check/draft-all-three.json) |
+
+The short-v1 text checked is the shortened one: descriptions plus parameter
+descriptions fall from 10,463 to 7,290 characters and no tool keeps its
+worked examples. Any further shortening toward the ~1,940-token target is
+run through the same command before its regression run:
+
+```sh
+python -m scripts.evaluation.cannot_answer_check \
+  --env TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1 \
+  --out docs/mcp/01A-178-metadata-iterations/cannot-answer-check/<version>.json
+```
+
+The command exits with status 1 and names each missing statement if any is
+lost.
+
 ## 01A-216 tool-output-format iterations
 
 01A-216 supplies the output-format element of this measured loop for Campaign
