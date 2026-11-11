@@ -444,3 +444,53 @@ def test_extra_words_are_never_dropped(query):
     """Every word of a name must be accounted for, or it is refused."""
 
     assert _refused(REAL, query).kind == "unknown"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Madrid 德国",
+        "Madrid, Spain 德国",
+        "Madrid, 德国",
+        "Madrid (德国)",
+        "Мадрид",
+        "Madrid Испания",
+        "Madrid é",
+        "Madrid_Germany",
+        "geonames:3117735 德国",
+    ],
+)
+def test_words_in_other_scripts_are_not_dropped(query):
+    """A word the resolver cannot read is a reason to refuse, not to ignore."""
+
+    assert _refused(REAL, query).kind == "unknown"
+
+
+def test_normalise_keeps_letters_of_every_script():
+    assert pr.normalise("Madrid 德国") == "madrid 德国"
+    assert pr.normalise("Мадрид") == "мадрид"
+    assert pr.normalise("Reykjavík") == "reykjavik"
+    assert pr.normalise("a_b") == "ab"  # initials are joined
+    assert pr.normalise("Madrid_Germany") == "madrid germany"
+
+
+def test_a_bracketed_qualifier_can_choose_between_matches():
+    assert REAL.resolve("Washington (DC)").label == "Washington, DC"
+    assert REAL.resolve("Washington (D.C.)").label == "Washington, DC"
+    assert REAL.resolve("Washington (District of Columbia)").label == "Washington, DC"
+    # The country alone does not choose between the city and the state.
+    assert _refused(REAL, "Washington (USA)").kind == "ambiguous"
+    assert _refused(REAL, "Washington (Germany)").kind == "ambiguous"
+    assert WORLD.resolve("Paris (France)").label == "Paris, France"
+    assert WORLD.resolve("Paris (Texas)").label == "Paris, TX"
+    assert WORLD.resolve("Paris (US-TN)").label == "Paris, TN"
+    assert WORLD.resolve("Springfield (Missouri)").label == "Springfield, MO"
+    still = _refused(WORLD, "Paris (USA)")
+    assert still.kind == "ambiguous"
+    assert [m["place"] for m in still.matches] == ["Paris, TX", "Paris, TN"]
+    assert _refused(WORLD, "Paris (Germany)").kind == "ambiguous"
+    assert WORLD.resolve("Georgia (Vermont)").label == "Georgia, VT"
+    # The state itself, named in brackets, is an area, not a place.
+    state = _refused(REAL, "Washington (WA)")
+    assert state.kind == "area_not_a_place"
+    assert [m["code"] for m in state.matches] == ["US-WA"]

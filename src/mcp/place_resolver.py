@@ -54,7 +54,9 @@ def normalise(text: str) -> str:
 
     decomposed = unicodedata.normalize("NFKD", text)
     plain = "".join(c for c in decomposed if not unicodedata.combining(c))
-    words = re.sub(r"[^a-z0-9]+", " ", plain.casefold()).split()
+    # Letters and digits of every script are kept, so a word in another
+    # script is never dropped; only punctuation and spaces separate words.
+    words = re.sub(r"[\W_]+", " ", plain.casefold()).split()
     joined: list[str] = []
     for word in words:
         if len(word) == 1 and joined and joined[-1][1]:
@@ -276,7 +278,37 @@ class Resolver:
             rest = re.sub(r"\([^()]*\)", " ", text)
             if "(" in rest or ")" in rest or not all(qualifiers):
                 raise self._error("unknown", query)
-            city = self._resolve_plain(rest, query)
+            try:
+                city = self._resolve_plain(rest, query)
+            except PlaceError as error:
+                if error.kind != "ambiguous":
+                    raise
+                # "Washington (DC)", "Paris (France)": the qualifiers may
+                # leave exactly one of the places the name could mean.
+                labels = {match.get("place") for match in error.matches}
+                fitting = [
+                    city
+                    for city in self.cities
+                    if city.label in labels
+                    and all(self._agrees(city, q) for q in qualifiers)
+                ]
+                # An area the name could mean stays a candidate when the
+                # qualifiers fit it too ("Washington (USA)": the state is in
+                # the USA as well).
+                codes = {match.get("code") for match in error.matches}
+                areas = [
+                    area
+                    for area in self.areas
+                    if area.code in codes
+                    and all(self._area_agrees(area, q) for q in qualifiers)
+                ]
+                if len(fitting) == 1 and not areas:
+                    return fitting[0]
+                if not fitting and areas:
+                    raise self._error("area_not_a_place", query, (), areas) from None
+                if fitting:
+                    raise self._error("ambiguous", query, fitting, areas) from None
+                raise
             for qualifier in qualifiers:
                 if not self._agrees(city, qualifier):
                     raise self._error("unknown", query, [city])
@@ -289,6 +321,16 @@ class Resolver:
         if qualifier in city.names or qualifier == city.qualifier:
             return True
         return any(area.contains(city) for area in self._areas_named(qualifier))
+
+    def _area_agrees(self, area: Area, qualifier: str) -> bool:
+        """True if ``qualifier`` names the area or the country it lies in."""
+
+        if qualifier in area.names:
+            return True
+        return any(
+            region.kind == "country" and region.country_iso2 == area.country_iso2
+            for region in self._areas_named(qualifier)
+        )
 
     def _resolve_plain(self, text: str, query: str) -> City:
         """Resolve a name that has no brackets."""
