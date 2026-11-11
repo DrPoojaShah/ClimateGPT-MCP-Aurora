@@ -307,18 +307,19 @@ live comparison after Campaign 1" with the offline token result.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for `10109c5`, the last commit that
-changes code or tests (`vm/tests-10109c5.log`); later commits add only evidence files and this
+No ClimateGPT or other model request was sent. The table is for `7ffc256`, the last commit that
+changes code or tests (`vm/tests-7ffc256.log`); later commits add only evidence files and this
 README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1296 passed | 1296 passed (`vm/tests-10109c5.log`; `vm/` holds one log per commit tested) |
+| `python -m pytest tests/unit tests/mcp -q` | 1308 passed | 1308 passed (`vm/tests-7ffc256.log`; `vm/` holds one log per commit tested) |
+| `tests/mcp/test_default_path_matches_main.py` (default path equals `main`) | 11 passed, none skipped | 11 passed, none skipped |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
-| `black --check src tests scripts/mcp_validation` | 98 files unchanged | 98 files unchanged |
+| `black --check src tests scripts/mcp_validation` | 100 files unchanged | 100 files unchanged |
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
 
-New tests: `tests/unit/test_system_prompt_date.py` (11), `tests/mcp/test_model_facing_variants.py` (35),
+New tests: `tests/mcp/test_default_path_matches_main.py` (11), `tests/unit/test_system_prompt_date.py` (12), `tests/mcp/test_model_facing_variants.py` (35),
 `tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (24).
 
 Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
