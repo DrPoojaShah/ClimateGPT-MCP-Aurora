@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.evaluation import key_facts  # noqa: E402
 
-GRADER_VERSION = "01A-154.1"
+GRADER_VERSION = "01A-154.2"
 PASS_RATIO = 0.75
 # Existing-grader checks whose result depends on wording; the checklist
 # replaces them (see F1).

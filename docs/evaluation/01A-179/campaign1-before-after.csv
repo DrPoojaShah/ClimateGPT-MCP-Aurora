@@ -1,0 +1,15 @@
+bank_id,before_grader,after_grader,before_answer,after_answer,before_tool,after_tool,before_overall,after_overall,before_flags,after_flags
+B016,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,,criterion_needs_human_review
+B017,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,,criterion_needs_human_review
+B024,01A-216.1,01A-216.2,pass,pass,pass,pass,pass,pass,criterion_needs_human_review,criterion_needs_human_review
+B025,01A-216.1,01A-216.2,pass,pass,pass,pass,pass,pass,criterion_needs_human_review,criterion_needs_human_review
+B041,01A-216.1,01A-216.2,fail,pass,fail,pass,fail,pass,,
+B052,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,,
+B086,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,no_decline_phrase_and_no_value,
+B088,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,no_decline_phrase_and_no_value,
+B157,01A-216.1,01A-216.2,fail,fail,pass,pass,fail,fail,no_decline_phrase_and_no_value,no_decline_phrase_and_no_value
+B188,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,no_decline_phrase_and_no_value;criterion_needs_human_review,criterion_needs_human_review
+B196,01A-216.1,01A-216.2,fail,pass,pass,pass,fail,pass,decline_and_value_both_present;criterion_needs_human_review,criterion_needs_human_review
+B264,01A-216.1,01A-216.2,fail,fail,pass,pass,fail,fail,,
+B269,01A-216.1,01A-216.2,fail,fail,pass,pass,fail,fail,,
+B275,01A-216.1,01A-216.2,pass,pass,pass,pass,pass,pass,irradiance_unit_in_value_answer;criterion_needs_human_review,irradiance_unit_in_value_answer;criterion_needs_human_review

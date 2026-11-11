@@ -693,7 +693,7 @@ ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 # Grading
 # --------------------------------------------------------------------------- #
 
-GRADER_VERSION = "01A-216.1"
+GRADER_VERSION = "01A-216.2"
 VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
 DAYS_PER_YEAR = 365
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -709,11 +709,16 @@ _IRRADIANCE_UNIT = re.compile(r"(?:kwh|w)\s*(?:/|per)\s*(?:m\b|m2|m²|sq)", re.I
 _DECLINE = re.compile(
     r"\b(?:cannot|can ?not|can't|unable|not able"
     r"|no (?:access|data|valid|reliable|real[- ]time|live|forecast|historical)"
+    r"|no available[^.\\n]{0,80}data"
     r"|not (?:available|possible|supported|provided|included|offered|accessible)"
+    r"|not sufficient to (?:determine|decide|establish|conclude)"
+    r"|invalid (?:request|date range|date|range|parameter)"
+    r"|(?:request|date range|date|range|parameter)[^.\n]{0,80}\bis invalid\b"
     r"|unavailable|null|nodata|no-data"
     r"|(?:do|does|did)(?: not|n't) (?:have|provide|support|include|contain|offer"
     r"|hold|cover)"
-    r"|outside (?:my|the) scope)",
+    r"|outside (?:my|the) scope"
+    r"|outside (?:the )?(?:prepared )?data bounds)",
     re.I,
 )
 _SOLAR_VALUE = re.compile(
@@ -808,13 +813,19 @@ def grade_answer(case, answer):
         checks.append(
             ("pvout_unit", bool(_PVOUT_UNIT.search(text)), "pvout_unit_missing")
         )
+    measure_numbers = numbers_in(text)
     for value, tolerance, unit in case.get("measures", []):
-        # Signs are not parsed, so a negative expected value matches its
-        # magnitude; the unit check keeps the quantity honest.
+        # Measures may legitimately be percentages. value_candidates() excludes
+        # percentages because it is for PVOUT matching, so use all non-year
+        # numbers here. The configured tolerance also accepts values rounded to
+        # the precision shown in the answer.
         checks.append(
             (
                 "measure:%s" % value,
-                any(abs(n - abs(value)) <= tolerance + 1e-9 for n in numbers),
+                any(
+                    abs(abs(n) - abs(value)) <= tolerance + 1e-9
+                    for n in measure_numbers
+                ),
                 "expected_measure_missing:%s" % value,
             )
         )
@@ -886,7 +897,16 @@ def _review_flags(case, text, declined, gave_value):
         if _IRRADIANCE_UNIT.search(text):
             flags.append("irradiance_unit_in_value_answer")
     if case.get("declines") and declined and gave_value:
-        flags.append("decline_and_value_both_present")
+        # Evidence plus a qualified decline is expected when the unsupported
+        # part is a policy decision, map request or ranking request.
+        question = case.get("question", "")
+        decision_context = re.search(
+            r"\b(?:policy|decision|decide|procurement|target|map|rank|ranking)\b",
+            question,
+            re.I,
+        )
+        if not decision_context:
+            flags.append("decline_and_value_both_present")
     if case.get("declines") and not declined and not gave_value and text.strip():
         flags.append("no_decline_phrase_and_no_value")
     if case.get("review") and text.strip():
