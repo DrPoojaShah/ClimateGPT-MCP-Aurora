@@ -877,3 +877,78 @@ def test_scaled_store_has_ten_times_the_places_and_identical_original_rows(
         store_rows(scaled_path, scaled_version, f"{PLACE} [copy 9]", *filters[1:])
     )
     assert [{**row, "place": PLACE} for row in copy] == original
+
+
+# ---------------------------------------------- a CSV changed after the build
+
+
+def test_same_size_csv_change_is_not_served_from_the_old_sqlite_file(store, sqlite_on):
+    """Astra round 1 (new scope): a same-size edit must not give stale values."""
+    import os
+
+    _build(store)
+    data_path, version = _data_path(store)
+    before = _daily(store)
+    assert nsqlite.sqlite_stats()["fallbacks"] == 0
+
+    text = data_path.read_bytes().decode("utf-8")
+    old_stat = data_path.stat()
+    lines = text.splitlines(keepends=True)
+    at = next(
+        number
+        for number, line in enumerate(lines)
+        if line.startswith(f'"{PLACE}"') or line.startswith(PLACE)
+        if ",ALLSKY_SFC_SW_DWN,2016-02-10," in line
+    )
+    head, value, tail = lines[at].partition(",ALLSKY_SFC_SW_DWN,2016-02-10,")
+    digit = tail[0]
+    lines[at] = head + value + str((int(digit) + 1) % 10) + tail[1:]
+    changed = "".join(lines)
+    assert changed != text and len(changed) == len(text)
+    data_path.write_bytes(changed.encode("utf-8"))
+    os.utime(data_path, ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns + 1_000_000))
+    assert data_path.stat().st_size == old_stat.st_size
+
+    after = _daily(store)  # the open store is dropped and the CSV is read
+    nindex.clear_index()
+    os.environ[nsqlite.SQLITE_ENV] = "off"
+    try:
+        from_csv = _daily(store)
+    finally:
+        os.environ[nsqlite.SQLITE_ENV] = "on"
+    assert after == from_csv
+    assert after != before
+    stats = nsqlite.sqlite_stats()
+    assert stats["reasons"] == {"data file changed since the SQLite file was built": 1}
+    assert stats["open_files"] == 0
+
+    # A new process (nothing cached) refuses the old file as well.
+    nsqlite.close_sqlite()
+    nindex.clear_index()
+    assert _daily(store) == from_csv
+    assert nsqlite.sqlite_stats()["served"] == 0
+    assert nsqlite.verify_sqlite(data_path, version)["ok"] is False
+
+    # Rebuilt for the changed CSV, it is served again.
+    _build(store, overwrite=True)
+    nindex.clear_index()
+    assert _daily(store) == from_csv
+    assert nsqlite.sqlite_stats()["served_by"]["nasa"] > 0
+    assert nindex.index_stats()["builds"] == 0
+
+
+def test_modification_time_is_recorded_and_checked(store, sqlite_on):
+    import os
+
+    manifest = _build(store)
+    data_path, version = _data_path(store)
+    assert manifest["source_csv_mtime_ns"] == data_path.stat().st_mtime_ns
+    assert nsqlite.verify_sqlite(data_path, version)["checks"]["csv_modification_time"]
+    expected = _daily(store)
+    stat = data_path.stat()
+    os.utime(data_path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 5_000_000_000))
+    assert _daily(store) == expected  # same content, answered by the index
+    assert nsqlite.sqlite_stats()["fallbacks"] == 1
+    report = nsqlite.verify_sqlite(data_path, version)
+    assert report["checks"]["csv_modification_time"] is False
+    assert report["checks"]["rows_identical"] is True

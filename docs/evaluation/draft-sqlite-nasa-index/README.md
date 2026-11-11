@@ -94,8 +94,9 @@ with the Python standard-library `sqlite3` module (no new dependency).
   the older source is answered from `gsa_pilot_values` and the stored
   manifest through the same record-building code.
 * **Fallback to the current readers**, with one logged warning:
-  * the SQLite file is missing, belongs to another version or CSV, has the
-    old layout, or cannot be read: all tools;
+  * the SQLite file is missing, belongs to another version or CSV, is older
+    than a change to the CSV (size or modification time), has the old layout,
+    or cannot be read: all tools;
   * a GSA, roster or manifest file on disk is not byte-for-byte the stored
     one (size, then SHA-256, computed once per file state): the tools that
     use that file. This is why results cannot differ: a table answers only
@@ -116,11 +117,13 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 ## 2. Tests
 
-92 tests added (`main` at `1bc98e7` has 1214; this branch has 1306):
+94 tests added (`main` at `1bc98e7` has 1214; this branch has 1308):
 
-* `tests/unit/test_nasa_power_sqlite.py` (56) and four in
+* `tests/unit/test_nasa_power_sqlite.py` (58) and four in
   `tests/unit/test_nasa_power_update.py`: the first stage (builder, same
-  rows, setting, fallback, read-only, new version, publication, scaler).
+  rows, setting, fallback, read-only, new version, publication, scaler), plus
+  two for a CSV changed after the build (same size, other content; other
+  modification time).
 * `tests/unit/test_store_tables.py` (21):
   * the file holds every dataset; each table's row count and checksum are
     recorded and can be recomputed; records, CSV rows and manifests are stored
@@ -340,10 +343,12 @@ Linked from `docs/mcp/01A-213-docker.md` (section 3) and
 * **Adding a NASA POWER place needs a full load into a new store folder**
   (the update job requests only the days after the store's latest validated
   dates). A back-fill option would be a separate task.
-* **A published CSV changed in place with the same size is not detected** by
-  the server's quick check (recorded version and CSV size); `verify` detects
-  it. GSA and roster files are compared by SHA-256, so this limit is for the
-  NASA POWER CSV only.
+* **A store copied without its timestamps is not served from SQLite** until
+  the file is rebuilt: the server requires the CSV's size and modification
+  time to be those recorded at the build (Astra round 1 found that a same-size
+  edit of the CSV was otherwise served stale; fixed in `FIXCOMMIT`). This is
+  the same test of "unchanged" as the in-memory index on `main` uses. The
+  default readers answer meanwhile, and `verify` reports it.
 * **Long-range NASA POWER warm calls are up to about 0.05 s slower** on
   today's store (section 4).
 * **Disk:** the SQLite file is about 1.4 times the size of the CSV, per

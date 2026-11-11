@@ -31,7 +31,8 @@ lets the server read that file instead.
   ``yes``) turns it on; it is off by default. ``NASA_POWER_INDEX=off`` still
   restores the old scan for every call and takes precedence.
 * **Fallback.** If the SQLite file of the current version is missing, was
-  built for another version or another CSV, cannot be opened, or fails during
+  built for another version or another CSV, is older than a change to the
+  CSV (size or modification time), cannot be opened, or fails during
   a query, this module returns ``None`` and the caller uses the in-memory
   index (01A-219) exactly as before. The reason is logged once and counted in
   :func:`sqlite_stats`.
@@ -288,6 +289,7 @@ def build_sqlite(
             "dataset_version": str(dataset_version),
             "source_csv": data_path.name,
             "source_csv_bytes": before.st_size,
+            "source_csv_mtime_ns": before.st_mtime_ns,
             "source_csv_sha256": csv_sha256,
             "rows": row_count,
             "places": place_count,
@@ -365,12 +367,14 @@ class SqliteStore:
         path: Path,
         dataset_version: str | None = None,
         csv_bytes: int | None = None,
+        csv_mtime_ns: int | None = None,
     ) -> "SqliteStore":
         """Open one SQLite file read-only and check whose data it holds.
 
         Raises ``sqlite3.Error`` if it is not a readable database of this
         layout and :class:`SqliteStoreMismatch` if it was built for another
-        dataset version or a CSV of another size.
+        dataset version, or a CSV of another size or modification time (the
+        same test of "unchanged" as the in-memory index applies).
         """
 
         uri = "file:%s?mode=ro&immutable=1" % quote(str(Path(path).resolve()))
@@ -400,6 +404,13 @@ class SqliteStore:
                 raise SqliteStoreMismatch("built for another dataset version")
             if csv_bytes is not None and meta.get("source_csv_bytes") != csv_bytes:
                 raise SqliteStoreMismatch("built from another data file")
+            if (
+                csv_mtime_ns is not None
+                and meta.get("source_csv_mtime_ns") != csv_mtime_ns
+            ):
+                raise SqliteStoreMismatch(
+                    "data file changed since the SQLite file was built"
+                )
             present = [
                 row[1] for row in connection.execute(f"PRAGMA table_info({TABLE})")
             ]
@@ -549,7 +560,8 @@ def _current(data_path: Path, dataset_version: str) -> SqliteStore | None:
         _fallback((str(dataset_version), str(path)), "no SQLite file for this version")
         return None
     try:
-        csv_bytes = Path(data_path).stat().st_size
+        csv_stat = Path(data_path).stat()
+        csv_bytes = csv_stat.st_size
     except OSError:
         _fallback((str(dataset_version), str(path)), "data file not readable")
         return None
@@ -560,12 +572,16 @@ def _current(data_path: Path, dataset_version: str) -> SqliteStore | None:
         stat.st_mtime_ns,
         stat.st_ino,
         csv_bytes,
+        csv_stat.st_mtime_ns,
+        csv_stat.st_ino,
     )
     store = _OPEN.get(key)
     if store is not None:
         return store
     try:
-        store = SqliteStore.open(path, str(dataset_version), csv_bytes)
+        store = SqliteStore.open(
+            path, str(dataset_version), csv_bytes, csv_stat.st_mtime_ns
+        )
     except SqliteStoreMismatch as exc:
         _fallback(key, str(exc))
         return None
@@ -675,6 +691,11 @@ def verify_sqlite(data_path: Path, dataset_version: str | None = None) -> dict:
             dataset_version is None or meta.get("dataset_version") == dataset_version
         )
         checks["csv_bytes"] = meta.get("source_csv_bytes") == data_path.stat().st_size
+        # The server serves the file only while the CSV keeps the modification
+        # time it had at the build (copy stores with their timestamps).
+        checks["csv_modification_time"] = (
+            meta.get("source_csv_mtime_ns") == data_path.stat().st_mtime_ns
+        )
         checks["csv_sha256"] = meta.get("source_csv_sha256") == file_sha256(data_path)
         try:
             manifest = json.loads(manifest_path(path).read_text(encoding="utf-8"))

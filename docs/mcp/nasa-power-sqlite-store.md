@@ -140,7 +140,8 @@ this work, which covered NASA POWER only.
 (`NASA POWER SQLite store not used (...)`), when:
 
 * the SQLite file of the current version is missing, was built for another
-  version or another CSV, has the older layout, or cannot be read: all tools
+  version or another CSV, is older than a change to the CSV, has the older
+  layout, or cannot be read: all tools
   use the default readers;
 * a GSA, roster or manifest file on disk is not byte-for-byte the file that was
   stored (it was replaced, or `GSA_RECORDS_PATH` now names another file): the
@@ -165,9 +166,11 @@ closed.
 * After replacing the GSA records, a roster or a manifest, rebuild with
   `--force`. Until then the server reads the new file directly (correct, but
   without the SQLite benefit for those tools).
-* The server accepts a SQLite file only if its recorded version and CSV size
-  match the current data file. Run `verify` after copying a store to another
-  machine; it compares every row.
+* The server accepts a SQLite file only if its recorded version, CSV size and
+  CSV modification time match the current data file (the same test of
+  "unchanged" as the in-memory index uses). Copy a store with its timestamps
+  (`cp -p`, `rsync -t`), or rebuild with `--force` after copying. Run `verify`
+  after copying a store to another machine; it compares every row.
 
 ## 4. Add a place and its data
 
@@ -331,6 +334,7 @@ version before this change; a test checks that
 | Symptom | Cause and fix |
 |---|---|
 | Log line `NASA POWER SQLite store not used (no SQLite file for this version)` | The current version has no SQLite file. Run `build` (section 2). The server keeps answering from the in-memory index and uses the file from the next call once it exists |
+| `... (data file changed since the SQLite file was built)` | The CSV's modification time is not the one recorded at the build: the CSV was edited, or the store was copied without its timestamps. Run `verify`; if the rows are identical, rebuild with `build --force` |
 | `... (built for another dataset version)` or `(built from another data file)` | The SQLite file does not belong to the CSV that `current.json` names. Rebuild with `build --force` |
 | `... (SQLite file could not be opened)` | The file is damaged or not readable by the server's user. Check permissions (same group as the CSV), then rebuild with `--force` |
 | `build` prints `FAILED: ... already exists` | The file is already built. Use `verify`, or `--force` to rebuild |
