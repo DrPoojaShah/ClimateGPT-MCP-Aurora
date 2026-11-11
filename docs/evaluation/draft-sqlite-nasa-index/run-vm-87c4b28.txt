@@ -1,0 +1,11 @@
+== host aurora commit 87c4b284720faea31046534bcab1639f152b8d44 clean=0 Python 3.14.4 load 1.50 1.15 1.02
+== flake8
+0
+== black
+99 files would be left unchanged.
+== pytest tests/unit tests/mcp
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1317 passed, 1 warning in 173.74s (0:02:53)
+== pytest, switch-on and default-path tests
+20 passed in 6.40s
+== DONE 2026-11-11T05:19:08Z

@@ -159,9 +159,9 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1317 passed with `tests/unit/test_switches_on.py` added (no change under `src/` since `a0658ba`) |
+| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1317 passed at `87c4b28` (no change under `src/` since `a0658ba`) |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
-| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1308 passed, 0 flake8 problems, black unchanged at `a0658ba` ([run-vm-a0658ba.txt](run-vm-a0658ba.txt)); 1306 at `6bdbba4` ([run-vm-6bdbba4.txt](run-vm-6bdbba4.txt)) and 1294 at `b6f7ff6`, before the later tests were added |
+| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1317 passed, 0 flake8 problems, black unchanged at `87c4b28` ([run-vm-87c4b28.txt](run-vm-87c4b28.txt)); 1308 at `a0658ba`, 1306 at `6bdbba4` and 1294 at `b6f7ff6`, before the later tests were added (those logs are archived, section 8) |
 | CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `a0658ba`, the last code commit (11 November 2026, 02:57 UTC), and on `6bdbba4` and `b6f7ff6`: flake8, black, pytest passed |
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
@@ -422,8 +422,10 @@ The 10× store used here was written in the first stage; its `gsa` folder was
 added with `scale_nasa_store --gsa-only` and its SQLite file rebuilt with
 `GSA_RECORDS_PATH` and `GSA_PLACES_PATH` naming that folder
 (`run-vm-b6f7ff6.txt`, archived). None of these commands sends a
-request to ClimateGPT. The scratch stores are in `~/sqlite-bench` on the VM
-(6.6 GB for the 10× store) and can be deleted.
+request to ClimateGPT. The scratch stores were in `~/sqlite-bench` on the VM
+(6.6 GB for the 10× store). That folder was no longer there on 11 November
+2026, 05:15 UTC, so repeating the VM replay or benchmark starts with the
+build commands above.
 
 ## 8. Archived evidence
 
