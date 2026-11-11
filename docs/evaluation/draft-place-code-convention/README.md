@@ -17,10 +17,10 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `86b33ef` | `pytest tests/unit tests/mcp -q` | 1326 passed, 2 skipped |
-| Aurora VM | `86b33ef` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
-| Mac | `86b33ef` | `pytest tests/unit tests/mcp -q` | 1325 passed, 2 skipped, 1 failed |
-| Mac | `86b33ef` | flake8 and black, same commands | 0; 100 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `29de674` | `pytest tests/unit tests/mcp -q` | 1327 passed, 2 skipped |
+| Aurora VM | `29de674` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
+| Mac | `29de674` | `pytest tests/unit tests/mcp -q` | 1326 passed, 2 skipped, 1 failed |
+| Mac | `29de674` | flake8 and black, same commands | 0; 100 files unchanged |
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -78,6 +78,8 @@ request was sent for any of this.
   and infinite numbers passed validation; a rebuild did not check the
   recorded `pycountry` database and crosswalk file; the match note claimed
   the stored point is inside the city, which the match does not show.
+- Round 2 found one more: `--check --download` together would have replaced
+  the source files. The combination is now refused, with a test.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   this scope, saved unedited.
 - `note-only-stage/`: the three reviews of the earlier, note-only scope.
