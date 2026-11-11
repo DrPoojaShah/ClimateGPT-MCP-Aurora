@@ -151,7 +151,7 @@ with the Python standard-library `sqlite3` module (no new dependency).
 | Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1308 passed at `a0658ba` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
 | Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1308 passed, 0 flake8 problems, black unchanged at `a0658ba` ([run-vm-a0658ba.txt](run-vm-a0658ba.txt)); 1306 at `6bdbba4` ([run-vm-6bdbba4.txt](run-vm-6bdbba4.txt)) and 1294 at `b6f7ff6`, before the later tests were added |
-| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `6bdbba4` (the last code commit; 11 November 2026, 02:34 UTC) and on `b6f7ff6`: flake8, black, pytest passed |
+| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `a0658ba`, the last code commit (11 November 2026, 02:57 UTC), and on `6bdbba4` and `b6f7ff6`: flake8, black, pytest passed |
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
 
@@ -369,13 +369,13 @@ Copied from the draft card. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
 folder; the round count restarted with the new scope) agree.
 
-* [ ] SQLite store builder added: one `.sqlite` file per published data version holding every dataset the MCP server reads (NASA POWER store, GSA PVOUT values and records, place list, provenance manifests), with indexes on (place, parameter, date) and a shared places table, built from the existing files, with row counts and a checksum per table recorded
-* [ ] All MCP tools (NASA POWER and Global Solar Atlas) read from SQLite (read-only) behind one setting, with the current file readers kept as a fallback; a new data version is picked up without a restart
-* [ ] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers
-* [ ] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time and peak memory for each tool family, plus the same numbers on a store scaled to at least 10× the places, reported against the current readers
-* [ ] Partner documentation updated: how to build the SQLite file, how to add a place and its data, and the memory and disk needed
-* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1
-* [ ] Verifier: @ppotnuru
+* [x] SQLite store builder added: one `.sqlite` file per published data version holding every dataset the MCP server reads (NASA POWER store, GSA PVOUT values and records, place list, provenance manifests), with indexes on (place, parameter, date) and a shared places table, built from the existing files, with row counts and a checksum per table recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json), [verify-vm.json](verify-vm.json); Astra rounds 1 and 2: met)
+* [x] All MCP tools (NASA POWER and Global Solar Atlas) read from SQLite (read-only) behind one setting, with the current file readers kept as a fallback; a new data version is picked up without a restart (sections 1 and 2; Astra rounds 1 and 2: met)
+* [x] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers (section 3: 526 of 526 on the VM and on the Mac; Astra rounds 1 and 2: met)
+* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time and peak memory for each tool family, plus the same numbers on a store scaled to at least 10× the places, reported against the current readers (section 4; Astra rounds 1 and 2: met)
+* [x] Partner documentation updated: how to build the SQLite file, how to add a place and its data, and the memory and disk needed (section 5; Astra rounds 1 and 2: met)
+* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 94 tests added, `team-aurora/local-ci` passed on `a0658ba`, the last code commit (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
+* [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
 ## 7. Reproduction
 
