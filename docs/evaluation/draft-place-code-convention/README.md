@@ -91,13 +91,17 @@ request was sent for any of this.
 | Aurora VM | `pytest tests/unit/test_place_codes_sqlite.py -q` | 7 passed, including the real built store |
 | Mac | see `sqlite-merge-trial.txt` | 1419 passed, 1 skipped, 1 failed (`tokenizers`, as above) |
 
+- Repeated on the Mac on 11 November 2026 with the setting's code (`21b70ca`
+  merged with `36da1ee` and the patch): 1584 passed, 1 skipped, 1 failed
+  (`tokenizers`, as above). The merge had no conflict.
 - Without the patch, the same merge fails only
   `test_the_built_sqlite_store_carries_the_codes`. That is the intended
   guard: whichever pull request merges second must include the two-line call.
 
 ## Reviews
 
-- Round 1 found three defects, all corrected in `86b33ef` with tests: `nan`
+- Stored-codes stage, round 1 found three defects, all corrected in `86b33ef`
+  with tests: `nan`
   and infinite numbers passed validation; a rebuild did not check the
   recorded `pycountry` database and crosswalk file; the match note claimed
   the stored point is inside the city, which the match does not show.
