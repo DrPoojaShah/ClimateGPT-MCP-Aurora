@@ -98,6 +98,8 @@ class Variant:
             self.prompt_version,
             "--system-prompt-date",
             self.prompt_date,
+            # The control uses no variant; its settings are recorded on request.
+            "--record-variant-settings",
         ]
 
     def server_env(self):

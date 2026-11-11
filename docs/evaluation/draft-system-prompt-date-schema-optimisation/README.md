@@ -12,10 +12,52 @@ measured. The live comparison of the variants has not been run: it sends
 ClimateGPT requests, and it waits for Campaign 1 (01A-171) and Matt's approval.
 No model request was sent for this work.
 
-**Nothing changes by default.** Every change is a setting that is off unless
-selected. Without the settings the runner sends the Campaign 1 system prompt
-(SHA-256 `9dfafc38…48081`, the same hash as in the stored 01A-223 evidence) and
-the server advertises the same descriptions and returns the same results.
+## No effect on results
+
+Matt's decision (10 November 2026): this branch may be merged after Campaign 1,
+and merging it must not change any result. Campaign 2 runs with everything
+below off, which is the default.
+
+**Off by default.** With no setting, the tool list, every tool result, the
+system prompts, every request and the evidence settings are byte-identical to
+`main` (`1bc98e7`, the commit this branch starts from).
+
+| New behaviour | Default (off) | How to turn it on |
+|---|---|---|
+| Today's date in the system prompt | no date | runner `--system-prompt-date run` |
+| Prompt wording that names both tool families | Campaign 1 wording | runner `--system-prompt-version v2-both-families` |
+| Qualifications in the tool descriptions, not in each result | in each result | server `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` |
+| Short tool descriptions and schemas | Campaign 1 descriptions and schemas | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` |
+| Compact results | Campaign 1 results | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` |
+| Extra evidence keys (variant settings, run date, hash of the tools sent) | not written | written when any setting above is used, with `--expect-run-date`, or with `--record-variant-settings` |
+| Stop if the run date is not the expected one | no check | runner `--expect-run-date YYYY-MM-DD` |
+
+The three server settings are environment variables of the MCP server; the
+runner forwards them only when they are set. Unset or empty means off, and an
+unknown value is an error, not a silent default.
+
+**Proof.** `tests/mcp/test_default_path_matches_main.py` (8 tests) compares
+this branch, with every setting unset, against
+`tests/fixtures/mcp/default-path-main-1bc98e7.json`. That file was written by
+running `tests/mcp/default_path_snapshot.py` against a checkout of `main`; the
+script uses nothing this branch added. It holds the real server's tool list,
+the exact result text of seven successful calls and two errors, the system
+prompts, every request of an offline run in MCP and baseline mode (serialised,
+so key order is compared), and that run's evidence settings and records. Only
+fields that differ on every run are left out (times, latencies, the commit,
+package versions, paths). A last test turns one setting on and checks that the
+snapshot then differs.
+
+To write the snapshot again from `main`:
+
+```sh
+git worktree add --detach /tmp/main-wt origin/main
+cp tests/mcp/default_path_snapshot.py /tmp/snapshot.py
+(cd /tmp/main-wt && PYTHONPATH=/tmp/main-wt python /tmp/snapshot.py /tmp/default-path-main.json)
+```
+
+If `main` changes what a default run sends before the merge, the test fails
+after the rebase, and the snapshot must be written again from the new `main`.
 
 ## The five changes
 
@@ -29,9 +71,11 @@ the server advertises the same descriptions and returns the same results.
 
 `all` is the five together. Errors are identical under every setting.
 
-The runner passes the three server settings to the MCP server and records
-them, with the run date, the prompt text, the prompt hash and a hash of the
-tools as sent, in the evidence settings (`config`):
+The runner passes the three server settings to the MCP server. When a run
+uses a variant setting (or is given `--record-variant-settings`, as the frozen
+control of the comparison is), it records them, with the run date and a hash
+of the tools as sent, in the evidence settings (`config`), beside the prompt
+text and prompt hash that every run already records:
 
 ```json
 "system_prompt": "You can call Team Aurora Global Solar Atlas tools. ... Today's date is 2026-11-10 (UTC).",

@@ -75,6 +75,7 @@ def test_variant_settings_are_valid_runner_and_server_settings(capsys):
         "frozen",
         "--system-prompt-date",
         "run",
+        "--record-variant-settings",
     ]
 
 

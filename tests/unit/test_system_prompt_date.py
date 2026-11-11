@@ -207,15 +207,51 @@ def test_a_multi_turn_run_keeps_one_dated_system_message(monkeypatch, tmp_path):
     }
 
 
-def test_default_run_sends_the_frozen_prompt_and_still_records_the_run_date(
+VARIANT_EVIDENCE_KEYS = {
+    "system_prompt_version",
+    "system_prompt_date",
+    "run_date_utc",
+    "run_date_in_system_prompt",
+    "tools_sent_sha256",
+}
+
+
+def test_default_run_sends_the_frozen_prompt_and_adds_nothing_to_the_evidence(
     monkeypatch, tmp_path
 ):
+    for name in runner.VARIANT_SERVER_DEFAULTS:
+        monkeypatch.delenv(name, raising=False)
     clock = TickingClock(datetime.datetime(2026, 11, 10, 22, 0, tzinfo=UTC))
     _, payloads, evidence = run_main(monkeypatch, tmp_path, ["--only", "Q01"], clock)
     assert system_messages(payloads) == [SYSTEM_PROMPT]
     config = evidence["config"]
     assert config["system_prompt"] == SYSTEM_PROMPT
     assert config["system_prompt_sha256"] == FROZEN_SHA256[MODE_MCP]
+    # No key of the opt-in variants: the settings are those of main.
+    assert not VARIANT_EVIDENCE_KEYS & set(config)
+    assert not set(runner.VARIANT_SERVER_DEFAULTS) & set(config["mcp_server_settings"])
+
+
+def test_the_frozen_control_can_record_its_settings_without_changing_a_request(
+    monkeypatch, tmp_path
+):
+    for name in runner.VARIANT_SERVER_DEFAULTS:
+        monkeypatch.delenv(name, raising=False)
+    start = datetime.datetime(2026, 11, 10, 22, 0, tzinfo=UTC)
+    _, plain, _ = run_main(
+        monkeypatch, tmp_path, ["--only", "Q01"], TickingClock(start)
+    )
+    other = tmp_path / "recorded"
+    other.mkdir()
+    _, payloads, evidence = run_main(
+        monkeypatch,
+        other,
+        ["--only", "Q01", "--record-variant-settings"],
+        TickingClock(start),
+    )
+    assert payloads == plain
+    config = evidence["config"]
+    assert VARIANT_EVIDENCE_KEYS <= set(config)
     assert config["system_prompt_version"] == "frozen"
     assert config["system_prompt_date"] == "off"
     assert config["run_date_utc"] == "2026-11-10"
@@ -252,7 +288,9 @@ def test_variant_settings_reach_the_server_and_the_evidence(monkeypatch, tmp_pat
         monkeypatch.delenv(name, raising=False)
     assert not set(VARIANT_SETTINGS) & set(runner.server_env())
     clock = TickingClock(datetime.datetime(2026, 11, 10, 22, 0, tzinfo=UTC))
-    _, _, default = run_main(monkeypatch, tmp_path, ["--only", "Q01"], clock)
+    _, _, default = run_main(
+        monkeypatch, tmp_path, ["--only", "Q01", "--record-variant-settings"], clock
+    )
     recorded = default["config"]["mcp_server_settings"]
     assert recorded["TEAM_AURORA_TOOL_DESCRIPTIONS"] == "frozen (default)"
     assert recorded["TEAM_AURORA_RESULT_QUALIFICATIONS"] == "in-result (default)"
