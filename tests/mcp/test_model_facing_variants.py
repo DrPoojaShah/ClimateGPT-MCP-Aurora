@@ -436,6 +436,22 @@ def test_short_schema_still_rejects_what_the_frozen_schema_rejects(server):
 # --------------------------------------------------------------------------- #
 
 
+@pytest.mark.parametrize("env", [SHORT, MOVED, COMPACT, ALL], ids=str)
+def test_each_switch_on_changes_what_the_model_sees_and_off_restores_it(server, env):
+    """Each setting, set in the environment, has an effect; unset, it has none."""
+
+    def seen(chosen):
+        tools = server.tools(chosen)
+        listed = {n: (t.description, t.input_schema) for n, t in tools.items()}
+        result = server.content(chosen, AT_LOCATION, SUCCESSFUL[AT_LOCATION])
+        return listed, sorted(result)
+
+    frozen = seen({})
+    assert seen(env) != frozen
+    assert seen({name: "" for name in env}) == frozen
+    assert seen({}) == frozen
+
+
 def test_settings_reach_a_real_stdio_server():
     from mcp.client.stdio import get_default_environment
 
