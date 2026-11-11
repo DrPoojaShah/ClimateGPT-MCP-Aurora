@@ -87,15 +87,21 @@ def test_no_result_or_schema_contains_a_code_column(found):
 
 
 def test_no_server_module_reads_the_codes():
-    """No other source file names the codes module or a code column."""
+    """No other source file names a code column or the codes module.
 
-    names = ("place_codes", *codes.CODE_COLUMNS)
+    One exception: the SQLite store builder (``store_tables.py``, pull request
+    137) may call the codes module to copy the columns into ``places``. It
+    still names no code column, so no lookup can select one.
+    """
+
     for path in sorted((ROOT / "src").rglob("*.py")):
         if path.name == "place_codes.py":
             continue
         text = path.read_text(encoding="utf-8")
-        for name in names:
+        for name in codes.CODE_COLUMNS:
             assert name not in text, f"{path.relative_to(ROOT)} mentions {name}"
+        if path.name != "store_tables.py":
+            assert "place_codes" not in text, path.relative_to(ROOT)
 
 
 def test_starting_the_server_does_not_load_the_codes_module():

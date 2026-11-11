@@ -1,0 +1,9 @@
+Trial merge, 10 November 2026 (Mac): this branch + origin/draft-sqlite-nasa-index (36da1ee, pull request 137) + sqlite-places-hook.patch
+$ pytest tests/unit tests/mcp -q
+=========================== short test summary info ============================
+FAILED tests/unit/test_token_budget.py::test_real_tokenizer_and_template_files_are_loaded_and_rendered
+1 failed, 1419 passed, 1 skipped, 90 warnings in 68.26s (0:01:08)
+
+$ pytest tests/unit/test_place_codes_sqlite.py tests/unit/test_place_codes_no_effect.py tests/unit/test_store_tables.py tests/unit/test_default_path_same_as_main.py tests/unit/test_nasa_power_sqlite.py -q
+105 passed in 14.45s
+The one failure is tests/unit/test_token_budget.py::test_real_tokenizer_and_template_files_are_loaded_and_rendered: the tokenizers module is not installed in this Mac environment (it passes on the VM and in CI).

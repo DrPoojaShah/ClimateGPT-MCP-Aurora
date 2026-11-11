@@ -9,22 +9,26 @@ independent verification not yet done.
 
 ## Decision
 
-**Not needed for the delivered system.** The 26 prepared places keep their
-current labels, and the tools keep accepting only those labels. No code,
-schema or data changes are made by this card.
+**Updated 10 November 2026: see `place-codes-and-scaling.md`.** Matt approved
+a wider scope after this note was written. The codes are now stored for the
+26 places (GeoNames ID, ISO 3166-1 alpha-2 and alpha-3, ISO 3166-2), and no
+tool reads them. The finding below still holds: the delivered system answers
+correctly without codes, the tools keep accepting only the current labels,
+and no schema, description or result changes. The rest of this note is kept
+as the record of how places are handled today and the failures seen.
 
-**Recommended convention if the place list grows** beyond what a tool schema
-can list (see "When this decision should be revisited"): GeoNames ID as the
-place identity, with ISO 3166-1 alpha-3 country and ISO 3166-2 subdivision
-stored beside it in separate, typed columns.
+**Convention adopted for the stored codes:** GeoNames ID as the place
+identity, with ISO 3166-1 country and ISO 3166-2 subdivision beside it in
+separate, typed columns.
 
 ## How places are handled today
 
 - **One roster, two copies.** `docs/limitations/evidence/pilot-places.csv`
   (read by the GSA tools, `src/mcp/gsa_pilot_data.py`) and
   `data/processed/pilot_locations.csv` (read by the NASA POWER tools,
-  `src/mcp/nasa_power_data.py`). The files are byte-identical: 26 rows with
-  `place, preset, query_lat, query_lon`.
+  `src/mcp/nasa_power_data.py`). Both have 26 rows with the same
+  `place, preset, query_lat, query_lon`; since 10 November 2026 the second
+  also carries the code columns.
 - **The label is the identifier.** Examples: `Madrid, Spain`,
   `Fairfax, VA (GMU)`, `Phoenix, US`. GSA looks the label up in the roster and
   then finds the record by its coordinates. NASA POWER matches the label
@@ -154,7 +158,7 @@ every record, and keep every existing label working.
 
 1. Add one row to `docs/limitations/evidence/pilot-places.csv` and the same
    row to `data/processed/pilot_locations.csv`: label, preset, latitude,
-   longitude. The two files must stay identical.
+   longitude. These four columns must stay equal in the two files.
 2. Write the label as `City, ST` for a US state, or `City, Country` otherwise.
    Check that no existing label has the same city name.
 3. Rebuild the GSA records and the NASA POWER store so both contain the new
@@ -163,9 +167,8 @@ every record, and keep every existing label working.
    advertised `enum`, so the expected count has to be updated in the same
    change.
 
-No codes are recorded for a place today. If the convention above is adopted,
-this section gains one step: look the place up on geonames.org and record its
-ID, ISO 3166-1 alpha-3 country and ISO 3166-2 subdivision.
+After step 1, run `python scripts/data/build_place_codes.py` to fill the
+codes of the new row; see "Adding a place" in `place-codes-and-scaling.md`.
 
 ## Sources
 

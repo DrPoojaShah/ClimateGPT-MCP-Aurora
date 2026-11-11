@@ -1,0 +1,17 @@
+diff --git a/src/mcp/store_tables.py b/src/mcp/store_tables.py
+index 442a63c..bbca620 100644
+--- a/src/mcp/store_tables.py
++++ b/src/mcp/store_tables.py
+@@ -413,6 +413,12 @@ def add_tables(
+         ],
+     )
+     connection.execute(f"CREATE INDEX places_place_key ON {PLACES} (place_key)")
++    # Standard place codes (GeoNames, ISO 3166) of the roster, stored only: no
++    # lookup reads them (docs/design/place-codes-and-scaling.md).
++    if nasa_roster is not None:
++        from src.mcp import place_codes
++
++        place_codes.add_to_places_table(connection, chosen["nasa_places"], PLACES)
+     return {"sources": entries}
+ 
+ 
