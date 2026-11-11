@@ -346,7 +346,7 @@ Linked from `docs/mcp/01A-213-docker.md` (section 3) and
 * **A store copied without its timestamps is not served from SQLite** until
   the file is rebuilt: the server requires the CSV's size and modification
   time to be those recorded at the build (Astra round 1 found that a same-size
-  edit of the CSV was otherwise served stale; fixed in `FIXCOMMIT`). This is
+  edit of the CSV was otherwise served stale; fixed in `a0658ba`). This is
   the same test of "unchanged" as the in-memory index on `main` uses. The
   default readers answer meanwhile, and `verify` reports it.
 * **Long-range NASA POWER warm calls are up to about 0.05 s slower** on
