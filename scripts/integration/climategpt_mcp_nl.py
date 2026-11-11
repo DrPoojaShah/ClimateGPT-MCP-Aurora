@@ -2040,8 +2040,13 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             "NASA_POWER_RESULT_CACHE": os.environ.get(
                 "NASA_POWER_RESULT_CACHE", "0 (default, off)"
             ),
-            "NASA_POWER_SQLITE": os.environ.get("NASA_POWER_SQLITE", "off (default)"),
         }
+        if "NASA_POWER_SQLITE" in os.environ:
+            # Recorded only when set, so evidence written with the default
+            # (unset, off) is the same as before this setting existed.
+            config["mcp_server_settings"]["NASA_POWER_SQLITE"] = os.environ[
+                "NASA_POWER_SQLITE"
+            ]
         try:
             from importlib.metadata import version
 

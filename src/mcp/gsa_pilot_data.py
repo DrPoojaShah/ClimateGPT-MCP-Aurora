@@ -48,6 +48,10 @@ PLACES_PATH_ENV = "GSA_PLACES_PATH"
 FILE_READS = {"records": 0, "places": 0, "pilot_values": 0, "manifest": 0}
 
 
+_SQLITE_ON = {"1", "on", "true", "yes"}  # as nasa_power_sqlite.sqlite_enabled
+_MISS = object()
+
+
 def pilot_places_path() -> Path:
     """The place roster the GSA tools resolve names with."""
     override = os.environ.get(PLACES_PATH_ENV)
@@ -55,7 +59,13 @@ def pilot_places_path() -> Path:
 
 
 def _from_sqlite(lookup: str, *arguments):
-    """Answer from the SQLite store, or return the miss marker (file readers)."""
+    """Answer from the SQLite store, or return the miss marker (file readers).
+
+    Off by default: unless ``NASA_POWER_SQLITE`` turns the store on, nothing
+    is imported or opened and the file readers below run exactly as before.
+    """
+    if os.environ.get("NASA_POWER_SQLITE", "").strip().lower() not in _SQLITE_ON:
+        return _MISS, _MISS
     from src.mcp import store_tables
 
     return store_tables.gsa_lookup(lookup, *arguments), store_tables.MISS

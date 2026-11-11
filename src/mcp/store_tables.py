@@ -49,6 +49,11 @@ from typing import Any
 
 MISS = object()  # "not answered from SQLite: use the file reader"
 
+
+class _Miss(Exception):
+    """This lookup is left to the file reader; the message says why."""
+
+
 GSA_RECORDS = "gsa_records"
 GSA_PILOT_VALUES = "gsa_pilot_values"
 PLACES = "places"
@@ -499,13 +504,13 @@ def _lookup(store, lookup: str, arguments: tuple):
     if records_path is None:
         # Legacy source: the pilot CSV, and the manifest for a record.
         if lookup not in ("places", "point_record"):
-            return MISS
+            raise _Miss("no GSA records file is served")
         if not _same_file(store, "gsa_pilot_values", arguments[-1]):
-            return MISS
+            raise _Miss("GSA files differ from the ones in the SQLite file")
         if lookup == "places":
             return [row["place"] for row in _pilot_rows(store)]
         if not _same_file(store, "gsa_manifest", gsa._MANIFEST_PATH):
-            return MISS
+            raise _Miss("GSA files differ from the ones in the SQLite file")
         return gsa.legacy_record(
             arguments[0],
             lambda: _pilot_rows(store),
@@ -513,11 +518,11 @@ def _lookup(store, lookup: str, arguments: tuple):
         )
 
     if not _same_file(store, "gsa_records", records_path):
-        return MISS
+        raise _Miss("GSA files differ from the ones in the SQLite file")
     if lookup in ("places", "point_record") and not _same_file(
         store, "gsa_places", gsa.pilot_places_path()
     ):
-        return MISS
+        raise _Miss("GSA files differ from the ones in the SQLite file")
 
     if lookup == "places":
         return _gsa_places(connection)
@@ -568,6 +573,7 @@ def gsa_lookup(lookup: str, *arguments):
     ``PilotLocationError`` for an unknown place or area, as the file readers do.
     """
 
+    from src.mcp import gsa_pilot_data as gsa
     from src.mcp import nasa_power_sqlite as nsqlite
 
     with nsqlite.LOCK:
@@ -576,16 +582,23 @@ def gsa_lookup(lookup: str, *arguments):
             return MISS
         try:
             found = _lookup(store, lookup, arguments)
+        except gsa.PilotLocationError:
+            nsqlite.note_served("gsa")
+            raise
+        except _Miss as miss:
+            nsqlite.note_fallback((str(store.path), "gsa"), str(miss))
+            return MISS
         except sqlite3.Error:
             nsqlite.note_fallback((str(store.path),), "SQLite query failed", True)
             return MISS
-        if found is MISS:
+        except _SOURCE_ERRORS:
+            # Anything else (stored content the lookup cannot use): the file
+            # reader answers, or reports the problem in its own words.
             nsqlite.note_fallback(
-                (str(store.path), "gsa"),
-                "GSA files differ from the ones in the SQLite file",
+                (str(store.path), "gsa"), "GSA tables could not be used"
             )
-        else:
-            nsqlite.note_served("gsa")
+            return MISS
+        nsqlite.note_served("gsa")
         return found
 
 

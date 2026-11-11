@@ -519,6 +519,24 @@ def test_another_legacy_csv_is_read_from_its_file(store, legacy, monkeypatch, tm
     assert gsa.FILE_READS["pilot_values"] == 1
 
 
+def test_stored_content_that_cannot_be_used_is_left_to_the_file_reader(
+    store, legacy, monkeypatch
+):
+    files = gsa.get_pilot_pvout_record("Richmond, VA")
+    _build(store)
+    connection = sqlite3.connect(_sqlite_file(store))
+    connection.execute(
+        "UPDATE provenance_manifests SET content = '{}' WHERE name = 'gsa_manifest'"
+    )
+    connection.commit()
+    connection.close()
+    _on(monkeypatch)
+    assert gsa.get_pilot_pvout_record("Richmond, VA") == files
+    assert nsqlite.sqlite_stats()["reasons"] == {"GSA tables could not be used": 1}
+    assert gsa.list_area_names() == []
+    assert "no GSA records file is served" in nsqlite.sqlite_stats()["reasons"]
+
+
 # ------------------------------------------------------------ NASA POWER roster
 
 

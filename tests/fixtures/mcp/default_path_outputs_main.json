@@ -1,0 +1,2046 @@
+{
+ "description": "Default-path outputs of every MCP tool (no setting set). Written by scripts/evaluation/default_path_outputs.py.",
+ "generated_from_commit": "1bc98e78e9f154d3a4584f9370aca8ff5dc89897",
+ "calls": 23,
+ "results": [
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+   "arguments": {
+    "place": "Richmond, VA"
+   },
+   "is_error": false,
+   "structured_content": {
+    "schema_version": "0.1.0",
+    "record_id": "gsa:PVOUT:richmond-va",
+    "record_kind": "point_value",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": null,
+    "layer": "PVOUT",
+    "variable_name": "PV power potential",
+    "value": 4.136000156402588,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "available",
+    "reason": null,
+    "geometry_type": "point",
+    "query_lat": 37.5407,
+    "query_lon": -77.436,
+    "cell_lat": 37.5375,
+    "cell_lon": -77.4375,
+    "area_name": null,
+    "area_bbox": null,
+    "data_basis": "cell_at_point",
+    "resolution_arcsec": 30.0,
+    "uncertainty_class": null,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_start": null,
+    "period_end": null,
+    "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+    "month": null,
+    "time_standard": null,
+    "provisional": false,
+    "statistic": null,
+    "aggregation_method": null,
+    "weighting": null,
+    "n_expected": null,
+    "n_valid": null,
+    "n_missing": null,
+    "coverage": null,
+    "completeness": null,
+    "operands": null,
+    "within_uncertainty": null,
+    "limitations": [
+     "Area-level estimate for the ~1 km grid cell around the place; it cannot confirm whether a specific roof or site is suitable (orientation, shading, structure).",
+     "Solar resource only: land, grid connection, demand, cost, incentives and permits are not included, so this value cannot decide whether or where to install.",
+     "Long-term average, not a value for a specific year or day, and not a forecast."
+    ]
+   },
+   "text": [
+    "{\"schema_version\":\"0.1.0\",\"record_id\":\"gsa:PVOUT:richmond-va\",\"record_kind\":\"point_value\",\"source_id\":\"gsa\",\"source_version\":\"v2.2.68\",\"source_product\":\"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"retrieved_at\":null,\"layer\":\"PVOUT\",\"variable_name\":\"PV power potential\",\"value\":4.136000156402588,\"unit\":\"kWh/kWp/day\",\"source_unit\":\"kWh/kWp/day\",\"status\":\"available\",\"reason\":null,\"geometry_type\":\"point\",\"query_lat\":37.5407,\"query_lon\":-77.436,\"cell_lat\":37.5375,\"cell_lon\":-77.4375,\"area_name\":null,\"area_bbox\":null,\"data_basis\":\"cell_at_point\",\"resolution_arcsec\":30.0,\"uncertainty_class\":null,\"temporal_interpretation\":\"long_term_climatology\",\"temporal_resolution\":\"long_term\",\"period_start\":null,\"period_end\":null,\"period_description\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"month\":null,\"time_standard\":null,\"provisional\":false,\"statistic\":null,\"aggregation_method\":null,\"weighting\":null,\"n_expected\":null,\"n_valid\":null,\"n_missing\":null,\"coverage\":null,\"completeness\":null,\"operands\":null,\"within_uncertainty\":null,\"limitations\":[\"Area-level estimate for the ~1 km grid cell around the place; it cannot confirm whether a specific roof or site is suitable (orientation, shading, structure).\",\"Solar resource only: land, grid connection, demand, cost, incentives and permits are not included, so this value cannot decide whether or where to install.\",\"Long-term average, not a value for a specific year or day, and not a forecast.\"]}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+   "arguments": {
+    "place": "Reykjavik, Iceland"
+   },
+   "is_error": false,
+   "structured_content": {
+    "schema_version": "0.1.0",
+    "record_id": "gsa:PVOUT:reykjavik-iceland",
+    "record_kind": "point_value",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": null,
+    "layer": "PVOUT",
+    "variable_name": "PV power potential",
+    "value": null,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "unavailable",
+    "reason": "masked_in_bounds",
+    "geometry_type": "point",
+    "query_lat": 64.1466,
+    "query_lon": -21.9426,
+    "cell_lat": 64.14583333333333,
+    "cell_lon": -21.945833333333326,
+    "area_name": null,
+    "area_bbox": null,
+    "data_basis": "cell_at_point",
+    "resolution_arcsec": 30.0,
+    "uncertainty_class": null,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_start": null,
+    "period_end": null,
+    "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+    "month": null,
+    "time_standard": null,
+    "provisional": false,
+    "statistic": null,
+    "aggregation_method": null,
+    "weighting": null,
+    "n_expected": null,
+    "n_valid": null,
+    "n_missing": null,
+    "coverage": null,
+    "completeness": null,
+    "operands": null,
+    "within_uncertainty": null
+   },
+   "text": [
+    "{\"schema_version\":\"0.1.0\",\"record_id\":\"gsa:PVOUT:reykjavik-iceland\",\"record_kind\":\"point_value\",\"source_id\":\"gsa\",\"source_version\":\"v2.2.68\",\"source_product\":\"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"retrieved_at\":null,\"layer\":\"PVOUT\",\"variable_name\":\"PV power potential\",\"value\":null,\"unit\":\"kWh/kWp/day\",\"source_unit\":\"kWh/kWp/day\",\"status\":\"unavailable\",\"reason\":\"masked_in_bounds\",\"geometry_type\":\"point\",\"query_lat\":64.1466,\"query_lon\":-21.9426,\"cell_lat\":64.14583333333333,\"cell_lon\":-21.945833333333326,\"area_name\":null,\"area_bbox\":null,\"data_basis\":\"cell_at_point\",\"resolution_arcsec\":30.0,\"uncertainty_class\":null,\"temporal_interpretation\":\"long_term_climatology\",\"temporal_resolution\":\"long_term\",\"period_start\":null,\"period_end\":null,\"period_description\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"month\":null,\"time_standard\":null,\"provisional\":false,\"statistic\":null,\"aggregation_method\":null,\"weighting\":null,\"n_expected\":null,\"n_valid\":null,\"n_missing\":null,\"coverage\":null,\"completeness\":null,\"operands\":null,\"within_uncertainty\":null}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+   "arguments": {
+    "place": "  phoenix, us "
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('  phoenix, us ' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('  phoenix, us ' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+   "arguments": {
+    "place": "Atlantis"
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('Atlantis' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('Atlantis' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_at_location",
+   "arguments": {
+    "place": "Richmond, VA",
+    "date": "2020-06-01"
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "unsupported",
+    "value": null,
+    "reason": "temporal_not_available",
+    "message": "GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported."
+   },
+   "text": [
+    "{\"status\":\"unsupported\",\"value\":null,\"reason\":\"temporal_not_available\",\"message\":\"GSA pilot PVOUT provides long-term annual climatology only; dated or non-long-term requests are not supported.\"}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+   "arguments": {
+    "area_name": "Virginia bounding box"
+   },
+   "is_error": false,
+   "structured_content": {
+    "schema_version": "0.1.0",
+    "record_id": "gsa:PVOUT:virginia-bbox:mean",
+    "record_kind": "area_statistic",
+    "source_id": "gsa",
+    "source_version": "v2.2.68",
+    "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+    "dataset_version": "gsa-v2.2.68-2026-05-06",
+    "retrieved_at": null,
+    "layer": "PVOUT",
+    "variable_name": "PV power potential, mean over Virginia bounding box",
+    "value": 3.927606536281169,
+    "unit": "kWh/kWp/day",
+    "source_unit": "kWh/kWp/day",
+    "status": "available",
+    "reason": null,
+    "geometry_type": "bbox",
+    "query_lat": null,
+    "query_lon": null,
+    "cell_lat": null,
+    "cell_lon": null,
+    "area_name": "Virginia bounding box",
+    "area_bbox": "-83.6754,36.5407,-75.2422,39.466",
+    "data_basis": "area_statistic",
+    "resolution_arcsec": 30.0,
+    "uncertainty_class": null,
+    "temporal_interpretation": "long_term_climatology",
+    "temporal_resolution": "long_term",
+    "period_start": null,
+    "period_end": null,
+    "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+    "month": null,
+    "time_standard": null,
+    "provisional": false,
+    "statistic": "mean",
+    "aggregation_method": "mean of valid cells; NoData excluded",
+    "weighting": "unweighted",
+    "n_expected": 355212,
+    "n_valid": 345750,
+    "n_missing": 9462,
+    "coverage": 0.9733623864058647,
+    "completeness": "partial",
+    "operands": null,
+    "within_uncertainty": null,
+    "limitations": [
+     "Mean of the valid ~1 km cells in a rectangular area; it does not describe any single place, roof or site inside it.",
+     "Solar resource only: land, grid connection, demand, cost, incentives and permits are not included, so this value cannot decide whether or where to install.",
+     "Long-term average, not a value for a specific year or day, and not a forecast."
+    ]
+   },
+   "text": [
+    "{\"schema_version\":\"0.1.0\",\"record_id\":\"gsa:PVOUT:virginia-bbox:mean\",\"record_kind\":\"area_statistic\",\"source_id\":\"gsa\",\"source_version\":\"v2.2.68\",\"source_product\":\"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"retrieved_at\":null,\"layer\":\"PVOUT\",\"variable_name\":\"PV power potential, mean over Virginia bounding box\",\"value\":3.927606536281169,\"unit\":\"kWh/kWp/day\",\"source_unit\":\"kWh/kWp/day\",\"status\":\"available\",\"reason\":null,\"geometry_type\":\"bbox\",\"query_lat\":null,\"query_lon\":null,\"cell_lat\":null,\"cell_lon\":null,\"area_name\":\"Virginia bounding box\",\"area_bbox\":\"-83.6754,36.5407,-75.2422,39.466\",\"data_basis\":\"area_statistic\",\"resolution_arcsec\":30.0,\"uncertainty_class\":null,\"temporal_interpretation\":\"long_term_climatology\",\"temporal_resolution\":\"long_term\",\"period_start\":null,\"period_end\":null,\"period_description\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"month\":null,\"time_standard\":null,\"provisional\":false,\"statistic\":\"mean\",\"aggregation_method\":\"mean of valid cells; NoData excluded\",\"weighting\":\"unweighted\",\"n_expected\":355212,\"n_valid\":345750,\"n_missing\":9462,\"coverage\":0.9733623864058647,\"completeness\":\"partial\",\"operands\":null,\"within_uncertainty\":null,\"limitations\":[\"Mean of the valid ~1 km cells in a rectangular area; it does not describe any single place, roof or site inside it.\",\"Solar resource only: land, grid connection, demand, cost, incentives and permits are not included, so this value cannot decide whether or where to install.\",\"Long-term average, not a value for a specific year or day, and not a forecast.\"]}"
+   ]
+  },
+  {
+   "tool": "get_global_solar_atlas_annual_pv_power_potential_area_mean",
+   "arguments": {
+    "area_name": "Nowhere"
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('Nowhere' is not one of ['Virginia bounding box']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('Nowhere' is not one of ['Virginia bounding box']). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+   "arguments": {
+    "places": [
+     "Richmond, VA",
+     "Norfolk, VA"
+    ]
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "available",
+    "format_version": "01A-216-v1.3r1",
+    "summary": {
+     "places": [
+      "Richmond, VA",
+      "Norfolk, VA"
+     ],
+     "direction": "A minus B"
+    },
+    "header": {
+     "source_id": "gsa",
+     "source_version": "v2.2.68",
+     "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+     "dataset_version": "gsa-v2.2.68-2026-05-06",
+     "layer": "PVOUT",
+     "unit": "kWh/kWp/day",
+     "geometry_type": "point",
+     "resolution_arcsec": 30.0,
+     "temporal_interpretation": "long_term_climatology",
+     "temporal_resolution": "long_term",
+     "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+     "provisional": false
+    },
+    "shared_null_fields": [
+     "retrieved_at",
+     "area_name",
+     "area_bbox",
+     "uncertainty_class",
+     "period_start",
+     "period_end",
+     "month",
+     "time_standard"
+    ],
+    "row_fields": [
+     "operand",
+     "place",
+     "record_id",
+     "schema_version",
+     "status"
+    ],
+    "rows": [
+     [
+      "A",
+      "Richmond, VA",
+      "gsa:PVOUT:richmond-va",
+      "0.1.0",
+      "available"
+     ],
+     [
+      "B",
+      "Norfolk, VA",
+      "gsa:PVOUT:norfolk-va",
+      "0.1.0",
+      "available"
+     ]
+    ],
+    "values": {
+     "A": 4.136000156402588,
+     "B": 4.179999828338623
+    },
+    "operand_metadata": {
+     "A": {
+      "query_lat": 37.5407,
+      "query_lon": -77.436,
+      "cell_lat": 37.5375,
+      "cell_lon": -77.4375,
+      "data_basis": "cell_at_point"
+     },
+     "B": {
+      "query_lat": 36.8508,
+      "query_lon": -76.2859,
+      "cell_lat": 36.85416666666667,
+      "cell_lon": -76.28750000000001,
+      "data_basis": "cell_at_point"
+     }
+    },
+    "comparison": {
+     "schema_version": "0.2.0",
+     "difference": -0.043999671936035156,
+     "status": "available",
+     "relative_difference": 0.01052623773755589,
+     "within_uncertainty": true
+    },
+    "comparison_threshold": 0.05,
+    "explanation": "A minus B = 4.136 minus 4.180 = -0.044 kWh/kWp/day. Absolute difference relative to B is 1.05%; below the 5% project comparison threshold: True.",
+    "reconstruct": {
+     "source_fixed": [
+      "point_value",
+      "PV power potential",
+      "source_unit=header.unit"
+     ],
+     "comparison_fixed": [
+      "comparison",
+      "PV power potential difference A minus B",
+      "derived",
+      "difference"
+     ],
+     "comparison_id": "comparison:{A record_id}:minus:{B record_id}",
+     "operands": [
+      "A",
+      "B"
+     ],
+     "source_null": [
+      "statistic",
+      "aggregation_method",
+      "weighting",
+      "n_expected",
+      "n_valid",
+      "n_missing",
+      "coverage",
+      "completeness",
+      "operands",
+      "within_uncertainty"
+     ],
+     "comparison_null": [
+      "source_unit",
+      "query_lat",
+      "query_lon",
+      "cell_lat",
+      "cell_lon",
+      "aggregation_method",
+      "weighting",
+      "n_expected",
+      "n_valid",
+      "n_missing",
+      "coverage",
+      "completeness"
+     ],
+     "missing_key_is_null": true
+    },
+    "rounding": "JSON/calculations unrounded; display only: PVOUT/difference 3dp, relative difference 2dp percent",
+    "limitations": [
+     "Long-term climatology, not observations for a specific year.",
+     "Reference PV system potential, not actual installation output.",
+     "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+     "Solar-resource comparison only; not a complete siting recommendation."
+    ],
+    "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+   },
+   "text": [
+    "{\"status\":\"available\",\"format_version\":\"01A-216-v1.3r1\",\"summary\":{\"places\":[\"Richmond, VA\",\"Norfolk, VA\"],\"direction\":\"A minus B\"},\"header\":{\"source_id\":\"gsa\",\"source_version\":\"v2.2.68\",\"source_product\":\"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"layer\":\"PVOUT\",\"unit\":\"kWh/kWp/day\",\"geometry_type\":\"point\",\"resolution_arcsec\":30.0,\"temporal_interpretation\":\"long_term_climatology\",\"temporal_resolution\":\"long_term\",\"period_description\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"provisional\":false},\"shared_null_fields\":[\"retrieved_at\",\"area_name\",\"area_bbox\",\"uncertainty_class\",\"period_start\",\"period_end\",\"month\",\"time_standard\"],\"row_fields\":[\"operand\",\"place\",\"record_id\",\"schema_version\",\"status\"],\"rows\":[[\"A\",\"Richmond, VA\",\"gsa:PVOUT:richmond-va\",\"0.1.0\",\"available\"],[\"B\",\"Norfolk, VA\",\"gsa:PVOUT:norfolk-va\",\"0.1.0\",\"available\"]],\"values\":{\"A\":4.136000156402588,\"B\":4.179999828338623},\"operand_metadata\":{\"A\":{\"query_lat\":37.5407,\"query_lon\":-77.436,\"cell_lat\":37.5375,\"cell_lon\":-77.4375,\"data_basis\":\"cell_at_point\"},\"B\":{\"query_lat\":36.8508,\"query_lon\":-76.2859,\"cell_lat\":36.85416666666667,\"cell_lon\":-76.28750000000001,\"data_basis\":\"cell_at_point\"}},\"comparison\":{\"schema_version\":\"0.2.0\",\"difference\":-0.043999671936035156,\"status\":\"available\",\"relative_difference\":0.01052623773755589,\"within_uncertainty\":true},\"comparison_threshold\":0.05,\"explanation\":\"A minus B = 4.136 minus 4.180 = -0.044 kWh/kWp/day. Absolute difference relative to B is 1.05%; below the 5% project comparison threshold: True.\",\"reconstruct\":{\"source_fixed\":[\"point_value\",\"PV power potential\",\"source_unit=header.unit\"],\"comparison_fixed\":[\"comparison\",\"PV power potential difference A minus B\",\"derived\",\"difference\"],\"comparison_id\":\"comparison:{A record_id}:minus:{B record_id}\",\"operands\":[\"A\",\"B\"],\"source_null\":[\"statistic\",\"aggregation_method\",\"weighting\",\"n_expected\",\"n_valid\",\"n_missing\",\"coverage\",\"completeness\",\"operands\",\"within_uncertainty\"],\"comparison_null\":[\"source_unit\",\"query_lat\",\"query_lon\",\"cell_lat\",\"cell_lon\",\"aggregation_method\",\"weighting\",\"n_expected\",\"n_valid\",\"n_missing\",\"coverage\",\"completeness\"],\"missing_key_is_null\":true},\"rounding\":\"JSON/calculations unrounded; display only: PVOUT/difference 3dp, relative difference 2dp percent\",\"limitations\":[\"Long-term climatology, not observations for a specific year.\",\"Reference PV system potential, not actual installation output.\",\"The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.\",\"Solar-resource comparison only; not a complete siting recommendation.\"],\"source_details\":\"docs/mcp/01A-82-gsa-tool-description.md\"}"
+   ]
+  },
+  {
+   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+   "arguments": {
+    "places": [
+     "Nairobi, Kenya",
+     "Berlin, Germany"
+    ]
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "available",
+    "format_version": "01A-216-v1.3r1",
+    "summary": {
+     "places": [
+      "Nairobi, Kenya",
+      "Berlin, Germany"
+     ],
+     "direction": "A minus B"
+    },
+    "header": {
+     "source_id": "gsa",
+     "source_version": "v2.2.68",
+     "source_product": "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF",
+     "dataset_version": "gsa-v2.2.68-2026-05-06",
+     "layer": "PVOUT",
+     "unit": "kWh/kWp/day",
+     "geometry_type": "point",
+     "resolution_arcsec": 30.0,
+     "temporal_interpretation": "long_term_climatology",
+     "temporal_resolution": "long_term",
+     "period_description": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+     "provisional": false
+    },
+    "shared_null_fields": [
+     "retrieved_at",
+     "area_name",
+     "area_bbox",
+     "uncertainty_class",
+     "period_start",
+     "period_end",
+     "month",
+     "time_standard"
+    ],
+    "row_fields": [
+     "operand",
+     "place",
+     "record_id",
+     "schema_version",
+     "status"
+    ],
+    "rows": [
+     [
+      "A",
+      "Nairobi, Kenya",
+      "gsa:PVOUT:nairobi-kenya",
+      "0.1.0",
+      "available"
+     ],
+     [
+      "B",
+      "Berlin, Germany",
+      "gsa:PVOUT:berlin-germany",
+      "0.1.0",
+      "available"
+     ]
+    ],
+    "values": {
+     "A": 4.241000175476074,
+     "B": 2.931999921798706
+    },
+    "operand_metadata": {
+     "A": {
+      "query_lat": -1.2921,
+      "query_lon": 36.8219,
+      "cell_lat": -1.2958333333333343,
+      "cell_lon": 36.820833333333326,
+      "data_basis": "cell_at_point"
+     },
+     "B": {
+      "query_lat": 52.52,
+      "query_lon": 13.405,
+      "cell_lat": 52.520833333333336,
+      "cell_lon": 13.404166666666669,
+      "data_basis": "cell_at_point"
+     }
+    },
+    "comparison": {
+     "schema_version": "0.2.0",
+     "difference": 1.3090002536773682,
+     "status": "available",
+     "relative_difference": 0.44645303157932226,
+     "within_uncertainty": false
+    },
+    "comparison_threshold": 0.05,
+    "explanation": "A minus B = 4.241 minus 2.932 = 1.309 kWh/kWp/day. Absolute difference relative to B is 44.65%; below the 5% project comparison threshold: False.",
+    "reconstruct": {
+     "source_fixed": [
+      "point_value",
+      "PV power potential",
+      "source_unit=header.unit"
+     ],
+     "comparison_fixed": [
+      "comparison",
+      "PV power potential difference A minus B",
+      "derived",
+      "difference"
+     ],
+     "comparison_id": "comparison:{A record_id}:minus:{B record_id}",
+     "operands": [
+      "A",
+      "B"
+     ],
+     "source_null": [
+      "statistic",
+      "aggregation_method",
+      "weighting",
+      "n_expected",
+      "n_valid",
+      "n_missing",
+      "coverage",
+      "completeness",
+      "operands",
+      "within_uncertainty"
+     ],
+     "comparison_null": [
+      "source_unit",
+      "query_lat",
+      "query_lon",
+      "cell_lat",
+      "cell_lon",
+      "aggregation_method",
+      "weighting",
+      "n_expected",
+      "n_valid",
+      "n_missing",
+      "coverage",
+      "completeness"
+     ],
+     "missing_key_is_null": true
+    },
+    "rounding": "JSON/calculations unrounded; display only: PVOUT/difference 3dp, relative difference 2dp percent",
+    "limitations": [
+     "Long-term climatology, not observations for a specific year.",
+     "Reference PV system potential, not actual installation output.",
+     "The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.",
+     "Solar-resource comparison only; not a complete siting recommendation."
+    ],
+    "source_details": "docs/mcp/01A-82-gsa-tool-description.md"
+   },
+   "text": [
+    "{\"status\":\"available\",\"format_version\":\"01A-216-v1.3r1\",\"summary\":{\"places\":[\"Nairobi, Kenya\",\"Berlin, Germany\"],\"direction\":\"A minus B\"},\"header\":{\"source_id\":\"gsa\",\"source_version\":\"v2.2.68\",\"source_product\":\"World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"layer\":\"PVOUT\",\"unit\":\"kWh/kWp/day\",\"geometry_type\":\"point\",\"resolution_arcsec\":30.0,\"temporal_interpretation\":\"long_term_climatology\",\"temporal_resolution\":\"long_term\",\"period_description\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"provisional\":false},\"shared_null_fields\":[\"retrieved_at\",\"area_name\",\"area_bbox\",\"uncertainty_class\",\"period_start\",\"period_end\",\"month\",\"time_standard\"],\"row_fields\":[\"operand\",\"place\",\"record_id\",\"schema_version\",\"status\"],\"rows\":[[\"A\",\"Nairobi, Kenya\",\"gsa:PVOUT:nairobi-kenya\",\"0.1.0\",\"available\"],[\"B\",\"Berlin, Germany\",\"gsa:PVOUT:berlin-germany\",\"0.1.0\",\"available\"]],\"values\":{\"A\":4.241000175476074,\"B\":2.931999921798706},\"operand_metadata\":{\"A\":{\"query_lat\":-1.2921,\"query_lon\":36.8219,\"cell_lat\":-1.2958333333333343,\"cell_lon\":36.820833333333326,\"data_basis\":\"cell_at_point\"},\"B\":{\"query_lat\":52.52,\"query_lon\":13.405,\"cell_lat\":52.520833333333336,\"cell_lon\":13.404166666666669,\"data_basis\":\"cell_at_point\"}},\"comparison\":{\"schema_version\":\"0.2.0\",\"difference\":1.3090002536773682,\"status\":\"available\",\"relative_difference\":0.44645303157932226,\"within_uncertainty\":false},\"comparison_threshold\":0.05,\"explanation\":\"A minus B = 4.241 minus 2.932 = 1.309 kWh/kWp/day. Absolute difference relative to B is 44.65%; below the 5% project comparison threshold: False.\",\"reconstruct\":{\"source_fixed\":[\"point_value\",\"PV power potential\",\"source_unit=header.unit\"],\"comparison_fixed\":[\"comparison\",\"PV power potential difference A minus B\",\"derived\",\"difference\"],\"comparison_id\":\"comparison:{A record_id}:minus:{B record_id}\",\"operands\":[\"A\",\"B\"],\"source_null\":[\"statistic\",\"aggregation_method\",\"weighting\",\"n_expected\",\"n_valid\",\"n_missing\",\"coverage\",\"completeness\",\"operands\",\"within_uncertainty\"],\"comparison_null\":[\"source_unit\",\"query_lat\",\"query_lon\",\"cell_lat\",\"cell_lon\",\"aggregation_method\",\"weighting\",\"n_expected\",\"n_valid\",\"n_missing\",\"coverage\",\"completeness\"],\"missing_key_is_null\":true},\"rounding\":\"JSON/calculations unrounded; display only: PVOUT/difference 3dp, relative difference 2dp percent\",\"limitations\":[\"Long-term climatology, not observations for a specific year.\",\"Reference PV system potential, not actual installation output.\",\"The 5% threshold is a project comparison rule, not validated dataset uncertainty or proof of scientific indistinguishability.\",\"Solar-resource comparison only; not a complete siting recommendation.\"],\"source_details\":\"docs/mcp/01A-82-gsa-tool-description.md\"}"
+   ]
+  },
+  {
+   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+   "arguments": {
+    "places": [
+     "Richmond, VA",
+     "Richmond, VA"
+    ]
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema (['Richmond, VA', 'Richmond, VA'] has non-unique elements). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema (['Richmond, VA', 'Richmond, VA'] has non-unique elements). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+   "arguments": {
+    "places": [
+     "Richmond, VA",
+     "Atlantis"
+    ]
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('Atlantis' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('Atlantis' is not one of ['Richmond, VA', 'Virginia Beach, VA', 'Norfolk, VA', 'Arlington, VA', 'Fairfax, VA (GMU)', 'Charlottesville, VA', 'Roanoke, VA', 'Blacksburg, VA', 'Harrisonburg, VA', 'Bristol, VA', 'Washington, DC', 'Phoenix, US', 'Seattle, US', 'Nairobi, Kenya', 'Lagos, Nigeria', 'Cairo, Egypt', 'Berlin, Germany', 'Madrid, Spain', 'New Delhi, India', 'Beijing, China', 'Santiago, Chile', 'Calama, Chile (Atacama)', 'Sydney, Australia', 'Reykjavik, Iceland', 'Riyadh, Saudi Arabia', 'Jakarta, Indonesia']). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+   "arguments": {
+    "places": [
+     "Richmond, VA"
+    ]
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema (['Richmond, VA'] is too short). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema (['Richmond, VA'] is too short). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "list_available_solar_and_weather_data_sources_and_locations",
+   "arguments": {},
+   "is_error": false,
+   "structured_content": {
+    "sources": [
+     {
+      "source": "global_solar_atlas",
+      "source_id": "gsa",
+      "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+      "dataset_version": "gsa-v2.2.68-2026-05-06",
+      "source_version": "v2.2.68",
+      "locations": [
+       "Richmond, VA",
+       "Virginia Beach, VA",
+       "Norfolk, VA",
+       "Arlington, VA",
+       "Fairfax, VA (GMU)",
+       "Charlottesville, VA",
+       "Roanoke, VA",
+       "Blacksburg, VA",
+       "Harrisonburg, VA",
+       "Bristol, VA",
+       "Washington, DC",
+       "Phoenix, US",
+       "Seattle, US",
+       "Nairobi, Kenya",
+       "Lagos, Nigeria",
+       "Cairo, Egypt",
+       "Berlin, Germany",
+       "Madrid, Spain",
+       "New Delhi, India",
+       "Beijing, China",
+       "Santiago, Chile",
+       "Calama, Chile (Atacama)",
+       "Sydney, Australia",
+       "Reykjavik, Iceland",
+       "Riyadh, Saudi Arabia",
+       "Jakarta, Indonesia"
+      ],
+      "areas": [
+       "Virginia bounding box"
+      ],
+      "parameters": [
+       {
+        "name": "annual_pv_power_potential",
+        "source_code": "PVOUT",
+        "unit": "kWh/kWp/day",
+        "temporal_resolution": "long_term",
+        "resolution_arcsec": 30.0
+       }
+      ],
+      "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+      "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+      "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+      "unsupported_request_types": [
+       "historical dated PVOUT",
+       "daily or hourly PVOUT",
+       "current photovoltaic generation",
+       "forecasts",
+       "arbitrary coordinates",
+       "site-specific roof engineering"
+      ]
+     },
+     {
+      "source": "nasa_power",
+      "source_id": "nasa_power",
+      "provider": "NASA Langley Research Center POWER Project",
+      "dataset_version": "nasa-power-analysis-test",
+      "locations": [
+       "Fairfax, VA (GMU)",
+       "Reykjavik, Iceland"
+      ],
+      "areas": [],
+      "parameters": [
+       {
+        "name": "solar_irradiance_all_sky",
+        "source_code": "ALLSKY_SFC_SW_DWN",
+        "unit": "kWh/m2/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "solar_irradiance_clear_sky",
+        "source_code": "CLRSKY_SFC_SW_DWN",
+        "unit": "kWh/m2/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "cloud_amount",
+        "source_code": "CLOUD_AMT",
+        "unit": "%",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_mean",
+        "source_code": "T2M",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_daily_maximum",
+        "source_code": "T2M_MAX",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_daily_minimum",
+        "source_code": "T2M_MIN",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "precipitation",
+        "source_code": "PRECTOTCORR",
+        "unit": "mm/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       }
+      ],
+      "period": "Daily historical data from 2001-01-01 through each parameter's latest validated date",
+      "licence": "CC BY 4.0",
+      "attribution": "Data from the NASA Langley Research Center POWER Project.",
+      "unsupported_request_types": [
+       "hourly values in Sprint 3",
+       "forecasts",
+       "future dates",
+       "dates before 2001-01-01",
+       "arbitrary coordinates",
+       "more than 31 days per direct retrieval",
+       "more than three parameters per direct retrieval"
+      ]
+     }
+    ]
+   },
+   "text": [
+    "{\"sources\":[{\"source\":\"global_solar_atlas\",\"source_id\":\"gsa\",\"provider\":\"Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"source_version\":\"v2.2.68\",\"locations\":[\"Richmond, VA\",\"Virginia Beach, VA\",\"Norfolk, VA\",\"Arlington, VA\",\"Fairfax, VA (GMU)\",\"Charlottesville, VA\",\"Roanoke, VA\",\"Blacksburg, VA\",\"Harrisonburg, VA\",\"Bristol, VA\",\"Washington, DC\",\"Phoenix, US\",\"Seattle, US\",\"Nairobi, Kenya\",\"Lagos, Nigeria\",\"Cairo, Egypt\",\"Berlin, Germany\",\"Madrid, Spain\",\"New Delhi, India\",\"Beijing, China\",\"Santiago, Chile\",\"Calama, Chile (Atacama)\",\"Sydney, Australia\",\"Reykjavik, Iceland\",\"Riyadh, Saudi Arabia\",\"Jakarta, Indonesia\"],\"areas\":[\"Virginia bounding box\"],\"parameters\":[{\"name\":\"annual_pv_power_potential\",\"source_code\":\"PVOUT\",\"unit\":\"kWh/kWp/day\",\"temporal_resolution\":\"long_term\",\"resolution_arcsec\":30.0}],\"period\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"licence\":\"CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use\",\"attribution\":\"Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info\",\"unsupported_request_types\":[\"historical dated PVOUT\",\"daily or hourly PVOUT\",\"current photovoltaic generation\",\"forecasts\",\"arbitrary coordinates\",\"site-specific roof engineering\"]},{\"source\":\"nasa_power\",\"source_id\":\"nasa_power\",\"provider\":\"NASA Langley Research Center POWER Project\",\"dataset_version\":\"nasa-power-analysis-test\",\"locations\":[\"Fairfax, VA (GMU)\",\"Reykjavik, Iceland\"],\"areas\":[],\"parameters\":[{\"name\":\"solar_irradiance_all_sky\",\"source_code\":\"ALLSKY_SFC_SW_DWN\",\"unit\":\"kWh/m2/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"solar_irradiance_clear_sky\",\"source_code\":\"CLRSKY_SFC_SW_DWN\",\"unit\":\"kWh/m2/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"cloud_amount\",\"source_code\":\"CLOUD_AMT\",\"unit\":\"%\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_mean\",\"source_code\":\"T2M\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_daily_maximum\",\"source_code\":\"T2M_MAX\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_daily_minimum\",\"source_code\":\"T2M_MIN\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"precipitation\",\"source_code\":\"PRECTOTCORR\",\"unit\":\"mm/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"}],\"period\":\"Daily historical data from 2001-01-01 through each parameter's latest validated date\",\"licence\":\"CC BY 4.0\",\"attribution\":\"Data from the NASA Langley Research Center POWER Project.\",\"unsupported_request_types\":[\"hourly values in Sprint 3\",\"forecasts\",\"future dates\",\"dates before 2001-01-01\",\"arbitrary coordinates\",\"more than 31 days per direct retrieval\",\"more than three parameters per direct retrieval\"]}]}"
+   ]
+  },
+  {
+   "tool": "list_available_solar_and_weather_data_sources_and_locations",
+   "arguments": {
+    "source": "global_solar_atlas"
+   },
+   "is_error": false,
+   "structured_content": {
+    "sources": [
+     {
+      "source": "global_solar_atlas",
+      "source_id": "gsa",
+      "provider": "Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP",
+      "dataset_version": "gsa-v2.2.68-2026-05-06",
+      "source_version": "v2.2.68",
+      "locations": [
+       "Richmond, VA",
+       "Virginia Beach, VA",
+       "Norfolk, VA",
+       "Arlington, VA",
+       "Fairfax, VA (GMU)",
+       "Charlottesville, VA",
+       "Roanoke, VA",
+       "Blacksburg, VA",
+       "Harrisonburg, VA",
+       "Bristol, VA",
+       "Washington, DC",
+       "Phoenix, US",
+       "Seattle, US",
+       "Nairobi, Kenya",
+       "Lagos, Nigeria",
+       "Cairo, Egypt",
+       "Berlin, Germany",
+       "Madrid, Spain",
+       "New Delhi, India",
+       "Beijing, China",
+       "Santiago, Chile",
+       "Calama, Chile (Atacama)",
+       "Sydney, Australia",
+       "Reykjavik, Iceland",
+       "Riyadh, Saudi Arabia",
+       "Jakarta, Indonesia"
+      ],
+      "areas": [
+       "Virginia bounding box"
+      ],
+      "parameters": [
+       {
+        "name": "annual_pv_power_potential",
+        "source_code": "PVOUT",
+        "unit": "kWh/kWp/day",
+        "temporal_resolution": "long_term",
+        "resolution_arcsec": 30.0
+       }
+      ],
+      "period": "long-term average; regional window 1994-2025 to 2019-2025; provider release 2026",
+      "licence": "CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use",
+      "attribution": "Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info",
+      "unsupported_request_types": [
+       "historical dated PVOUT",
+       "daily or hourly PVOUT",
+       "current photovoltaic generation",
+       "forecasts",
+       "arbitrary coordinates",
+       "site-specific roof engineering"
+      ]
+     }
+    ]
+   },
+   "text": [
+    "{\"sources\":[{\"source\":\"global_solar_atlas\",\"source_id\":\"gsa\",\"provider\":\"Global Solar Atlas 2.0, developed and operated by Solargis s.r.o. on behalf of the World Bank Group, with funding from ESMAP\",\"dataset_version\":\"gsa-v2.2.68-2026-05-06\",\"source_version\":\"v2.2.68\",\"locations\":[\"Richmond, VA\",\"Virginia Beach, VA\",\"Norfolk, VA\",\"Arlington, VA\",\"Fairfax, VA (GMU)\",\"Charlottesville, VA\",\"Roanoke, VA\",\"Blacksburg, VA\",\"Harrisonburg, VA\",\"Bristol, VA\",\"Washington, DC\",\"Phoenix, US\",\"Seattle, US\",\"Nairobi, Kenya\",\"Lagos, Nigeria\",\"Cairo, Egypt\",\"Berlin, Germany\",\"Madrid, Spain\",\"New Delhi, India\",\"Beijing, China\",\"Santiago, Chile\",\"Calama, Chile (Atacama)\",\"Sydney, Australia\",\"Reykjavik, Iceland\",\"Riyadh, Saudi Arabia\",\"Jakarta, Indonesia\"],\"areas\":[\"Virginia bounding box\"],\"parameters\":[{\"name\":\"annual_pv_power_potential\",\"source_code\":\"PVOUT\",\"unit\":\"kWh/kWp/day\",\"temporal_resolution\":\"long_term\",\"resolution_arcsec\":30.0}],\"period\":\"long-term average; regional window 1994-2025 to 2019-2025; provider release 2026\",\"licence\":\"CC BY 4.0 with the mandatory WIPO mediation / UNCITRAL arbitration addition stated in the Global Solar Atlas Terms of Use\",\"attribution\":\"Data obtained from the Global Solar Atlas 2.0, a free, web-based application developed and operated by the company Solargis s.r.o. on behalf of the World Bank Group, utilizing Solargis data, with funding provided by the Energy Sector Management Assistance Program (ESMAP). For additional information: https://globalsolaratlas.info\",\"unsupported_request_types\":[\"historical dated PVOUT\",\"daily or hourly PVOUT\",\"current photovoltaic generation\",\"forecasts\",\"arbitrary coordinates\",\"site-specific roof engineering\"]}]}"
+   ]
+  },
+  {
+   "tool": "list_available_solar_and_weather_data_sources_and_locations",
+   "arguments": {
+    "source": "nasa_power"
+   },
+   "is_error": false,
+   "structured_content": {
+    "sources": [
+     {
+      "source": "nasa_power",
+      "source_id": "nasa_power",
+      "provider": "NASA Langley Research Center POWER Project",
+      "dataset_version": "nasa-power-analysis-test",
+      "locations": [
+       "Fairfax, VA (GMU)",
+       "Reykjavik, Iceland"
+      ],
+      "areas": [],
+      "parameters": [
+       {
+        "name": "solar_irradiance_all_sky",
+        "source_code": "ALLSKY_SFC_SW_DWN",
+        "unit": "kWh/m2/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "solar_irradiance_clear_sky",
+        "source_code": "CLRSKY_SFC_SW_DWN",
+        "unit": "kWh/m2/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "cloud_amount",
+        "source_code": "CLOUD_AMT",
+        "unit": "%",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 3600.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_mean",
+        "source_code": "T2M",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_daily_maximum",
+        "source_code": "T2M_MAX",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "air_temperature_daily_minimum",
+        "source_code": "T2M_MIN",
+        "unit": "degC",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       },
+       {
+        "name": "precipitation",
+        "source_code": "PRECTOTCORR",
+        "unit": "mm/day",
+        "temporal_resolution": "daily",
+        "resolution_arcsec": 2250.0,
+        "available_from": "2001-01-01",
+        "available_through": "2025-06-30"
+       }
+      ],
+      "period": "Daily historical data from 2001-01-01 through each parameter's latest validated date",
+      "licence": "CC BY 4.0",
+      "attribution": "Data from the NASA Langley Research Center POWER Project.",
+      "unsupported_request_types": [
+       "hourly values in Sprint 3",
+       "forecasts",
+       "future dates",
+       "dates before 2001-01-01",
+       "arbitrary coordinates",
+       "more than 31 days per direct retrieval",
+       "more than three parameters per direct retrieval"
+      ]
+     }
+    ]
+   },
+   "text": [
+    "{\"sources\":[{\"source\":\"nasa_power\",\"source_id\":\"nasa_power\",\"provider\":\"NASA Langley Research Center POWER Project\",\"dataset_version\":\"nasa-power-analysis-test\",\"locations\":[\"Fairfax, VA (GMU)\",\"Reykjavik, Iceland\"],\"areas\":[],\"parameters\":[{\"name\":\"solar_irradiance_all_sky\",\"source_code\":\"ALLSKY_SFC_SW_DWN\",\"unit\":\"kWh/m2/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"solar_irradiance_clear_sky\",\"source_code\":\"CLRSKY_SFC_SW_DWN\",\"unit\":\"kWh/m2/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"cloud_amount\",\"source_code\":\"CLOUD_AMT\",\"unit\":\"%\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":3600.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_mean\",\"source_code\":\"T2M\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_daily_maximum\",\"source_code\":\"T2M_MAX\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"air_temperature_daily_minimum\",\"source_code\":\"T2M_MIN\",\"unit\":\"degC\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"},{\"name\":\"precipitation\",\"source_code\":\"PRECTOTCORR\",\"unit\":\"mm/day\",\"temporal_resolution\":\"daily\",\"resolution_arcsec\":2250.0,\"available_from\":\"2001-01-01\",\"available_through\":\"2025-06-30\"}],\"period\":\"Daily historical data from 2001-01-01 through each parameter's latest validated date\",\"licence\":\"CC BY 4.0\",\"attribution\":\"Data from the NASA Langley Research Center POWER Project.\",\"unsupported_request_types\":[\"hourly values in Sprint 3\",\"forecasts\",\"future dates\",\"dates before 2001-01-01\",\"arbitrary coordinates\",\"more than 31 days per direct retrieval\",\"more than three parameters per direct retrieval\"]}]}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+   "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameters": [
+     "solar_irradiance_all_sky",
+     "air_temperature_mean"
+    ],
+    "start_date": "2016-02-01",
+    "end_date": "2016-02-29"
+   },
+   "is_error": false,
+   "structured_content": {
+    "series": {
+     "dataset_version": "nasa-power-analysis-test",
+     "place": "Fairfax, VA (GMU)",
+     "start_date": "2016-02-01",
+     "end_date": "2016-02-29",
+     "temporal_resolution": "daily",
+     "metadata": {
+      "schema_version": "0.2.0",
+      "record_kind": "point_value",
+      "source_id": "nasa_power",
+      "source_version": "v2.10.0",
+      "dataset_version": "nasa-power-analysis-test",
+      "retrieved_at": "2026-10-13T19:19:14Z",
+      "geometry_type": "point",
+      "query_lat": 38.829,
+      "query_lon": -77.307,
+      "cell_lat": null,
+      "cell_lon": null,
+      "area_name": null,
+      "area_bbox": null,
+      "data_basis": "grid_cell",
+      "temporal_resolution": "daily",
+      "period_description": null,
+      "month": null,
+      "time_standard": "LST",
+      "statistic": null,
+      "aggregation_method": null,
+      "weighting": null,
+      "n_expected": null,
+      "n_valid": null,
+      "n_missing": null,
+      "coverage": null,
+      "completeness": null,
+      "operands": null,
+      "within_uncertainty": null
+     },
+     "derived_fields": {
+      "record_id": "power:{layer}:fairfax--va--gmu:{date}",
+      "period_start": "date",
+      "period_end": "date"
+     },
+     "parameter_series": [
+      {
+       "parameter": "solar_irradiance_all_sky",
+       "source_product": "POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE",
+       "layer": "ALLSKY_SFC_SW_DWN",
+       "variable_name": "ALLSKY_SFC_SW_DWN (Fairfax, VA (GMU))",
+       "unit": "kWh/m2/day",
+       "source_unit": "kW-hr/m^2/day",
+       "resolution_arcsec": 3600.0,
+       "uncertainty_class": null,
+       "value_fields": [
+        "date",
+        "value",
+        "status",
+        "reason",
+        "provisional",
+        "temporal_interpretation"
+       ],
+       "values": [
+        [
+         "2016-02-01",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-02",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-03",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-04",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-05",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-06",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-07",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-08",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-09",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-10",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-11",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-12",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-13",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-14",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-15",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-16",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-17",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-18",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-19",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-20",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-21",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-22",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-23",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-24",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-25",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-26",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-27",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-28",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-29",
+         2.81,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ]
+       ]
+      },
+      {
+       "parameter": "air_temperature_mean",
+       "source_product": "POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE",
+       "layer": "T2M",
+       "variable_name": "T2M (Fairfax, VA (GMU))",
+       "unit": "degC",
+       "source_unit": "C",
+       "resolution_arcsec": 2250.0,
+       "uncertainty_class": null,
+       "value_fields": [
+        "date",
+        "value",
+        "status",
+        "reason",
+        "provisional",
+        "temporal_interpretation"
+       ],
+       "values": [
+        [
+         "2016-02-01",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-02",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-03",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-04",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-05",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-06",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-07",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-08",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-09",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-10",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-11",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-12",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-13",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-14",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-15",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-16",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-17",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-18",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-19",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-20",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-21",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-22",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-23",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-24",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-25",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-26",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-27",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-28",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ],
+        [
+         "2016-02-29",
+         9.21,
+         "available",
+         null,
+         false,
+         "historical_dated"
+        ]
+       ]
+      }
+     ]
+    },
+    "limitations": [
+     "NASA POWER values are dated grid-cell estimates, not site measurements or forecasts.",
+     "Recent values may be provisional and may be revised by the provider.",
+     "NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it."
+    ],
+    "source_details_tool": "list_available_solar_and_weather_data_sources_and_locations"
+   },
+   "text": [
+    "{\"series\":{\"dataset_version\":\"nasa-power-analysis-test\",\"place\":\"Fairfax, VA (GMU)\",\"start_date\":\"2016-02-01\",\"end_date\":\"2016-02-29\",\"temporal_resolution\":\"daily\",\"metadata\":{\"schema_version\":\"0.2.0\",\"record_kind\":\"point_value\",\"source_id\":\"nasa_power\",\"source_version\":\"v2.10.0\",\"dataset_version\":\"nasa-power-analysis-test\",\"retrieved_at\":\"2026-10-13T19:19:14Z\",\"geometry_type\":\"point\",\"query_lat\":38.829,\"query_lon\":-77.307,\"cell_lat\":null,\"cell_lon\":null,\"area_name\":null,\"area_bbox\":null,\"data_basis\":\"grid_cell\",\"temporal_resolution\":\"daily\",\"period_description\":null,\"month\":null,\"time_standard\":\"LST\",\"statistic\":null,\"aggregation_method\":null,\"weighting\":null,\"n_expected\":null,\"n_valid\":null,\"n_missing\":null,\"coverage\":null,\"completeness\":null,\"operands\":null,\"within_uncertainty\":null},\"derived_fields\":{\"record_id\":\"power:{layer}:fairfax--va--gmu:{date}\",\"period_start\":\"date\",\"period_end\":\"date\"},\"parameter_series\":[{\"parameter\":\"solar_irradiance_all_sky\",\"source_product\":\"POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE\",\"layer\":\"ALLSKY_SFC_SW_DWN\",\"variable_name\":\"ALLSKY_SFC_SW_DWN (Fairfax, VA (GMU))\",\"unit\":\"kWh/m2/day\",\"source_unit\":\"kW-hr/m^2/day\",\"resolution_arcsec\":3600.0,\"uncertainty_class\":null,\"value_fields\":[\"date\",\"value\",\"status\",\"reason\",\"provisional\",\"temporal_interpretation\"],\"values\":[[\"2016-02-01\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-02\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-03\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-04\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-05\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-06\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-07\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-08\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-09\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-10\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-11\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-12\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-13\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-14\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-15\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-16\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-17\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-18\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-19\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-20\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-21\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-22\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-23\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-24\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-25\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-26\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-27\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-28\",2.81,\"available\",null,false,\"historical_dated\"],[\"2016-02-29\",2.81,\"available\",null,false,\"historical_dated\"]]},{\"parameter\":\"air_temperature_mean\",\"source_product\":\"POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE\",\"layer\":\"T2M\",\"variable_name\":\"T2M (Fairfax, VA (GMU))\",\"unit\":\"degC\",\"source_unit\":\"C\",\"resolution_arcsec\":2250.0,\"uncertainty_class\":null,\"value_fields\":[\"date\",\"value\",\"status\",\"reason\",\"provisional\",\"temporal_interpretation\"],\"values\":[[\"2016-02-01\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-02\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-03\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-04\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-05\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-06\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-07\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-08\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-09\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-10\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-11\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-12\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-13\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-14\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-15\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-16\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-17\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-18\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-19\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-20\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-21\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-22\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-23\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-24\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-25\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-26\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-27\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-28\",9.21,\"available\",null,false,\"historical_dated\"],[\"2016-02-29\",9.21,\"available\",null,false,\"historical_dated\"]]}]},\"limitations\":[\"NASA POWER values are dated grid-cell estimates, not site measurements or forecasts.\",\"Recent values may be provisional and may be revised by the provider.\",\"NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it.\"],\"source_details_tool\":\"list_available_solar_and_weather_data_sources_and_locations\"}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+   "arguments": {
+    "place": "Reykjavik, Iceland",
+    "parameters": [
+     "precipitation"
+    ],
+    "start_date": "2015-12-25",
+    "end_date": "2016-01-05"
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "data_access_failure",
+    "message": "The published NASA POWER data store could not be read."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"data_access_failure\", \"message\": \"The published NASA POWER data store could not be read.\"}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+   "arguments": {
+    "place": "Atlantis",
+    "parameters": [
+     "precipitation"
+    ],
+    "start_date": "2016-01-01",
+    "end_date": "2016-01-05"
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('Atlantis' is not one of ['Fairfax, VA (GMU)', 'Reykjavik, Iceland']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('Atlantis' is not one of ['Fairfax, VA (GMU)', 'Reykjavik, Iceland']). Unknown arguments are not ignored.\"}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_daily_solar_and_weather_at_location",
+   "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameters": [
+     "precipitation"
+    ],
+    "start_date": "1990-01-01",
+    "end_date": "1990-01-05"
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "unsupported",
+    "value": null,
+    "reason": "temporal_not_available",
+    "message": "The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2025-06-30."
+   },
+   "text": [
+    "{\"status\":\"unsupported\",\"value\":null,\"reason\":\"temporal_not_available\",\"message\":\"The requested NASA POWER parameters are jointly available only from 2001-01-01 through 2025-06-30.\"}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_seasonal_cycle_at_location",
+   "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameter": "solar_irradiance_all_sky",
+    "start_year": 2015,
+    "end_year": 2016
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "insufficient_data",
+    "summary": {
+     "place": "Fairfax, VA (GMU)",
+     "parameter": "solar_irradiance_all_sky",
+     "years": [
+      2015,
+      2016
+     ],
+     "mean_daily_over_period_n_years": 2,
+     "n_expected": 731,
+     "n_valid": 731
+    },
+    "format_version": "01A-216-v1.1r2",
+    "header": {
+     "schema_version": "0.2.0",
+     "record_kind": "derived_statistic",
+     "source_id": "nasa_power",
+     "source_version": "v2.10.0",
+     "source_product": "POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE",
+     "dataset_version": "nasa-power-analysis-test",
+     "retrieved_at": "2026-10-13T19:19:14Z",
+     "layer": "ALLSKY_SFC_SW_DWN",
+     "unit": "kWh/m2/day",
+     "source_unit": "kW-hr/m^2/day",
+     "geometry_type": "point",
+     "query_lat": 38.829,
+     "query_lon": -77.307,
+     "data_basis": "derived",
+     "resolution_arcsec": 3600.0,
+     "temporal_interpretation": "historical_dated",
+     "temporal_resolution": "monthly",
+     "period_start": "2015-01-01",
+     "period_end": "2016-12-31",
+     "period_description": "calendar months of 2015-2016",
+     "time_standard": "LST",
+     "provisional": false,
+     "weighting": "unweighted"
+    },
+    "shared_null_fields": [
+     "cell_lat",
+     "cell_lon",
+     "area_name",
+     "area_bbox",
+     "uncertainty_class",
+     "operands",
+     "within_uncertainty"
+    ],
+    "row_fields": [
+     "month",
+     "value"
+    ],
+    "rows": [],
+    "count_fields": [
+     "month",
+     "n_expected",
+     "n_valid"
+    ],
+    "counts": [
+     [
+      1,
+      62,
+      62
+     ],
+     [
+      2,
+      57,
+      57
+     ],
+     [
+      3,
+      62,
+      62
+     ],
+     [
+      4,
+      60,
+      60
+     ],
+     [
+      5,
+      62,
+      62
+     ],
+     [
+      6,
+      60,
+      60
+     ],
+     [
+      7,
+      62,
+      62
+     ],
+     [
+      8,
+      62,
+      62
+     ],
+     [
+      9,
+      60,
+      60
+     ],
+     [
+      10,
+      62,
+      62
+     ],
+     [
+      11,
+      60,
+      60
+     ],
+     [
+      12,
+      62,
+      62
+     ]
+    ],
+    "exceptions": {},
+    "failing_months": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June",
+     "July",
+     "August",
+     "September",
+     "October",
+     "November",
+     "December"
+    ],
+    "methods": {
+     "monthly": [
+      "mean",
+      "mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available"
+     ],
+     "range": [
+      "range",
+      "range = highest minus lowest of the 12 monthly climatological means; mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available"
+     ],
+     "period_mean": "mean of complete annual means; each annual mean is calendar-day-weighted from the 12 monthly means"
+    },
+    "derived_fields": {
+     "record_id": {
+      "monthly": "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2016:month-{month:02d}",
+      "range": "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2016:seasonal-range"
+     },
+     "variable_name": {
+      "monthly": "ALLSKY_SFC_SW_DWN monthly mean, {month_name} 2015-2016 (Fairfax, VA (GMU))",
+      "range": "ALLSKY_SFC_SW_DWN seasonal range of monthly means, 2015-2016 (Fairfax, VA (GMU))"
+     },
+     "status": "top-level status unless exceptions overrides a month",
+     "reason": "top-level reason unless exceptions overrides a month; null when status=available",
+     "value": "rows value; seasonal range is summary.seasonal_range; null when unavailable",
+     "month": "rows/counts month; seasonal-range record month is null",
+     "statistic": "methods monthly/range item 0",
+     "aggregation_method": "methods monthly/range item 1",
+     "n_missing": "n_expected-n_valid",
+     "coverage": "round(n_valid/n_expected,6) if n_expected else 0.0",
+     "completeness": "unavailable if n_valid=0; complete if n_valid=n_expected; otherwise partial"
+    },
+    "thresholds": {
+     "min_month_valid_fraction": 0.9,
+     "min_years_per_month": 3,
+     "min_coverage": 0.8
+    },
+    "explanation": "NASA POWER (POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE, API v2.10.0, dataset nasa-power-analysis-test): ALLSKY_SFC_SW_DWN in kWh/m2/day at Fairfax, VA (GMU), grid-cell values (not site measurements). The seasonal cycle for 2015-2016 cannot be reported: January, February, March, April, May, June, July, August, September, October, November, December have fewer than 3 valid years. Counts are returned; no value is estimated.",
+    "rounding": "calculations/JSON use unrounded values; display only: values/range/period mean/coverage 3dp, ratio 2dp",
+    "limitations": [
+     "The range and ratio describe the mean annual cycle over the stated years, not any single year.",
+     "NASA POWER values are dated grid-cell estimates on a 1-degree solar grid, not site measurements; the result inherits that limitation.",
+     "Calculated from stored daily values only; days that are unavailable in the source are excluded, never replaced by zero or a substitute.",
+     "NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it."
+    ],
+    "source_details_tool": "list_available_solar_and_weather_data_sources_and_locations",
+    "reason": "too_few_periods"
+   },
+   "text": [
+    "{\"status\":\"insufficient_data\",\"summary\":{\"place\":\"Fairfax, VA (GMU)\",\"parameter\":\"solar_irradiance_all_sky\",\"years\":[2015,2016],\"mean_daily_over_period_n_years\":2,\"n_expected\":731,\"n_valid\":731},\"format_version\":\"01A-216-v1.1r2\",\"header\":{\"schema_version\":\"0.2.0\",\"record_kind\":\"derived_statistic\",\"source_id\":\"nasa_power\",\"source_version\":\"v2.10.0\",\"source_product\":\"POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE\",\"dataset_version\":\"nasa-power-analysis-test\",\"retrieved_at\":\"2026-10-13T19:19:14Z\",\"layer\":\"ALLSKY_SFC_SW_DWN\",\"unit\":\"kWh/m2/day\",\"source_unit\":\"kW-hr/m^2/day\",\"geometry_type\":\"point\",\"query_lat\":38.829,\"query_lon\":-77.307,\"data_basis\":\"derived\",\"resolution_arcsec\":3600.0,\"temporal_interpretation\":\"historical_dated\",\"temporal_resolution\":\"monthly\",\"period_start\":\"2015-01-01\",\"period_end\":\"2016-12-31\",\"period_description\":\"calendar months of 2015-2016\",\"time_standard\":\"LST\",\"provisional\":false,\"weighting\":\"unweighted\"},\"shared_null_fields\":[\"cell_lat\",\"cell_lon\",\"area_name\",\"area_bbox\",\"uncertainty_class\",\"operands\",\"within_uncertainty\"],\"row_fields\":[\"month\",\"value\"],\"rows\":[],\"count_fields\":[\"month\",\"n_expected\",\"n_valid\"],\"counts\":[[1,62,62],[2,57,57],[3,62,62],[4,60,60],[5,62,62],[6,60,60],[7,62,62],[8,62,62],[9,60,60],[10,62,62],[11,60,60],[12,62,62]],\"exceptions\":{},\"failing_months\":[\"January\",\"February\",\"March\",\"April\",\"May\",\"June\",\"July\",\"August\",\"September\",\"October\",\"November\",\"December\"],\"methods\":{\"monthly\":[\"mean\",\"mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available\"],\"range\":[\"range\",\"range = highest minus lowest of the 12 monthly climatological means; mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available\"],\"period_mean\":\"mean of complete annual means; each annual mean is calendar-day-weighted from the 12 monthly means\"},\"derived_fields\":{\"record_id\":{\"monthly\":\"power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2016:month-{month:02d}\",\"range\":\"power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2016:seasonal-range\"},\"variable_name\":{\"monthly\":\"ALLSKY_SFC_SW_DWN monthly mean, {month_name} 2015-2016 (Fairfax, VA (GMU))\",\"range\":\"ALLSKY_SFC_SW_DWN seasonal range of monthly means, 2015-2016 (Fairfax, VA (GMU))\"},\"status\":\"top-level status unless exceptions overrides a month\",\"reason\":\"top-level reason unless exceptions overrides a month; null when status=available\",\"value\":\"rows value; seasonal range is summary.seasonal_range; null when unavailable\",\"month\":\"rows/counts month; seasonal-range record month is null\",\"statistic\":\"methods monthly/range item 0\",\"aggregation_method\":\"methods monthly/range item 1\",\"n_missing\":\"n_expected-n_valid\",\"coverage\":\"round(n_valid/n_expected,6) if n_expected else 0.0\",\"completeness\":\"unavailable if n_valid=0; complete if n_valid=n_expected; otherwise partial\"},\"thresholds\":{\"min_month_valid_fraction\":0.9,\"min_years_per_month\":3,\"min_coverage\":0.8},\"explanation\":\"NASA POWER (POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE, API v2.10.0, dataset nasa-power-analysis-test): ALLSKY_SFC_SW_DWN in kWh/m2/day at Fairfax, VA (GMU), grid-cell values (not site measurements). The seasonal cycle for 2015-2016 cannot be reported: January, February, March, April, May, June, July, August, September, October, November, December have fewer than 3 valid years. Counts are returned; no value is estimated.\",\"rounding\":\"calculations/JSON use unrounded values; display only: values/range/period mean/coverage 3dp, ratio 2dp\",\"limitations\":[\"The range and ratio describe the mean annual cycle over the stated years, not any single year.\",\"NASA POWER values are dated grid-cell estimates on a 1-degree solar grid, not site measurements; the result inherits that limitation.\",\"Calculated from stored daily values only; days that are unavailable in the source are excluded, never replaced by zero or a substitute.\",\"NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it.\"],\"source_details_tool\":\"list_available_solar_and_weather_data_sources_and_locations\",\"reason\":\"too_few_periods\"}"
+   ]
+  },
+  {
+   "tool": "get_nasa_power_seasonal_cycle_at_location",
+   "arguments": {
+    "place": "Reykjavik, Iceland",
+    "parameter": "air_temperature_mean",
+    "start_year": 2001,
+    "end_year": 2024
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "data_access_failure",
+    "message": "The published NASA POWER data store could not be read."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"data_access_failure\", \"message\": \"The published NASA POWER data store could not be read.\"}"
+   ]
+  },
+  {
+   "tool": "compare_nasa_power_periods_at_location",
+   "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameter": "air_temperature_mean",
+    "period_1_start_year": 2015,
+    "period_1_end_year": 2015,
+    "period_2_start_year": 2016,
+    "period_2_end_year": 2016
+   },
+   "is_error": false,
+   "structured_content": {
+    "status": "insufficient_data",
+    "summary": {
+     "place": "Fairfax, VA (GMU)",
+     "parameter": "air_temperature_mean",
+     "period_1": [
+      2015,
+      2015
+     ],
+     "period_2": [
+      2016,
+      2016
+     ],
+     "direction": "period 2 minus period 1"
+    },
+    "format_version": "01A-216-v1.2r1",
+    "header": {
+     "schema_version": "0.2.0",
+     "source_id": "nasa_power",
+     "source_version": "v2.10.0",
+     "source_product": "POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE",
+     "dataset_version": "nasa-power-analysis-test",
+     "retrieved_at": "2026-10-13T19:19:14Z",
+     "layer": "T2M",
+     "unit": "degC",
+     "source_unit": "C",
+     "geometry_type": "point",
+     "query_lat": 38.829,
+     "query_lon": -77.307,
+     "data_basis": "derived",
+     "resolution_arcsec": 2250.0,
+     "temporal_resolution": "daily",
+     "time_standard": "LST"
+    },
+    "shared_null_fields": [
+     "cell_lat",
+     "cell_lon",
+     "area_name",
+     "area_bbox",
+     "uncertainty_class",
+     "month",
+     "within_uncertainty"
+    ],
+    "period_row_fields": [
+     "period",
+     "start_year",
+     "end_year",
+     "value",
+     "status",
+     "temporal_interpretation",
+     "provisional",
+     "n_expected",
+     "n_valid"
+    ],
+    "period_rows": [
+     [
+      1,
+      2015,
+      2015,
+      null,
+      "insufficient_data",
+      "historical_dated",
+      false,
+      1,
+      1
+     ],
+     [
+      2,
+      2016,
+      2016,
+      null,
+      "insufficient_data",
+      "historical_dated",
+      false,
+      1,
+      1
+     ]
+    ],
+    "period_exceptions": {
+     "1": {
+      "reason": "too_few_periods"
+     },
+     "2": {
+      "reason": "too_few_periods"
+     }
+    },
+    "comparison": {
+     "status": "insufficient_data",
+     "reason": "too_few_periods",
+     "temporal_interpretation": "historical_dated",
+     "provisional": false
+    },
+    "annual_row_fields": [
+     "year",
+     "mean"
+    ],
+    "annual_rows": [
+     [
+      2015,
+      14.625753424657534
+     ],
+     [
+      2016,
+      14.620928961748634
+     ]
+    ],
+    "missing_years": [],
+    "methods": {
+     "period_mean": [
+      "mean",
+      "annual mean = calendar-day-weighted mean of the 12 monthly means of valid daily values (a year with any invalid month is excluded); period mean = mean of complete years",
+      "day_weighted_calendar"
+     ],
+     "comparison": "difference"
+    },
+    "derived_fields": {
+     "record_id": "period means: power:T2M:fairfax--va--gmu:{start_year}-{end_year}:mean; comparison: comparison:{period_2_record_id}:minus:{period_1_record_id}",
+     "record_kind": "period rows=derived_statistic; comparison=comparison",
+     "variable_name": "period rows={layer} period {period} mean, {start_year}-{end_year} ({place}); comparison={layer} period mean difference, period 2 minus period 1 ({place})",
+     "period_dates": "period rows start/end are Jan 1/Dec 31 of row years; comparison spans period 1 start through period 2 end",
+     "period_description": "period rows=mean of complete calendar years; comparison=period 2 minus period 1",
+     "reason": "period reason is null unless period_exceptions contains it; comparison reason is omitted when null",
+     "n_missing": "period n_expected-n_valid; comparison is null",
+     "coverage": "period round(n_valid/n_expected,6) if n_expected else 0.0; comparison is null",
+     "completeness": "period unavailable if n_valid=0; complete if n_valid=n_expected; otherwise partial; comparison is null",
+     "operands": "period rows null; comparison=[period 1 record_id, period 2 record_id]",
+     "comparison_aggregation_method": "null",
+     "comparison_weighting": "null",
+     "comparison_counts": "n_expected/n_valid/n_missing/coverage/completeness null",
+     "annual_means": "annual_rows contains every non-null original annual mean; missing_years are the original null annual means"
+    },
+    "thresholds": {
+     "min_month_valid_fraction": 0.9,
+     "min_years_per_period": 3
+    },
+    "explanation": "NASA POWER (POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE, API v2.10.0, dataset nasa-power-analysis-test): T2M in degC at Fairfax, VA (GMU), grid-cell values (not site measurements). The comparison cannot be reported: period 1 and period 2 have fewer than 3 complete calendar years. Counts are returned; no value is estimated.",
+    "rounding": "calculations/JSON use unrounded values; display only: period means/difference/spread 4dp, percentage 1dp, difference-in-spread 2dp",
+    "limitations": [
+     "A difference between two period means; not a trend, a projection or an attribution, and not a significance test.",
+     "The year-to-year spread pools the complete years of both periods, so a real shift between the periods is part of the reported spread.",
+     "Short periods are within year-to-year noise unless the difference is well above one unit of spread.",
+     "NASA POWER values are dated grid-cell estimates on a 1-degree solar grid, not site measurements; the result inherits that limitation.",
+     "Calculated from stored daily values only; days that are unavailable in the source are excluded, never replaced by zero or a substitute.",
+     "NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it."
+    ],
+    "source_details_tool": "list_available_solar_and_weather_data_sources_and_locations",
+    "reason": "too_few_periods"
+   },
+   "text": [
+    "{\"status\":\"insufficient_data\",\"summary\":{\"place\":\"Fairfax, VA (GMU)\",\"parameter\":\"air_temperature_mean\",\"period_1\":[2015,2015],\"period_2\":[2016,2016],\"direction\":\"period 2 minus period 1\"},\"format_version\":\"01A-216-v1.2r1\",\"header\":{\"schema_version\":\"0.2.0\",\"source_id\":\"nasa_power\",\"source_version\":\"v2.10.0\",\"source_product\":\"POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE\",\"dataset_version\":\"nasa-power-analysis-test\",\"retrieved_at\":\"2026-10-13T19:19:14Z\",\"layer\":\"T2M\",\"unit\":\"degC\",\"source_unit\":\"C\",\"geometry_type\":\"point\",\"query_lat\":38.829,\"query_lon\":-77.307,\"data_basis\":\"derived\",\"resolution_arcsec\":2250.0,\"temporal_resolution\":\"daily\",\"time_standard\":\"LST\"},\"shared_null_fields\":[\"cell_lat\",\"cell_lon\",\"area_name\",\"area_bbox\",\"uncertainty_class\",\"month\",\"within_uncertainty\"],\"period_row_fields\":[\"period\",\"start_year\",\"end_year\",\"value\",\"status\",\"temporal_interpretation\",\"provisional\",\"n_expected\",\"n_valid\"],\"period_rows\":[[1,2015,2015,null,\"insufficient_data\",\"historical_dated\",false,1,1],[2,2016,2016,null,\"insufficient_data\",\"historical_dated\",false,1,1]],\"period_exceptions\":{\"1\":{\"reason\":\"too_few_periods\"},\"2\":{\"reason\":\"too_few_periods\"}},\"comparison\":{\"status\":\"insufficient_data\",\"reason\":\"too_few_periods\",\"temporal_interpretation\":\"historical_dated\",\"provisional\":false},\"annual_row_fields\":[\"year\",\"mean\"],\"annual_rows\":[[2015,14.625753424657534],[2016,14.620928961748634]],\"missing_years\":[],\"methods\":{\"period_mean\":[\"mean\",\"annual mean = calendar-day-weighted mean of the 12 monthly means of valid daily values (a year with any invalid month is excluded); period mean = mean of complete years\",\"day_weighted_calendar\"],\"comparison\":\"difference\"},\"derived_fields\":{\"record_id\":\"period means: power:T2M:fairfax--va--gmu:{start_year}-{end_year}:mean; comparison: comparison:{period_2_record_id}:minus:{period_1_record_id}\",\"record_kind\":\"period rows=derived_statistic; comparison=comparison\",\"variable_name\":\"period rows={layer} period {period} mean, {start_year}-{end_year} ({place}); comparison={layer} period mean difference, period 2 minus period 1 ({place})\",\"period_dates\":\"period rows start/end are Jan 1/Dec 31 of row years; comparison spans period 1 start through period 2 end\",\"period_description\":\"period rows=mean of complete calendar years; comparison=period 2 minus period 1\",\"reason\":\"period reason is null unless period_exceptions contains it; comparison reason is omitted when null\",\"n_missing\":\"period n_expected-n_valid; comparison is null\",\"coverage\":\"period round(n_valid/n_expected,6) if n_expected else 0.0; comparison is null\",\"completeness\":\"period unavailable if n_valid=0; complete if n_valid=n_expected; otherwise partial; comparison is null\",\"operands\":\"period rows null; comparison=[period 1 record_id, period 2 record_id]\",\"comparison_aggregation_method\":\"null\",\"comparison_weighting\":\"null\",\"comparison_counts\":\"n_expected/n_valid/n_missing/coverage/completeness null\",\"annual_means\":\"annual_rows contains every non-null original annual mean; missing_years are the original null annual means\"},\"thresholds\":{\"min_month_valid_fraction\":0.9,\"min_years_per_period\":3},\"explanation\":\"NASA POWER (POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE, API v2.10.0, dataset nasa-power-analysis-test): T2M in degC at Fairfax, VA (GMU), grid-cell values (not site measurements). The comparison cannot be reported: period 1 and period 2 have fewer than 3 complete calendar years. Counts are returned; no value is estimated.\",\"rounding\":\"calculations/JSON use unrounded values; display only: period means/difference/spread 4dp, percentage 1dp, difference-in-spread 2dp\",\"limitations\":[\"A difference between two period means; not a trend, a projection or an attribution, and not a significance test.\",\"The year-to-year spread pools the complete years of both periods, so a real shift between the periods is part of the reported spread.\",\"Short periods are within year-to-year noise unless the difference is well above one unit of spread.\",\"NASA POWER values are dated grid-cell estimates on a 1-degree solar grid, not site measurements; the result inherits that limitation.\",\"Calculated from stored daily values only; days that are unavailable in the source are excluded, never replaced by zero or a substitute.\",\"NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it.\"],\"source_details_tool\":\"list_available_solar_and_weather_data_sources_and_locations\",\"reason\":\"too_few_periods\"}"
+   ]
+  },
+  {
+   "tool": "compare_nasa_power_periods_at_location",
+   "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameter": "not_a_parameter",
+    "period_1_start_year": 2015,
+    "period_1_end_year": 2015,
+    "period_2_start_year": 2016,
+    "period_2_end_year": 2016
+   },
+   "is_error": true,
+   "structured_content": {
+    "status": "error",
+    "value": null,
+    "reason": "invalid_parameter",
+    "message": "Arguments must match the advertised tool schema ('not_a_parameter' is not one of ['solar_irradiance_all_sky', 'solar_irradiance_clear_sky', 'cloud_amount', 'air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation']). Unknown arguments are not ignored."
+   },
+   "text": [
+    "{\"status\": \"error\", \"value\": null, \"reason\": \"invalid_parameter\", \"message\": \"Arguments must match the advertised tool schema ('not_a_parameter' is not one of ['solar_irradiance_all_sky', 'solar_irradiance_clear_sky', 'cloud_amount', 'air_temperature_mean', 'air_temperature_daily_maximum', 'air_temperature_daily_minimum', 'precipitation']). Unknown arguments are not ignored.\"}"
+   ]
+  }
+ ],
+ "advertised_lists": {
+  "get_global_solar_atlas_annual_pv_power_potential_at_location.place": [
+   "Richmond, VA",
+   "Virginia Beach, VA",
+   "Norfolk, VA",
+   "Arlington, VA",
+   "Fairfax, VA (GMU)",
+   "Charlottesville, VA",
+   "Roanoke, VA",
+   "Blacksburg, VA",
+   "Harrisonburg, VA",
+   "Bristol, VA",
+   "Washington, DC",
+   "Phoenix, US",
+   "Seattle, US",
+   "Nairobi, Kenya",
+   "Lagos, Nigeria",
+   "Cairo, Egypt",
+   "Berlin, Germany",
+   "Madrid, Spain",
+   "New Delhi, India",
+   "Beijing, China",
+   "Santiago, Chile",
+   "Calama, Chile (Atacama)",
+   "Sydney, Australia",
+   "Reykjavik, Iceland",
+   "Riyadh, Saudi Arabia",
+   "Jakarta, Indonesia"
+  ],
+  "get_global_solar_atlas_annual_pv_power_potential_area_mean.area_name": [
+   "Virginia bounding box"
+  ],
+  "get_nasa_power_daily_solar_and_weather_at_location.place": [
+   "Fairfax, VA (GMU)",
+   "Reykjavik, Iceland"
+  ],
+  "compare_global_solar_atlas_pv_power_potential_between_locations.places": [
+   "Richmond, VA",
+   "Virginia Beach, VA",
+   "Norfolk, VA",
+   "Arlington, VA",
+   "Fairfax, VA (GMU)",
+   "Charlottesville, VA",
+   "Roanoke, VA",
+   "Blacksburg, VA",
+   "Harrisonburg, VA",
+   "Bristol, VA",
+   "Washington, DC",
+   "Phoenix, US",
+   "Seattle, US",
+   "Nairobi, Kenya",
+   "Lagos, Nigeria",
+   "Cairo, Egypt",
+   "Berlin, Germany",
+   "Madrid, Spain",
+   "New Delhi, India",
+   "Beijing, China",
+   "Santiago, Chile",
+   "Calama, Chile (Atacama)",
+   "Sydney, Australia",
+   "Reykjavik, Iceland",
+   "Riyadh, Saudi Arabia",
+   "Jakarta, Indonesia"
+  ],
+  "get_nasa_power_seasonal_cycle_at_location.place": [
+   "Fairfax, VA (GMU)",
+   "Reykjavik, Iceland"
+  ],
+  "compare_nasa_power_periods_at_location.place": [
+   "Fairfax, VA (GMU)",
+   "Reykjavik, Iceland"
+  ]
+ }
+}
