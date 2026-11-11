@@ -1,15 +1,20 @@
-# Place codes and scaling to an enterprise deployment
+# Worldwide place coverage for ClimateGPT: place codes and scaling
 
 Draft card (not yet on YouTrack): Adopt a Standard Place-Code Convention (ISO
 3166 and GeoNames) So Cities and Countries Are Never Mixed Up.
-Author: John Matthew Kope. Date: 10 November 2026.
+Author: John Matthew Kope, Team Aurora (GMU DAEN 690). Date: 10 November 2026.
 Verifier: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`);
 independent verification not yet done.
 
+Status: the codes for the current 26 places are built (this pull request).
+Everything from "Summary" to "Open questions" is a plan for the ClimateGPT
+team and is not built. Its figures were checked against the live sources on
+10 and 11 November 2026; "Verification of the figures" lists each one and
+what could not be checked.
+
 This page replaces the decision in `place-code-convention.md`. That note
 found that the delivered 26-place system does not need codes to answer
-correctly, and that finding stands. What changed: the codes are now stored
-beside each place so the system is ready to grow, and **no tool reads them**.
+correctly, and that finding stands.
 
 ## What this pull request does
 
@@ -39,52 +44,147 @@ beside each place so the system is ready to grow, and **no tool reads them**.
   does not load the codes module.
 - Tokens are unchanged because the tool list is unchanged.
 
-## 1. Why codes
+## Summary
 
-Labels work for 26 places because a person chose each one. They stop working
-when the list is large or comes from a client:
+Today the Team Aurora MCP server answers solar and climate questions for 26
+prepared places. ClimateGPT's users ask about any place in the world, often
+at fine detail: a district, a town, a named site, or a coordinate. This
+document describes how to extend the server so that ClimateGPT can resolve
+**every country, region and named place in the world** to an exact location
+and return data at the **finest resolution each data source provides**,
+without growing the prompt and without mixing up places that share a name.
 
-- **Same name, different place.** Paris is in France and in Texas. The United
-  States has about 30 places called Springfield. Bristol, VA and Bristol, TN
-  are under 200 metres apart in GeoNames; the build in this pull request had to tell them apart.
-- **City or country.** Georgia is a country and a US state. Singapore and
-  Luxembourg are each a city and a country. A two-letter code can be a
-  country or a state: `CA` is Canada and California, `IN` is India and
-  Indiana.
-- **Different names, same place.** Beijing and Peking, New Delhi and Delhi,
-  US and United States.
-- **Joining data.** A client's site list, sales regions or asset register
-  will not use our labels. Shared codes are the only reliable join key.
+The design has four layers:
 
-## 2. The identifier model
+1. **A world gazetteer**: every country, subdivision and populated place,
+   with standard codes (ISO 3166, GeoNames) and alternate names in many
+   languages.
+2. **A place-resolution tool**: the model searches for a place and gets back
+   a short ranked list with stable IDs, instead of being shown a list of
+   places.
+3. **Grid-based climate data**: data is stored or fetched per grid cell of
+   each source, and any place maps to its cell, so coverage is the whole
+   world.
+4. **One indexed store per data version**: the SQLite store from pull request
+   137 (or PostgreSQL at enterprise scale), opened read-only by every server
+   process.
 
-| Column | Example (Madrid) | Meaning | Source |
-|---|---|---|---|
-| `place_id` | `geonames:3117735` | The one stable ID of the place. The prefix names the gazetteer | from `geonames_id` |
-| `geonames_id` | `3117735` | GeoNames ID | GeoNames `cities500` |
-| `feature_kind` | `city` | What the ID identifies: `city`, `subdivision` or `country` | GeoNames feature class |
-| `country_iso2` | `ES` | ISO 3166-1 alpha-2 | GeoNames `countryInfo.txt` |
-| `country_iso3` | `ESP` | ISO 3166-1 alpha-3 | GeoNames `countryInfo.txt` |
-| `subdivision_iso` | `ES-MD` | ISO 3166-2 state, province or region | `pycountry` |
-| `admin1_geonames` | `ES.29` | GeoNames first-level division | GeoNames `cities500` |
-| `gazetteer_lat`, `gazetteer_lon` | `40.4165`, `-3.70256` | Where GeoNames puts the place | GeoNames `cities500` |
-| `distance_to_store_point_km` | `0.11` | Distance from our stored point to the GeoNames point | computed |
-| `match_note` | empty | Flag. Set when the label has a qualifier, see below | computed |
+Why codes at all: labels work for 26 places because a person chose each one.
+Paris is in France and in Texas. Georgia is a country and a US state. `CA`
+is Canada and California. Bristol, VA and Bristol, TN are under 200 metres
+apart in GeoNames; the build in this pull request had to tell them apart. A
+client's site list will not use our labels, so shared codes are the only
+reliable join key.
+
+## 1. What "granular" can and cannot mean
+
+Granularity is limited by the data source, not by the place list. A place
+name can be as precise as a street address, but the climate value returned
+is the value of the grid cell that contains it.
+
+| Source | Variables | Spatial resolution | Coverage | Time resolution | Access |
+|---|---|---|---|---|---|
+| NASA POWER, meteorology (MERRA-2) | temperature, wind, humidity, precipitation | 0.5° latitude × 0.625° longitude (about 55 × 70 km at the equator) | global | hourly from 1 January 2001; daily from 1 January 1981; monthly; climatology | free API; no numeric rate limit is published |
+| NASA POWER, solar (CERES SYN1deg, GEWEX SRB) | irradiance | 1° × 1° (about 110 km) | global | daily from 1 January 1984; monthly; climatology | same API |
+| Global Solar Atlas, PVOUT | PV power potential | 30 arc-seconds (about 1 km) in the downloadable files | land, 60°S to 65°N (60°N across Siberia; Iceland absent) | long-term yearly average; monthly averages | downloaded files only |
+| Global Solar Atlas, irradiation | GHI, DNI, DIF, GTI | 9 arc-seconds (about 250 m) | as above | long-term averages | downloaded files only |
+
+Notes on the table:
+
+- NASA POWER asks for one request per grid cell: "If your application
+  persists in requesting the same relative location, it will potentially be
+  blocked." Too many requests return HTTP 429. One daily point request takes
+  at most 20 parameters; an hourly one at most 15.
+- NASA POWER's solar record changes source: SRB to the end of 2000, CERES
+  from 2001. The provider advises against trend analysis across a source
+  change.
+- The Global Solar Atlas PVOUT layer the team uses is the 30 arc-second
+  file. Only the irradiation layers are 9 arc-seconds. Optimum tilt,
+  temperature and elevation are 30 arc-seconds.
+
+Consequences for ClimateGPT:
+
+- **Two towns 20 km apart usually return the same NASA POWER value.** The
+  answer must say which grid cell was used and its size, so users are not
+  misled about precision.
+- **Global Solar Atlas is fine-grained (about 1 km for PVOUT, 250 m for
+  irradiation)** and can distinguish neighbourhoods, but only for long-term
+  averages, not daily values.
+- **Country and region answers are aggregates** (mean, median, range over
+  the grid cells inside the boundary), never a single point. The answer must
+  say how it was aggregated.
+- **Ocean, polar and far-northern places** are covered by NASA POWER but not
+  by Global Solar Atlas; the tool must say so rather than return nothing.
+  Reykjavik already returns "unavailable" for this reason.
+
+## 2. World gazetteer
+
+All sources below are free. GeoNames is licensed CC BY 4.0 (attribution
+required). Sizes and counts are from the GeoNames download page and files on
+11 November 2026.
+
+| File | Contents | Size |
+|---|---|---|
+| GeoNames `countryInfo.txt` | 252 countries and territories: ISO 3166-1 alpha-2, alpha-3, numeric, GeoNames ID, capital, area, population | 31 KB |
+| GeoNames `admin1CodesASCII.txt` | 3,865 first-level subdivisions (states, provinces, regions) | 148 KB |
+| GeoNames `admin2Codes.txt` | 47,753 second-level subdivisions (counties, districts) | 2.3 MB |
+| GeoNames `cities500.zip` | 236,997 populated places with 500 or more people, or seats of administrative divisions | 13 MB zipped, 42 MB unzipped |
+| GeoNames `cities1000.zip` | 171,832 populated places with 1,000 or more people | 11 MB zipped, 32 MB unzipped |
+| GeoNames `allCountries.zip` | every named feature (towns, villages, mountains, lakes, sites): about 13.5 million | 403 MB zipped, 1.8 GB unzipped |
+| GeoNames `alternateNamesV2.zip` | other names and spellings in many languages (München, Munich, Мюнхен) | 196 MB zipped, 787 MB unzipped; filter to needed languages |
+| `pycountry` 26.2.16 (Debian iso-codes) | 249 countries and 5,046 ISO 3166-2 subdivision codes. GeoNames first-level codes are not ISO codes | a few MB installed |
+| Boundary polygons (for example Natural Earth or geoBoundaries) | country and subdivision shapes, needed for area aggregates | not checked |
+
+**Recommended tiers for ClimateGPT:**
+
+| Tier | Places | Use |
+|---|---|---|
+| 1 | countries + first level + second level + `cities500` (about 289,000 entries) | default; covers almost every question users ask |
+| 2 | add all `allCountries` populated places and named features (millions) | "very granular" deployments: villages, landmarks, sites |
+| 3 | add the client's own sites (plants, farms, assets) with client IDs | enterprise customers with their own locations |
+
+Every entry stores:
+
+| Field | Example |
+|---|---|
+| `place_id` | `geonames:3117735` |
+| `name`, `ascii_name`, `alternate_names` | Madrid, Madrid, [Madrid, Madri, Мадрид, …] |
+| `kind` | `country`, `admin1`, `admin2`, `city`, `village`, `feature`, `client_site` |
+| `country_iso2`, `country_iso3` | `ES`, `ESP` |
+| `subdivision_iso` | `ES-MD` |
+| `admin1_id`, `admin2_id` | parents in the hierarchy |
+| `lat`, `lon` | 40.4165, -3.70256 |
+| `population` | for ranking ambiguous matches |
+| `power_cell`, `gsa_cell` | grid cell IDs for each data source |
+| `source`, `source_version` | GeoNames file name and download date |
 
 Rules that keep city, subdivision and country apart:
 
 1. One column per kind. A country code is never stored where a city is
    expected.
 2. The shape tells the kind: three letters is a country, `XX-…` is a
-   subdivision, `geonames:<number>` is a place. `feature_kind` says which
-   kind a place ID is.
+   subdivision, `geonames:<number>` is a place. `kind` says what a place ID
+   identifies.
 3. One ID per place, however it is named.
-4. An ID is never guessed. It comes from a downloaded file or the build stops.
+4. An ID is never guessed. It comes from a downloaded file or the build
+   stops.
 
-Why GeoNames and ISO 3166: both are free, global and long-lived. GeoNames is
-licensed CC BY 4.0, gives every populated place a permanent integer, and
-carries alternate names in many languages. ISO 3166 codes are what client
-systems, statistics offices and mapping tools already use.
+Imports are reproducible: a manifest records every source file, its download
+date and SHA-256, and the build refuses to run with a changed file unless
+the version is bumped. GeoNames republishes its files daily and offers daily
+change files, so a refresh once per quarter is enough; IDs do not change
+between refreshes, names and coordinates can. ISO 3166-2 codes need one
+reviewed crosswalk from GeoNames first-level divisions, built the same way
+as the nine pairs in this pull request.
+
+### The 26 places today
+
+The columns stored for each of the 26 places are `place_id`, `geonames_id`,
+`feature_kind`, `country_iso2`, `country_iso3`, `subdivision_iso`,
+`admin1_geonames`, `gazetteer_lat`, `gazetteer_lon`,
+`distance_to_store_point_km` and `match_note`. For Madrid: `geonames:3117735`,
+`3117735`, `city`, `ES`, `ESP`, `ES-MD`, `ES.29`, `40.4165`, `-3.70256`,
+`0.11`, empty.
 
 How the 26 places were matched (`scripts/data/build_place_codes.py`):
 
@@ -134,117 +234,141 @@ Reproducing the build:
    expected place count in the tests, and regenerate the `main` comparison
    file only if `main` itself changed.
 
-## 3. Gazetteer import
+## 3. Place resolution for the model
 
-For an enterprise deployment the gazetteer becomes a table of its own in the
-store, not columns on 26 rows.
+The model can never be shown a list of 289,000 or 13 million places. Instead
+it gets one search tool.
 
-| File | Rows (10 November 2026 download) | Use |
-|---|---|---|
-| `countryInfo.txt` | 252 | Countries, ISO 3166-1 codes, names |
-| `admin1CodesASCII.txt` | 3,865 | First-level divisions |
-| `cities500.zip` | 236,997 (42 MB unzipped) | Populated places with 500 people or more |
-| `cities1000.zip` | about 150,000 (not downloaded here) | Smaller alternative |
-| `alternateNamesV2.zip` | several million names (not downloaded here) | Other names and languages for each place |
+`search_places(query, country?, kind?, near?)` returns the top 5 matches.
+The layout below is an example; the IDs and populations must come from the
+gazetteer, not from this page:
 
-- Import with the same pattern as here: download, record URL, time, size and
-  SHA-256 in a manifest, load into `gazetteer_places`, `gazetteer_names`,
-  `countries` and `subdivisions` tables, and keep the manifest in the store.
-- Index `gazetteer_names` on the normalised name (lower case, no accents) and
-  on `country_iso2`.
-- Add an ISO 3166-2 column for every division from one reviewed crosswalk,
-  built the same way as the nine pairs here.
-- Refresh once per quarter, or when a client reports a missing place. IDs do
-  not change between refreshes; names and coordinates can.
-- Show the GeoNames attribution wherever the data is shown.
+```
+place_id            name   kind  country  subdivision  population  lat/lon
+geonames:<id>       Paris  city  FRA      FR-IDF       <from file> 48.85, 2.35
+geonames:<id>       Paris  city  USA      US-TX        <from file> 33.66, -95.56
+geonames:<id>       Paris  city  USA      US-TN        <from file> 36.30, -88.33
+```
 
-## 4. Place resolution for the model
+Rules:
 
-A list of 26 labels fits in a tool schema. Thousands of places do not, so the
-`enum` is replaced by a search tool.
-
-- **`search_places(query, country?, subdivision?, limit?)`** returns ranked
-  matches, each with `place_id`, name, `feature_kind`, country, subdivision,
-  coordinates and population.
-- The data tools take `place_id`. During the change-over they also take the
-  old labels, which map to exactly one ID each.
-- **An exact ID always wins.** Nothing is searched when an ID is given.
-- **A name plus country or state narrows the search.** `Paris` with `FR`
-  gives one city.
-- **An ambiguous name returns the choices and no data.** The model asks the
-  user or states which one it used. The server never picks silently. This is
+- **An exact `place_id` always wins.** Data tools accept `place_id`, so once
+  resolved there is no further guessing.
+- **Name plus country or subdivision narrows the result** ("Paris, TX",
+  "Paris, US-TX", "Paris, USA").
+- **A bare name with several strong matches returns an "ambiguous" result
+  with the choices.** The model asks the user, or picks only if the
+  conversation already makes it clear. It never silently chooses. This is
   requirement R-S6.
+- **City versus country is separated by `kind`** (Georgia the country and
+  Georgia, US-GA; Singapore the city and the country; Luxembourg; Mexico and
+  Mexico City; Washington state and Washington, DC).
 - **An unknown name returns an error** with the closest names, never a
   nearby place's data.
-- Every result carries the `place_id` and codes of the place it describes,
-  so an answer can be checked.
+- **Coordinates are accepted directly** (`near=48.85,2.35`), for users who
+  give a location instead of a name.
+- **Ranking:** exact name match, then population, then distance to any
+  location already in the conversation.
 
-Expected cost, to be measured before adoption: about 150 to 300 more schema
-tokens for the new tool, less the place lists removed from the seven
-schemas, and one extra call the first time a conversation names a place.
+Token cost, to be measured after building: the search tool is expected to
+add roughly 150 to 300 tokens to the tool schemas once, less the place lists
+removed from the existing schemas, and one extra tool call the first time a
+place appears in a conversation. The prompt size does not grow with the
+number of places.
 
-## 5. Climate data at scale
+## 4. Climate data for every place
 
-Today the store holds daily NASA POWER values for 26 places: 1,713,972 rows,
-282 MB as CSV and 381 MB as SQLite (pull request 137 measurements). That is
-about 66,000 rows and 15 MB per place. The estimates below scale from those
-figures and are not measured.
+Today the store holds daily NASA POWER values for 26 places and seven
+parameters from 2001: 1,713,972 rows, 282 MB as CSV and 381 MB as SQLite
+(pull request 137 measurements), about 222 bytes per row in SQLite. The
+storage figures below are estimates scaled from that, not measurements. The
+NASA POWER meteorology grid has 361 × 576 = 207,936 cells; about 60,000 of
+them are land if land is 29 % of the surface.
 
-| Option | NASA POWER storage | Speed for the user | Notes |
-|---|---|---|---|
-| A. Pre-download daily values for every gazetteer city | About 3.5 TB for 237,000 cities at 15 MB each. Less if cities sharing a grid cell share rows: POWER values come on a grid of roughly half a degree, so many cities repeat the same values | Fast | Weeks of polite downloading; most of it never read |
-| B. Monthly values worldwide, daily on demand | About 30 times smaller than A for the monthly part: roughly 110 GB | Fast for seasonal and period questions, slower for daily | Covers the two analysis tools; daily tool needs option C |
-| C. Fetch on demand and cache | Grows with use. 1,000 places is about 15 GB | First question about a new place waits for the download (seconds to a minute); later ones are fast | Needs a write path, validation at fetch time, and a rule for when the provider is down |
-| D. Curated list | As today, per place | Fast | Only listed places can be answered |
+| Approach | Coverage | Storage (NASA POWER, seven parameters, estimate) | First-answer speed | Recommended for |
+|---|---|---|---|---|
+| A. Pre-load the full grid (daily, all years) | world | about 4 billion rows for land cells since 2001 (60,000 × 7 × 9,400 days), near 900 GB; 14 billion rows for every cell | fast | not recommended |
+| B. Pre-load monthly values and climatology for every land cell | world | climatology only: about 5 million rows, near 1 GB. Monthly since 2001: about 126 million rows, near 28 GB | fast | country and region aggregates, climatology questions |
+| C. Fetch on demand per grid cell and cache | world | grows only with use: about 15 MB per cell with daily values | a few seconds to a minute on first request for a new cell, then fast | daily and recent data for any place |
+| D. Pre-load a curated list (client sites, top cities) | chosen places | grows with the list | fast | enterprise customers with known sites |
 
-- **Global Solar Atlas** is different. The long-term PVOUT layer is one world
-  raster that the pipeline already downloads. Any coordinate can be read
-  from it, so no per-place download is needed; the store only needs the
-  value for each place asked about. The terms of use require the attribution
-  sentence and forbid automated requests against the web application, so
-  values must come from the downloaded files, never from the site.
-- **NASA POWER** data is free to use with acknowledgement. Its service is
-  shared, so bulk downloads must be spread out and the provider's current
-  request limits followed.
+**Recommendation for ClimateGPT: B + C + D.**
 
-**Recommendation: C plus D.** Preload the client's own list of sites and the
-largest cities (option D), and fetch any other place on first use, validate
-it with the existing checks, and cache it (option C). Add monthly summaries
-for the cached places so the analysis tools stay fast. This keeps storage
-proportional to use and never answers with data that was not validated.
+- **B** answers "solar potential of Kenya" or "average July temperature in
+  Bavaria" immediately, by aggregating pre-loaded cells inside the boundary.
+  Start with climatology (about 1 GB) and add monthly values if the
+  questions need them.
+- **C** answers "daily irradiance in Nakuru last March" by fetching that one
+  cell from NASA POWER, validating it the same way the current pipeline
+  does, and caching it in the store. Requests go out once per cell, never
+  per place, which is what the provider asks for.
+- **D** pre-loads the customer's own sites so their questions never wait on
+  a fetch.
 
-## 6. Enterprise data
+Global Solar Atlas is different. Its long-term layers are world rasters that
+the pipeline already downloads, so any land coordinate inside the coverage
+can be read from the file, and the store only needs the values asked about.
+The terms of use recorded by the team license the data CC BY 4.0 with a
+required attribution sentence and forbid robots against the web application,
+so values must come from the downloaded files, never from the site. Whether
+those terms suit a commercial product is an open question below.
 
-- **Joins.** Every client table carries `place_id` for sites and cities, and
-  `country_iso3` or `subdivision_iso` for areas. The client's own site codes
-  are kept in a mapping table to `place_id`, built once and reviewed.
-- **Areas are their own kind.** A country or state value comes from an area
-  record keyed by its ISO code, never from a city inside it.
-- **One store per published version.** SQLite is enough while one job writes
-  a version and the server only reads it, which is the design of pull
-  request 137. Move to PostgreSQL when several writers, on-demand caching
-  from many servers, or data beyond a few hundred gigabytes are needed.
-- **The server stays read-only** over a published version. Fetch-and-cache
-  writes go through one job that validates and publishes.
-- **Each version has a manifest**: sources, checksums, row counts, the
-  gazetteer version and the code-crosswalk version.
+## 5. Store and server
+
+- **One store per published data version**, holding the gazetteer, grid
+  metadata, pre-loaded values and the on-demand cache, with indexes on
+  `place_id`, names, `(cell, parameter, date)` and the hierarchy.
+- **SQLite** (pull request 137) works for a single server or a few read-only
+  processes. The 26-place store is 381 MB; how far it scales has not been
+  measured beyond the ten-times test in that pull request.
+- **PostgreSQL with PostGIS** is recommended for enterprise scale: many
+  concurrent workers, a writable on-demand cache, boundary aggregates with
+  spatial indexes, and client data joins.
+- The server opens the store read-only for queries; the cache writer is a
+  separate process.
+- Every answer records `place_id`, the grid cell, the source, the data
+  version and, for aggregates, the method.
+
+## 6. Client data
+
+Enterprise customers join their own data to the store by `place_id`, ISO
+country and subdivision codes, or coordinates. Client sites become Tier 3
+gazetteer entries with the customer's own ID kept alongside the
+GeoNames-style ID. A country or state value comes from an area record keyed
+by its ISO code, never from a city inside it.
 
 ## 7. Rollout
 
-| Step | What changes | Tests required | Measure |
+| Step | Work | Tests | Measure |
 |---|---|---|---|
-| 0. This pull request | Codes stored for 26 places; nothing reads them | Codes valid; results byte-identical to `main` | None: nothing changes |
-| 1. Codes in results | Each result carries `place_id` and codes | Result contract; token count per result | Result tokens |
-| 2. Gazetteer tables | Import GeoNames tables with a manifest | Row counts, checksums, unique IDs, every division has an ISO code | Build time, store size |
-| 3. `search_places` | New tool; old labels still accepted | Exact, narrowed, ambiguous and unknown names; same-name cities; city against country; alternate names | Schema tokens, tool-choice accuracy, calls per question, latency |
-| 4. IDs as the argument | Data tools take `place_id`; `enum` removed | Every old label still resolves to the same data; replay of stored calls | Rejected calls, answer accuracy on the question bank |
-| 5. Fetch and cache | New places fetched on first use | Validation at fetch; provider down; concurrent requests | First-call latency, cache size |
-| 6. Client data | Client tables joined on codes | Join coverage; unmatched sites reported | Share of client sites matched |
+| 1 | Codes for the current 26 places in the store (pull request 139) | every code present and valid; results unchanged | none (no behaviour change) |
+| 2 | Import Tier 1 gazetteer | counts per country; ISO codes valid; no duplicate IDs | import time, store size |
+| 3 | `search_places` tool and `place_id` in data tools, behind a setting | ambiguous names (Paris, Springfield, Georgia, Washington), city against country, coordinates, unknown names | schema tokens, extra calls per question |
+| 4 | Climatology and monthly grid for land cells; country and region aggregates | aggregates match a direct calculation for sample boundaries | store size, answer time |
+| 5 | On-demand fetch and cache | mocked API in CI; one live check per release; HTTP 429 handling | first-fetch time, cache hit rate |
+| 6 | Benchmark on a world question set (places in every continent, ambiguous names, small towns) | answer pass, tool pass, decline correctness | tokens, time, tool calls per question |
+| 7 | Tier 2 and Tier 3 as needed | as step 2, per tier | store size, search latency |
 
-Steps 1, 3 and 4 change what the model sees. Each needs a measured
-comparison with live model runs, which can only happen after Campaign 1.
+Each step is switched on by a setting, measured against the previous step,
+and reported with negative results. Steps 3 and 6 change what the model
+sees, so they need live model runs, which can only happen after Campaign 1.
 
-## 8. What is not built in this pull request
+## 8. Open questions for the ClimateGPT team
+
+1. Which granularity do users actually need: town level (Tier 1) or every
+   named place (Tier 2)?
+2. Daily values worldwide, or monthly and climatology worldwide with daily
+   values only on request?
+3. Is outbound access to the NASA POWER API allowed from the deployment, and
+   what request rate is acceptable? NASA POWER publishes no numeric limit.
+4. Are the Global Solar Atlas terms compatible with on-demand or bulk use in
+   a commercial product?
+5. Which languages must place search support?
+6. Will customers bring their own sites, and in what format?
+7. SQLite (simpler) or PostgreSQL with PostGIS (concurrent, spatial) for the
+   production deployment?
+
+## What is not built in this pull request
 
 - No tool accepts an ID or a code. A code sent as a place is rejected, as
   before.
@@ -254,7 +378,7 @@ comparison with live model runs, which can only happen after Campaign 1.
 - No new data download for NASA POWER or Global Solar Atlas, and no
   fetch-and-cache.
 - No client data joins.
-- No model run. The token and accuracy figures in sections 4 and 7 are
+- No model run. The token and accuracy figures in sections 3 and 7 are
   estimates to be measured.
 - The SQLite `places` table gets the codes only once pull request 137 is in
   the same checkout, with the two-line call saved in
@@ -262,14 +386,41 @@ comparison with live model runs, which can only happen after Campaign 1.
   `tests/unit/test_place_codes_sqlite.py` fails until that call is present,
   so neither merge order can leave the table without codes unnoticed.
 
+## Verification of the figures
+
+Checked on 10 and 11 November 2026.
+
+| Claim | Result | Source |
+|---|---|---|
+| GeoNames licence CC BY 4.0 | Confirmed | <https://download.geonames.org/export/dump/readme.txt> |
+| GeoNames file sizes | Confirmed from the download listing; unzipped sizes read from each zip's directory | <https://download.geonames.org/export/dump/> |
+| `countryInfo` 252, `admin1CodesASCII` 3,865, `admin2Codes` 47,753, `cities500` 236,997, `cities1000` 171,832 rows | Counted in the downloaded files. The draft said about 250, 4,000, 45,000 and 200,000. The GeoNames readme still says "ca 185.000" for `cities500` | same |
+| `allCountries` about 13.5 million features | Corrected from "12 to 13 million": the statistics page totals 13,476,625 features and the about page says "over 13 million unique features" | <https://www.geonames.org/statistics/>, <https://www.geonames.org/about.html> |
+| Tier 1 size | Corrected from about 250,000 to about 289,000 (sum of the four counts) | computed |
+| `pycountry` has ISO 3166-2 codes; GeoNames codes are not ISO | Confirmed: `pycountry` 26.2.16 has 5,046 subdivisions; the GeoNames readme describes its first-level code as "fipscode (subject to change to iso code)" | <https://pypi.org/project/pycountry/>, GeoNames readme |
+| NASA POWER meteorology grid 0.5° × 0.625° | Confirmed: "½° latitude by ⅝° longitude grid from GMAO MERRA-2". The daily API page speaks of a "0.5° x 0.5° global grid" in one warning, which does not match | <https://power.larc.nasa.gov/docs/methodology/data/sources_meteorology/>, <https://power.larc.nasa.gov/docs/services/api/temporal/daily/> |
+| NASA POWER solar grid 1° × 1° | Confirmed | <https://power.larc.nasa.gov/docs/methodology/data/sources_fluxes/> |
+| Daily meteorology from 1981 | Confirmed: 1 January 1981 | sources_meteorology page, daily API page |
+| Daily solar from 1984 | Confirmed: SRB from 1 January 1984 to 31 December 2000, CERES from 1 January 2001 | sources_fluxes page |
+| Hourly data | Added: from 1 January 2001 | <https://power.larc.nasa.gov/docs/services/api/temporal/hourly/> |
+| NASA POWER rate limit | No number is published. Confirmed: HTTP 429 exists, 20 parameters per daily point request, 15 per hourly request, and the one-request-per-cell warning | <https://power.larc.nasa.gov/docs/services/api/>, daily and hourly API pages |
+| NASA POWER licence | **Not verified.** No page read states a licence. The referencing page asks for an acknowledgement sentence and the service version and access date | <https://power.larc.nasa.gov/docs/referencing/> |
+| Global Solar Atlas PVOUT resolution | Corrected from "about 250 m (9 arc-seconds)" to 30 arc-seconds (about 1 km) for the downloadable PVOUT file. 9 arc-seconds applies to GHI, DNI, DIF and GTI | team inspection of the provider's files: `docs/provenance/gsa_pvout_provenance.md`, `docs/provenance/gsa_manifest.json` |
+| Global Solar Atlas coverage | Corrected from "about 60°N to 55°S" to 60°S to 65°N (60°N across Siberia; Iceland absent), as measured in the downloaded raster | same |
+| Global Solar Atlas terms: CC BY 4.0 with an attribution sentence; no robots against the web application | From the team's September 2026 record (`docs/limitations/gsa_pvout_limitations.md`, L8). **Not re-read today:** the site's pages are built by JavaScript and returned no text to a plain fetch on 11 November 2026. Terms for an API or for commercial use are **not verified** | <https://globalsolaratlas.info/support/terms-of-use> |
+| Storage for approach B | Corrected from "a few GB": about 1 GB for climatology only and about 28 GB for monthly values since 2001. These are **estimates**, scaled from the 26-place store | `docs/evaluation/draft-sqlite-nasa-index/manifest-vm.json` in pull request 137 |
+| Search tool token cost (150 to 300) | **Not verified:** an estimate until the tool exists | none |
+| Boundary polygon sizes | **Not verified** | none |
+| Example rows for Paris | The draft's IDs and populations were not checked, so the example now shows placeholders | none |
+
 ## Sources
 
-- GeoNames downloads and licence: <https://download.geonames.org/export/dump/>
-- ISO 3166: <https://www.iso.org/iso-3166-country-codes.html>
-- `pycountry`: <https://pypi.org/project/pycountry/>
-- `docs/design/place-code-convention.md` (how places are handled today, and
-  the failures seen)
+- GeoNames data and file descriptions: <https://download.geonames.org/export/dump/> (CC BY 4.0)
+- GeoNames statistics: <https://www.geonames.org/statistics/>
+- ISO 3166 country and subdivision codes via iso-codes and `pycountry`: <https://pypi.org/project/pycountry/>
+- NASA POWER data sources, resolution and API: <https://power.larc.nasa.gov/docs/methodology/>, <https://power.larc.nasa.gov/docs/services/api/>
+- Global Solar Atlas: <https://globalsolaratlas.info/support/>
+- `docs/design/place-code-convention.md` (how places are handled today, and the failures seen)
 - `docs/requirements/01A-74-consumer-output-requirements.md`, R-S6
 - `docs/limitations/gsa_pvout_limitations.md`, L8 and L10
-- Store sizes: `docs/evaluation/draft-sqlite-nasa-index/manifest-vm.json` in
-  pull request 137
+- Team Aurora pull requests 137 (SQLite store) and 139 (place codes), and the 10 November 2026 partner meeting notes
