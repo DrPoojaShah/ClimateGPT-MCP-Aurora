@@ -1,0 +1,78 @@
+# Place codes: verification evidence
+
+Draft card "Adopt a Standard Place-Code Convention" (pull request 139).
+Design and scaling: `docs/design/place-codes-and-scaling.md`. No model
+request was sent for any of this.
+
+## Build
+
+| Command | Result |
+|---|---|
+| `python scripts/data/build_place_codes.py --download` (Mac, 11 November 2026 03:21 UTC) | 26 places; sources and SHA-256 in `docs/provenance/place_codes_manifest.json` |
+| `python scripts/data/build_place_codes.py` (rebuild from the recorded files) | same `pilot_locations.csv` SHA-256 as the manifest |
+| `python scripts/data/build_place_codes.py --check` | `{"check": "same"}` |
+| `pytest tests/unit/test_place_codes.py -k pycountry` in an environment with `pycountry` 26.2.16 | 1 passed: every ISO 3166-1 and ISO 3166-2 code exists |
+
+## Tests
+
+| Where | Commit | Command | Result |
+|---|---|---|---|
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `c003eb7` | `pytest tests/unit tests/mcp -q` | 1325 passed, 2 skipped |
+| Aurora VM | `c003eb7` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
+| Mac | `c003eb7` | `pytest tests/unit tests/mcp -q` | 1324 passed, 2 skipped, 1 failed |
+| Mac | `c003eb7` | flake8 and black, same commands | 0; 100 files unchanged |
+
+- The two skipped tests: the `pycountry` check (run separately, above) and the
+  real SQLite store check (the store is not on this branch; see the trial
+  below).
+- The Mac failure is
+  `tests/unit/test_token_budget.py::test_real_tokenizer_and_template_files_are_loaded_and_rendered`:
+  `tokenizers` is not installed in that environment. It passes on the VM and
+  in CI and is not touched by this branch.
+
+## No effect on results
+
+- `tests/unit/test_place_codes_no_effect.py`: tool list, schemas, NASA POWER
+  place list and 47 call results are byte-identical to
+  `tests/fixtures/mcp/place_codes_outputs_main.json`, written on `main`
+  (`1bc98e7`) by `scripts/data/place_codes_outputs.py`.
+- Replay on the Aurora VM against the published NASA POWER store
+  (`/srv/team-aurora/data/nasa_power_sprint3`), `main` (`1bc98e7`) against
+  this branch (`c003eb7`), with
+  `scripts/data/place_codes_outputs.py --replay`:
+
+| Stored run replayed | Calls | SHA-256 of results, `main` | SHA-256 of results, branch | Tool list |
+|---|---|---|---|---|
+| `docs/evaluation/01A-211/pilot-mcp-2026-10-29-vm-c317a30.json` | 137 | `6bbf9d00…d4b4aa41` | `6bbf9d00…d4b4aa41` | same (`eeb55920…`) |
+| `docs/evaluation/01A-219/pilot-rerun-2-frozen-reference/pilot-rerun-2-frozen-2026-11-03-vm.json` | 49 | `c4e234e5…303d3244` | `c4e234e5…303d3244` | same (`eeb55920…`) |
+
+  `cmp` of the tool list and results of the two checkouts reported no
+  difference for either run. The replay files were written to `/tmp` on the
+  VM and are not kept. With a store setting the NASA POWER place list comes
+  from the store, so the place-list path that reads the changed file is the
+  one covered by the unit test above.
+
+## SQLite `places` table (pull request 137)
+
+- On this branch the store does not exist.
+  `tests/unit/test_place_codes_sqlite.py` checks `add_to_places_table` on a
+  table with pull request 137's layout: 26 rows filled, other rows NULL,
+  existing columns unchanged.
+- Trial merge of this branch with `origin/draft-sqlite-nasa-index`
+  (`36da1ee`) plus `sqlite-places-hook.patch`, not pushed anywhere:
+
+| Where | Command | Result |
+|---|---|---|
+| Aurora VM | `pytest tests/unit tests/mcp -q` | 1420 passed, 1 skipped (`pycountry`) |
+| Aurora VM | `pytest tests/unit/test_place_codes_sqlite.py -q` | 7 passed, including the real built store |
+| Mac | see `sqlite-merge-trial.txt` | 1419 passed, 1 skipped, 1 failed (`tokenizers`, as above) |
+
+- Without the patch, the same merge fails only
+  `test_the_built_sqlite_store_carries_the_codes`. That is the intended
+  guard: whichever pull request merges second must include the two-line call.
+
+## Reviews
+
+- `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
+  this scope, saved unedited.
+- `note-only-stage/`: the three reviews of the earlier, note-only scope.
