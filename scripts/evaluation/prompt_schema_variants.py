@@ -1039,10 +1039,18 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
             not_comparable += ["%s: %s" % (name, gap) for gap in coverage]
             gaps = blockers[name] + coverage
             fail_to_pass, pass_to_fail = transitions(*everything)
+            # No token result unless every answered request of both batches
+            # of the control and of the variant reported its tokens.
+            unreported = sum(
+                run_metrics(batch)["requests_without_prompt_tokens"]
+                for batch in (control[RELATIVE], run[RELATIVE])
+                if batch
+            )
             token_change = (
                 metrics["prompt_tokens_median_per_request"]
                 - base["prompt_tokens_median_per_request"]
-                if None
+                if not unreported
+                and None
                 not in (
                     metrics["prompt_tokens_median_per_request"],
                     base["prompt_tokens_median_per_request"],

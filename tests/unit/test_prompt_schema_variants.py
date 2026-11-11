@@ -791,6 +791,14 @@ def test_tokens_missing_from_an_answered_request_give_no_token_result(runs):
         r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
     )
     assert row["decision"].endswith("median prompt tokens per request unknown")
+    # The same holds for a relative-date run, of the variant or the control.
+    for name in ("results", "frozen"):
+        loaded = psv.load_runs(runs)
+        del loaded[name][psv.RELATIVE][0]["results"][0]["requests"][0]["usage"]
+        again = psv.compare(loaded, [bank_rows()], **args)["variants"]["results"]
+        assert again["benchmark"]["prompt_tokens_median_per_request"] is not None
+        assert again["vs_frozen"]["prompt_tokens_median_per_request"] is None
+        assert "token result is unknown" in again["vs_frozen"]["suggested_decision"]
     # A failed request has no usage and does not hide the others' tokens.
     wording = result["variants"]["wording"]["benchmark"]
     assert wording["errors"] == 1 and wording["requests_without_prompt_tokens"] == 0
