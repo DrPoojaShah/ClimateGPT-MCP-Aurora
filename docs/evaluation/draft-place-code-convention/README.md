@@ -17,10 +17,12 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `4a5677b` | `pytest tests/unit tests/mcp -q` | 1552 passed, 2 skipped |
-| Aurora VM | `4a5677b` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
-| Mac | `4a5677b` | `pytest tests/unit tests/mcp -q` | 1551 passed, 2 skipped, 1 failed |
-| Mac | `4a5677b` | flake8 and black, same commands | 0; 104 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `0a65851` | `pytest tests/unit tests/mcp -q` | 1556 passed, 2 skipped |
+| Aurora VM | `0a65851` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 105 files unchanged |
+| Mac | `0a65851` | `pytest tests/unit tests/mcp -q` | 1555 passed, 2 skipped, 1 failed |
+| Mac | `0a65851` | flake8 and black, same commands | 0; 105 files unchanged |
+
+The VM run is kept as `vm-test-log.txt`.
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -50,6 +52,21 @@ request was sent for any of this.
 | Tokens of the seven tool schemas | 4,785 | 3,959 | -826 |
 | Request with a one-word question | 5,004 | 4,178 | -826 |
 
+- Tests that turn the setting on run in the normal `pytest tests/unit
+  tests/mcp` of CI; each sets the variable inside the test
+  (`monkeypatch.setenv`, or the environment of a server subprocess):
+
+| Feature | Setting on | Setting off |
+|---|---|---|
+| Schemas and descriptions | `test_place_codes_switch.py::test_on_changes_only_the_place_arguments_of_the_schemas` | `::test_off_is_byte_identical_to_main` (unset and seven values) |
+| Place ID, label and names, all 26 places | `::test_on_id_label_and_names_give_the_label_result`, `::test_on_label_results_equal_the_off_results` | `test_place_codes_no_effect.py::test_a_code_is_not_accepted_as_a_place` |
+| Ambiguous, area and unknown names, every place tool | `::test_on_ambiguous_name_returns_the_matches_and_no_data`, `::test_on_areas_and_unknown_names_are_refused_by_every_place_tool` | `::test_off_after_on_in_one_process_is_unchanged` |
+| Two-place comparison | `::test_on_comparison_accepts_ids_and_names_and_refuses_ambiguous` | byte-identical comparison with `main` |
+| NASA POWER tools against a test store | `::test_on_nasa_tools_accept_ids_and_names` | byte-identical comparison with `main` |
+| Unreadable codes, other arguments | `::test_on_unreadable_codes_are_reported_not_guessed`, `::test_on_other_arguments_are_still_checked` | `::test_off_does_not_load_the_codes_or_resolver_modules` |
+| The real server process over stdio | `tests/mcp/test_place_codes_stdio.py::test_on_the_server_process_accepts_ids_and_names_and_refuses_the_rest` | `::test_off_the_server_process_accepts_labels_only` |
+| Resolution rules and same-name cases | `test_place_resolver.py` (the resolver is used only when on) | not applicable |
+
 - Not run: any model request. Whether answers improve with the setting on is
   not measured.
 
@@ -58,7 +75,8 @@ request was sent for any of this.
 - `tests/unit/test_place_codes_no_effect.py`: tool list, schemas, NASA POWER
   place list and 47 call results are byte-identical to
   `tests/fixtures/mcp/place_codes_outputs_main.json`, written on `main`
-  (`1bc98e7`) by `scripts/data/place_codes_outputs.py`.
+  (`6dc9346`; it holds the SHA-256 of each tool and each result, so equal
+  checksums mean byte-identical JSON) by `scripts/data/place_codes_outputs.py`.
 - Replay on the Aurora VM against the published NASA POWER store
   (`/srv/team-aurora/data/nasa_power_sprint3`), `main` (`1bc98e7`) against
   this branch (`c003eb7`; the later commits do not change what the tools
@@ -89,7 +107,7 @@ request was sent for any of this.
 |---|---|---|
 | Aurora VM | `pytest tests/unit tests/mcp -q` | 1420 passed, 1 skipped (`pycountry`) |
 | Aurora VM | `pytest tests/unit/test_place_codes_sqlite.py -q` | 7 passed, including the real built store |
-| Mac | see `sqlite-merge-trial.txt` | 1419 passed, 1 skipped, 1 failed (`tokenizers`, as above) |
+| Mac | same command (log archived) | 1419 passed, 1 skipped, 1 failed (`tokenizers`, as above) |
 
 - Repeated on the Mac on 11 November 2026 with the setting's code (`21b70ca`
   merged with `36da1ee` and the patch): 1584 passed, 1 skipped, 1 failed
@@ -100,37 +118,46 @@ request was sent for any of this.
 
 ## Reviews
 
-- Stored-codes stage, round 1 found three defects, all corrected in `86b33ef`
-  with tests: `nan`
-  and infinite numbers passed validation; a rebuild did not check the
-  recorded `pycountry` database and crosswalk file; the match note claimed
-  the stored point is inside the city, which the match does not show.
-- Round 2 found one more: `--check --download` together would have replaced
-  the source files. The combination is now refused, with a test.
-- Round 3 found no further defect. It judges criteria 1, 3 and 4 met and
-  criterion 2 not met, because the real SQLite table is filled only once
-  pull request 137 and the two-line call are in the same checkout.
-- Current scope, round 1 found one defect, corrected in `ceea236` with tests:
-  text in brackets was dropped before matching, so `Madrid (Germany)`
-  resolved to Madrid, Spain. A bracketed qualifier must now agree with the
-  place, and no word of a name is dropped.
-- Current scope, round 2 found two defects, corrected in `45574fe` with
-  tests: words in other scripts were dropped (`Madrid 德国` resolved to
-  Madrid), and a bracketed qualifier could not choose between matches
-  (`Washington (DC)` was refused).
-- Current scope, round 3 found one defect, corrected in `06b7e6d` with
-  tests: a bracketed qualifier that fits nothing now gives `unknown`
-  (`Washington (Germany)`, `Virginia (Germany)`). The same commit refuses
-  names with symbols the resolver cannot read (a flag emoji, `≠`, `[ ]`).
-- Current scope, round 4 found one defect, corrected in `4a5677b` with a
-  test: an accent typed as a separate combining mark was refused.
-- Current scope, round 5 (the last of five) found no further defect. It
-  judges criteria 1, 3 and 4 met, and the setting's behaviour and the
-  byte-identical tests present; it holds criterion 2 not met only because
-  the real SQLite table is filled once pull request 137 and the two-line
-  call are in the same checkout.
-- `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
-  the current scope (codes used behind the setting), saved unedited.
-- `stored-codes-stage/`: the three reviews of the stored-but-unused scope,
-  which found the four defects described here.
-- `note-only-stage/`: the three reviews of the earlier, note-only scope.
+Independent review by ChatGPT Astra (low effort, read-only). Only the latest
+review is kept here; the earlier rounds are archived (below).
+
+| Stage | Rounds | Defects found, all corrected with tests |
+|---|---|---|
+| Note only | 3 | Three wording errors in the first design note |
+| Codes stored, not used | 3 | `nan` and infinite numbers passed validation; a rebuild did not check the recorded `pycountry` database and crosswalk; the match note claimed containment; `--check --download` could replace source files |
+| Codes used behind the setting | 5 | Brackets were dropped (`Madrid (Germany)` resolved to Madrid); words in other scripts were dropped; a bracket could not choose between matches; a bracket that fits nothing gave the wrong error kind; an accent typed as a combining mark was refused |
+
+The last round of each stage found no defect. Every round judged criterion 2
+not met for one reason: the real SQLite table is filled only once pull
+request 137 and the two-line call are in the same checkout.
+
+## Archived evidence
+
+Moved out of the repository on 11 November 2026 to keep the pull request
+small. Nothing was deleted: each file was copied, its SHA-256 compared, and
+only then removed. The files are in
+`~/Desktop/Capstone/evidence-archive/wt-draft-place-code-convention/` under
+the same relative paths and will be uploaded to SharePoint.
+
+| File | What it is | SHA-256 |
+|---|---|---|
+| `docs/evaluation/draft-place-code-convention/astra-review-1.md` | Astra review, saved unedited | `0e0f955aff83d8f401968f4f2a4b8b7c3fa053d23f6a01f45afac39fc0103104` |
+| `docs/evaluation/draft-place-code-convention/astra-review-2.md` | Astra review, saved unedited | `fdf7e6678dd0cebff28821ce2025d35197abebcdd20140fe060b812291fb88b4` |
+| `docs/evaluation/draft-place-code-convention/astra-review-3.md` | Astra review, saved unedited | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
+| `docs/evaluation/draft-place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
+| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
+| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
+| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
+| `docs/evaluation/draft-place-code-convention/sqlite-merge-trial.txt` | log of the first Mac trial merge with pull request 137 | `799056b6043ddb022cf7b89fb59a14ddd209cc9f2cc3c5752501d0972dd604a4` |
+| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-1.md` | Astra review, saved unedited | `de14a8a6afcfe42662b56d96a16f76835696c8388b100de747ed77f2c7ab778e` |
+| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-2.md` | Astra review, saved unedited | `57da1cdde69913645ab23cb4e44ef4baeb738b2c45e72cba952f09e131cda069` |
+| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-3.md` | Astra review, saved unedited | `ec460244066a572d9e2e887fb03543840b5ccc1b459e21b302bd073f54057574` |
+| `tests/fixtures/mcp/place_codes_outputs_main.json` | full tool list and 47 results written on `main` (4,654 lines); the repository keeps the checksum file of the same name | `e8e02d1865e62b22c12dd70608aae3b3f46944d14d08385fe4de7355ee504988` |
+
+Kept in the repository: this summary, `schema-tokens-vm.json`,
+`vm-test-log.txt`, `sqlite-places-hook.patch`, the latest Astra review, the
+manifest with checksums (`docs/provenance/place_codes_manifest.json`) and
+the GeoNames rows the codes were built from
+(`docs/provenance/place_codes_sources/`, 57 lines). Those rows stay because
+GeoNames republishes its files daily, so a new download is not the same
+file, and the tests check the codes against them.

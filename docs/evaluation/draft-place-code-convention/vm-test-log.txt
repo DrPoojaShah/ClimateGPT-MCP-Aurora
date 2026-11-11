@@ -1,0 +1,9 @@
+Aurora VM, 2026-11-11T05:15:46Z, commit 0a65851, ~/venv-full
+$ pytest tests/unit tests/mcp -q
+1556 passed, 2 skipped, 1 warning in 157.95s (0:02:37)
+$ pytest tests/unit/test_place_codes_switch.py tests/unit/test_place_resolver.py tests/mcp/test_place_codes_stdio.py -q   (the setting on and off)
+228 passed in 15.16s
+$ flake8 src tests scripts/mcp_validation scripts/data --count --select=E9,F63,F7,F82
+0
+$ black --check src tests scripts/mcp_validation scripts/data
+105 files would be left unchanged.
