@@ -341,11 +341,11 @@ Copied from the draft card. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
 folder) agree.
 
-* [x] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json); Astra rounds 1 and 2: met)
-* [x] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2; Astra rounds 1 and 2: met)
-* [x] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac; Astra rounds 1 and 2: met)
-* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4; Astra rounds 1 and 2: met)
-* [x] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5; Astra rounds 1 and 2: met)
+* [x] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json); Astra rounds 1 to 3: met)
+* [x] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2; Astra rounds 1 to 3: met)
+* [x] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac; Astra rounds 1 to 3: met)
+* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4; Astra rounds 1 to 3: met)
+* [x] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5; Astra rounds 1 to 3: met)
 * [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 60 tests added, `team-aurora/local-ci` passed on `e0bdb65` (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
 * [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
