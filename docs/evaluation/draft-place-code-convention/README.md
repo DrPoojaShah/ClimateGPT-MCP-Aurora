@@ -19,14 +19,15 @@ Stacked on pull request 137, so the counts include its tests.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `b48c485` | `pytest tests/unit tests/mcp -q` | 1664 passed, 1 skipped |
-| Aurora VM | `b48c485` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 111 files unchanged |
-| Mac | `b48c485` | `pytest tests/unit tests/mcp -q` | 1663 passed, 1 skipped, 1 failed |
-| Mac | `b48c485` | flake8 and black, same commands | 0; 111 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `d954898` | `pytest tests/unit tests/mcp -q` | 1672 passed, 2 skipped |
+| Aurora VM | `d954898` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 111 files unchanged |
+| Mac | `d954898` | `pytest tests/unit tests/mcp -q` | 1671 passed, 2 skipped, 1 failed |
+| Mac | `d954898` | flake8 and black, same commands | 0; 111 files unchanged |
 
 The VM run is kept as `vm-test-log.txt`.
 
-- The skipped test is the `pycountry` check (run separately, above).
+- The two skipped tests are the `pycountry` checks (run separately: 2
+  passed with `pycountry` 26.2.16).
 - The Mac failure is
   `tests/unit/test_token_budget.py::test_real_tokenizer_and_template_files_are_loaded_and_rendered`:
   `tokenizers` is not installed in that environment. It passes on the VM and
@@ -104,6 +105,10 @@ and fills them from the place list it already reads and checksums.
 - `tests/unit/test_place_codes_sqlite.py` builds the real store: all 26
   places carry every code, the first nine columns are unchanged, the table
   checksum covers the codes, and no lookup of the store names a code column.
+- Codes must also mean what they say: the two country codes of a place
+  must be one listed country and its subdivision a listed subdivision of
+  it (`data/processed/place_areas.csv`). Madrid with `DEU` or `ES-ZZZ` is
+  left out. Found by the first Astra round on the stacked branch.
 - A roster without code columns stores none. Codes that are present but not
   valid, or only partly present, are left out with the reason in the
   manifest (`sources.nasa_places.place_codes`), so a wrong code never

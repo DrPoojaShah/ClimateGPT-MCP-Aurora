@@ -1,8 +1,6 @@
-Aurora VM, 2026-11-11T06:43:54Z, commit b48c485, ~/venv-full
+Aurora VM, 2026-11-11T06:52:42Z, commit d954898, ~/venv-full
 $ pytest tests/unit tests/mcp -q
-1664 passed, 1 skipped, 1 warning in 189.81s (0:03:09)
-$ pytest tests/unit/test_place_codes_sqlite.py tests/unit/test_place_codes_switch.py tests/unit/test_place_resolver.py tests/mcp/test_place_codes_stdio.py tests/unit/test_store_tables.py tests/unit/test_default_path_same_as_main.py -q
-271 passed in 27.65s
+1672 passed, 2 skipped, 1 warning in 187.82s (0:03:07)
 $ flake8 src tests scripts/mcp_validation scripts/data --count --select=E9,F63,F7,F82
 0
 $ black --check src tests scripts/mcp_validation scripts/data
