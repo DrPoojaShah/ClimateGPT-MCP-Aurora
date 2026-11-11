@@ -81,8 +81,9 @@ Rules worth knowing:
   of the same name are ambiguous: `Washington`.
 - Every word counts. Text in brackets must agree with the place: `Madrid
   (Spain)` and `Fairfax (GMU)` resolve, `Madrid (Germany)` and `Fairfax, VA
-  (not GMU)` are refused. `North Madrid` and `Madrid, Spain, Germany` are
-  unknown.
+  (not GMU)` are refused. `North Madrid`, `Madrid, Spain, Germany` and
+  `Madrid 德国` are unknown. A bracket can also choose between matches:
+  `Washington (DC)` is the city.
 - The same rules were tested on an invented list with Paris (France, Texas,
   Tennessee), Springfield, Georgia (the country, the state and a town),
   Singapore, Luxembourg, Mexico and Mexico City
