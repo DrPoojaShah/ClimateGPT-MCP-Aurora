@@ -14,6 +14,7 @@ covers both sides:
 
 import asyncio
 import json
+import shutil
 
 import pytest
 
@@ -26,7 +27,7 @@ from scripts.integration import climategpt_mcp_nl as runner
 
 
 @pytest.fixture(autouse=True)
-def clean(monkeypatch):
+def clean(monkeypatch, tmp_path):
     for name in outputs.SETTINGS:
         monkeypatch.delenv(name, raising=False)
     nindex.clear_index()
@@ -35,6 +36,8 @@ def clean(monkeypatch):
     yield
     nindex.clear_index()
     nsqlite.close_sqlite()
+    # The CI sandbox has little temporary space: leave no store behind.
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 
 # ------------------------------------------------------- NASA_POWER_SQLITE=on
