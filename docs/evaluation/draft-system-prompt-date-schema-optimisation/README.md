@@ -36,7 +36,7 @@ The three server settings are environment variables of the MCP server; the
 runner forwards them only when they are set. Unset or empty means off, and an
 unknown value is an error, not a silent default.
 
-**Test.** `tests/mcp/test_default_path_matches_main.py` (10 tests) builds one
+**Test.** `tests/mcp/test_default_path_matches_main.py` (11 tests) builds one
 snapshot of the default path from this branch, with every setting unset, and
 compares it two ways:
 
@@ -46,9 +46,10 @@ compares it two ways:
    gives. It is skipped where that commit is not in the local repository.
 2. With `tests/fixtures/mcp/default-path-main-1bc98e7.json`, the same snapshot
    written from `main` on the Mac. This runs everywhere. Numbers in tool
-   results are compared to 14 significant digits, because the means of the
-   temporary NASA POWER store differ in the last digit between arm64 and
-   x86-64, on `main` as on this branch; everything else is compared exactly.
+   results must agree to nine significant digits, because the means of the
+   temporary NASA POWER store differ after the 12th digit between arm64 and
+   x86-64, on `main` as on this branch; everything else, and on arm64 the
+   numbers too, is compared exactly.
 
 The snapshot script calls only what `main` also has. It holds:
 

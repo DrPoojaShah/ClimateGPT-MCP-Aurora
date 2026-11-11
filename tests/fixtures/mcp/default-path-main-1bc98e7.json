@@ -2504,7 +2504,6 @@
          "error": null,
          "finish_reason": "stop",
          "text": "About 4.01 kWh/kWp/day.",
-         "total_latency_seconds": 0.0,
          "total_model_requests": 3,
          "truncated": false
         },
@@ -2691,6 +2690,7 @@
      },
      "left_out": [
       ".records[].step_10_final_response.timestamp",
+      ".records[].step_10_final_response.total_latency_seconds",
       ".records[].step_1_user_query.timestamp",
       ".records[].step_5_tool_selection.rounds[].latency_seconds",
       ".records[].step_5_tool_selection.rounds[].timestamp",
@@ -3213,7 +3213,6 @@
          "error": null,
          "finish_reason": "stop",
          "text": "About 4.01 kWh/kWp/day.",
-         "total_latency_seconds": 0.0,
          "total_model_requests": 2,
          "truncated": false
         },
@@ -3381,6 +3380,7 @@
      },
      "left_out": [
       ".records[].step_10_final_response.timestamp",
+      ".records[].step_10_final_response.total_latency_seconds",
       ".records[].step_1_user_query.timestamp",
       ".records[].step_5_tool_selection.rounds[].latency_seconds",
       ".records[].step_5_tool_selection.rounds[].timestamp",

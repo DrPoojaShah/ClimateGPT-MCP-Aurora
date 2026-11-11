@@ -12,6 +12,7 @@ evidence settings and records of that run.
 
 import hashlib
 import json
+import math
 import os
 import platform
 import shutil
@@ -47,49 +48,65 @@ STORED = (
     / "mcp"
     / "default-path-main-1bc98e7.json"
 )
-STORED_SHA256 = "2a25eee0d6f1ea51fd0d8f0cc0142d02a69438060b8fae5911bc81d654425897"
+STORED_SHA256 = "4d5f7b271c25d2499d46e2723bf333e981cb0c1aa6d5ec7a8b9db3a1f09b0ec1"
 
 
-def portable(value):
-    """The value with every number of a tool result at 14 significant digits.
+def differences(now, before, path="", tolerant=False):
+    """Where two JSON values differ: same keys in the same order, same types,
+    same values.
 
-    The means of the temporary NASA POWER store differ in the last digit
-    between processors (4.162732240437157 on arm64, ...158 on x86-64), on main
-    as on this branch. The stored snapshot was written on arm64; everything
-    that is not such a number is compared exactly, in the same order.
+    With `tolerant`, two floats are equal when they agree to nine significant
+    digits. That is used only for the numbers of tool results compared with
+    the stored snapshot, which was written on arm64: the means of the
+    temporary NASA POWER store differ after the 12th digit on x86-64
+    (0.04925877685455582 and 0.04925877685455493), on main as on this branch.
     """
-    if isinstance(value, float):
-        return float("%.14g" % value)
-    if isinstance(value, dict):
-        return {key: portable(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [portable(item) for item in value]
-    return value
+    if isinstance(before, dict) and isinstance(now, dict):
+        if list(now) != list(before):
+            return ["%s: keys %s, not %s" % (path, list(now), list(before))]
+        return [
+            found
+            for key in before
+            for found in differences(now[key], before[key], path + "." + key, tolerant)
+        ]
+    if isinstance(before, list) and isinstance(now, list):
+        if len(now) != len(before):
+            return ["%s: %d items, not %d" % (path, len(now), len(before))]
+        return [
+            found
+            for index, (new, old) in enumerate(zip(now, before))
+            for found in differences(new, old, "%s[%d]" % (path, index), tolerant)
+        ]
+    if type(now) is not type(before):
+        return ["%s: %r, not %r" % (path, now, before)]
+    if tolerant and isinstance(before, float):
+        same = math.isclose(now, before, rel_tol=1e-9, abs_tol=0.0)
+    else:
+        same = now == before
+    return [] if same else ["%s: %r, not %r" % (path, now, before)]
 
 
-def portable_results(results):
-    return [
-        {
-            **portable(result),
-            # The exact string sent to the model, parsed to round its numbers
-            # and serialised again in the same key order.
-            "text": [
-                json.dumps(portable(json.loads(text)), separators=(",", ":"))
-                for text in result["text"]
-            ],
-        }
-        for result in results
-    ]
+def result_differences(now, before):
+    """Tool results against the stored ones; "text" is parsed, so that the
+    string the model receives is compared key by key, in order."""
+    found = []
+    if len(now) != len(before):
+        return ["%d results, not %d" % (len(now), len(before))]
+    for new, old in zip(now, before):
+        where = old["tool"]
+        parsed_new = {**new, "text": [json.loads(text) for text in new["text"]]}
+        parsed_old = {**old, "text": [json.loads(text) for text in old["text"]]}
+        found += differences(parsed_new, parsed_old, where, tolerant=True)
+    return found
 
 
-def portable_snapshot(value):
-    return {
-        **value,
-        "server": {
-            **value["server"],
-            "results": portable_results(value["server"]["results"]),
-        },
-    }
+def snapshot_differences(now, before):
+    """A whole snapshot against the stored one: exact, except the result numbers."""
+    rest_now = {**now, "server": {**now["server"], "results": None}}
+    rest_before = {**before, "server": {**before["server"], "results": None}}
+    return differences(rest_now, rest_before) + result_differences(
+        now["server"]["results"], before["server"]["results"]
+    )
 
 
 @pytest.fixture(scope="module")
@@ -99,7 +116,11 @@ def stored():
 
 @pytest.fixture(scope="module")
 def fresh(nasa_store, tmp_path_factory):  # noqa: F811
-    return default_path.snapshot(tmp_path_factory.mktemp("default_path"), nasa_store)
+    value = default_path.snapshot(tmp_path_factory.mktemp("default_path"), nasa_store)
+    # As the stored file is read: keys sorted. The order of the keys that the
+    # model sees is kept inside the serialised strings (results, requests,
+    # the tool list), which are compared as they are or parsed in order.
+    return json.loads(default_path.dumps(value))
 
 
 def test_the_stored_snapshot_of_main_is_the_reviewed_file():
@@ -122,13 +143,25 @@ def test_default_tool_list_is_byte_identical_to_main(stored, fresh):
 
 def test_default_results_are_identical_to_main(stored, fresh):
     assert len(stored["server"]["results"]) == len(default_path.CALLS)
-    now = portable_results(fresh["server"]["results"])
-    before = portable_results(stored["server"]["results"])
-    for new, old in zip(now, before):
-        # "text" is the string the model receives.
-        assert new["text"] == old["text"], old["tool"]
-        assert new == old, old["tool"]
+    assert not result_differences(
+        fresh["server"]["results"], stored["server"]["results"]
+    )
     assert {r["is_error"] for r in stored["server"]["results"]} == {True, False}
+
+
+def test_the_comparison_notices_a_changed_value_key_or_order():
+    old = [{"tool": "t", "text": ['{"a":1.5,"b":[1,null]}'], "is_error": False}]
+
+    def changed(text):
+        return result_differences([{**old[0], "text": [text]}], old)
+
+    assert not changed('{"a":1.5000000000001,"b":[1,null]}')
+    assert changed('{"a":1.5001,"b":[1,null]}')
+    assert changed('{"b":[1,null],"a":1.5}')
+    assert changed('{"a":1.5,"b":[1]}')
+    assert changed('{"a":1.5,"b":[1.0,null]}')
+    assert changed('{"a":1.5,"b":[1,null],"c":2}')
+    assert differences({"a": 1.5000000000001}, {"a": 1.5})
 
 
 RUNS = (
@@ -225,14 +258,12 @@ def test_main_run_here_gives_the_same_bytes_as_this_branch(tmp_path, stored, fre
     main_now = out.read_text(encoding="utf-8")
     # Same machine, same interpreter: main and this branch, byte for byte.
     assert default_path.dumps(fresh) == main_now
-    # And the stored file is main's output (numbers as in portable()).
-    assert portable_snapshot(json.loads(main_now)) == portable_snapshot(stored)
+    # And the stored file is main's output.
+    assert not snapshot_differences(json.loads(main_now), stored)
 
 
 def test_the_whole_default_snapshot_is_identical_to_main(stored, fresh):
-    assert default_path.dumps(portable_snapshot(fresh)) == default_path.dumps(
-        portable_snapshot(stored)
-    )
+    assert not snapshot_differences(fresh, stored)
     if platform.machine() == "arm64":
         # Where the stored file was written, not even the last digit differs.
         assert default_path.dumps(fresh) == STORED.read_text(encoding="utf-8")

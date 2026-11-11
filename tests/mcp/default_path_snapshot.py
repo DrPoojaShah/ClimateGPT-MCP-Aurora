@@ -101,6 +101,7 @@ VOLATILE = frozenset(
         "request_at",
         "response_at",
         "latency_seconds",
+        "total_latency_seconds",
         "commit",
         "tracked_files_clean",
         "python",
