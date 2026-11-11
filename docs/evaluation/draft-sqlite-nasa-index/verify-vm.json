@@ -1,0 +1,88 @@
+{
+  "sqlite_file": "/home/jkope/sqlite-bench/store/versions/nasa-power-daily-20261027-r20261030T061501236256Z/nasa_power_daily.sqlite",
+  "checks": {
+    "dataset_version": true,
+    "csv_bytes": true,
+    "csv_sha256": true,
+    "manifest_sqlite_sha256": true,
+    "manifest_rows": true,
+    "index_used": true,
+    "table_checksums": true,
+    "stored_sources_current": true,
+    "rows_identical": true,
+    "row_count": true
+  },
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "rows": 1713972,
+  "query_plan": [
+    "SEARCH nasa_power_daily USING INDEX nasa_power_daily_place_parameter_date (place=? AND parameter=? AND date>? AND date<?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "rows_compared": 1713972,
+  "tables": {
+    "nasa_power_daily": {
+      "rows": 1713972,
+      "sha256": "ab60ca2cda6309a89593490e3724a93f79823d93d7ec0ad3d6861eb7c3262d8c",
+      "as_recorded": true
+    },
+    "places": {
+      "rows": 26,
+      "sha256": "ff64ba9d75a8dcb18524784758bfd71001ba4fd8ce3b0e9f9f9fe4db3a0e03e5",
+      "as_recorded": true
+    },
+    "gsa_records": {
+      "rows": 27,
+      "sha256": "e8c5732620eb3087190bc4496df7f381f58d582a4e101b76b79fbeb3064c63bb",
+      "as_recorded": true
+    },
+    "gsa_pilot_values": {
+      "rows": 26,
+      "sha256": "235f22295e51f6281dcb6ce793c264ed14240b930eee909bdd2eb2a06e6195a4",
+      "as_recorded": true
+    },
+    "provenance_manifests": {
+      "rows": 2,
+      "sha256": "72cea4443f239344b7f6c72ead75e614dcf5fb2c54e1f2e311e97a06904afd58",
+      "as_recorded": true
+    }
+  },
+  "sources": {
+    "gsa_records": {
+      "file": "gsa_pvout_records_snapshot.json",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    },
+    "gsa_places": {
+      "file": "pilot-places.csv",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    },
+    "gsa_pilot_values": {
+      "file": "pilot_pvout_values.csv",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    },
+    "gsa_manifest": {
+      "file": "gsa_manifest.json",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    },
+    "processed_manifest": {
+      "file": "processed_manifest.json",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    },
+    "nasa_places": {
+      "file": "pilot_locations.csv",
+      "stored": true,
+      "reason": null,
+      "same_as_current_file": true
+    }
+  },
+  "ok": true
+}

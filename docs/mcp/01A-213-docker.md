@@ -56,9 +56,9 @@ there is no authentication at the MCP layer (partner decision, 3 November 2026).
 Optional settings (see `docs/mcp/01A-214-http-transport.md`):
 `MCP_HTTP_ALLOWED_HOSTS`, and `MCP_PUBLISH_PORT` to publish another host port.
 
-Optional: `NASA_POWER_SQLITE=on` makes the server read the NASA POWER store
-from the SQLite file built for the current version, which keeps start-up time
-and memory flat as places are added. It is off by default. See
+Optional: `NASA_POWER_SQLITE=on` makes every tool read its data (NASA POWER,
+Global Solar Atlas, place lists) from the SQLite file built for the current
+version, which keeps start-up time and memory flat as places are added. It is off by default. See
 `docs/mcp/nasa-power-sqlite-store.md` (build the file, add a place, memory and
 disk).
 

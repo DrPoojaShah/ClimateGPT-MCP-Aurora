@@ -1,0 +1,885 @@
+{
+  "task": "draft card: all MCP server data in one indexed SQLite store",
+  "label": "Aurora VM, store scaled to 10x the places",
+  "description": "All MCP tools: current readers against the SQLite store (draft card).\n\nSame method as 01A-219 section 5 (``scripts/evaluation/nasa_index_benchmark.py``):\noffline, the team MCP server's tools are called against a published store, and\nno model request is sent. Two readers are compared:\n\n* ``current``: the default. NASA POWER tools use the in-memory index (01A-219),\n  built by the first NASA POWER call; Global Solar Atlas and discovery tools\n  read their files on every call.\n* ``sqlite``: ``NASA_POWER_SQLITE=on``. Every tool reads the read-only SQLite\n  store of the current version.\n\nEach reader is measured once per tool family, each time in a fresh Python\nprocess, so that a family's cold start and peak memory are its own:\n\n* ``nasa_power``: the five 01A-219 benchmark calls;\n* ``global_solar_atlas``: a point value, an area mean and a comparison;\n* ``discovery``: the list of sources and locations, and the advertised tool\n  list (``list_tools``), which carries the place lists.\n\nThe three numbers reported for each reader and family are:\n\n* **cold start**: seconds from a new process to its first answer of that\n  family (importing the server plus the first call);\n* **warm call time**: the median of 20 repeated calls, for each call;\n* **peak memory**: the process high-water mark (``VmHWM`` on Linux,\n  ``ru_maxrss`` elsewhere) after all calls of that family.\n\nTwo more modes: ``load`` (the cold load on its own, three times:\n``StoreIndex.build`` and ``SqliteStore.open``) and ``stdio`` (the server\nstarted over stdio exactly as the runner starts it, for both readers: the time\nto start and list the tools, then every call of every family, first and warm).\n\nRun it once against the published store and once against a store scaled to at\nleast 10 times the places (``scripts/evaluation/scale_nasa_store.py``); the\nSQLite file must already be built for both. For a scaled store the scaled GSA\nfiles in its ``gsa`` folder are served (``GSA_RECORDS_PATH``,\n``GSA_PLACES_PATH``).",
+  "created_at": "2026-11-11T02:24:10.623701+00:00",
+  "commit": "b6f7ff607c5ca731a5a6ab8934392e2a6937111a",
+  "tracked_files_clean": true,
+  "host": {
+    "os": "Linux",
+    "release": "7.0.0-31-generic",
+    "machine": "x86_64",
+    "node": "aurora",
+    "python": "3.14.4",
+    "cpus": 8,
+    "load_average_at_start": [
+      1.0595703125,
+      1.17236328125,
+      0.98291015625
+    ],
+    "load_average_at_end": [
+      2.44091796875,
+      2.3603515625,
+      1.64208984375
+    ]
+  },
+  "store": {
+    "path": "/home/jkope/sqlite-bench/store-x10",
+    "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+    "rows": 17139720,
+    "places": 260,
+    "tables": {
+      "nasa_power_daily": {
+        "rows": 17139720,
+        "sha256": "ae3d92613c80977679f59bc3213c088e863dad717aa4eb2963885c94d4289bdb"
+      },
+      "places": {
+        "rows": 260,
+        "sha256": "f0ecb36682a28248e1c8a22fe2927581d79a63f4525c8fef6945d52d83d276b3"
+      },
+      "gsa_records": {
+        "rows": 270,
+        "sha256": "5b45bbd3696e73c44e280dcee0c8ed516d2a6562dd7a2c281915cf3c541a8d14"
+      },
+      "gsa_pilot_values": {
+        "rows": 26,
+        "sha256": "235f22295e51f6281dcb6ce793c264ed14240b930eee909bdd2eb2a06e6195a4"
+      },
+      "provenance_manifests": {
+        "rows": 2,
+        "sha256": "72cea4443f239344b7f6c72ead75e614dcf5fb2c54e1f2e311e97a06904afd58"
+      }
+    },
+    "gsa_source_files": {
+      "gsa_records": "gsa_pvout_records.json",
+      "gsa_places": "pilot-places.csv"
+    },
+    "scaled_gsa_files_served": true,
+    "csv_bytes": 2954065107,
+    "sqlite_bytes": 4123570176,
+    "sqlite_build_seconds_once_per_version": 249.83
+  },
+  "warm_calls_per_benchmark_call": 20,
+  "modes": {
+    "load": {
+      "mode": "load",
+      "family": "nasa_power",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "off",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.683,
+      "peak_memory_after_import_mib": 79.4,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "peak_memory_after_index_build_mib": 515.5,
+      "query_plan": [
+        "SEARCH nasa_power_daily USING INDEX nasa_power_daily_place_parameter_date (place=? AND parameter=? AND date>? AND date<?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "index_build_seconds": {
+        "n": 3,
+        "median": 55.074,
+        "p90": 55.074,
+        "min": 54.8584,
+        "max": 55.4289
+      },
+      "sqlite_open_seconds": {
+        "n": 3,
+        "median": 0.0004,
+        "p90": 0.0004,
+        "min": 0.0003,
+        "max": 0.0005
+      }
+    },
+    "current:nasa_power": {
+      "mode": "current",
+      "family": "nasa_power",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "off",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.706,
+      "peak_memory_after_import_mib": 79.5,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "first_call_seconds": 114.7616,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.0262,
+            "p90": 0.0386,
+            "min": 0.0216,
+            "max": 0.0687
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "first_call_seconds": 0.0302,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0298,
+            "p90": 0.0303,
+            "min": 0.0295,
+            "max": 0.0306
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "first_call_seconds": 0.0721,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.087,
+            "p90": 0.0924,
+            "min": 0.0526,
+            "max": 0.1008
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "first_call_seconds": 0.1192,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.1309,
+            "p90": 0.1408,
+            "min": 0.0928,
+            "max": 0.1455
+          }
+        },
+        "period_comparison_2x10_years": {
+          "first_call_seconds": 0.1371,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.135,
+            "p90": 0.1475,
+            "min": 0.119,
+            "max": 0.1852
+          }
+        }
+      },
+      "cold_start_seconds": 115.468,
+      "peak_memory_after_first_call_mib": 515.2,
+      "index_stats": {
+        "builds": 1,
+        "hits": 104,
+        "cached_versions": 1
+      },
+      "sqlite_stats": {
+        "opens": 0,
+        "served": 0,
+        "served_by": {},
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 0
+      },
+      "gsa_file_reads": {
+        "records": 315,
+        "places": 210,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "index_memory_estimate_mib": 220.6,
+      "peak_memory_mib": 515.2
+    },
+    "current:global_solar_atlas": {
+      "mode": "current",
+      "family": "global_solar_atlas",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "off",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.706,
+      "peak_memory_after_import_mib": 79.5,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "gsa_point_value": {
+          "first_call_seconds": 58.8486,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.0467,
+            "p90": 0.0518,
+            "min": 0.037,
+            "max": 0.0537
+          }
+        },
+        "gsa_area_mean": {
+          "first_call_seconds": 0.0497,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0425,
+            "p90": 0.0475,
+            "min": 0.0408,
+            "max": 0.0507
+          }
+        },
+        "gsa_comparison": {
+          "first_call_seconds": 0.0648,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0785,
+            "p90": 0.0877,
+            "min": 0.0467,
+            "max": 0.0903
+          }
+        }
+      },
+      "cold_start_seconds": 59.555,
+      "peak_memory_after_first_call_mib": 82.4,
+      "index_stats": {
+        "builds": 0,
+        "hits": 0,
+        "cached_versions": 0
+      },
+      "sqlite_stats": {
+        "opens": 0,
+        "served": 0,
+        "served_by": {},
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 0
+      },
+      "gsa_file_reads": {
+        "records": 273,
+        "places": 189,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "peak_memory_mib": 82.6
+    },
+    "current:discovery": {
+      "mode": "current",
+      "family": "discovery",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "off",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.69,
+      "peak_memory_after_import_mib": 79.3,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "list_sources_and_locations": {
+          "first_call_seconds": 59.6635,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.1201,
+            "p90": 0.1247,
+            "min": 0.0655,
+            "max": 0.1253
+          }
+        },
+        "list_tools": {
+          "first_call_seconds": 0.0532,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0171,
+            "p90": 0.0172,
+            "min": 0.017,
+            "max": 0.0273
+          }
+        }
+      },
+      "cold_start_seconds": 60.353,
+      "peak_memory_after_first_call_mib": 82.1,
+      "index_stats": {
+        "builds": 0,
+        "hits": 0,
+        "cached_versions": 0
+      },
+      "sqlite_stats": {
+        "opens": 0,
+        "served": 0,
+        "served_by": {},
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 0
+      },
+      "gsa_file_reads": {
+        "records": 210,
+        "places": 147,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "peak_memory_mib": 82.6
+    },
+    "stdio_current": {
+      "failed": true,
+      "returncode": 1,
+      "seconds_until_failure": 33.9,
+      "error": [
+        "      |     result = await self.send_request(",
+        "      |              ^^^^^^^^^^^^^^^^^^^^^^^^",
+        "      |     ...<2 lines>...",
+        "      |     )",
+        "      |     ^",
+        "      |   File \"/home/jkope/venv-full/lib/python3.14/site-packages/mcp/client/session.py\", line 586, in send_request",
+        "      |     raw = await self._dispatcher.send_raw_request(method, data.get(\"params\"), opts)",
+        "      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "      |   File \"/home/jkope/venv-full/lib/python3.14/site-packages/mcp/shared/jsonrpc_dispatcher.py\", line 425, in send_raw_request",
+        "      |     raise MCPError(code=REQUEST_TIMEOUT, message=f\"Request {method!r} timed out\") from None",
+        "      | mcp.shared.exceptions.MCPError: Request 'tools/list' timed out",
+        "      +------------------------------------"
+      ]
+    },
+    "sqlite:nasa_power": {
+      "mode": "sqlite",
+      "family": "nasa_power",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "on",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.714,
+      "peak_memory_after_import_mib": 79.3,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "first_call_seconds": 0.0216,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.0094,
+            "p90": 0.0099,
+            "min": 0.0091,
+            "max": 0.0104
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "first_call_seconds": 0.0093,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0087,
+            "p90": 0.0091,
+            "min": 0.0063,
+            "max": 0.0093
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "first_call_seconds": 0.0777,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0556,
+            "p90": 0.0897,
+            "min": 0.0432,
+            "max": 0.0907
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "first_call_seconds": 0.1385,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0917,
+            "p90": 0.1358,
+            "min": 0.0797,
+            "max": 0.137
+          }
+        },
+        "period_comparison_2x10_years": {
+          "first_call_seconds": 0.1344,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0914,
+            "p90": 0.1372,
+            "min": 0.0819,
+            "max": 0.1379
+          }
+        }
+      },
+      "cold_start_seconds": 0.736,
+      "peak_memory_after_first_call_mib": 81.5,
+      "index_stats": {
+        "builds": 0,
+        "hits": 0,
+        "cached_versions": 0
+      },
+      "sqlite_stats": {
+        "opens": 1,
+        "served": 735,
+        "served_by": {
+          "gsa": 315,
+          "places": 315,
+          "nasa": 105
+        },
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 1
+      },
+      "gsa_file_reads": {
+        "records": 0,
+        "places": 0,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "peak_memory_mib": 98.6
+    },
+    "sqlite:global_solar_atlas": {
+      "mode": "sqlite",
+      "family": "global_solar_atlas",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "on",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.71,
+      "peak_memory_after_import_mib": 79.4,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "gsa_point_value": {
+          "first_call_seconds": 0.0179,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.006,
+            "p90": 0.0062,
+            "min": 0.0053,
+            "max": 0.0068
+          }
+        },
+        "gsa_area_mean": {
+          "first_call_seconds": 0.0051,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.005,
+            "p90": 0.0051,
+            "min": 0.0042,
+            "max": 0.0051
+          }
+        },
+        "gsa_comparison": {
+          "first_call_seconds": 0.0082,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0063,
+            "p90": 0.0065,
+            "min": 0.005,
+            "max": 0.0071
+          }
+        }
+      },
+      "cold_start_seconds": 0.728,
+      "peak_memory_after_first_call_mib": 81.6,
+      "index_stats": {
+        "builds": 0,
+        "hits": 0,
+        "cached_versions": 0
+      },
+      "sqlite_stats": {
+        "opens": 1,
+        "served": 462,
+        "served_by": {
+          "gsa": 273,
+          "places": 189
+        },
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 1
+      },
+      "gsa_file_reads": {
+        "records": 0,
+        "places": 0,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "peak_memory_mib": 81.8
+    },
+    "sqlite:discovery": {
+      "mode": "sqlite",
+      "family": "discovery",
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "on",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "import_seconds": 0.682,
+      "peak_memory_after_import_mib": 79.3,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+        "rows": 17139720,
+        "csv_bytes": 2954065107
+      },
+      "calls": {
+        "list_sources_and_locations": {
+          "first_call_seconds": 0.0212,
+          "first_call_of_the_process": true,
+          "warm": {
+            "n": 20,
+            "median": 0.0099,
+            "p90": 0.0107,
+            "min": 0.0066,
+            "max": 0.0111
+          }
+        },
+        "list_tools": {
+          "first_call_seconds": 0.0025,
+          "first_call_of_the_process": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0022,
+            "p90": 0.0026,
+            "min": 0.0018,
+            "max": 0.0026
+          }
+        }
+      },
+      "cold_start_seconds": 0.704,
+      "peak_memory_after_first_call_mib": 81.5,
+      "index_stats": {
+        "builds": 0,
+        "hits": 0,
+        "cached_versions": 0
+      },
+      "sqlite_stats": {
+        "opens": 1,
+        "served": 357,
+        "served_by": {
+          "gsa": 210,
+          "places": 147
+        },
+        "fallbacks": 0,
+        "reasons": {},
+        "open_files": 1
+      },
+      "gsa_file_reads": {
+        "records": 0,
+        "places": 0,
+        "pilot_values": 0,
+        "manifest": 0
+      },
+      "peak_memory_mib": 81.7
+    },
+    "stdio_sqlite": {
+      "settings": {
+        "NASA_POWER_INDEX": "on",
+        "NASA_POWER_SQLITE": "on",
+        "GSA_RECORDS_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/gsa_pvout_records.json",
+        "GSA_PLACES_PATH": "/home/jkope/sqlite-bench/store-x10/gsa/pilot-places.csv"
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "family": "nasa_power",
+          "first_call_seconds": 0.0185,
+          "first_call_of_the_family": true,
+          "warm": {
+            "n": 5,
+            "median": 0.0118,
+            "p90": 0.0118,
+            "min": 0.0117,
+            "max": 0.0122
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "family": "nasa_power",
+          "first_call_seconds": 0.0118,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.011,
+            "p90": 0.0115,
+            "min": 0.0108,
+            "max": 0.0142
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "family": "nasa_power",
+          "first_call_seconds": 0.0792,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0499,
+            "p90": 0.0525,
+            "min": 0.0496,
+            "max": 0.0531
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "family": "nasa_power",
+          "first_call_seconds": 0.0921,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0876,
+            "p90": 0.0885,
+            "min": 0.0848,
+            "max": 0.0889
+          }
+        },
+        "period_comparison_2x10_years": {
+          "family": "nasa_power",
+          "first_call_seconds": 0.0876,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0862,
+            "p90": 0.0864,
+            "min": 0.0849,
+            "max": 0.0865
+          }
+        },
+        "gsa_point_value": {
+          "family": "global_solar_atlas",
+          "first_call_seconds": 0.0221,
+          "first_call_of_the_family": true,
+          "warm": {
+            "n": 5,
+            "median": 0.0167,
+            "p90": 0.0191,
+            "min": 0.0141,
+            "max": 0.0205
+          }
+        },
+        "gsa_area_mean": {
+          "family": "global_solar_atlas",
+          "first_call_seconds": 0.0105,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0097,
+            "p90": 0.0098,
+            "min": 0.0092,
+            "max": 0.0103
+          }
+        },
+        "gsa_comparison": {
+          "family": "global_solar_atlas",
+          "first_call_seconds": 0.0105,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0098,
+            "p90": 0.0099,
+            "min": 0.0093,
+            "max": 0.01
+          }
+        },
+        "list_sources_and_locations": {
+          "family": "discovery",
+          "first_call_seconds": 0.0124,
+          "first_call_of_the_family": true,
+          "warm": {
+            "n": 5,
+            "median": 0.0118,
+            "p90": 0.0118,
+            "min": 0.0118,
+            "max": 0.0119
+          }
+        },
+        "list_tools": {
+          "family": "discovery",
+          "first_call_seconds": 0.0084,
+          "first_call_of_the_family": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0082,
+            "p90": 0.0083,
+            "min": 0.008,
+            "max": 0.0084
+          }
+        }
+      },
+      "cold_start_seconds": {
+        "nasa_power": 1.547,
+        "global_solar_atlas": 1.55,
+        "discovery": 1.54
+      },
+      "start_and_list_tools_seconds": 1.528
+    }
+  },
+  "summary": {
+    "rows": 17139720,
+    "places": 260,
+    "gsa_records": 270,
+    "csv_mib": 2817.2,
+    "sqlite_mib": 3932.5,
+    "sqlite_build_seconds_once_per_version": 249.83,
+    "sqlite_mode_served_by_sqlite_only": true,
+    "cold_load_seconds_median": {
+      "index_build": 55.074,
+      "sqlite_open": 0.0004
+    },
+    "index_memory_estimate_mib": 220.6,
+    "stdio_start_and_list_tools_seconds": {
+      "current": null,
+      "sqlite": 1.528
+    },
+    "stdio_failed": {
+      "current": true,
+      "sqlite": false
+    },
+    "by_family": {
+      "nasa_power": {
+        "cold_start_seconds_in_process": {
+          "current": 115.468,
+          "sqlite": 0.736
+        },
+        "cold_start_seconds_stdio": {
+          "current": null,
+          "sqlite": 1.547
+        },
+        "peak_memory_mib": {
+          "current": 515.2,
+          "sqlite": 98.6
+        },
+        "per_call_seconds": {
+          "daily_31_days_1_parameter": {
+            "current_first_call": 114.7616,
+            "sqlite_first_call": 0.0216,
+            "current_warm_median": 0.0262,
+            "sqlite_warm_median": 0.0094,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0118
+          },
+          "daily_7_days_3_parameters": {
+            "current_first_call": 0.0302,
+            "sqlite_first_call": 0.0093,
+            "current_warm_median": 0.0298,
+            "sqlite_warm_median": 0.0087,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.011
+          },
+          "seasonal_cycle_10_years": {
+            "current_first_call": 0.0721,
+            "sqlite_first_call": 0.0777,
+            "current_warm_median": 0.087,
+            "sqlite_warm_median": 0.0556,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0499
+          },
+          "seasonal_cycle_24_years": {
+            "current_first_call": 0.1192,
+            "sqlite_first_call": 0.1385,
+            "current_warm_median": 0.1309,
+            "sqlite_warm_median": 0.0917,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0876
+          },
+          "period_comparison_2x10_years": {
+            "current_first_call": 0.1371,
+            "sqlite_first_call": 0.1344,
+            "current_warm_median": 0.135,
+            "sqlite_warm_median": 0.0914,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0862
+          }
+        }
+      },
+      "global_solar_atlas": {
+        "cold_start_seconds_in_process": {
+          "current": 59.555,
+          "sqlite": 0.728
+        },
+        "cold_start_seconds_stdio": {
+          "current": null,
+          "sqlite": 1.55
+        },
+        "peak_memory_mib": {
+          "current": 82.6,
+          "sqlite": 81.8
+        },
+        "per_call_seconds": {
+          "gsa_point_value": {
+            "current_first_call": 58.8486,
+            "sqlite_first_call": 0.0179,
+            "current_warm_median": 0.0467,
+            "sqlite_warm_median": 0.006,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0167
+          },
+          "gsa_area_mean": {
+            "current_first_call": 0.0497,
+            "sqlite_first_call": 0.0051,
+            "current_warm_median": 0.0425,
+            "sqlite_warm_median": 0.005,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0097
+          },
+          "gsa_comparison": {
+            "current_first_call": 0.0648,
+            "sqlite_first_call": 0.0082,
+            "current_warm_median": 0.0785,
+            "sqlite_warm_median": 0.0063,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0098
+          }
+        }
+      },
+      "discovery": {
+        "cold_start_seconds_in_process": {
+          "current": 60.353,
+          "sqlite": 0.704
+        },
+        "cold_start_seconds_stdio": {
+          "current": null,
+          "sqlite": 1.54
+        },
+        "peak_memory_mib": {
+          "current": 82.6,
+          "sqlite": 81.7
+        },
+        "per_call_seconds": {
+          "list_sources_and_locations": {
+            "current_first_call": 59.6635,
+            "sqlite_first_call": 0.0212,
+            "current_warm_median": 0.1201,
+            "sqlite_warm_median": 0.0099,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0118
+          },
+          "list_tools": {
+            "current_first_call": 0.0532,
+            "sqlite_first_call": 0.0025,
+            "current_warm_median": 0.0171,
+            "sqlite_warm_median": 0.0022,
+            "stdio_current_warm_median": null,
+            "stdio_sqlite_warm_median": 0.0082
+          }
+        }
+      }
+    }
+  }
+}
