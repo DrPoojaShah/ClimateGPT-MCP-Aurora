@@ -2,6 +2,8 @@
 
 Pull request 139, commit `229b629`. Reviewer: ChatGPT Astra (`gpt-6-astra`, low effort, read-only), 10 November 2026. Output saved unedited.
 
+Update, 10 November 2026: where this review says the verifier is "to be assigned" or not assigned, the verifier has since been named: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`). Independent verification is not yet done. The review text below is unchanged.
+
 The note is committed as `229b629`. No files were edited. GitHub authentication failed, so current CI, requested reviewers, and Campaign 1 completion could not be verified.
 
 | Exit criterion | Verdict | Evidence or missing work |

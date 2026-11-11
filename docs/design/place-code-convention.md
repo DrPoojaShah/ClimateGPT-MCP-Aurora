@@ -4,6 +4,8 @@ Draft card (not yet on YouTrack): Adopt a Standard Place-Code Convention (ISO
 3166 and GeoNames) So Cities and Countries Are Never Mixed Up.
 Author: John Matthew Kope. Date: 10 November 2026. Related: 01A-147, 01A-115,
 01A-178, partner meeting of 10 November 2026 (item 5).
+Verifier: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`);
+independent verification not yet done.
 
 ## Decision
 
@@ -70,6 +72,15 @@ reworded form of a place) and an area passed where a place is expected.
   The roster has one Fairfax, labelled `Fairfax, VA (GMU)`, and its point is
   the GMU campus. A code cannot tell which Fairfax a user means. The model has
   to ask, or state which one it used (01A-153 clarification questions).
+- **Different names for the same place** (Peking for Beijing, Delhi for New
+  Delhi, America for the United States) cannot give a wrong answer today:
+  each place has one accepted label, and any other name is rejected with the
+  list of allowed labels. The model is expected to pick the right label from
+  the list. No committed run asked about a place by a different name, so this
+  is untested with the model; a test needs live ClimateGPT runs after
+  Campaign 1. Under the recommended convention every name of a city maps to
+  one GeoNames ID (GeoNames keeps the alternate names of each place) and
+  every name of a country maps to one ISO code.
 
 ## Options
 
