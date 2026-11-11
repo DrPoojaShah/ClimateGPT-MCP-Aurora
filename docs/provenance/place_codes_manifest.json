@@ -1,0 +1,258 @@
+{
+  "description": "Sources and outputs of the place codes in data/processed/pilot_locations.csv. Written by scripts/data/build_place_codes.py.",
+  "licence": "GeoNames data: Creative Commons Attribution 4.0, https://www.geonames.org/ . ISO 3166-2 codes: pycountry (Debian iso-codes, LGPL-2.1).",
+  "sources": [
+    {
+      "file": "cities500.zip",
+      "url": "https://download.geonames.org/export/dump/cities500.zip",
+      "downloaded_at_utc": "2026-11-11T03:21:33Z",
+      "bytes": 13922536,
+      "sha256": "a8b4f5c66bc1d0b181c06c347eb85983c97a75693d632133bd28339b477c0dcc",
+      "rows_used_saved_as": "docs/provenance/place_codes_sources/cities500_rows.tsv"
+    },
+    {
+      "file": "countryInfo.txt",
+      "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+      "downloaded_at_utc": "2026-11-11T03:21:33Z",
+      "bytes": 32112,
+      "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+      "rows_used_saved_as": "docs/provenance/place_codes_sources/countryInfo_rows.tsv"
+    },
+    {
+      "file": "admin1CodesASCII.txt",
+      "url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+      "downloaded_at_utc": "2026-11-11T03:21:34Z",
+      "bytes": 151571,
+      "sha256": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3",
+      "rows_used_saved_as": "docs/provenance/place_codes_sources/admin1CodesASCII_rows.tsv"
+    }
+  ],
+  "pycountry": {
+    "version": "26.2.16",
+    "iso3166_2_json_sha256": "78c90ef7fc25b5c2631aac5f089bc9ff6ec22c025c05b6ddbc087a1f1be2e46a"
+  },
+  "crosswalk": {
+    "file": "config/place_codes_admin1_to_iso3166_2.csv",
+    "sha256": "d3a84f61be1f71123de73dd0fa63a7d86fb3a9384477edfb7f3588f7fed11bf9"
+  },
+  "rule": {
+    "max_distance_km": 25.0,
+    "match": "exactly one GeoNames populated place (feature class P) with the label's city name, in the label's US state or country, within max_distance_km of the stored point"
+  },
+  "outputs": {
+    "data/processed/pilot_locations.csv": "ed37eaa814919b1864c1ef1a001b4e5640001ec7ce4c619b4ef550cda05c6f75",
+    "docs/provenance/place_codes_sources/cities500_rows.tsv": "0fba2159d9f6c7112b337c50ad3bd59aab9521ee2a413e342f7a309e93b214d2",
+    "docs/provenance/place_codes_sources/countryInfo_rows.tsv": "cb56f7134b5a5fa0123f301432fd85de8c8e381c8a39d4bcaa93aca5f07fa7c0",
+    "docs/provenance/place_codes_sources/admin1CodesASCII_rows.tsv": "321989720dfed66d4cf6ec8bb452f03ad7a6776cd93d92c5bbd390fd0ba50efa"
+  },
+  "places": [
+    {
+      "place": "Richmond, VA",
+      "geonames_id": "4781708",
+      "geonames_name": "Richmond",
+      "geonames_feature": "P.PPLA",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Virginia Beach, VA",
+      "geonames_id": "4791259",
+      "geonames_name": "Virginia Beach",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Norfolk, VA",
+      "geonames_id": "4776222",
+      "geonames_name": "Norfolk",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Arlington, VA",
+      "geonames_id": "4744709",
+      "geonames_name": "Arlington",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Fairfax, VA (GMU)",
+      "geonames_id": "4758023",
+      "geonames_name": "Fairfax",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Charlottesville, VA",
+      "geonames_id": "4752031",
+      "geonames_name": "Charlottesville",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Roanoke, VA",
+      "geonames_id": "4782167",
+      "geonames_name": "Roanoke",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Blacksburg, VA",
+      "geonames_id": "4747845",
+      "geonames_name": "Blacksburg",
+      "geonames_feature": "P.PPL",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Harrisonburg, VA",
+      "geonames_id": "4763231",
+      "geonames_name": "Harrisonburg",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Bristol, VA",
+      "geonames_id": "4748993",
+      "geonames_name": "Bristol",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-VA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Washington, DC",
+      "geonames_id": "4140963",
+      "geonames_name": "Washington",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "US-DC",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Phoenix, US",
+      "geonames_id": "5308655",
+      "geonames_name": "Phoenix",
+      "geonames_feature": "P.PPLA",
+      "subdivision_iso": "US-AZ",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Seattle, US",
+      "geonames_id": "5809844",
+      "geonames_name": "Seattle",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "US-WA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Nairobi, Kenya",
+      "geonames_id": "184745",
+      "geonames_name": "Nairobi",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "KE-30",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Lagos, Nigeria",
+      "geonames_id": "2332459",
+      "geonames_name": "Lagos",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "NG-LA",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Cairo, Egypt",
+      "geonames_id": "360630",
+      "geonames_name": "Cairo",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "EG-C",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Berlin, Germany",
+      "geonames_id": "2950159",
+      "geonames_name": "Berlin",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "DE-BE",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Madrid, Spain",
+      "geonames_id": "3117735",
+      "geonames_name": "Madrid",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "ES-MD",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "New Delhi, India",
+      "geonames_id": "1261481",
+      "geonames_name": "New Delhi",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "IN-DL",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Beijing, China",
+      "geonames_id": "1816670",
+      "geonames_name": "Beijing",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "CN-BJ",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Santiago, Chile",
+      "geonames_id": "3871336",
+      "geonames_name": "Santiago",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "CL-RM",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Calama, Chile (Atacama)",
+      "geonames_id": "3897347",
+      "geonames_name": "Calama",
+      "geonames_feature": "P.PPLA2",
+      "subdivision_iso": "CL-AN",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Sydney, Australia",
+      "geonames_id": "2147714",
+      "geonames_name": "Sydney",
+      "geonames_feature": "P.PPLA",
+      "subdivision_iso": "AU-NSW",
+      "subdivision_found_by": "same name in GeoNames and pycountry"
+    },
+    {
+      "place": "Reykjavik, Iceland",
+      "geonames_id": "3413829",
+      "geonames_name": "Reykjavík",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "IS-1",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Riyadh, Saudi Arabia",
+      "geonames_id": "108410",
+      "geonames_name": "Riyadh",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "SA-01",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    },
+    {
+      "place": "Jakarta, Indonesia",
+      "geonames_id": "1642911",
+      "geonames_name": "Jakarta",
+      "geonames_feature": "P.PPLC",
+      "subdivision_iso": "ID-JK",
+      "subdivision_found_by": "reviewed pair in the crosswalk file, code checked in pycountry"
+    }
+  ]
+}

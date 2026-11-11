@@ -1,0 +1,115 @@
+"""The place codes change nothing the MCP server shows or returns.
+
+``tests/fixtures/mcp/place_codes_outputs_main.json`` was written on ``main``
+by ``scripts/data/place_codes_outputs.py`` (``generated_from_commit`` names
+the commit). These tests collect the same things on this checkout, where the
+place list carries the code columns, and require byte-identical JSON.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.mcp import place_codes as codes
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "data"))
+import place_codes_outputs as outputs  # noqa: E402
+
+FIXTURE = ROOT / "tests/fixtures/mcp/place_codes_outputs_main.json"
+MAIN = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def found(tmp_path_factory):
+    assert codes.has_code_columns()  # the codes are in the list being read
+    return outputs.collect(tmp_path_factory.mktemp("store"))
+
+
+def test_fixture_was_written_on_main_and_covers_every_tool():
+    assert len(MAIN["generated_from_commit"]) == 40
+    offered = {tool["name"] for tool in MAIN["tool_list"]}
+    assert len(offered) == 7
+    assert {result["tool"] for result in MAIN["results"]} == offered
+    for tool in offered:
+        errors = {
+            result["result"]["isError"]
+            for result in MAIN["results"]
+            if result["tool"] == tool
+        }
+        assert False in errors, tool
+    # Every prepared label is called, and so are codes used as place names.
+    called = [r["arguments"].get("place") for r in MAIN["results"]]
+    for row in codes.read_place_codes():
+        assert row["place"] in called
+    assert "geonames:3117735" in called and "ESP" in called
+
+
+def test_tool_list_and_schemas_are_byte_identical_to_main(found):
+    assert json.dumps(found["tool_list"]) == json.dumps(MAIN["tool_list"])
+    assert json.dumps(found["tool_list_with_test_store"]) == json.dumps(
+        MAIN["tool_list_with_test_store"]
+    )
+    assert outputs.digest(found["tool_list"]) == MAIN["sha256_of_tool_list"]
+
+
+def test_place_lists_are_byte_identical_to_main(found):
+    assert json.dumps(found["nasa_roster"]) == json.dumps(MAIN["nasa_roster"])
+    assert found["nasa_roster"] == [row["place"] for row in codes.read_place_codes()]
+
+
+def test_every_stored_call_result_is_byte_identical_to_main(found):
+    assert len(found["results"]) == MAIN["calls"] == len(MAIN["results"])
+    for ours, theirs in zip(found["results"], MAIN["results"]):
+        label = f"{ours['tool']} {ours['arguments']}"
+        assert json.dumps(ours) == json.dumps(theirs), label
+    assert outputs.digest(found["results"]) == MAIN["sha256_of_results"]
+
+
+def test_a_code_is_not_accepted_as_a_place(found):
+    """IDs and ISO codes are stored only: the tools still reject them."""
+
+    for result in found["results"]:
+        place = result["arguments"].get("place")
+        if place in ("geonames:3117735", "geonames:4758023", "ESP"):
+            assert result["result"]["isError"] is True
+            content = result["result"]["structuredContent"]
+            assert content["reason"] == "invalid_parameter"
+
+
+def test_no_result_or_schema_contains_a_code_column(found):
+    text = json.dumps([found["tool_list"], found["results"]])
+    for column in codes.CODE_COLUMNS:
+        assert column not in text, column
+
+
+def test_no_server_module_reads_the_codes():
+    """No other source file names the codes module or a code column."""
+
+    names = ("place_codes", *codes.CODE_COLUMNS)
+    for path in sorted((ROOT / "src").rglob("*.py")):
+        if path.name == "place_codes.py":
+            continue
+        text = path.read_text(encoding="utf-8")
+        for name in names:
+            assert name not in text, f"{path.relative_to(ROOT)} mentions {name}"
+
+
+def test_starting_the_server_does_not_load_the_codes_module():
+    script = (
+        "import sys, asyncio\n"
+        "from src.mcp.server import server\n"
+        "asyncio.run(server.list_tools())\n"
+        "print('src.mcp.place_codes' in sys.modules)\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert done.stdout.strip() == "False"

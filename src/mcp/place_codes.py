@@ -1,0 +1,196 @@
+"""Standard place codes of the prepared places (stored, not used by any tool).
+
+``data/processed/pilot_locations.csv`` carries, after its four original
+columns, the GeoNames and ISO 3166 codes of every prepared place. They are
+written by ``scripts/data/build_place_codes.py`` from downloaded GeoNames
+files and ``pycountry``; ``docs/provenance/place_codes_manifest.json`` records
+the sources.
+
+Nothing in the MCP server imports this module. The tools keep reading only
+the ``place`` column, so tool lists, schemas and results are unchanged
+(``tests/unit/test_place_codes_no_effect.py``). The module exists so that the
+codes can be read, checked and copied into the SQLite ``places`` table in one
+agreed way. See ``docs/design/place-codes-and-scaling.md``.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+import re
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PLACES = ROOT / "data" / "processed" / "pilot_locations.csv"
+
+ROSTER_COLUMNS = ("place", "preset", "query_lat", "query_lon")
+CODE_COLUMNS = (
+    "place_id",
+    "geonames_id",
+    "feature_kind",
+    "country_iso2",
+    "country_iso3",
+    "subdivision_iso",
+    "admin1_geonames",
+    "gazetteer_lat",
+    "gazetteer_lon",
+    "distance_to_store_point_km",
+    "match_note",
+)
+# Every code column must be filled except this one (a flag, usually empty).
+OPTIONAL_COLUMNS = ("match_note",)
+FEATURE_KINDS = ("city", "subdivision", "country")
+MAX_DISTANCE_KM = 25.0
+EARTH_RADIUS_KM = 6371.0088
+
+_PATTERNS = {
+    "place_id": re.compile(r"geonames:[1-9][0-9]*"),
+    "geonames_id": re.compile(r"[1-9][0-9]*"),
+    "country_iso2": re.compile(r"[A-Z]{2}"),
+    "country_iso3": re.compile(r"[A-Z]{3}"),
+    "subdivision_iso": re.compile(r"[A-Z]{2}-[A-Z0-9]{1,3}"),
+    "admin1_geonames": re.compile(r"[A-Z]{2}\.[A-Z0-9]{1,20}"),
+}
+
+
+class PlaceCodesError(ValueError):
+    """The place codes are missing or not valid."""
+
+
+def distance_km(lat_1: float, lon_1: float, lat_2: float, lon_2: float) -> float:
+    """Great-circle (haversine) distance between two points, in kilometres."""
+
+    to_radians = math.pi / 180
+    half_lat = (lat_2 - lat_1) * to_radians / 2
+    half_lon = (lon_2 - lon_1) * to_radians / 2
+    chord = (
+        math.sin(half_lat) ** 2
+        + math.cos(lat_1 * to_radians)
+        * math.cos(lat_2 * to_radians)
+        * math.sin(half_lon) ** 2
+    )
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(chord))
+
+
+def read_place_codes(path: Path | None = None) -> list[dict[str, str]]:
+    """Every row of the place list, in file order, as text.
+
+    Raises :class:`PlaceCodesError` when a code column is absent.
+    """
+
+    path = DEFAULT_PLACES if path is None else Path(path)
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        header = reader.fieldnames or []
+        missing = [name for name in CODE_COLUMNS if name not in header]
+        if missing:
+            raise PlaceCodesError(
+                "The place list has no code column(s): " + ", ".join(missing)
+            )
+        return [dict(row) for row in reader]
+
+
+def problems(rows: list[dict[str, str]], max_km: float = MAX_DISTANCE_KM) -> list[str]:
+    """Everything wrong with the codes of ``rows``; an empty list means valid.
+
+    Checks that every code is present and well formed, that the codes of one
+    row agree with each other, that IDs are unique, and that the gazetteer
+    point is within ``max_km`` of the stored point and the stored distance is
+    the distance between the two points.
+    """
+
+    found: list[str] = []
+    seen: dict[str, str] = {}
+    for row in rows:
+        name = row.get("place", "?")
+        for column in CODE_COLUMNS:
+            if column not in OPTIONAL_COLUMNS and not (row.get(column) or "").strip():
+                found.append(f"{name}: {column} is empty")
+        for column, pattern in _PATTERNS.items():
+            value = row.get(column) or ""
+            if value and not pattern.fullmatch(value):
+                found.append(f"{name}: {column} {value!r} is not well formed")
+        geonames_id = row.get("geonames_id") or ""
+        if row.get("place_id") != f"geonames:{geonames_id}":
+            found.append(f"{name}: place_id does not match geonames_id")
+        if geonames_id in seen:
+            found.append(f"{name}: geonames_id is also used by {seen[geonames_id]}")
+        seen.setdefault(geonames_id, name)
+        if row.get("feature_kind") not in FEATURE_KINDS:
+            found.append(f"{name}: feature_kind is not one of {FEATURE_KINDS}")
+        country = row.get("country_iso2") or ""
+        for column, separator in (("subdivision_iso", "-"), ("admin1_geonames", ".")):
+            if not (row.get(column) or "").startswith(country + separator):
+                found.append(f"{name}: {column} is not in country {country}")
+        try:
+            lat, lon = float(row["gazetteer_lat"]), float(row["gazetteer_lon"])
+            stored = float(row["distance_to_store_point_km"])
+            actual = distance_km(
+                float(row["query_lat"]), float(row["query_lon"]), lat, lon
+            )
+        except (KeyError, TypeError, ValueError):
+            found.append(f"{name}: coordinates or distance are not numbers")
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            found.append(f"{name}: gazetteer coordinates are out of range")
+        if abs(stored - actual) > 0.005:
+            found.append(f"{name}: stored distance {stored} is not {actual:.2f} km")
+        if actual > max_km:
+            found.append(f"{name}: {actual:.2f} km from the stored point (> {max_km})")
+    return found
+
+
+def has_code_columns(path: Path | None = None) -> bool:
+    """True if the place list at ``path`` has at least one code column."""
+
+    path = DEFAULT_PLACES if path is None else Path(path)
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            header = next(csv.reader(handle), [])
+    except (OSError, UnicodeError, csv.Error):
+        return False
+    return any(name in header for name in CODE_COLUMNS)
+
+
+def add_to_places_table(
+    connection: sqlite3.Connection,
+    path: Path | None = None,
+    table: str = "places",
+) -> int:
+    """Add the code columns to a SQLite ``places`` table; return rows filled.
+
+    ``table`` must have a ``place`` column holding the labels of the place
+    list. Each code becomes a nullable TEXT column of the same name, filled
+    for every row whose ``place`` is in the place list and left NULL for any
+    other row. Existing columns and rows are not changed. The codes are
+    checked first (:func:`problems`); nothing is written if they are invalid.
+    Call it inside the store builder's transaction, before table checksums.
+    A place list with no code column at all (an older or a test roster) adds
+    nothing and returns 0; one with only some of them is an error.
+    """
+
+    if not has_code_columns(path):
+        return 0
+
+    rows = read_place_codes(path)
+    invalid = problems(rows)
+    if invalid:
+        raise PlaceCodesError("Place codes are not valid: " + "; ".join(invalid))
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table):
+        raise PlaceCodesError("Not a table name.")
+    existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+    if "place" not in existing:
+        raise PlaceCodesError(f"Table {table} has no place column.")
+    for column in CODE_COLUMNS:
+        if column not in existing:
+            connection.execute(f'ALTER TABLE {table} ADD COLUMN "{column}" TEXT')
+    assignments = ", ".join(f'"{column}" = ?' for column in CODE_COLUMNS)
+    filled = 0
+    for row in rows:
+        cursor = connection.execute(
+            f"UPDATE {table} SET {assignments} WHERE place = ?",
+            (*(row[column] for column in CODE_COLUMNS), row["place"]),
+        )
+        filled += cursor.rowcount
+    return filled
