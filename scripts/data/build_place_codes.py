@@ -28,8 +28,10 @@ the stored point. Zero or several matches stop the build.
 
 ``docs/provenance/place_codes_manifest.json`` records every source file (URL,
 download time, size, SHA-256), the ``pycountry`` version and the outputs.
-Without ``--download`` the source files must have the recorded SHA-256, so a
-rebuild gives the same files. The GeoNames rows used are also saved, as
+Without ``--download`` the GeoNames files, the ``pycountry`` version and
+database and the crosswalk file must be the recorded ones (same SHA-256), so a
+rebuild gives the same files; ``--accept-iso-inputs`` adopts a changed
+``pycountry`` or crosswalk on purpose. The GeoNames rows used are also saved, as
 downloaded, under ``docs/provenance/place_codes_sources/``.
 
     python scripts/data/build_place_codes.py --download   # fetch, then build
@@ -243,7 +245,10 @@ def match_place(row: dict, sources: dict, crosswalk: dict, max_km: float) -> tup
         admin1_key, sources["admin1"][admin1_key], crosswalk
     )
     country_fields = countries[country].split("\t")
-    note = f"label_qualifier={qualifier};codes=containing_city" if qualifier else ""
+    # The qualifier names a site or region; the codes are those of the city the
+    # label names. Whether the stored point lies inside that city's boundary
+    # is not checked (GeoNames gives a point, not a boundary).
+    note = f"label_qualifier={qualifier};codes=city_named_in_label" if qualifier else ""
     codes = {
         "place_id": f"geonames:{fields[0]}",
         "geonames_id": fields[0],
@@ -376,10 +381,50 @@ def make_manifest(built: dict, folder: Path, times: dict, max_km: float) -> dict
     }
 
 
+def iso_inputs() -> dict:
+    """Version and SHA-256 of the ISO 3166-2 inputs in use now."""
+
+    import pycountry
+
+    return {
+        "pycountry_version": pycountry.__version__,
+        "iso3166_2_json_sha256": sha256(
+            Path(pycountry.DATABASE_DIR) / "iso3166-2.json"
+        ),
+        "crosswalk_sha256": sha256(CROSSWALK),
+    }
+
+
+def check_iso_inputs(recorded: dict) -> None:
+    """Refuse a rebuild whose ISO 3166-2 inputs are not the recorded ones."""
+
+    now = iso_inputs()
+    was = {
+        "pycountry_version": recorded.get("pycountry", {}).get("version"),
+        "iso3166_2_json_sha256": recorded.get("pycountry", {}).get(
+            "iso3166_2_json_sha256"
+        ),
+        "crosswalk_sha256": recorded.get("crosswalk", {}).get("sha256"),
+    }
+    changed = [name for name in now if now[name] != was[name]]
+    if changed:
+        raise BuildError(
+            "ISO 3166-2 inputs are not the ones recorded in the manifest ("
+            + ", ".join(f"{name}: {was[name]} -> {now[name]}" for name in changed)
+            + "): install the recorded pycountry version and restore the "
+            "crosswalk file, or pass --accept-iso-inputs to adopt the new ones."
+        )
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--download", action="store_true", help="fetch the sources")
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
+    parser.add_argument(
+        "--accept-iso-inputs",
+        action="store_true",
+        help="adopt a changed pycountry version or crosswalk file",
+    )
     parser.add_argument("--sources", type=Path, default=SOURCES_DIR)
     parser.add_argument("--places", type=Path, default=PLACES)
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
@@ -406,6 +451,8 @@ def main(argv=None) -> int:
                         "--download to adopt today's files."
                     )
                 times[source["file"]] = source["downloaded_at_utc"]
+            if not args.accept_iso_inputs:
+                check_iso_inputs(recorded)
         built = build(args.places, args.sources, CROSSWALK, args.max_km)
         manifest = make_manifest(built, args.sources, times, args.max_km)
     except BuildError as exc:

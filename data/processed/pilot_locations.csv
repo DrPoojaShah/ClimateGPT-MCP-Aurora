@@ -3,7 +3,7 @@ place,preset,query_lat,query_lon,place_id,geonames_id,feature_kind,country_iso2,
 "Virginia Beach, VA",virginia-cities,36.8529,-75.978,geonames:4791259,4791259,city,US,USA,US-VA,US.VA,36.85293,-75.97799,0.00,
 "Norfolk, VA",virginia-cities,36.8508,-76.2859,geonames:4776222,4776222,city,US,USA,US-VA,US.VA,36.84681,-76.28522,0.45,
 "Arlington, VA",virginia-cities,38.8816,-77.091,geonames:4744709,4744709,city,US,USA,US-VA,US.VA,38.88101,-77.10428,1.15,
-"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078,geonames:4758023,4758023,city,US,USA,US-VA,US.VA,38.84622,-77.30637,1.76,label_qualifier=GMU;codes=containing_city
+"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078,geonames:4758023,4758023,city,US,USA,US-VA,US.VA,38.84622,-77.30637,1.76,label_qualifier=GMU;codes=city_named_in_label
 "Charlottesville, VA",virginia-cities,38.0293,-78.4767,geonames:4752031,4752031,city,US,USA,US-VA,US.VA,38.02931,-78.47668,0.00,
 "Roanoke, VA",virginia-cities,37.271,-79.9414,geonames:4782167,4782167,city,US,USA,US-VA,US.VA,37.27097,-79.94143,0.00,
 "Blacksburg, VA",virginia-cities,37.2296,-80.4139,geonames:4747845,4747845,city,US,USA,US-VA,US.VA,37.22957,-80.41394,0.00,
@@ -20,7 +20,7 @@ place,preset,query_lat,query_lon,place_id,geonames_id,feature_kind,country_iso2,
 "New Delhi, India",use-case-cities,28.6139,77.209,geonames:1261481,1261481,city,IN,IND,IN-DL,IN.07,28.62137,77.2148,1.01,
 "Beijing, China",use-case-cities,39.9042,116.4074,geonames:1816670,1816670,city,CN,CHN,CN-BJ,CN.22,39.9075,116.39723,0.94,
 "Santiago, Chile",use-case-cities,-33.4489,-70.6693,geonames:3871336,3871336,city,CL,CHL,CL-RM,CL.12,-33.45694,-70.64827,2.15,
-"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929,geonames:3897347,3897347,city,CL,CHL,CL-AN,CL.03,-22.45667,-68.92371,0.55,label_qualifier=Atacama;codes=containing_city
+"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929,geonames:3897347,3897347,city,CL,CHL,CL-AN,CL.03,-22.45667,-68.92371,0.55,label_qualifier=Atacama;codes=city_named_in_label
 "Sydney, Australia",use-case-cities,-33.8688,151.2093,geonames:2147714,2147714,city,AU,AUS,AU-NSW,AU.02,-33.86785,151.20732,0.21,
 "Reykjavik, Iceland",use-case-cities,64.1466,-21.9426,geonames:3413829,3413829,city,IS,ISL,IS-1,IS.39,64.13548,-21.89541,2.60,
 "Riyadh, Saudi Arabia",use-case-cities,24.7136,46.6753,geonames:108410,108410,city,SA,SAU,SA-01,SA.10,24.68773,46.72185,5.51,

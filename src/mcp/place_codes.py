@@ -124,19 +124,26 @@ def problems(rows: list[dict[str, str]], max_km: float = MAX_DISTANCE_KM) -> lis
             if not (row.get(column) or "").startswith(country + separator):
                 found.append(f"{name}: {column} is not in country {country}")
         try:
+            query_lat, query_lon = float(row["query_lat"]), float(row["query_lon"])
             lat, lon = float(row["gazetteer_lat"]), float(row["gazetteer_lon"])
             stored = float(row["distance_to_store_point_km"])
-            actual = distance_km(
-                float(row["query_lat"]), float(row["query_lon"]), lat, lon
-            )
         except (KeyError, TypeError, ValueError):
             found.append(f"{name}: coordinates or distance are not numbers")
             continue
+        # NaN and infinity fail every comparison below, so refuse them first.
+        if not all(math.isfinite(v) for v in (query_lat, query_lon, lat, lon, stored)):
+            found.append(f"{name}: coordinates or distance are not finite numbers")
+            continue
+        if not (-90 <= query_lat <= 90 and -180 <= query_lon <= 180):
+            found.append(f"{name}: stored coordinates are out of range")
+            continue
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             found.append(f"{name}: gazetteer coordinates are out of range")
-        if abs(stored - actual) > 0.005:
+            continue
+        actual = distance_km(query_lat, query_lon, lat, lon)
+        if stored < 0 or abs(stored - actual) > 0.005:
             found.append(f"{name}: stored distance {stored} is not {actual:.2f} km")
-        if actual > max_km:
+        if not actual <= max_km:
             found.append(f"{name}: {actual:.2f} km from the stored point (> {max_km})")
     return found
 

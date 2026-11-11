@@ -94,9 +94,11 @@ How the 26 places were matched (`scripts/data/build_place_codes.py`):
 - The largest distance is 8.0 km (Lagos); 24 of 26 are under 3 km.
 - Two labels have a qualifier: `Fairfax, VA (GMU)` and
   `Calama, Chile (Atacama)`. Their stored point is a site in or near the city,
-  so the codes are those of the containing city and `match_note` says so
-  (`label_qualifier=GMU;codes=containing_city`). The GMU point is 1.76 km
-  from the GeoNames point for the city of Fairfax.
+  so the codes are those of the city the label names and `match_note` says so
+  (`label_qualifier=GMU;codes=city_named_in_label`). The GMU point is 1.76 km
+  from the GeoNames point for the city of Fairfax. The match shows the name,
+  the state and the distance; it does not show that the stored point lies
+  inside the city boundary, because GeoNames gives a point, not a boundary.
 - GeoNames files have no ISO 3166-2 code. For 17 places the code is the one
   first-level `pycountry` subdivision with the same name as the GeoNames
   division. For 9 places the two sources spell the name differently (Cairo
@@ -113,7 +115,9 @@ Reproducing the build:
   used are saved as downloaded in `docs/provenance/place_codes_sources/`, so
   the codes can be checked without the 14 MB download.
 - `python scripts/data/build_place_codes.py` rebuilds from the recorded
-  files and refuses any other file. `--check` writes nothing and reports
+  files and refuses any other GeoNames file, `pycountry` version or database,
+  or crosswalk file (`--accept-iso-inputs` adopts a changed `pycountry` or
+  crosswalk on purpose). `--check` writes nothing and reports
   whether the result is the same. `--download` fetches today's files and
   records them; GeoNames republishes daily, so a later download has a
   different checksum and may move a point by a few metres.

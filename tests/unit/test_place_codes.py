@@ -124,8 +124,8 @@ def test_labels_and_stored_points_are_unchanged():
 def test_labels_with_a_qualifier_are_flagged():
     flagged = {row["place"]: row["match_note"] for row in ROWS if row["match_note"]}
     assert flagged == {
-        "Fairfax, VA (GMU)": "label_qualifier=GMU;codes=containing_city",
-        "Calama, Chile (Atacama)": "label_qualifier=Atacama;codes=containing_city",
+        "Fairfax, VA (GMU)": "label_qualifier=GMU;codes=city_named_in_label",
+        "Calama, Chile (Atacama)": "label_qualifier=Atacama;codes=city_named_in_label",
     }
 
 
@@ -183,6 +183,18 @@ def test_problems_reports_each_kind_of_error():
     assert any("km from" in p for p in broken(gazetteer_lat="10.0"))
     assert any("stored distance" in p for p in broken(distance_to_store_point_km="9"))
     assert any("not numbers" in p for p in broken(gazetteer_lon="east"))
+    for column in (
+        "query_lat",
+        "query_lon",
+        "gazetteer_lat",
+        "gazetteer_lon",
+        "distance_to_store_point_km",
+    ):
+        for value in ("nan", "inf", "-inf"):
+            assert any("not finite" in p for p in broken(**{column: value})), column
+    assert any("out of range" in p for p in broken(query_lat="95"))
+    assert any("out of range" in p for p in broken(gazetteer_lon="-200"))
+    assert any("stored distance" in p for p in broken(distance_to_store_point_km="-1"))
 
 
 def test_reading_a_list_without_codes_is_an_error(tmp_path):

@@ -4,6 +4,7 @@ The tests build small GeoNames-shaped source files, so they need neither the
 downloaded files nor ``pycountry`` (the ISO 3166-2 lookup is replaced).
 """
 
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -88,7 +89,7 @@ def test_country_name_and_accents(folder):
 def test_only_populated_places_match_and_qualifier_is_flagged(folder):
     found, _ = _match(folder, "Fairfax, VA (GMU)", 38.8304, -77.3078)
     assert found["geonames_id"] == "6"
-    assert found["match_note"] == "label_qualifier=GMU;codes=containing_city"
+    assert found["match_note"] == "label_qualifier=GMU;codes=city_named_in_label"
 
 
 def test_two_matches_stop_the_build(folder):
@@ -148,3 +149,56 @@ def test_changed_source_file_is_refused(folder, tmp_path, capsys):
     assert (
         build.main(["--sources", str(folder), "--manifest", str(tmp_path / "x")]) == 1
     )
+
+
+def test_changed_iso_inputs_are_refused(folder, tmp_path, capsys, monkeypatch):
+    """A rebuild needs the recorded pycountry database and crosswalk file."""
+
+    recorded = {
+        "pycountry_version": "1.0",
+        "iso3166_2_json_sha256": "a",
+        "crosswalk_sha256": "b",
+    }
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "sources": [
+                    {
+                        "file": name,
+                        "sha256": build.sha256(folder / name),
+                        "downloaded_at_utc": "2026-11-11T00:00:00Z",
+                    }
+                    for name in build.SOURCE_FILES
+                ],
+                "pycountry": {"version": "1.0", "iso3166_2_json_sha256": "a"},
+                "crosswalk": {"sha256": "b"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    places = tmp_path / "places.csv"
+    places.write_text(
+        'place,preset,query_lat,query_lon\n"Bristol, VA",x,36.5951,-82.1887\n',
+        encoding="utf-8",
+    )
+    arguments = [
+        "--sources",
+        str(folder),
+        "--manifest",
+        str(manifest),
+        "--places",
+        str(places),
+        "--extract-dir",
+        str(tmp_path / "rows"),
+        "--check",
+    ]
+    for changed in recorded:
+        monkeypatch.setattr(build, "iso_inputs", lambda: {**recorded, changed: "new"})
+        assert build.main(arguments) == 1
+        error = capsys.readouterr().err
+        assert "ISO 3166-2 inputs are not the ones recorded" in error
+        assert changed in error
+    # The recorded inputs pass this check (the build then goes on).
+    monkeypatch.setattr(build, "iso_inputs", lambda: dict(recorded))
+    build.check_iso_inputs(json.loads(manifest.read_text(encoding="utf-8")))
