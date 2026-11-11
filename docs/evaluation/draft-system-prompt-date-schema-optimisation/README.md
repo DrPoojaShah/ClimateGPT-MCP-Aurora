@@ -87,6 +87,24 @@ If `main` changes what a default run sends before the merge, the test fails
 after the rebase. Then set `MAIN_COMMIT` in the test to the new commit and
 write the snapshot again from it.
 
+## Tests with each setting on
+
+The normal CI run (`pytest tests/unit tests/mcp`) covers both sides: off (the
+default-path test above) and on. Each "on" test sets the flag or the
+environment variable inside the test (`monkeypatch.setenv` or the runner's
+arguments), so CI needs no configuration change and none was made.
+
+| Setting, switched on | Tests |
+|---|---|
+| `--system-prompt-date run` | `tests/unit/test_system_prompt_date.py`: date in both modes, taken once from the run clock, same in every request, multi-turn |
+| `--system-prompt-version v2-both-families` | same file: `test_both_families_wording_...`, `test_wording_version_is_sent_and_recorded` |
+| `--expect-run-date`, `--record-variant-settings` | same file: wrong date stops before any request and the right date runs; the settings are recorded without changing a request |
+| `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | `tests/mcp/test_model_facing_variants.py`: shorter descriptions keep the required content, schemas keep every constraint and reject the same input |
+| `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` | same file: every fixed qualification is in the description, nothing else in a result changes, result-specific caveats stay |
+| `TEAM_AURORA_RESULT_FORMAT=compact-v1` | same file: no empty field or fixed note, every value kept, daily rows rebuild to the frozen rows, cached results unchanged |
+| Each of the three, and all together | same file: `test_each_switch_on_changes_what_the_model_sees_and_off_restores_it` (on differs from the default; unset or empty equals it), errors equal under every variant, and the settings reach a real stdio server |
+| Server settings through the runner | `tests/unit/test_system_prompt_date.py::test_variant_settings_reach_the_server_and_the_evidence` |
+
 ## The five changes
 
 | Variant | Setting | What changes |
@@ -185,8 +203,9 @@ lists (26 labels in five tools) are still the largest part of the schemas and
 were not shortened: they are what stops invalid place names (01A-115).
 
 Files: `token-replay-mac/` and `token-replay-vm/` each hold `token-replay.md`
-(the table), `token-replay.json` (settings, hashes, per-variant numbers) and
-`token-replay-requests.csv` (every request under every variant).
+(the table) and `token-replay.json` (settings, hashes, per-variant numbers).
+The replay also writes `token-replay-requests.csv` (every request under every
+variant); those two files are archived, see "Archived evidence".
 
 ## Relative-date questions
 
@@ -324,6 +343,46 @@ live comparison after Campaign 2" with the offline token result.
 | #134 (01A-177), #105 (01A-171) | Documents only; no shared files. |
 | #137, draft place-code branch | Other draft cards from the same meeting; no shared files. |
 
+## Archived evidence
+
+To keep the pull request small, the files below were moved out of the
+repository, with their paths kept, to
+`~/Desktop/Capstone/evidence-archive/wt-draft-system-prompt-date-schema-optimisation/`
+on Matt's Mac. The folder will be uploaded to SharePoint; it is not there yet.
+Nothing was deleted without a copy whose SHA-256 was checked. Kept here: this
+README, the token summaries (`token-replay.md`, `token-replay.json`), the
+relative-date questions and resolved banks, the latest Astra review and the
+latest VM test log. The stored snapshot of `main`
+(`tests/fixtures/mcp/default-path-main-1bc98e7.json`, 4,846 lines) stays
+because the default-path test reads it.
+
+Paths are under `docs/evaluation/draft-system-prompt-date-schema-optimisation/`.
+The per-request CSVs can be written again with the replay command above; the
+VM logs were never tracked by git (`*.log` is ignored) and only the latest is
+now added.
+
+| File | SHA-256 |
+|---|---|
+| `token-replay-mac/token-replay-requests.csv` | `6b72cc953821b09b88e0d8b16153b1b50493c5fc19b9f8c1c78cbc2bd6962dd3` |
+| `token-replay-vm/token-replay-requests.csv` | `5746892c0a5dba4597bdf637303ad21a2c6de98fc381879f350cb3a684847541` |
+| `astra-review-1.md` | `49c0fabec5f6000908497c7aaf47bb46c7d09a0379da6079b6f434283161b159` |
+| `astra-review-2.md` | `04ef15843ababdd4461af2722355f4d352e64d63f27b47bda8e728b32c4e1325` |
+| `astra-review-3.md` | `21606ef0868fc5e831e989d3a130073631a62f7b3c192008762a3aa2a99699ff` |
+| `astra-review-4.md` | `1f957249c154aa12d3125189ca6a0dd5599e84391306414de01a4f205d15f8f9` |
+| `astra-review-5.md` | `f7ce7198bffe0927be229ebcf22a0a78a07423248914bb517a7e90f931b7a6ce` |
+| `astra-review-6.md` | `8dd5c4984889f473d94df4543ed634d038ffc6741f77f89184d1edd8107b5d9a` |
+| `astra-review-7.md` | `4880a68d67762a3caaf7cdd1ebc8ddce4de892a328da71ec32b6b2c5b4932020` |
+| `astra-review-8.md` | `05a5461a5d99c3caa292e1af5922d39f151267e2829b2719f96f95c224265063` |
+| `vm/tests-10109c5.log` | `6bf274336a8c1f7a98e05fd8c3a165563cfdd446d97718bdcb9da1ac1efe0389` |
+| `vm/tests-28efd18.log` | `878ada9175447561ec0aae1fc215c155c0c90367d8eb11fd4f00c4823192bc2b` |
+| `vm/tests-2b2d5d2.log` | `05e2e8c7011004ceb135b96af27161d61453794306a5fd0b9a112c3c7b3e2d10` |
+| `vm/tests-4b61868.log` | `2f15cffc699dcd552cb18ebc43f0b657c6c5fe58082f737c0e1403f9924cc093` |
+| `vm/tests-7ffc256.log` | `66593464a99d3f4562d4c984c288b22d0e6d8ae76efbb07724ec554ba32ad1b4` |
+| `vm/tests-ae062d1.log` | `a9b60769550213b2fdde71aca1c8123fc47f7fda725ba49e7b11b2af529f4972` |
+| `vm/tests-bfd53f5.log` | `bec55a772764c85ce479be04006d60e56f295bf21316d949ff823c1c030310c3` |
+| `vm/tests-e36e73c.log` | `57e3d8e90a6694d2c781133159b1ca7dd3ba4abef70d44d5dcc17d74d5823937` |
+| `vm/tests-72fe63f.log` | `40a8a9b195e05886c616c5f2d6e4819b60f76cd2c10e702b94d641eadde837c3` |
+
 ## Exit criteria
 
 - [x] System prompt includes the run date (UTC, ISO format) and names both tool families; the date and prompt hash are recorded in each run's evidence settings
@@ -340,19 +399,20 @@ live comparison after Campaign 2" with the offline token result.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for `72fe63f`, the last commit that
-changes code or tests (`vm/tests-72fe63f.log`); later commits add only evidence files and this
+No ClimateGPT or other model request was sent. The table is for `6bbf06b`, the last commit that
+changes code or tests (`vm/tests-6bbf06b.log`); later commits change only evidence files and this
 README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1310 passed | 1310 passed (`vm/tests-72fe63f.log`; `vm/` holds one log per commit tested) |
+| `python -m pytest tests/unit tests/mcp -q` | 1314 passed | 1314 passed (`vm/tests-6bbf06b.log`; logs of earlier commits are archived) |
 | `tests/mcp/test_default_path_matches_main.py` (default path equals `main`) | 11 passed, none skipped | 11 passed, none skipped |
+| Tests with a setting on (`test_model_facing_variants.py`, `test_system_prompt_date.py`) | 39 and 12 passed | 39 and 12 passed |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
 | `black --check src tests scripts/mcp_validation` | 100 files unchanged | 100 files unchanged |
 | Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
 
-New tests: `tests/mcp/test_default_path_matches_main.py` (11), `tests/unit/test_system_prompt_date.py` (12), `tests/mcp/test_model_facing_variants.py` (35),
+New tests: `tests/mcp/test_default_path_matches_main.py` (11), `tests/unit/test_system_prompt_date.py` (12), `tests/mcp/test_model_facing_variants.py` (39),
 `tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (26).
 
 Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
@@ -379,7 +439,7 @@ tests built a temporary NASA POWER store for every test (about 60 MB in all); `1
 The status of the latest commit is on the pull request.
 
 Independent review: ChatGPT Astra (low effort, read-only) reviews the pull request after each push;
-its reviews are saved here as `astra-review-<round>.md`.
+only its latest review is kept here (`astra-review-<round>.md`); the earlier ones are archived.
 
 | Round | Reviewed commit | Astra's verdict | Action |
 |---|---|---|---|

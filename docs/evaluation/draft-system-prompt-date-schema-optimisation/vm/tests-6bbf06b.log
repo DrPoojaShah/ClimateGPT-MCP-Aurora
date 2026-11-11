@@ -1,0 +1,7 @@
+6bbf06b
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1314 passed, 1 warning in 241.25s (0:04:01)
+62 passed in 8.33s
+0
+100 files would be left unchanged.
+VM-DONE
