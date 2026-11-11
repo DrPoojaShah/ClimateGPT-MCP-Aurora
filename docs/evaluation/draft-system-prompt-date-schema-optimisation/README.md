@@ -232,7 +232,7 @@ live comparison after Campaign 1" with the offline token result.
   - **Blocked.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for Campaign 1 and Matt's approval. Done so far: the comparison harness and run script, the offline token comparison of each variant, and pending change-log rows.
 - [ ] Unit tests passing in CI; pull request reviewed and merged after Campaign 1
   - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1.
-- [ ] Verifier: (to be assigned)
+- [ ] Verifier: @pshah33 (GitHub @DrPoojaShah)
 
 ## Verification
 
