@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_AREAS = ROOT / "data" / "processed" / "place_areas.csv"
 DEFAULT_ALIASES = ROOT / "config" / "place_aliases.csv"
 PLACE_ID = re.compile(r"geonames:[1-9][0-9]*")
+UNREADABLE = re.compile(r"[^\w\s,.;:'’\-()/&]")
 
 
 def normalise(text: str) -> str:
@@ -271,6 +272,11 @@ class Resolver:
         exact = self._by_label.get(text.casefold())
         if exact is not None:
             return exact
+        # Only letters, digits, spaces and ordinary name punctuation can be
+        # read. Anything else (a flag emoji, a symbol) might carry meaning,
+        # so the name is refused instead of being matched without it.
+        if UNREADABLE.search(text):
+            raise self._error("unknown", query)
         # Text in brackets is a qualifier, not noise: the place is resolved
         # without it and must then agree with every qualifier.
         qualifiers = [normalise(q) for q in re.findall(r"\(([^()]*)\)", text)]
@@ -281,21 +287,20 @@ class Resolver:
             try:
                 city = self._resolve_plain(rest, query)
             except PlaceError as error:
-                if error.kind != "ambiguous":
+                if error.kind == "unknown":
                     raise
-                # "Washington (DC)", "Paris (France)": the qualifiers may
-                # leave exactly one of the places the name could mean.
+                # The name alone is ambiguous or an area. Keep only what the
+                # qualifiers fit: "Washington (DC)" and "Paris (France)"
+                # leave one place; "Washington (USA)" still leaves the city
+                # and the state; "Washington (Germany)" leaves nothing.
                 labels = {match.get("place") for match in error.matches}
+                codes = {match.get("code") for match in error.matches}
+                named = [city for city in self.cities if city.label in labels]
                 fitting = [
                     city
-                    for city in self.cities
-                    if city.label in labels
-                    and all(self._agrees(city, q) for q in qualifiers)
+                    for city in named
+                    if all(self._agrees(city, q) for q in qualifiers)
                 ]
-                # An area the name could mean stays a candidate when the
-                # qualifiers fit it too ("Washington (USA)": the state is in
-                # the USA as well).
-                codes = {match.get("code") for match in error.matches}
                 areas = [
                     area
                     for area in self.areas
@@ -304,11 +309,13 @@ class Resolver:
                 ]
                 if len(fitting) == 1 and not areas:
                     return fitting[0]
-                if not fitting and areas:
-                    raise self._error("area_not_a_place", query, (), areas) from None
                 if fitting:
                     raise self._error("ambiguous", query, fitting, areas) from None
-                raise
+                if areas:
+                    raise self._error("area_not_a_place", query, (), areas) from None
+                # Nothing fits the qualifiers: unknown. Cities of that name
+                # are listed, as for "Madrid, Germany"; none is chosen.
+                raise self._error("unknown", query, named) from None
             for qualifier in qualifiers:
                 if not self._agrees(city, qualifier):
                     raise self._error("unknown", query, [city])

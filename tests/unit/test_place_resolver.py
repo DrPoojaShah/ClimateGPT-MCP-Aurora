@@ -421,7 +421,7 @@ def test_a_refused_qualifier_lists_the_place_it_did_not_fit():
     error = _refused(REAL, "Madrid (Germany)")
     assert [m["place"] for m in error.matches] == ["Madrid, Spain"]
     # The same holds for the invented list.
-    assert _refused(WORLD, "Paris (Germany)").kind == "ambiguous"
+    assert _refused(WORLD, "Paris (Germany)").kind == "unknown"
     assert _refused(WORLD, "Atlanta (GEO)").kind == "unknown"
     assert WORLD.resolve("Atlanta (US-GA)").label == "Atlanta, GA"
 
@@ -480,7 +480,16 @@ def test_a_bracketed_qualifier_can_choose_between_matches():
     assert REAL.resolve("Washington (District of Columbia)").label == "Washington, DC"
     # The country alone does not choose between the city and the state.
     assert _refused(REAL, "Washington (USA)").kind == "ambiguous"
-    assert _refused(REAL, "Washington (Germany)").kind == "ambiguous"
+    nothing = _refused(REAL, "Washington (Germany)")
+    assert nothing.kind == "unknown"  # as for "Washington, Germany"
+    assert [m["place"] for m in nothing.matches] == ["Washington, DC"]
+    assert _refused(REAL, "Washington, Germany").kind == "unknown"
+    assert _refused(REAL, "Virginia (Germany)").kind == "unknown"
+    assert _refused(REAL, "Virginia (Germany)").matches == ()
+    assert _refused(REAL, "Spain (USA)").kind == "unknown"
+    fits = _refused(REAL, "Virginia (USA)")
+    assert fits.kind == "area_not_a_place"
+    assert [m["code"] for m in fits.matches] == ["US-VA"]
     assert WORLD.resolve("Paris (France)").label == "Paris, France"
     assert WORLD.resolve("Paris (Texas)").label == "Paris, TX"
     assert WORLD.resolve("Paris (US-TN)").label == "Paris, TN"
@@ -488,9 +497,45 @@ def test_a_bracketed_qualifier_can_choose_between_matches():
     still = _refused(WORLD, "Paris (USA)")
     assert still.kind == "ambiguous"
     assert [m["place"] for m in still.matches] == ["Paris, TX", "Paris, TN"]
-    assert _refused(WORLD, "Paris (Germany)").kind == "ambiguous"
+    assert _refused(WORLD, "Paris (Germany)").kind == "unknown"
+    assert _refused(WORLD, "Georgia (Germany)").kind == "unknown"
     assert WORLD.resolve("Georgia (Vermont)").label == "Georgia, VT"
     # The state itself, named in brackets, is an area, not a place.
     state = _refused(REAL, "Washington (WA)")
     assert state.kind == "area_not_a_place"
     assert [m["code"] for m in state.matches] == ["US-WA"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Madrid 🇩🇪",
+        "Madrid 🇪🇸",
+        "Madrid ≠ Spain",
+        "Madrid + Germany",
+        "Madrid | Germany",
+        "Madrid <Germany>",
+        "Madrid [Germany]",
+        "Madrid {Germany}",
+        "Madrid = Berlin",
+        "Madrid * ",
+        "Madrid\x00",
+    ],
+)
+def test_symbols_that_cannot_be_read_are_refused_not_ignored(query):
+    assert _refused(REAL, query).kind == "unknown"
+
+
+@pytest.mark.parametrize(
+    "query, label",
+    [
+        ("Madrid.", "Madrid, Spain"),
+        ("Madrid - Spain", "Madrid, Spain"),
+        ("Madrid/Spain", "Madrid, Spain"),
+        ("Madrid: Spain", "Madrid, Spain"),
+        ("Washington, D.C.", "Washington, DC"),
+        ("Reykjavík, Iceland", "Reykjavik, Iceland"),
+    ],
+)
+def test_ordinary_punctuation_only_separates_words(query, label):
+    assert REAL.resolve(query).label == label
