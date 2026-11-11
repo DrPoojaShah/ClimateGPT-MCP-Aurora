@@ -41,25 +41,23 @@ def test_fixture_was_written_on_main_and_covers_every_tool():
     assert len(offered) == 7
     assert {result["tool"] for result in MAIN["results"]} == offered
     for tool in offered:
-        errors = {
-            result["result"]["isError"]
-            for result in MAIN["results"]
-            if result["tool"] == tool
-        }
+        errors = {r["is_error"] for r in MAIN["results"] if r["tool"] == tool}
         assert False in errors, tool
     # Every prepared label is called, and so are codes used as place names.
     called = [r["arguments"].get("place") for r in MAIN["results"]]
     for row in codes.read_place_codes():
         assert row["place"] in called
     assert "geonames:3117735" in called and "ESP" in called
+    # The file holds checksums; equal checksums mean byte-identical JSON.
+    for item in (*MAIN["tool_list"], *MAIN["results"]):
+        assert len(item["sha256"]) == 64
 
 
 def test_tool_list_and_schemas_are_byte_identical_to_main(found):
-    assert json.dumps(found["tool_list"]) == json.dumps(MAIN["tool_list"])
-    assert json.dumps(found["tool_list_with_test_store"]) == json.dumps(
-        MAIN["tool_list_with_test_store"]
-    )
-    assert outputs.digest(found["tool_list"]) == MAIN["sha256_of_tool_list"]
+    ours = outputs.summarise(found)
+    assert ours["tool_list"] == MAIN["tool_list"]
+    assert ours["tool_list_with_test_store"] == MAIN["tool_list_with_test_store"]
+    assert ours["sha256_of_tool_list"] == MAIN["sha256_of_tool_list"]
 
 
 def test_place_lists_are_byte_identical_to_main(found):
@@ -68,11 +66,21 @@ def test_place_lists_are_byte_identical_to_main(found):
 
 
 def test_every_stored_call_result_is_byte_identical_to_main(found):
-    assert len(found["results"]) == MAIN["calls"] == len(MAIN["results"])
-    for ours, theirs in zip(found["results"], MAIN["results"]):
-        label = f"{ours['tool']} {ours['arguments']}"
-        assert json.dumps(ours) == json.dumps(theirs), label
+    ours = outputs.summarise(found)["results"]
+    assert len(ours) == MAIN["calls"] == len(MAIN["results"])
+    for mine, theirs in zip(ours, MAIN["results"]):
+        assert mine == theirs, f"{mine['tool']} {mine['arguments']}"
     assert outputs.digest(found["results"]) == MAIN["sha256_of_results"]
+
+
+def test_the_checksums_notice_a_one_character_change(found):
+    """The comparison is by SHA-256, so any changed byte is seen."""
+
+    changed = json.loads(json.dumps(found))
+    first = changed["results"][0]["result"]["structuredContent"]
+    first["unit"] = first["unit"] + " "
+    assert outputs.summarise(changed)["results"][0] != MAIN["results"][0]
+    assert outputs.summarise(changed)["results"][1:] == MAIN["results"][1:]
 
 
 def test_a_code_is_not_accepted_as_a_place(found):

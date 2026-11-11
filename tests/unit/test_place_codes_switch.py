@@ -78,25 +78,32 @@ def test_off_is_byte_identical_to_main(monkeypatch, tmp_path, value):
         monkeypatch.delenv(PLACE_CODES_ENV, raising=False)
     else:
         monkeypatch.setenv(PLACE_CODES_ENV, value)
-    found = outputs.collect(tmp_path)
+    found = outputs.summarise(outputs.collect(tmp_path))
     for part in ("tool_list", "tool_list_with_test_store", "nasa_roster", "results"):
-        assert json.dumps(found[part]) == json.dumps(MAIN[part]), part
-    assert outputs.digest(found["tool_list"]) == MAIN["sha256_of_tool_list"]
-    assert outputs.digest(found["results"]) == MAIN["sha256_of_results"]
+        assert found[part] == MAIN[part], part
+    assert found["sha256_of_tool_list"] == MAIN["sha256_of_tool_list"]
+    assert found["sha256_of_results"] == MAIN["sha256_of_results"]
 
 
 def test_on_is_seen_by_the_same_comparison(monkeypatch, tmp_path):
     """The comparison is sensitive: with the setting on it does differ."""
 
     monkeypatch.setenv(PLACE_CODES_ENV, "on")
-    found = outputs.collect(tmp_path)
-    assert json.dumps(found["tool_list"]) != json.dumps(MAIN["tool_list"])
-    assert json.dumps(found["results"]) != json.dumps(MAIN["results"])
+    found = outputs.summarise(outputs.collect(tmp_path))
+    assert found["tool_list"] != MAIN["tool_list"]
+    assert found["results"] != MAIN["results"]
+    # Only the five tools that take a place differ; the other two are the same.
+    changed = {
+        ours["name"]
+        for ours, theirs in zip(found["tool_list"], MAIN["tool_list"])
+        if ours != theirs
+    }
+    assert changed == {GSA_POINT, GSA_COMPARE, *NASA_TOOLS}
 
 
 def test_off_after_on_in_one_process_is_unchanged(monkeypatch, off):
     before = json.dumps(_tools())
-    assert before == json.dumps(MAIN["tool_list"])
+    assert outputs.digest(_tools()) == MAIN["sha256_of_tool_list"]
     monkeypatch.setenv(PLACE_CODES_ENV, "on")
     assert json.dumps(_tools()) != before
     _call(GSA_POINT, {"place": "Madrid"})

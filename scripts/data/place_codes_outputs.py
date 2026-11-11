@@ -21,8 +21,10 @@ It imports nothing from this branch, so it runs unchanged on ``main``::
         <this checkout>/scripts/data/place_codes_outputs.py \\
         --out <this checkout>/tests/fixtures/mcp/place_codes_outputs_main.json
 
-``tests/unit/test_place_codes_no_effect.py`` runs the same collection on the
-current checkout and requires byte-identical JSON. Regenerate the file from
+The file holds the SHA-256 of each tool and of each result (``--full FILE``
+also writes the outputs themselves). ``tests/unit/test_place_codes_no_effect.py``
+and ``test_place_codes_switch.py`` run the same collection on the current
+checkout and require the same checksums, which means byte-identical JSON. Regenerate the file from
 ``main`` only when ``main`` itself changes a tool. No model request is sent.
 """
 
@@ -217,10 +219,49 @@ def digest(value) -> str:
     return hashlib.sha256(json.dumps(value).encode("utf-8")).hexdigest()
 
 
+def summarise(outputs: dict) -> dict:
+    """The outputs with every tool and every result replaced by its SHA-256.
+
+    Equal summaries mean byte-identical outputs. The names, arguments and
+    error flags stay readable, so a difference names the tool or call.
+    """
+
+    return {
+        "sha256_of_tool_list": digest(outputs["tool_list"]),
+        "sha256_of_results": digest(outputs["results"]),
+        "nasa_roster": outputs.get("nasa_roster"),
+        "tool_list": [
+            {"name": tool["name"], "sha256": digest(tool)}
+            for tool in outputs["tool_list"]
+        ],
+        "tool_list_with_test_store": [
+            {"name": tool["name"], "sha256": digest(tool)}
+            for tool in outputs.get("tool_list_with_test_store", [])
+        ],
+        "results": [
+            {
+                "tool": result["tool"],
+                "arguments": result["arguments"],
+                "is_error": bool(result["result"]["isError"]),
+                "sha256": digest(result),
+            }
+            for result in outputs["results"]
+        ],
+    }
+
+
+def _lines(name: str, items: list) -> str:
+    """A JSON list written one item per line."""
+
+    body = ",\n".join("  " + json.dumps(item) for item in items)
+    return f' "{name}": [\n{body}\n ]'
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--replay", type=Path, help="runner evidence JSON to replay")
+    parser.add_argument("--full", type=Path, help="also write the full outputs here")
     args = parser.parse_args(argv)
     if args.replay:
         outputs = replay(args.replay)
@@ -230,29 +271,30 @@ def main(argv=None) -> int:
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
-    report = {
-        "description": "Tool list and tool results of the MCP server. Written by "
-        "scripts/data/place_codes_outputs.py.",
+    summary = summarise(outputs)
+    head = {
+        "description": "SHA-256 of the tool list and of every tool result of the "
+        "MCP server. Written by scripts/data/place_codes_outputs.py; --full "
+        "writes the outputs themselves.",
         "generated_from_commit": commit,
         "calls": len(outputs["results"]),
-        "sha256_of_tool_list": digest(outputs["tool_list"]),
-        "sha256_of_results": digest(outputs["results"]),
-        **outputs,
+        "sha256_of_tool_list": summary["sha256_of_tool_list"],
+        "sha256_of_results": summary["sha256_of_results"],
     }
-    args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    print(
-        json.dumps(
-            {
-                key: report[key]
-                for key in (
-                    "generated_from_commit",
-                    "calls",
-                    "sha256_of_tool_list",
-                    "sha256_of_results",
-                )
-            }
+    if args.replay:
+        head["run_file"] = outputs["run_file"]
+    parts = [f" {json.dumps(key)}: {json.dumps(value)}" for key, value in head.items()]
+    if summary["nasa_roster"] is not None:
+        parts.append(f' "nasa_roster": {json.dumps(summary["nasa_roster"])}')
+    for name in ("tool_list", "tool_list_with_test_store", "results"):
+        if summary[name]:
+            parts.append(_lines(name, summary[name]))
+    args.out.write_text("{\n" + ",\n".join(parts) + "\n}\n", encoding="utf-8")
+    if args.full:
+        args.full.write_text(
+            json.dumps({**head, **outputs}, indent=1) + "\n", encoding="utf-8"
         )
-    )
+    print(json.dumps(head))
     return 0
 
 
