@@ -17,10 +17,10 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `45574fe` | `pytest tests/unit tests/mcp -q` | 1534 passed, 2 skipped |
-| Aurora VM | `45574fe` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
-| Mac | `45574fe` | `pytest tests/unit tests/mcp -q` | 1533 passed, 2 skipped, 1 failed |
-| Mac | `45574fe` | flake8 and black, same commands | 0; 104 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `06b7e6d` | `pytest tests/unit tests/mcp -q` | 1551 passed, 2 skipped |
+| Aurora VM | `06b7e6d` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
+| Mac | `06b7e6d` | `pytest tests/unit tests/mcp -q` | 1550 passed, 2 skipped, 1 failed |
+| Mac | `06b7e6d` | flake8 and black, same commands | 0; 104 files unchanged |
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -118,6 +118,10 @@ request was sent for any of this.
   tests: words in other scripts were dropped (`Madrid 德国` resolved to
   Madrid), and a bracketed qualifier could not choose between matches
   (`Washington (DC)` was refused).
+- Current scope, round 3 found one defect, corrected in `06b7e6d` with
+  tests: a bracketed qualifier that fits nothing now gives `unknown`
+  (`Washington (Germany)`, `Virginia (Germany)`). The same commit refuses
+  names with symbols the resolver cannot read (a flag emoji, `≠`, `[ ]`).
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   the current scope (codes used behind the setting), saved unedited.
 - `stored-codes-stage/`: the three reviews of the stored-but-unused scope,

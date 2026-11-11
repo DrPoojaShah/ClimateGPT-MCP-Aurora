@@ -83,7 +83,8 @@ Rules worth knowing:
   (Spain)` and `Fairfax (GMU)` resolve, `Madrid (Germany)` and `Fairfax, VA
   (not GMU)` are refused. `North Madrid`, `Madrid, Spain, Germany` and
   `Madrid 德国` are unknown. A bracket can also choose between matches:
-  `Washington (DC)` is the city.
+  `Washington (DC)` is the city; `Washington (Germany)` is unknown. A name
+  with a symbol that cannot be read (a flag emoji, `≠`) is refused.
 - The same rules were tested on an invented list with Paris (France, Texas,
   Tennessee), Springfield, Georgia (the country, the state and a town),
   Singapore, Luxembourg, Mexico and Mexico City
