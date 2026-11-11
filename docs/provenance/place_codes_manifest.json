@@ -41,6 +41,7 @@
   },
   "outputs": {
     "data/processed/pilot_locations.csv": "5fa5ee5dc4d7936dd099226446ca59b5e8f6b586f22180d407eb62246a930cbb",
+    "data/processed/place_areas.csv": "dc246a93e0c9dbeb3104a99b1d91878bddf49511f2f55d843a157bcad48d94ea",
     "docs/provenance/place_codes_sources/cities500_rows.tsv": "0fba2159d9f6c7112b337c50ad3bd59aab9521ee2a413e342f7a309e93b214d2",
     "docs/provenance/place_codes_sources/countryInfo_rows.tsv": "cb56f7134b5a5fa0123f301432fd85de8c8e381c8a39d4bcaa93aca5f07fa7c0",
     "docs/provenance/place_codes_sources/admin1CodesASCII_rows.tsv": "321989720dfed66d4cf6ec8bb452f03ad7a6776cd93d92c5bbd390fd0ba50efa"

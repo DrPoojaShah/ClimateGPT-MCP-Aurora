@@ -1,4 +1,4 @@
-"""The place codes change nothing the MCP server shows or returns.
+"""With the setting off, the place codes change nothing the server returns.
 
 ``tests/fixtures/mcp/place_codes_outputs_main.json`` was written on ``main``
 by ``scripts/data/place_codes_outputs.py`` (``generated_from_commit`` names
@@ -7,6 +7,7 @@ place list carries the code columns, and require byte-identical JSON.
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -26,7 +27,12 @@ MAIN = json.loads(FIXTURE.read_text(encoding="utf-8"))
 @pytest.fixture(scope="module")
 def found(tmp_path_factory):
     assert codes.has_code_columns()  # the codes are in the list being read
-    return outputs.collect(tmp_path_factory.mktemp("store"))
+    saved = os.environ.pop("TEAM_AURORA_PLACE_CODES", None)  # the default: off
+    try:
+        return outputs.collect(tmp_path_factory.mktemp("store"))
+    finally:
+        if saved is not None:
+            os.environ["TEAM_AURORA_PLACE_CODES"] = saved
 
 
 def test_fixture_was_written_on_main_and_covers_every_tool():
@@ -70,7 +76,7 @@ def test_every_stored_call_result_is_byte_identical_to_main(found):
 
 
 def test_a_code_is_not_accepted_as_a_place(found):
-    """IDs and ISO codes are stored only: the tools still reject them."""
+    """With the setting off, the tools still reject IDs and ISO codes."""
 
     for result in found["results"]:
         place = result["arguments"].get("place")
@@ -86,36 +92,44 @@ def test_no_result_or_schema_contains_a_code_column(found):
         assert column not in text, column
 
 
-def test_no_server_module_reads_the_codes():
-    """No other source file names a code column or the codes module.
+def test_code_columns_are_named_only_by_the_codes_and_resolver_modules():
+    """No tool, description or data reader names a code column.
 
-    One exception: the SQLite store builder (``store_tables.py``, pull request
-    137) may call the codes module to copy the columns into ``places``. It
-    still names no code column, so no lookup can select one.
+    The codes are reached only through ``place_codes.py`` and, when
+    TEAM_AURORA_PLACE_CODES is on, ``place_resolver.py``. The server names the
+    setting and the resolver module, nothing else; the SQLite store builder
+    (``store_tables.py``, pull request 137) may call the codes module to copy
+    the columns.
     """
 
     for path in sorted((ROOT / "src").rglob("*.py")):
-        if path.name == "place_codes.py":
+        if path.name in ("place_codes.py", "place_resolver.py"):
             continue
         text = path.read_text(encoding="utf-8")
         for name in codes.CODE_COLUMNS:
+            if name == "place_id" and path.name == "server.py":
+                continue  # the word appears in the setting's description only
             assert name not in text, f"{path.relative_to(ROOT)} mentions {name}"
-        if path.name != "store_tables.py":
+        if path.name not in ("server.py", "store_tables.py"):
             assert "place_codes" not in text, path.relative_to(ROOT)
+            assert "place_resolver" not in text, path.relative_to(ROOT)
 
 
-def test_starting_the_server_does_not_load_the_codes_module():
+def test_with_the_setting_off_the_server_does_not_load_the_codes_modules():
     script = (
         "import sys, asyncio\n"
         "from src.mcp.server import server\n"
         "asyncio.run(server.list_tools())\n"
-        "print('src.mcp.place_codes' in sys.modules)\n"
+        "print([m for m in ('src.mcp.place_codes', 'src.mcp.place_resolver')"
+        " if m in sys.modules])\n"
     )
+    env = {k: v for k, v in os.environ.items() if k != "TEAM_AURORA_PLACE_CODES"}
     done = subprocess.run(
         [sys.executable, "-c", script],
         cwd=ROOT,
+        env=env,
         capture_output=True,
         text=True,
         check=True,
     )
-    assert done.stdout.strip() == "False"
+    assert done.stdout.strip() == "[]"

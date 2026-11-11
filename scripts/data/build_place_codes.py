@@ -9,6 +9,9 @@ columns (kept exactly as they are)::
     subdivision_iso, admin1_geonames, gazetteer_lat, gazetteer_lon,
     distance_to_store_point_km, match_note
 
+It also writes ``data/processed/place_areas.csv``: the countries and
+first-level divisions those places lie in, with their codes and names.
+
 Sources (never typed by hand):
 
 * GeoNames ``cities500.zip`` (ID, coordinates, feature class, country and
@@ -68,6 +71,16 @@ from src.mcp.place_codes import (  # noqa: E402
 )
 
 PLACES = ROOT / "data/processed/pilot_locations.csv"
+AREAS = ROOT / "data/processed/place_areas.csv"
+AREA_COLUMNS = (
+    "kind",
+    "code",
+    "country_iso2",
+    "country_iso3",
+    "admin1_geonames",
+    "name",
+    "ascii_name",
+)
 SOURCES_DIR = ROOT / "data/raw/geonames"
 MANIFEST = ROOT / "docs/provenance/place_codes_manifest.json"
 EXTRACT_DIR = ROOT / "docs/provenance/place_codes_sources"
@@ -326,7 +339,37 @@ def build(places: Path, folder: Path, crosswalk_path: Path, max_km: float) -> di
         }
         for item in evidence
     ]
-    return {"places_csv": table.getvalue(), "extracts": extracts, "summary": summary}
+    # Countries and first-level divisions the places lie in, with the names the
+    # sources give them: what a name such as "Virginia" or "Spain" refers to.
+    areas = io.StringIO(newline="")
+    writer = csv.writer(areas, lineterminator="\n")
+    writer.writerow(AREA_COLUMNS)
+    for code in countries:
+        fields = sources["countries"][code].split("\t")
+        writer.writerow(
+            ["country", fields[1], fields[0], fields[1], "", fields[4], fields[4]]
+        )
+    by_division = {row["admin1_geonames"]: row for row in rows}
+    for key in divisions:
+        fields = sources["admin1"][key].split("\t")
+        row = by_division[key]
+        writer.writerow(
+            [
+                "subdivision",
+                row["subdivision_iso"],
+                row["country_iso2"],
+                row["country_iso3"],
+                key,
+                fields[1],
+                fields[2],
+            ]
+        )
+    return {
+        "places_csv": table.getvalue(),
+        "areas_csv": areas.getvalue(),
+        "extracts": extracts,
+        "summary": summary,
+    }
 
 
 def text_sha256(text: str) -> str:
@@ -372,6 +415,7 @@ def make_manifest(built: dict, folder: Path, times: dict, max_km: float) -> dict
         },
         "outputs": {
             "data/processed/pilot_locations.csv": text_sha256(built["places_csv"]),
+            "data/processed/place_areas.csv": text_sha256(built["areas_csv"]),
             **{
                 f"docs/provenance/place_codes_sources/{name}": text_sha256(text)
                 for name, text in built["extracts"].items()
@@ -427,6 +471,7 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--sources", type=Path, default=SOURCES_DIR)
     parser.add_argument("--places", type=Path, default=PLACES)
+    parser.add_argument("--areas", type=Path, default=AREAS)
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--extract-dir", type=Path, default=EXTRACT_DIR)
     parser.add_argument("--max-km", type=float, default=MAX_DISTANCE_KM)
@@ -465,6 +510,7 @@ def main(argv=None) -> int:
     manifest_text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     targets = {
         args.places: built["places_csv"],
+        args.areas: built["areas_csv"],
         args.manifest: manifest_text,
         **{args.extract_dir / name: text for name, text in built["extracts"].items()},
     }

@@ -36,6 +36,9 @@ COPY data/processed/pilot_locations.csv \
      data/processed/pilot_pvout_api_validation.csv \
      ./data/processed/
 COPY docs/limitations/evidence/pilot-places.csv ./docs/limitations/evidence/pilot-places.csv
+# Place codes: read only when TEAM_AURORA_PLACE_CODES=on (off by default).
+COPY data/processed/place_areas.csv ./data/processed/place_areas.csv
+COPY config/place_aliases.csv ./config/place_aliases.csv
 # GSA records: the validated, hash-pinned snapshot of the 01A-78 release is packaged, as the code
 # expects when data/processed/gsa_pvout_records.json is absent. To serve other records, mount a
 # records JSON and set GSA_RECORDS_PATH.
