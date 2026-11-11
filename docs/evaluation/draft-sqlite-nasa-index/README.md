@@ -135,12 +135,12 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15, SQLite 3.50.4) | `pytest tests/unit tests/mcp` | 1274 passed at `6005664` |
+| Mac (Python 3.11.15, SQLite 3.50.4) | `pytest tests/unit tests/mcp` | 1274 passed at `e0bdb65` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82` | 0 problems |
 | Mac | `black --check src tests scripts/mcp_validation` | unchanged |
-| Aurora VM (`~/venv-full`, Python 3.14.4, SQLite 3.46.1, worktree `~/draft-sqlite-nasa-index-wt`) | `pytest tests/unit tests/mcp` | 1274 passed at `6005664` ([run-vm-6005664.txt](run-vm-6005664.txt)); 1273 at `fe6fbbe`, before the test added after review round 1 |
+| Aurora VM (`~/venv-full`, Python 3.14.4, SQLite 3.46.1, worktree `~/draft-sqlite-nasa-index-wt`) | `pytest tests/unit tests/mcp` | 1274 passed at `e0bdb65` ([run-vm-e0bdb65.txt](run-vm-e0bdb65.txt)) and at `6005664`; 1273 at `fe6fbbe`, before the test added after review round 1 |
 | Aurora VM | flake8 and black as above | 0 problems; unchanged |
-| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `6005664` (10 November 2026, 23:47 UTC): flake8, black, pytest passed |
+| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `e0bdb65` (11 November 2026, 00:06 UTC) and on `6005664`: flake8, black, pytest passed |
 
 `main` at `1bc98e7` has 1214 tests; this branch adds 60.
 
@@ -181,10 +181,11 @@ was built during pass 2.
   differences are the same with the index and with SQLite; the likely cause
   is output changes merged after 01A-219 (01A-216), which was not checked.
 
-* **Confirmation at the final code:** after the two fixes of review round 1
-  (`6005664`), the VM replay was run again: 170 of 170 identical, 628 SQLite
-  reads, 0 fallbacks, 0 index builds
-  ([replay-vm-6005664.json](replay-vm-6005664.json)).
+* **Confirmation at the final code:** the VM replay was run again after the
+  fixes of review round 1 (`6005664`) and of round 2 (`e0bdb65`). Both
+  times: 170 of 170 identical, 628 SQLite reads, 0 fallbacks, 0 index builds
+  ([replay-vm-6005664.json](replay-vm-6005664.json),
+  [replay-vm-e0bdb65.json](replay-vm-e0bdb65.json)).
 
 Evidence: [replay-vm.json](replay-vm.json), [replay-mac.json](replay-mac.json).
 
@@ -288,11 +289,12 @@ Measured with `/usr/bin/time` on the VM ([build-memory-vm.txt](build-memory-vm.t
 The 10× build took 125 s in the first run and 237 s here, while the benchmark
 load was higher. Builder memory does not grow with the store.
 
-**Confirmation at the final code** (`6005664`, published store,
+**Confirmation after review round 1** (`6005664`, published store,
 [benchmark-vm-6005664.json](benchmark-vm-6005664.json)): cold start 12.08 s
 (index) against 0.73 s (SQLite) in process and 12.75 s against 1.51 s over
-stdio; peak memory 131.8 MiB against 98.4 MiB. The 10× benchmark was not
-repeated: the two fixes do not touch the read path.
+stdio; peak memory 131.8 MiB against 98.4 MiB. The benchmarks were not
+repeated after that: the fixes of both review rounds change only how a file
+is published, when an old file is closed, and the scaler's folder check.
 
 Evidence: [benchmark-vm.json](benchmark-vm.json),
 [benchmark-vm-x10.json](benchmark-vm-x10.json),
@@ -339,12 +341,12 @@ Copied from the draft card. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
 folder) agree.
 
-* [x] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json); Astra round 1: met)
-* [x] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2; Astra round 1: met)
-* [x] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac; Astra round 1: met)
-* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4; Astra round 1: met)
-* [x] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5; Astra round 1: met)
-* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 60 tests added, `team-aurora/local-ci` passed on `6005664` (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
+* [x] SQLite store builder added: one `.sqlite` file per published store version, with an index on (place, parameter, date), built from the existing CSV, with row counts and a checksum recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json); Astra rounds 1 and 2: met)
+* [x] NASA POWER tools read from SQLite (read-only) behind a setting, with the current in-memory index kept as a fallback; a new store version is picked up without a restart (sections 1 and 2; Astra rounds 1 and 2: met)
+* [x] Replay shows identical results: every stored NASA POWER call (01A-219 replay set) returns the same `isError` and structured content from SQLite as from the current index (section 3: 170 of 170 on the VM and on the Mac; Astra rounds 1 and 2: met)
+* [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time, peak memory, and the same three numbers on a store scaled to at least 10× the places, reported against the in-memory index (section 4; Astra rounds 1 and 2: met)
+* [x] Partner documentation updated: how to build the SQLite file, how to add a place, and the memory and disk needed (section 5; Astra rounds 1 and 2: met)
+* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 60 tests added, `team-aurora/local-ci` passed on `e0bdb65` (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
 * [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
 ## 7. Reproduction
