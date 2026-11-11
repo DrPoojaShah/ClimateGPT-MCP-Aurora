@@ -17,10 +17,10 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `29de674` | `pytest tests/unit tests/mcp -q` | 1327 passed, 2 skipped |
-| Aurora VM | `29de674` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
-| Mac | `29de674` | `pytest tests/unit tests/mcp -q` | 1326 passed, 2 skipped, 1 failed |
-| Mac | `29de674` | flake8 and black, same commands | 0; 100 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `d989cd4` | `pytest tests/unit tests/mcp -q` | 1490 passed, 2 skipped |
+| Aurora VM | `d989cd4` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 104 files unchanged |
+| Mac | `d989cd4` | `pytest tests/unit tests/mcp -q` | 1489 passed, 2 skipped, 1 failed |
+| Mac | `d989cd4` | flake8 and black, same commands | 0; 104 files unchanged |
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -30,7 +30,30 @@ request was sent for any of this.
   `tokenizers` is not installed in that environment. It passes on the VM and
   in CI and is not touched by this branch.
 
-## No effect on results
+## The setting `TEAM_AURORA_PLACE_CODES` (off by default)
+
+- Off is byte-identical to `main`: `tests/unit/test_place_codes_switch.py`
+  (`test_off_is_byte_identical_to_main`, eight values of the setting) and
+  `tests/unit/test_place_codes_no_effect.py`.
+- On: `tests/unit/test_place_codes_switch.py` (every place by ID, label and
+  names through the server; ambiguous, area and unknown names refused by
+  every place tool; the comparison tool; the NASA POWER tools against a test
+  store) and `tests/unit/test_place_resolver.py` (the 26 places and an
+  invented list with Paris, Springfield, Georgia, Singapore, Luxembourg,
+  Mexico and Washington).
+- Schema tokens, Aurora VM, pinned tokenizer (SHA-256 `5f9e4d49…`, the one
+  `scripts/evaluation/run_campaign_2.sh` requires), commit `d989cd4`,
+  `schema-tokens-vm.json`:
+
+| | Off | On | Difference |
+|---|---|---|---|
+| Tokens of the seven tool schemas | 4,785 | 3,959 | -826 |
+| Request with a one-word question | 5,004 | 4,178 | -826 |
+
+- Not run: any model request. Whether answers improve with the setting on is
+  not measured.
+
+## No effect on results with the setting off
 
 - `tests/unit/test_place_codes_no_effect.py`: tool list, schemas, NASA POWER
   place list and 47 call results are byte-identical to
@@ -84,5 +107,7 @@ request was sent for any of this.
   criterion 2 not met, because the real SQLite table is filled only once
   pull request 137 and the two-line call are in the same checkout.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
-  this scope, saved unedited.
+  the current scope (codes used behind the setting), saved unedited.
+- `stored-codes-stage/`: the three reviews of the stored-but-unused scope,
+  which found the four defects described here.
 - `note-only-stage/`: the three reviews of the earlier, note-only scope.

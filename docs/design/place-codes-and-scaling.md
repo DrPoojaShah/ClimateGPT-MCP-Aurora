@@ -6,7 +6,8 @@ Author: John Matthew Kope, Team Aurora (GMU DAEN 690). Date: 10 November 2026.
 Verifier: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`);
 independent verification not yet done.
 
-Status: the codes for the current 26 places are built (this pull request).
+Status: the codes for the current 26 places are built, and the tools can
+use them behind a setting that is off by default (this pull request).
 Everything from "Summary" to "Open questions" is a plan for the ClimateGPT
 team and is not built. Its figures were checked against the live sources on
 10 and 11 November 2026; "Verification of the figures" lists each one and
@@ -19,30 +20,96 @@ correctly, and that finding stands.
 ## What this pull request does
 
 - Stores standard codes for all 26 prepared places in
-  `data/processed/pilot_locations.csv`.
+  `data/processed/pilot_locations.csv`, and the countries and subdivisions
+  they lie in (`data/processed/place_areas.csv`).
 - Builds them with one script from downloaded GeoNames files and `pycountry`,
   with a manifest of sources and checksums.
 - Copies them into the SQLite `places` table when that store exists (pull
   request 137).
-- Proves by test that the tool list, schemas and results are byte for byte
-  what `main` gives.
+- Adds a setting, `TEAM_AURORA_PLACE_CODES=on`, that makes the tools accept
+  a place ID, the old label or a common name. It is **off by default**.
+- Proves by test that with the setting off the tool list, schemas,
+  descriptions and results are byte for byte what `main` gives.
 
-## No effect on results
+## The setting `TEAM_AURORA_PLACE_CODES`
 
-- No tool, description, schema or result reads the new columns. The tools
-  read only the `place` column, by name.
+**Off (the default, and any value other than `on`).** Nothing changes.
+
+- The tools accept only the 26 labels, as before. A code sent as a place
+  (`geonames:3117735`, `ESP`) is rejected, as before.
+- The server does not load the codes or the resolver module.
+- `tests/unit/test_place_codes_switch.py` and
+  `tests/unit/test_place_codes_no_effect.py` compare this branch with a file
+  written on `main` (`tests/fixtures/mcp/place_codes_outputs_main.json`): the
+  full tool list with schemas and descriptions, the NASA POWER place list,
+  and the results of 47 calls covering all seven tools and all 26 labels.
+  All must be byte-identical, for the setting unset and for `off`, `0`,
+  `false`, `no`, `1`, `yes` and an empty value. Turning the setting on and
+  off again in one process also leaves the output unchanged.
 - `docs/limitations/evidence/pilot-places.csv` (the GSA roster) is untouched.
   Its SHA-256 is recorded in five 01A-78 evidence files, so the codes were
   added only to the other copy of the list.
-- `tests/unit/test_place_codes_no_effect.py` compares this branch with a file
-  written on `main` (`tests/fixtures/mcp/place_codes_outputs_main.json`): the
-  full tool list with schemas, the NASA POWER place list, and the results of
-  47 calls covering all seven tools and all 26 labels. All must be
-  byte-identical. It also checks that a code sent as a place
-  (`geonames:3117735`, `ESP`) is still rejected, that no source file other
-  than the codes module names a code column, and that starting the server
-  does not load the codes module.
-- Tokens are unchanged because the tool list is unchanged.
+
+**On.** A place argument of the five tools that take one may be:
+
+| Form | Example | Result |
+|---|---|---|
+| Place ID | `geonames:3117735` | Madrid, Spain |
+| The label, as before | `Madrid, Spain` | Madrid, Spain |
+| The city alone | `Madrid`, `Fairfax`, `Reykjavík` | the one prepared place of that name |
+| The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ESP`, `Richmond VA` | that place |
+| A reviewed alias (`config/place_aliases.csv`) | `Peking`, `GMU`, `Washington D.C.` | Beijing, Fairfax, Washington |
+
+The name is resolved to the label and the tool then runs exactly as it does
+for the label, so the result is byte-identical to the label's result.
+Anything that does not name exactly one prepared place returns an error with
+`reason: invalid_parameter`, no value, and a `place_error` that lists the
+matches. Nothing is picked silently:
+
+| Case | Example | `place_error.kind` | What is listed |
+|---|---|---|---|
+| Several places fit | `Washington` (the city in DC, or the state that holds Seattle) | `ambiguous` | each match with its `place_id`, kind, country and subdivision |
+| A country or subdivision | `Spain`, `ESP`, `Virginia`, `US-VA` | `area_not_a_place` | the area and the prepared places inside it |
+| Not known | `Atlantis`, `geonames:999`, `Madrid, Germany` | `unknown` | cities of that name, if any; never another place's data |
+
+Rules worth knowing:
+
+- A country or subdivision is never answered with a city inside it. The
+  tools return values for points.
+- A city inside the area of the same name is the city: `Madrid` is the city,
+  although the region is also called Madrid. A city and a *different* area
+  of the same name are ambiguous: `Washington`.
+- The same rules were tested on an invented list with Paris (France, Texas,
+  Tennessee), Springfield, Georgia (the country, the state and a town),
+  Singapore, Luxembourg, Mexico and Mexico City
+  (`tests/unit/test_place_resolver.py`).
+- The eleven name forms that were rejected on 13 and 14 October (01A-152
+  finding 8) all resolve: `Fairfax, Virginia`, `George Mason University,
+  Fairfax`, `Fairfax`, `Richmond`, `Madrid`, `Nairobi`, `Reykjavik`,
+  `Virginia Beach`, `Norfolk`, `Arlington`, `Bristol`.
+
+What the model sees when on: only the `place` and `places` arguments change.
+The list of 26 allowed labels is removed from those five schemas and the
+description says what is accepted. Tool descriptions and every other
+argument are unchanged, and the discovery tool still lists the labels.
+
+Schema size, counted on the Aurora VM with the pinned model tokenizer
+(`scripts/data/place_codes_schema_tokens.py`; full report in
+`docs/evaluation/draft-place-code-convention/schema-tokens-vm.json`):
+
+| | Setting off | Setting on | Difference |
+|---|---|---|---|
+| Tokens of the seven tool schemas | 4,785 | 3,959 | 826 fewer (17 %) |
+| Tokens of a whole request with a one-word question | 5,004 | 4,178 | 826 fewer |
+| Characters of the tool JSON | 17,980 | 15,334 | 2,646 fewer |
+
+Each of the four one-place tools is about 158 tokens shorter and the
+two-place comparison tool 190 shorter; the other two tools are unchanged.
+
+Not measured: whether the model answers better with the setting on. That
+needs live model runs, after Campaign 1. With the list of labels gone from
+the schemas, the model learns the prepared places from the discovery tool or
+from an error, which may cost a call; this is the trade-off to measure.
 
 ## Summary
 
@@ -343,7 +410,7 @@ by its ISO code, never from a city inside it.
 |---|---|---|---|
 | 1 | Codes for the current 26 places in the store (pull request 139) | every code present and valid; results unchanged | none (no behaviour change) |
 | 2 | Import Tier 1 gazetteer | counts per country; ISO codes valid; no duplicate IDs | import time, store size |
-| 3 | `search_places` tool and `place_id` in data tools, behind a setting | ambiguous names (Paris, Springfield, Georgia, Washington), city against country, coordinates, unknown names | schema tokens, extra calls per question |
+| 3 | `search_places` tool and `place_id` in data tools, behind a setting (`place_id`, labels and names for the 26 places are in this pull request, behind `TEAM_AURORA_PLACE_CODES`) | ambiguous names (Paris, Springfield, Georgia, Washington), city against country, coordinates, unknown names | schema tokens, extra calls per question |
 | 4 | Climatology and monthly grid for land cells; country and region aggregates | aggregates match a direct calculation for sample boundaries | store size, answer time |
 | 5 | On-demand fetch and cache | mocked API in CI; one live check per release; HTTP 429 handling | first-fetch time, cache hit rate |
 | 6 | Benchmark on a world question set (places in every continent, ambiguous names, small towns) | answer pass, tool pass, decline correctness | tokens, time, tool calls per question |
@@ -370,11 +437,16 @@ sees, so they need live model runs, which can only happen after Campaign 1.
 
 ## What is not built in this pull request
 
-- No tool accepts an ID or a code. A code sent as a place is rejected, as
-  before.
-- No `search_places` tool, no aliases, no fuzzy matching.
+- With the setting off (the default) no tool accepts an ID or a code.
+- No `search_places` tool and no fuzzy matching. With the setting on, names
+  are matched exactly after removing case, accents and punctuation; a
+  misspelling is unknown.
+- Only four reviewed aliases. Other names of a place (for example the
+  GeoNames alternate names) are not loaded, because some of them name other
+  places.
+- No codes in any successful result. Only the error for an ambiguous or
+  unknown name carries IDs and codes.
 - No gazetteer tables. Only the rows for the 26 places are stored.
-- No codes in any result, description or schema.
 - No new data download for NASA POWER or Global Solar Atlas, and no
   fetch-and-cache.
 - No client data joins.
