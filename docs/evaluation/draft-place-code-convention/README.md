@@ -17,10 +17,10 @@ request was sent for any of this.
 
 | Where | Commit | Command | Result |
 |---|---|---|---|
-| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `c003eb7` | `pytest tests/unit tests/mcp -q` | 1325 passed, 2 skipped |
-| Aurora VM | `c003eb7` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
-| Mac | `c003eb7` | `pytest tests/unit tests/mcp -q` | 1324 passed, 2 skipped, 1 failed |
-| Mac | `c003eb7` | flake8 and black, same commands | 0; 100 files unchanged |
+| Aurora VM, worktree `~/draft-place-code-convention-wt`, `~/venv-full` | `86b33ef` | `pytest tests/unit tests/mcp -q` | 1326 passed, 2 skipped |
+| Aurora VM | `86b33ef` | flake8 (`E9,F63,F7,F82`) and `black --check` on `src tests scripts/mcp_validation scripts/data` | 0; 100 files unchanged |
+| Mac | `86b33ef` | `pytest tests/unit tests/mcp -q` | 1325 passed, 2 skipped, 1 failed |
+| Mac | `86b33ef` | flake8 and black, same commands | 0; 100 files unchanged |
 
 - The two skipped tests: the `pycountry` check (run separately, above) and the
   real SQLite store check (the store is not on this branch; see the trial
@@ -38,7 +38,8 @@ request was sent for any of this.
   (`1bc98e7`) by `scripts/data/place_codes_outputs.py`.
 - Replay on the Aurora VM against the published NASA POWER store
   (`/srv/team-aurora/data/nasa_power_sprint3`), `main` (`1bc98e7`) against
-  this branch (`c003eb7`), with
+  this branch (`c003eb7`; the later commits do not change what the tools
+  read), with
   `scripts/data/place_codes_outputs.py --replay`:
 
 | Stored run replayed | Calls | SHA-256 of results, `main` | SHA-256 of results, branch | Tool list |
@@ -73,6 +74,10 @@ request was sent for any of this.
 
 ## Reviews
 
+- Round 1 found three defects, all corrected in `86b33ef` with tests: `nan`
+  and infinite numbers passed validation; a rebuild did not check the
+  recorded `pycountry` database and crosswalk file; the match note claimed
+  the stored point is inside the city, which the match does not show.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   this scope, saved unedited.
 - `note-only-stage/`: the three reviews of the earlier, note-only scope.
