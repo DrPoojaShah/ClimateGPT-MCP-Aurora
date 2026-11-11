@@ -202,3 +202,16 @@ def test_changed_iso_inputs_are_refused(folder, tmp_path, capsys, monkeypatch):
     # The recorded inputs pass this check (the build then goes on).
     monkeypatch.setattr(build, "iso_inputs", lambda: dict(recorded))
     build.check_iso_inputs(json.loads(manifest.read_text(encoding="utf-8")))
+
+
+def test_check_cannot_download(folder, monkeypatch):
+    """--check writes nothing, so it refuses to fetch new source files."""
+
+    called = []
+    monkeypatch.setattr(build, "download", lambda path: called.append(path))
+    before = {name: build.sha256(folder / name) for name in build.SOURCE_FILES}
+    with pytest.raises(SystemExit) as stopped:
+        build.main(["--check", "--download", "--sources", str(folder)])
+    assert stopped.value.code == 2
+    assert called == []
+    assert before == {name: build.sha256(folder / name) for name in build.SOURCE_FILES}

@@ -431,6 +431,9 @@ def main(argv=None) -> int:
     parser.add_argument("--extract-dir", type=Path, default=EXTRACT_DIR)
     parser.add_argument("--max-km", type=float, default=MAX_DISTANCE_KM)
     args = parser.parse_args(argv)
+    if args.check and args.download:
+        # --check promises to write nothing; a download replaces the sources.
+        parser.error("--check cannot be combined with --download")
 
     try:
         if args.download:
