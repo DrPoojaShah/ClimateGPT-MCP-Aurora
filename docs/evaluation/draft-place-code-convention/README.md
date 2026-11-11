@@ -80,6 +80,9 @@ request was sent for any of this.
   the stored point is inside the city, which the match does not show.
 - Round 2 found one more: `--check --download` together would have replaced
   the source files. The combination is now refused, with a test.
+- Round 3 found no further defect. It judges criteria 1, 3 and 4 met and
+  criterion 2 not met, because the real SQLite table is filled only once
+  pull request 137 and the two-line call are in the same checkout.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   this scope, saved unedited.
 - `note-only-stage/`: the three reviews of the earlier, note-only scope.
