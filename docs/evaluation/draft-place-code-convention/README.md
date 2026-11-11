@@ -124,6 +124,11 @@ request was sent for any of this.
   names with symbols the resolver cannot read (a flag emoji, `≠`, `[ ]`).
 - Current scope, round 4 found one defect, corrected in `4a5677b` with a
   test: an accent typed as a separate combining mark was refused.
+- Current scope, round 5 (the last of five) found no further defect. It
+  judges criteria 1, 3 and 4 met, and the setting's behaviour and the
+  byte-identical tests present; it holds criterion 2 not met only because
+  the real SQLite table is filled once pull request 137 and the two-line
+  call are in the same checkout.
 - `astra-review-<round>.md`: ChatGPT Astra (low effort, read-only) reviews of
   the current scope (codes used behind the setting), saved unedited.
 - `stored-codes-stage/`: the three reviews of the stored-but-unused scope,
