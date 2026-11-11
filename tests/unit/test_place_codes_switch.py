@@ -9,6 +9,7 @@ name returns a structured error with the matching places and no data.
 
 import asyncio
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -40,6 +41,14 @@ def _tools():
 
 def _call(name, arguments):
     return outputs._call(server, name, arguments)["result"]
+
+
+@pytest.fixture(autouse=True)
+def no_store_left_behind(tmp_path):
+    """The CI sandbox has little temporary space: delete each test's stores."""
+
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 
 @pytest.fixture

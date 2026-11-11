@@ -8,6 +8,7 @@ place list carries the code columns, and require byte-identical JSON.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,9 +29,11 @@ MAIN = json.loads(FIXTURE.read_text(encoding="utf-8"))
 def found(tmp_path_factory):
     assert codes.has_code_columns()  # the codes are in the list being read
     saved = os.environ.pop("TEAM_AURORA_PLACE_CODES", None)  # the default: off
+    folder = tmp_path_factory.mktemp("store")
     try:
-        return outputs.collect(tmp_path_factory.mktemp("store"))
+        return outputs.collect(folder)
     finally:
+        shutil.rmtree(folder, ignore_errors=True)  # little space in CI
         if saved is not None:
             os.environ["TEAM_AURORA_PLACE_CODES"] = saved
 

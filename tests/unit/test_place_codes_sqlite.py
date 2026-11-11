@@ -9,6 +9,7 @@ lookup selects them, so serving from SQLite gives the same results.
 import csv
 import inspect
 import json
+import shutil
 import sqlite3
 
 import pytest
@@ -61,7 +62,17 @@ def _places(path, where="1 = 1"):
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
-    return _build(tmp_path_factory.mktemp("store"))
+    folder = tmp_path_factory.mktemp("store")
+    yield _build(folder)
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def no_store_left_behind(tmp_path):
+    """The CI sandbox has little temporary space: delete each test's stores."""
+
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 
 def test_the_built_store_carries_the_codes_of_every_place(built):
