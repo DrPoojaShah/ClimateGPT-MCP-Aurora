@@ -218,3 +218,55 @@ def test_iso_codes_exist_in_pycountry():
         subdivision = pycountry.subdivisions.get(code=row["subdivision_iso"])
         assert subdivision is not None, row["subdivision_iso"]
         assert subdivision.country_code == row["country_iso2"]
+
+
+AREAS = codes.read_areas()
+
+
+def test_codes_are_those_of_the_listed_countries_and_subdivisions():
+    assert codes.area_problems(ROWS, AREAS) == []
+    assert len([a for a in AREAS if a["kind"] == "country"]) == 13
+    assert len([a for a in AREAS if a["kind"] == "subdivision"]) == 17
+
+
+def test_the_area_list_agrees_with_the_saved_geonames_rows():
+    for area in AREAS:
+        country = COUNTRIES[area["country_iso2"]]
+        assert country[1] == area["country_iso3"]
+        if area["kind"] == "country":
+            assert (area["code"], area["name"]) == (country[1], country[4])
+        else:
+            division = ADMIN1[area["admin1_geonames"]]
+            assert (area["name"], area["ascii_name"]) == (division[1], division[2])
+            assert area["code"].startswith(area["country_iso2"] + "-")
+
+
+def test_area_problems_reports_wrong_meaning():
+    def broken(**changes):
+        rows = [dict(row) for row in ROWS]
+        madrid = next(row for row in rows if row["place"] == "Madrid, Spain")
+        madrid.update(changes)
+        assert codes.problems(rows) == []  # the shape is still fine
+        return codes.area_problems(rows, AREAS)
+
+    assert any("not a listed country" in p for p in broken(country_iso3="DEU"))
+    assert any(
+        "not a listed subdivision" in p for p in broken(subdivision_iso="ES-ZZZ")
+    )
+    assert any("GeoNames division" in p for p in broken(admin1_geonames="ES.07"))
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("pycountry") is None,
+    reason="pycountry is used by the build script only; it is not installed here",
+)
+def test_the_area_list_exists_in_pycountry():
+    import pycountry
+
+    for area in AREAS:
+        country = pycountry.countries.get(alpha_2=area["country_iso2"])
+        assert country is not None and country.alpha_3 == area["country_iso3"]
+        if area["kind"] == "subdivision":
+            subdivision = pycountry.subdivisions.get(code=area["code"])
+            assert subdivision is not None
+            assert subdivision.country_code == area["country_iso2"]

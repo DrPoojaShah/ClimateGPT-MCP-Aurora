@@ -288,8 +288,9 @@ def _place_codes(entry, roster_stored: bool) -> dict[str, tuple]:
     (docs/design/place-codes-and-scaling.md). ``entry["place_codes"]`` records
     whether they were stored. A roster without code columns (an older or a
     test roster) stores none; codes that are present but not valid
-    (``place_codes.problems``) are left out too, with the reason, so a wrong
-    code never reaches the store.
+    (``place_codes.problems`` for their form, ``place_codes.area_problems``
+    for their meaning) are left out too, with the reason, so a wrong code
+    never reaches the store.
     """
 
     from src.mcp import place_codes
@@ -308,6 +309,14 @@ def _place_codes(entry, roster_stored: bool) -> dict[str, tuple]:
         report["reason"] = "the roster has only some of the code columns"
         return {}
     invalid = place_codes.problems(rows)
+    if not invalid:
+        # Well-formed is not enough: the codes must be those of the listed
+        # countries and subdivisions (data/processed/place_areas.csv).
+        try:
+            invalid = place_codes.area_problems(rows, place_codes.read_areas())
+        except _SOURCE_ERRORS:
+            report["reason"] = "the list of countries and subdivisions is unreadable"
+            return {}
     if invalid:
         report["reason"] = "the codes are not valid: " + "; ".join(invalid[:3])
         return {}

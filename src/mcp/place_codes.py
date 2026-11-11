@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PLACES = ROOT / "data" / "processed" / "pilot_locations.csv"
+DEFAULT_AREAS = ROOT / "data" / "processed" / "place_areas.csv"
 
 ROSTER_COLUMNS = ("place", "preset", "query_lat", "query_lon")
 CODE_COLUMNS = (
@@ -91,6 +92,51 @@ def read_place_codes(path: Path | None = None) -> list[dict[str, str]]:
                 "The place list has no code column(s): " + ", ".join(missing)
             )
         return [dict(row) for row in reader]
+
+
+def read_areas(path: Path | None = None) -> list[dict[str, str]]:
+    """The countries and subdivisions the places lie in (``place_areas.csv``)."""
+
+    path = DEFAULT_AREAS if path is None else Path(path)
+    with path.open(newline="", encoding="utf-8") as handle:
+        return [dict(row) for row in csv.DictReader(handle)]
+
+
+def area_problems(rows: list[dict[str, str]], areas: list[dict[str, str]]) -> list[str]:
+    """Codes of ``rows`` that are well formed but not the codes of ``areas``.
+
+    ``problems`` checks shapes; this checks meaning. The two country codes of
+    a place must be one listed country, and its subdivision code must be a
+    listed subdivision of that country with the same GeoNames division.
+    """
+
+    countries = {
+        (area["country_iso2"], area["country_iso3"])
+        for area in areas
+        if area["kind"] == "country"
+    }
+    divisions = {
+        (area["code"], area["country_iso2"], area["country_iso3"]): area.get(
+            "admin1_geonames"
+        )
+        for area in areas
+        if area["kind"] == "subdivision"
+    }
+    found = []
+    for row in rows:
+        name = row.get("place", "?")
+        pair = (row.get("country_iso2"), row.get("country_iso3"))
+        if pair not in countries:
+            found.append(f"{name}: {pair[0]}/{pair[1]} is not a listed country")
+        key = (row.get("subdivision_iso"), *pair)
+        if key not in divisions:
+            found.append(f"{name}: {key[0]} is not a listed subdivision of {pair[1]}")
+        elif divisions[key] != row.get("admin1_geonames"):
+            found.append(
+                f"{name}: {row.get('admin1_geonames')} is not the GeoNames "
+                f"division of {key[0]}"
+            )
+    return found
 
 
 def problems(rows: list[dict[str, str]], max_km: float = MAX_DISTANCE_KM) -> list[str]:

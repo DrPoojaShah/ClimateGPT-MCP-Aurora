@@ -425,6 +425,11 @@ def load(
             "Place codes are not valid: " + "; ".join(invalid)
         )
     area_rows = _read_csv(DEFAULT_AREAS if areas is None else areas)
+    invalid = place_codes.area_problems(rows, area_rows)
+    if invalid:
+        raise place_codes.PlaceCodesError(
+            "Place codes are not valid: " + "; ".join(invalid)
+        )
     alias_rows = _read_csv(DEFAULT_ALIASES if aliases is None else aliases)
     return Resolver(
         rows,

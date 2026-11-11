@@ -255,3 +255,43 @@ def test_a_refused_roster_stores_no_codes(tmp_path):
     }
     assert "_rows" not in entry
     assert all(row["place_id"] is None for row in _places(path))
+
+
+@pytest.mark.parametrize(
+    "column, value, reason",
+    [
+        ("country_iso3", "DEU", "ES/DEU is not a listed country"),
+        ("subdivision_iso", "ES-ZZZ", "ES-ZZZ is not a listed subdivision of ESP"),
+        ("subdivision_iso", "ES-M", "ES-M is not a listed subdivision of ESP"),
+        ("admin1_geonames", "ES.07", "ES.07 is not the GeoNames division of ES-MD"),
+    ],
+)
+def test_well_formed_but_wrong_codes_never_reach_the_store(
+    tmp_path, column, value, reason
+):
+    """Madrid with Germany's code has the right shape and the wrong meaning."""
+
+    def wrong(header, rows):
+        madrid = next(row for row in rows if row[0] == "Madrid, Spain")
+        madrid[header.index(column)] = value
+        return header, rows
+
+    roster = _roster(tmp_path, wrong)
+    assert codes.problems(codes.read_place_codes(roster)) == []  # shape is fine
+    path, manifest = _build(tmp_path / "store", {"nasa_places": roster})
+    report = manifest["sources"]["nasa_places"]["place_codes"]
+    assert report["stored"] is False and report["places"] == 0
+    assert reason in report["reason"]
+    assert all(row["place_id"] is None for row in _places(path))
+
+
+def test_unreadable_area_list_stores_no_codes(tmp_path, monkeypatch):
+    monkeypatch.setattr(codes, "DEFAULT_AREAS", tmp_path / "missing.csv")
+    path, manifest = _build(tmp_path / "store")
+    report = manifest["sources"]["nasa_places"]["place_codes"]
+    assert report == {
+        "stored": False,
+        "places": 0,
+        "reason": "the list of countries and subdivisions is unreadable",
+    }
+    assert all(row["place_id"] is None for row in _places(path))
