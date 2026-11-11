@@ -105,9 +105,10 @@ def test_code_columns_are_named_only_by_the_codes_and_resolver_modules():
 
     The codes are reached only through ``place_codes.py`` and, when
     TEAM_AURORA_PLACE_CODES is on, ``place_resolver.py``. The server names the
-    setting and the resolver module, nothing else; the SQLite store builder
-    (``store_tables.py``, pull request 137) may call the codes module to copy
-    the columns.
+    setting and the resolver module, nothing else. The SQLite store builder
+    (``store_tables.py``) takes the column names from the codes module to
+    copy them into ``places``; ``tests/unit/test_place_codes_sqlite.py``
+    checks that none of its lookups reads them.
     """
 
     for path in sorted((ROOT / "src").rglob("*.py")):
@@ -115,8 +116,6 @@ def test_code_columns_are_named_only_by_the_codes_and_resolver_modules():
             continue
         text = path.read_text(encoding="utf-8")
         for name in codes.CODE_COLUMNS:
-            if name == "place_id" and path.name == "server.py":
-                continue  # the word appears in the setting's description only
             assert name not in text, f"{path.relative_to(ROOT)} mentions {name}"
         if path.name not in ("server.py", "store_tables.py"):
             assert "place_codes" not in text, path.relative_to(ROOT)

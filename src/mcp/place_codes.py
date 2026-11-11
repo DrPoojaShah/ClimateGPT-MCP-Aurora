@@ -6,11 +6,14 @@ written by ``scripts/data/build_place_codes.py`` from downloaded GeoNames
 files and ``pycountry``; ``docs/provenance/place_codes_manifest.json`` records
 the sources.
 
-Nothing in the MCP server imports this module. The tools keep reading only
-the ``place`` column, so tool lists, schemas and results are unchanged
-(``tests/unit/test_place_codes_no_effect.py``). The module exists so that the
-codes can be read, checked and copied into the SQLite ``places`` table in one
-agreed way. See ``docs/design/place-codes-and-scaling.md``.
+With the default settings the MCP server does not import this module and the
+tools read only the ``place`` column, so tool lists, schemas and results are
+unchanged (``tests/unit/test_place_codes_no_effect.py``). The module is where
+the codes are read and checked in one agreed way. Two things use it: the
+SQLite store builder (``store_tables.py``), which copies the codes into its
+``places`` table, and the place resolver, which uses them when
+``TEAM_AURORA_PLACE_CODES`` is on.
+See ``docs/design/place-codes-and-scaling.md``.
 """
 
 from __future__ import annotations
@@ -18,7 +21,6 @@ from __future__ import annotations
 import csv
 import math
 import re
-import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -158,46 +160,3 @@ def has_code_columns(path: Path | None = None) -> bool:
     except (OSError, UnicodeError, csv.Error):
         return False
     return any(name in header for name in CODE_COLUMNS)
-
-
-def add_to_places_table(
-    connection: sqlite3.Connection,
-    path: Path | None = None,
-    table: str = "places",
-) -> int:
-    """Add the code columns to a SQLite ``places`` table; return rows filled.
-
-    ``table`` must have a ``place`` column holding the labels of the place
-    list. Each code becomes a nullable TEXT column of the same name, filled
-    for every row whose ``place`` is in the place list and left NULL for any
-    other row. Existing columns and rows are not changed. The codes are
-    checked first (:func:`problems`); nothing is written if they are invalid.
-    Call it inside the store builder's transaction, before table checksums.
-    A place list with no code column at all (an older or a test roster) adds
-    nothing and returns 0; one with only some of them is an error.
-    """
-
-    if not has_code_columns(path):
-        return 0
-
-    rows = read_place_codes(path)
-    invalid = problems(rows)
-    if invalid:
-        raise PlaceCodesError("Place codes are not valid: " + "; ".join(invalid))
-    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table):
-        raise PlaceCodesError("Not a table name.")
-    existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
-    if "place" not in existing:
-        raise PlaceCodesError(f"Table {table} has no place column.")
-    for column in CODE_COLUMNS:
-        if column not in existing:
-            connection.execute(f'ALTER TABLE {table} ADD COLUMN "{column}" TEXT')
-    assignments = ", ".join(f'"{column}" = ?' for column in CODE_COLUMNS)
-    filled = 0
-    for row in rows:
-        cursor = connection.execute(
-            f"UPDATE {table} SET {assignments} WHERE place = ?",
-            (*(row[column] for column in CODE_COLUMNS), row["place"]),
-        )
-        filled += cursor.rowcount
-    return filled

@@ -1,194 +1,246 @@
-"""The place codes in the SQLite ``places`` table.
+"""The place codes in the SQLite store's ``places`` table.
 
-``place_codes.add_to_places_table`` copies the code columns of the place list
-into a ``places`` table. The first tests use a table with the layout of the
-SQLite store of the draft card "Move All MCP Server Data into One Indexed
-SQLite Store" (pull request 137). The last test runs only where that store
-exists in the checkout: it builds the real store and requires the codes in
-it, so the two pull requests can be merged in either order.
+The store builder (``src/mcp/store_tables.py``) copies the code columns of
+the place list into the ``places`` table of every store it builds. These
+tests build the real store and read the table. The codes are stored only: no
+lookup selects them, so serving from SQLite gives the same results.
 """
 
-import importlib.util
+import csv
+import inspect
+import json
 import sqlite3
 
 import pytest
 
+from src.mcp import nasa_power_sqlite as nsqlite
 from src.mcp import place_codes as codes
+from src.mcp import store_tables
+from src.mcp.nasa_power_data import load_pointer
+from tests.unit.test_nasa_power_analysis import build_store
 
-# The CREATE TABLE of src/mcp/store_tables.py in pull request 137.
-PLACES_DDL = (
-    "CREATE TABLE places (place TEXT PRIMARY KEY, place_key TEXT NOT NULL, "
-    "preset TEXT, query_lat TEXT, query_lon TEXT, "
-    "nasa_power_rows INTEGER NOT NULL, nasa_roster_order INTEGER, "
-    "gsa_roster_order INTEGER, gsa_record_number INTEGER) WITHOUT ROWID"
-)
 ROWS = codes.read_place_codes()
-STORE_EXISTS = importlib.util.find_spec("src.mcp.store_tables") is not None
+ORIGINAL = [
+    "place",
+    "place_key",
+    "preset",
+    "query_lat",
+    "query_lon",
+    "nasa_power_rows",
+    "nasa_roster_order",
+    "gsa_roster_order",
+    "gsa_record_number",
+]
 
 
-@pytest.fixture
-def connection():
-    connection = sqlite3.connect(":memory:")
-    connection.execute(PLACES_DDL)
-    connection.executemany(
-        "INSERT INTO places VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)",
-        [
-            (
-                row["place"],
-                row["place"].strip().casefold(),
-                row["preset"],
-                row["query_lat"],
-                row["query_lon"],
-                order,
-                order,
-                order,
-            )
-            for order, row in enumerate(ROWS, 1)
-        ],
-    )
-    # A place of the data file that is in no roster keeps NULL codes.
-    connection.execute(
-        "INSERT INTO places VALUES ('Elsewhere', 'elsewhere', NULL, NULL, NULL, "
-        "1, NULL, NULL, NULL)"
-    )
-    yield connection
-    connection.close()
-
-
-def _table(connection, columns="*"):
-    return connection.execute(f"SELECT {columns} FROM places ORDER BY place").fetchall()
-
-
-def test_codes_are_added_for_every_place(connection):
-    before = _table(connection)
-    assert codes.add_to_places_table(connection) == 26
-    header = [row[1] for row in connection.execute("PRAGMA table_info(places)")]
-    assert header[:9] == [
-        "place",
-        "place_key",
-        "preset",
-        "query_lat",
-        "query_lon",
-        "nasa_power_rows",
-        "nasa_roster_order",
-        "gsa_roster_order",
-        "gsa_record_number",
-    ]
-    assert tuple(header[9:]) == codes.CODE_COLUMNS
-    # The existing columns and rows are unchanged.
-    assert [row[:9] for row in _table(connection)] == before
-    stored = {
-        row[0]: dict(zip(codes.CODE_COLUMNS, row[1:]))
-        for row in _table(connection, "place, " + ", ".join(codes.CODE_COLUMNS))
-    }
-    for row in ROWS:
-        assert stored[row["place"]] == {name: row[name] for name in codes.CODE_COLUMNS}
-    assert set(stored["Elsewhere"].values()) == {None}
-
-
-def test_stored_codes_are_valid_and_unique(connection):
-    codes.add_to_places_table(connection)
-    connection.row_factory = sqlite3.Row
-    rows = [
-        dict(row)
-        for row in connection.execute(
-            "SELECT * FROM places WHERE place_id IS NOT NULL ORDER BY nasa_roster_order"
-        )
-    ]
-    assert len(rows) == 26
-    assert codes.problems(rows) == []
-    assert (
-        connection.execute("SELECT count(DISTINCT geonames_id) FROM places").fetchone()[
-            0
-        ]
-        == 26
-    )
-    madrid = connection.execute(
-        "SELECT place FROM places WHERE place_id = 'geonames:3117735'"
-    ).fetchall()
-    assert [tuple(row) for row in madrid] == [("Madrid, Spain",)]
-
-
-def test_adding_twice_changes_nothing(connection):
-    codes.add_to_places_table(connection)
-    first = _table(connection)
-    assert codes.add_to_places_table(connection) == 26
-    assert _table(connection) == first
-
-
-def test_a_list_without_codes_adds_nothing(connection, tmp_path):
-    plain = tmp_path / "places.csv"
-    plain.write_text(
-        'place,preset,query_lat,query_lon\n"Richmond, VA",x,37.5407,-77.436\n',
-        encoding="utf-8",
-    )
-    before = _table(connection)
-    assert codes.add_to_places_table(connection, plain) == 0
-    assert _table(connection) == before
-    assert len(list(connection.execute("PRAGMA table_info(places)"))) == 9
-
-
-def test_invalid_codes_are_not_stored(connection, tmp_path):
-    text = codes.DEFAULT_PLACES.read_text(encoding="utf-8")
-    broken = tmp_path / "places.csv"
-    broken.write_text(text.replace(",ESP,", ",ES,"), encoding="utf-8")
-    before = _table(connection)
-    with pytest.raises(codes.PlaceCodesError, match="country_iso3"):
-        codes.add_to_places_table(connection, broken)
-    assert _table(connection) == before
-    partial = tmp_path / "partial.csv"
-    partial.write_text(
-        "place,preset,query_lat,query_lon,place_id\nA,x,1,2,geonames:1\n",
-        encoding="utf-8",
-    )
-    with pytest.raises(codes.PlaceCodesError, match="no code column"):
-        codes.add_to_places_table(connection, partial)
-
-
-def test_table_name_and_layout_are_checked(connection):
-    with pytest.raises(codes.PlaceCodesError):
-        codes.add_to_places_table(connection, table="places; DROP TABLE places")
-    connection.execute("CREATE TABLE other (name TEXT)")
-    with pytest.raises(codes.PlaceCodesError, match="no place column"):
-        codes.add_to_places_table(connection, table="other")
-
-
-@pytest.mark.skipif(
-    not STORE_EXISTS,
-    reason="the SQLite store (pull request 137) is not in this checkout",
-)
-def test_the_built_sqlite_store_carries_the_codes(tmp_path):
-    """Once both pull requests are in one checkout, the real store has the codes.
-
-    If this fails after a merge or rebase, add to ``store_tables.add_tables``,
-    after the ``places`` table is filled::
-
-        from src.mcp import place_codes
-        place_codes.add_to_places_table(connection, chosen["nasa_places"])
-    """
-
-    from src.mcp import nasa_power_sqlite as nsqlite
-    from src.mcp.nasa_power_data import load_pointer
-    from tests.unit.test_nasa_power_analysis import build_store
+def _build(tmp_path, sources=None):
+    """Build the store of a small NASA POWER data file; return (path, manifest)."""
 
     store = build_store(tmp_path)
     pointer = load_pointer(store)
     data_path = store / pointer["data_path"]
-    nsqlite.build_sqlite(data_path, pointer["dataset_version"])
-    connection = sqlite3.connect(nsqlite.sqlite_path(data_path))
+    manifest = nsqlite.build_sqlite(
+        data_path, pointer["dataset_version"], sources=sources
+    )
+    return nsqlite.sqlite_path(data_path), manifest
+
+
+def _places(path, where="1 = 1"):
+    connection = sqlite3.connect(path)
     try:
         connection.row_factory = sqlite3.Row
-        rows = [
+        return [
             dict(row)
             for row in connection.execute(
-                "SELECT * FROM places WHERE nasa_roster_order IS NOT NULL "
-                "ORDER BY nasa_roster_order"
+                f"SELECT * FROM places WHERE {where} ORDER BY nasa_roster_order, place"
             )
         ]
     finally:
         connection.close()
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    return _build(tmp_path_factory.mktemp("store"))
+
+
+def test_the_built_store_carries_the_codes_of_every_place(built):
+    path, manifest = built
+    rows = _places(path, "nasa_roster_order IS NOT NULL")
+    assert list(rows[0]) == [*ORIGINAL, *codes.CODE_COLUMNS]
     assert [row["place"] for row in rows] == [row["place"] for row in ROWS]
     for stored, row in zip(rows, ROWS):
         for column in codes.CODE_COLUMNS:
             assert stored[column] == row[column], (row["place"], column)
     assert codes.problems(rows) == []
+    assert len({row["geonames_id"] for row in rows}) == 26
+    report = manifest["sources"]["nasa_places"]["place_codes"]
+    assert report == {"stored": True, "places": 26, "reason": None}
+    assert "_rows" not in manifest["sources"]["nasa_places"]
+
+
+def test_codes_can_be_queried_in_the_store(built):
+    path, _ = built
+    assert [r["place"] for r in _places(path, "place_id = 'geonames:3117735'")] == [
+        "Madrid, Spain"
+    ]
+    assert len(_places(path, "subdivision_iso = 'US-VA'")) == 10
+    assert len(_places(path, "country_iso3 = 'CHL'")) == 2
+    assert [r["place"] for r in _places(path, "match_note <> ''")] == [
+        "Fairfax, VA (GMU)",
+        "Calama, Chile (Atacama)",
+    ]
+
+
+def test_the_original_columns_are_what_they_were(built):
+    """The first nine columns hold the roster values, as before the codes."""
+
+    path, _ = built
+    for order, (stored, row) in enumerate(
+        zip(_places(path, "nasa_roster_order IS NOT NULL"), ROWS), 1
+    ):
+        assert stored["place_key"] == row["place"].strip().casefold()
+        assert (stored["query_lat"], stored["query_lon"]) == (
+            row["query_lat"],
+            row["query_lon"],
+        )
+        assert stored["preset"] == row["preset"]
+        assert stored["nasa_roster_order"] == stored["gsa_roster_order"] == order
+
+
+def test_the_table_checksum_covers_the_codes(built):
+    path, manifest = built
+    connection = sqlite3.connect(path)
+    try:
+        before = store_tables.table_checksum(connection, "places")
+        assert before == manifest["tables"]["places"]
+        connection.execute(
+            "UPDATE places SET country_iso3 = 'XXX' WHERE place = 'Madrid, Spain'"
+        )
+        assert store_tables.table_checksum(connection, "places") != before
+    finally:
+        connection.close()
+
+
+def _roster(tmp_path, change):
+    """A copy of the place list with ``change(header, rows)`` applied."""
+
+    with codes.DEFAULT_PLACES.open(newline="", encoding="utf-8") as handle:
+        table = list(csv.reader(handle))
+    header, rows = change(table[0], table[1:])
+    path = tmp_path / "places.csv"
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        csv.writer(handle, lineterminator="\n").writerows([header, *rows])
+    return path
+
+
+def test_a_roster_without_codes_builds_a_store_with_empty_codes(tmp_path):
+    plain = _roster(tmp_path, lambda h, rows: (h[:4], [r[:4] for r in rows]))
+    path, manifest = _build(tmp_path / "store", {"nasa_places": plain})
+    rows = _places(path, "nasa_roster_order IS NOT NULL")
+    assert len(rows) == 26
+    assert all(row[c] is None for row in rows for c in codes.CODE_COLUMNS)
+    entry = manifest["sources"]["nasa_places"]
+    assert entry["stored"] is True  # the roster itself is still stored
+    assert entry["place_codes"] == {
+        "stored": False,
+        "places": 0,
+        "reason": "the roster has no code columns",
+    }
+
+
+def test_invalid_or_partial_codes_never_reach_the_store(tmp_path):
+    def wrong_country(header, rows):
+        column = header.index("country_iso3")
+        rows[17][column] = "ES"  # not three letters
+        return header, rows
+
+    path, manifest = _build(
+        tmp_path / "a", {"nasa_places": _roster(tmp_path, wrong_country)}
+    )
+    report = manifest["sources"]["nasa_places"]["place_codes"]
+    assert report["stored"] is False and "country_iso3" in report["reason"]
+    assert all(row[c] is None for row in _places(path) for c in codes.CODE_COLUMNS)
+
+    (tmp_path / "b").mkdir()
+    partial = _roster(tmp_path / "b", lambda h, rows: (h[:6], [r[:6] for r in rows]))
+    path, manifest = _build(tmp_path / "c", {"nasa_places": partial})
+    report = manifest["sources"]["nasa_places"]["place_codes"]
+    assert report == {
+        "stored": False,
+        "places": 0,
+        "reason": "the roster has only some of the code columns",
+    }
+    assert all(row["place_id"] is None for row in _places(path))
+
+
+def test_a_place_outside_the_roster_has_no_codes(built):
+    path, _ = built
+    connection = sqlite3.connect(path)
+    try:
+        connection.execute(
+            "INSERT INTO places (place, place_key, nasa_power_rows) "
+            "VALUES ('Elsewhere', 'elsewhere', 1)"
+        )
+        row = connection.execute(
+            "SELECT place_id, country_iso3 FROM places WHERE place = 'Elsewhere'"
+        ).fetchone()
+    finally:
+        connection.rollback()
+        connection.close()
+    assert row == (None, None)
+
+
+def test_no_lookup_of_the_store_reads_a_code_column():
+    """The codes are stored only: the readers name none of them."""
+
+    source = inspect.getsource(store_tables)
+    reading = source[
+        source.index(
+            "# -------------------------------------------------------------------- reading"
+        ) :
+    ]
+    for column in codes.CODE_COLUMNS:
+        assert column not in reading, column
+    assert "place_codes" not in reading
+
+
+def test_serving_from_the_store_gives_the_same_place_list(tmp_path, monkeypatch):
+    """With the SQLite store on, the roster served is still the 26 labels."""
+
+    from src.mcp import nasa_power_index as nindex
+    from src.mcp.nasa_power_data import list_places
+
+    store = build_store(tmp_path)
+    pointer = load_pointer(store)
+    nsqlite.build_sqlite(store / pointer["data_path"], pointer["dataset_version"])
+    monkeypatch.setenv("NASA_POWER_STORE", str(store))
+    monkeypatch.delenv("NASA_POWER_PLACES", raising=False)
+    labels = [row["place"] for row in ROWS]
+    try:
+        monkeypatch.setenv(nsqlite.SQLITE_ENV, "on")
+        nsqlite.close_sqlite()
+        nindex.clear_index()
+        served = store_tables.nasa_roster_places(codes.DEFAULT_PLACES)
+        assert served == labels
+        assert json.dumps(served) == json.dumps(labels)
+        assert set(list_places()) <= set(labels)
+    finally:
+        nsqlite.close_sqlite()
+        nindex.clear_index()
+
+
+def test_a_refused_roster_stores_no_codes(tmp_path):
+    """A roster the file reader refuses (a place listed twice) stores nothing."""
+
+    twice = _roster(tmp_path, lambda h, rows: (h, [*rows, rows[0]]))
+    path, manifest = _build(tmp_path / "store", {"nasa_places": twice})
+    entry = manifest["sources"]["nasa_places"]
+    assert entry["stored"] is False
+    assert entry["place_codes"] == {
+        "stored": False,
+        "places": 0,
+        "reason": "the roster was not stored",
+    }
+    assert "_rows" not in entry
+    assert all(row["place_id"] is None for row in _places(path))

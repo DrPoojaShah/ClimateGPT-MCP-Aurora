@@ -94,27 +94,29 @@ The VM run is kept as `vm-test-log.txt`.
   from the store, so the place-list path that reads the changed file is the
   one covered by the unit test above.
 
-## SQLite `places` table (pull request 137)
+## SQLite `places` table
 
-- On this branch the store does not exist.
-  `tests/unit/test_place_codes_sqlite.py` checks `add_to_places_table` on a
-  table with pull request 137's layout: 26 rows filled, other rows NULL,
-  existing columns unchanged.
-- Trial merge of this branch with `origin/draft-sqlite-nasa-index`
-  (`36da1ee`) plus `sqlite-places-hook.patch`, not pushed anywhere:
+This pull request is stacked on pull request 137 (`draft-sqlite-nasa-index`,
+`bf665ce`). The store builder, `src/mcp/store_tables.py`, now creates the
+`places` table with the eleven code columns after its nine original columns
+and fills them from the place list it already reads and checksums.
 
-| Where | Command | Result |
-|---|---|---|
-| Aurora VM | `pytest tests/unit tests/mcp -q` | 1420 passed, 1 skipped (`pycountry`) |
-| Aurora VM | `pytest tests/unit/test_place_codes_sqlite.py -q` | 7 passed, including the real built store |
-| Mac | same command (log archived) | 1419 passed, 1 skipped, 1 failed (`tokenizers`, as above) |
-
-- Repeated on the Mac on 11 November 2026 with the setting's code (`21b70ca`
-  merged with `36da1ee` and the patch): 1584 passed, 1 skipped, 1 failed
-  (`tokenizers`, as above). The merge had no conflict.
-- Without the patch, the same merge fails only
-  `test_the_built_sqlite_store_carries_the_codes`. That is the intended
-  guard: whichever pull request merges second must include the two-line call.
+- `tests/unit/test_place_codes_sqlite.py` builds the real store: all 26
+  places carry every code, the first nine columns are unchanged, the table
+  checksum covers the codes, and no lookup of the store names a code column.
+- A roster without code columns stores none. Codes that are present but not
+  valid, or only partly present, are left out with the reason in the
+  manifest (`sources.nasa_places.place_codes`), so a wrong code never
+  reaches the store.
+- All tests of pull request 137 still pass, including its comparison of
+  the default path with `main` and its tests with the store turned on.
+- `tests/unit/test_place_codes_switch.py::test_on_together_with_the_sqlite_store`
+  turns both settings on: names resolve and the values come from SQLite.
+- A store built before this change has no code columns and is still
+  accepted (the schema version is not changed, because no reader uses the
+  codes). Rebuild a store to add them.
+- The earlier helper, patch and trial merge are replaced by this; the patch
+  and the trial log are archived.
 
 ## Reviews
 
@@ -128,9 +130,10 @@ review is kept here; the earlier rounds are archived (below).
 | Codes used behind the setting | 5, plus 1 after the evidence trim | Brackets were dropped (`Madrid (Germany)` resolved to Madrid); words in other scripts were dropped; a bracket could not choose between matches; a bracket that fits nothing gave the wrong error kind; an accent typed as a combining mark was refused |
 
 The last round of each stage found no defect, and neither did the round
-after the evidence trim (`astra-review-latest.md`). Every round judged criterion 2
-not met for one reason: the real SQLite table is filled only once pull
-request 137 and the two-line call are in the same checkout.
+after the evidence trim. Every one of those rounds judged
+criterion 2 not met for one reason: the real SQLite table could not be
+filled on a branch without pull request 137. Stacking on 137 removes that
+reason; the rounds after stacking are in `astra-review-latest.md`.
 
 ## Archived evidence
 
@@ -151,13 +154,14 @@ the same relative paths and will be uploaded to SharePoint.
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
 | `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
 | `docs/evaluation/draft-place-code-convention/sqlite-merge-trial.txt` | log of the first Mac trial merge with pull request 137 | `799056b6043ddb022cf7b89fb59a14ddd209cc9f2cc3c5752501d0972dd604a4` |
+| `docs/evaluation/draft-place-code-convention/sqlite-places-hook.patch` | the two-line call used before this pull request was stacked on 137 | `df9d9d5e13c6810642bacd7a2e973cce6971327f5f10f83bc9dd7e4f6950b06c` |
 | `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-1.md` | Astra review, saved unedited | `de14a8a6afcfe42662b56d96a16f76835696c8388b100de747ed77f2c7ab778e` |
 | `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-2.md` | Astra review, saved unedited | `57da1cdde69913645ab23cb4e44ef4baeb738b2c45e72cba952f09e131cda069` |
 | `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-3.md` | Astra review, saved unedited | `ec460244066a572d9e2e887fb03543840b5ccc1b459e21b302bd073f54057574` |
 | `tests/fixtures/mcp/place_codes_outputs_main.json` | full tool list and 47 results written on `main` (4,654 lines); the repository keeps the checksum file of the same name | `e8e02d1865e62b22c12dd70608aae3b3f46944d14d08385fe4de7355ee504988` |
 
 Kept in the repository: this summary, `schema-tokens-vm.json`,
-`vm-test-log.txt`, `sqlite-places-hook.patch`, the latest Astra review, the
+`vm-test-log.txt`, the latest Astra review, the
 manifest with checksums (`docs/provenance/place_codes_manifest.json`) and
 the GeoNames rows the codes were built from
 (`docs/provenance/place_codes_sources/`, 57 lines). Those rows stay because

@@ -24,8 +24,9 @@ correctly, and that finding stands.
   they lie in (`data/processed/place_areas.csv`).
 - Builds them with one script from downloaded GeoNames files and `pycountry`,
   with a manifest of sources and checksums.
-- Copies them into the SQLite `places` table when that store exists (pull
-  request 137).
+- Copies them into the `places` table of the SQLite store (this pull
+  request is stacked on pull request 137; the store builder fills the code
+  columns of every store it builds, and no lookup reads them).
 - Adds a setting, `TEAM_AURORA_PLACE_CODES=on`, that makes the tools accept
   a place ID, the old label or a common name. It is **off by default**.
 - Proves by test that with the setting off the tool list, schemas,
@@ -458,11 +459,9 @@ sees, so they need live model runs, which can only happen after Campaign 1.
 - No client data joins.
 - No model run. The token and accuracy figures in sections 3 and 7 are
   estimates to be measured.
-- The SQLite `places` table gets the codes only once pull request 137 is in
-  the same checkout, with the two-line call saved in
-  `docs/evaluation/draft-place-code-convention/sqlite-places-hook.patch`.
-  `tests/unit/test_place_codes_sqlite.py` fails until that call is present,
-  so neither merge order can leave the table without codes unnoticed.
+- No lookup reads the codes from SQLite. The store carries them in
+  `places`; the resolver reads the place list file. A store built before
+  this change has no code columns and keeps working; rebuild it to add them.
 
 ## Verification of the figures
 

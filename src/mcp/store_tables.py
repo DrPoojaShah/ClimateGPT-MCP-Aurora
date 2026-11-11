@@ -17,7 +17,9 @@ Table                       Built from
                             NASA POWER data file, the NASA POWER roster
                             (``data/processed/pilot_locations.csv``) and the
                             GSA roster (``pilot-places.csv``), with the GSA
-                            record each GSA place resolves to
+                            record each GSA place resolves to and the standard
+                            place codes of the roster (GeoNames ID, ISO 3166;
+                            stored, read by no lookup)
 ``provenance_manifests``    ``docs/provenance/gsa_manifest.json`` and
                             ``processed_manifest.json``, as text
 ==========================  =================================================
@@ -245,7 +247,11 @@ def _gsa_roster(sources, entries):
 
 
 def _nasa_roster(sources, entries):
-    """(name, lat text, lon text, preset) of each NASA POWER roster row."""
+    """(name, lat text, lon text, preset) of each NASA POWER roster row.
+
+    When the roster carries the standard place codes (GeoNames, ISO 3166),
+    they are read from the same bytes and kept for ``_place_codes``.
+    """
 
     entry = entries["nasa_places"]
     if entry["sha256"] is None:
@@ -255,6 +261,7 @@ def _nasa_roster(sources, entries):
         if hashlib.sha256(content).hexdigest() != entry["sha256"]:
             raise ValueError("the file changed while it was being read")
         lines = io.StringIO(content.decode("utf-8"), newline="")
+        rows = [row for row in csv.DictReader(lines) if row.get("place", "").strip()]
         roster = [
             (
                 row["place"].strip(),
@@ -262,9 +269,9 @@ def _nasa_roster(sources, entries):
                 row.get("query_lon"),
                 row.get("preset"),
             )
-            for row in csv.DictReader(lines)
-            if row.get("place", "").strip()
+            for row in rows
         ]
+        entry["_rows"] = rows
         # The conditions under which nasa_power_data.list_places refuses it.
         if not roster or len({item[0] for item in roster}) != len(roster):
             raise ValueError("the roster is empty or lists a place twice")
@@ -272,6 +279,43 @@ def _nasa_roster(sources, entries):
         entry["reason"] = str(exc) or type(exc).__name__
         return None
     return roster
+
+
+def _place_codes(entry, roster_stored: bool) -> dict[str, tuple]:
+    """Code columns of each roster place, for the ``places`` table.
+
+    The codes are stored, not used: no lookup of this module selects them
+    (docs/design/place-codes-and-scaling.md). ``entry["place_codes"]`` records
+    whether they were stored. A roster without code columns (an older or a
+    test roster) stores none; codes that are present but not valid
+    (``place_codes.problems``) are left out too, with the reason, so a wrong
+    code never reaches the store.
+    """
+
+    from src.mcp import place_codes
+
+    rows = entry.pop("_rows", None) or []
+    report = {"stored": False, "places": 0, "reason": None}
+    entry["place_codes"] = report
+    if not roster_stored:
+        report["reason"] = "the roster was not stored"
+        return {}
+    present = [c for c in place_codes.CODE_COLUMNS if rows and c in rows[0]]
+    if not present:
+        report["reason"] = "the roster has no code columns"
+        return {}
+    if len(present) != len(place_codes.CODE_COLUMNS):
+        report["reason"] = "the roster has only some of the code columns"
+        return {}
+    invalid = place_codes.problems(rows)
+    if invalid:
+        report["reason"] = "the codes are not valid: " + "; ".join(invalid[:3])
+        return {}
+    report.update(stored=True, places=len(rows))
+    return {
+        row["place"].strip(): tuple(row[c] for c in place_codes.CODE_COLUMNS)
+        for row in rows
+    }
 
 
 def _text(value) -> str | None:
@@ -355,13 +399,19 @@ def add_tables(
     nasa_roster = _nasa_roster(chosen, entries)
     if nasa_roster is not None:
         entries["nasa_places"]["stored"] = True
+    codes = _place_codes(entries["nasa_places"], nasa_roster is not None)
 
-    # One shared place table.
+    # One shared place table. The last columns are the standard place codes
+    # of the roster (GeoNames ID, ISO 3166), NULL for a place without them.
+    from src.mcp.place_codes import CODE_COLUMNS
+
+    code_columns = "".join(f", {_quoted(name)} TEXT" for name in CODE_COLUMNS)
     connection.execute(
         f"CREATE TABLE {PLACES} (place TEXT PRIMARY KEY, place_key TEXT NOT NULL, "
         "preset TEXT, query_lat TEXT, query_lon TEXT, "
         "nasa_power_rows INTEGER NOT NULL, nasa_roster_order INTEGER, "
-        "gsa_roster_order INTEGER, gsa_record_number INTEGER) WITHOUT ROWID"
+        f"gsa_roster_order INTEGER, gsa_record_number INTEGER{code_columns}) "
+        "WITHOUT ROWID"
     )
     places: dict[str, dict] = {}
 
@@ -395,8 +445,10 @@ def add_tables(
             query_lon=lon,
             gsa_record_number=points.get(key),
         )
+    no_codes = (None,) * len(CODE_COLUMNS)
+    marks = ", ".join("?" * (9 + len(CODE_COLUMNS)))
     connection.executemany(
-        f"INSERT INTO {PLACES} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        f"INSERT INTO {PLACES} VALUES ({marks})",
         [
             (
                 name,
@@ -408,6 +460,7 @@ def add_tables(
                 row["nasa_roster_order"],
                 row["gsa_roster_order"],
                 row["gsa_record_number"],
+                *codes.get(name, no_codes),
             )
             for name, row in places.items()
         ],

@@ -370,3 +370,42 @@ def test_on_unreadable_codes_are_reported_not_guessed(on, monkeypatch, tmp_path)
     assert result["isError"] is True
     assert result["structuredContent"]["reason"] == "data_access_failure"
     assert result["structuredContent"]["value"] is None
+
+
+def test_on_together_with_the_sqlite_store(on, monkeypatch, tmp_path):
+    """Both settings on: names resolve and the data comes from SQLite."""
+
+    from src.mcp import nasa_power_index as nindex
+    from src.mcp import nasa_power_sqlite as nsqlite
+    from src.mcp.nasa_power_data import load_pointer
+    from tests.unit.test_nasa_power_analysis import PLACE, build_store
+
+    store = build_store(tmp_path)
+    pointer = load_pointer(store)
+    nsqlite.build_sqlite(store / pointer["data_path"], pointer["dataset_version"])
+    monkeypatch.setenv("NASA_POWER_STORE", str(store))
+    arguments = {
+        "parameter": "solar_irradiance_all_sky",
+        "start_year": 2015,
+        "end_year": 2016,
+    }
+    row = next(row for row in ROWS if row["place"] == PLACE)
+    try:
+        nsqlite.close_sqlite()
+        nindex.clear_index()
+        files = _call(outputs.NASA_SEASONAL, {"place": PLACE, **arguments})
+        monkeypatch.setenv(nsqlite.SQLITE_ENV, "on")
+        nsqlite.close_sqlite()
+        nindex.clear_index()
+        for form in (PLACE, row["place_id"], "Fairfax, Virginia", "GMU"):
+            found = _call(outputs.NASA_SEASONAL, {"place": form, **arguments})
+            assert json.dumps(found) == json.dumps(files), form
+        point = _call(GSA_POINT, {"place": "geonames:3117735"})
+        assert point["isError"] is False
+        refused = _call(outputs.NASA_SEASONAL, {"place": "Washington", **arguments})
+        assert refused["structuredContent"]["place_error"]["kind"] == "ambiguous"
+        stats = nsqlite.sqlite_stats()
+        assert stats["served"] > 0 and stats["fallbacks"] == 0
+    finally:
+        nsqlite.close_sqlite()
+        nindex.clear_index()
