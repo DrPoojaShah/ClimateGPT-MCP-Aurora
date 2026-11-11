@@ -3,6 +3,7 @@
   "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
   "source_csv": "nasa_power_daily.csv",
   "source_csv_bytes": 2954065107,
+  "source_csv_mtime_ns": 1794351683474431981,
   "source_csv_sha256": "c7db582117fca4a5c753dab9bbb9d0b95cba54694f2301dc40f7dbfa3e9c5fe6",
   "rows": 17139720,
   "places": 260,
@@ -126,10 +127,10 @@
       "reason": null
     }
   },
-  "built_at": "2026-11-11T02:17:40Z",
+  "built_at": "2026-11-11T02:49:31Z",
   "sqlite_library_version": "3.46.1",
   "sqlite_file": "nasa_power_daily.sqlite",
   "sqlite_bytes": 4123570176,
-  "sqlite_sha256": "b1b0b7ebdef8fb80e123fe37e749b842acdadb71d1d89f3eea8c607bfd16c12f",
-  "build_seconds": 249.83
+  "sqlite_sha256": "2b8e3c0bf005c3c8a9ceb27d9748e9acf300bce0905d3bd493a3ed92875a9951",
+  "build_seconds": 250.55
 }

@@ -3,6 +3,7 @@
   "checks": {
     "dataset_version": true,
     "csv_bytes": true,
+    "csv_modification_time": true,
     "csv_sha256": true,
     "manifest_sqlite_sha256": true,
     "manifest_rows": true,

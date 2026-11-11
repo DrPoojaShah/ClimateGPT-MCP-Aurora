@@ -148,9 +148,9 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1306 passed at `6bdbba4` |
+| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1308 passed at `a0658ba` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
-| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1306 passed, 0 flake8 problems, black unchanged at `6bdbba4` ([run-vm-6bdbba4.txt](run-vm-6bdbba4.txt)); 1294 passed at `b6f7ff6`, before the default-path tests were added |
+| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1308 passed, 0 flake8 problems, black unchanged at `a0658ba` ([run-vm-a0658ba.txt](run-vm-a0658ba.txt)); 1306 at `6bdbba4` ([run-vm-6bdbba4.txt](run-vm-6bdbba4.txt)) and 1294 at `b6f7ff6`, before the later tests were added |
 | CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `6bdbba4` (the last code commit; 11 November 2026, 02:34 UTC) and on `b6f7ff6`: flake8, black, pytest passed |
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
@@ -175,7 +175,7 @@ or if a GSA file reader ran in pass 2.
 
 Aurora VM, frozen store version
 `nasa-power-daily-20261027-r20261030T061501236256Z`, GSA source: the validated
-snapshot (the one the server serves there), commit `6bdbba4` (and the same result at `b6f7ff6`), clean tree:
+snapshot (the one the server serves there), commit `a0658ba`, the last code commit, with the SQLite file rebuilt at that commit (and the same result at `b6f7ff6` and `6bdbba4`), clean tree:
 
 | Tool family | Stored calls | Distinct | Identical | Errors or statuses among them |
 |---|---:|---:|---:|---:|
@@ -214,8 +214,11 @@ fresh process.
   Atlas (point value, area mean, comparison); discovery (source list, tool
   list).
 * **Where:** Aurora VM (8 CPUs), 11 November 2026, 02:22–02:32 UTC, commit
-  `b6f7ff6`, clean tree, load average 1.0–2.4. The later commit changes no
-  reader code path that is measured here.
+  `b6f7ff6`, clean tree, load average 1.0–2.4. The benchmark was not repeated
+  after the two later code commits: `6bdbba4` adds a setting check before the
+  GSA lookups, and `a0658ba` adds one comparison of the CSV's modification
+  time when the file is opened. Both SQLite files were rebuilt and verified
+  at `a0658ba` (the manifests and `verify` reports here are from that build).
 * **Published store:** the frozen version, read through a scratch store folder
   (`~/sqlite-bench/store`) whose data file is a symbolic link to the published
   CSV. Nothing was written to `/srv/team-aurora/data`.
@@ -295,7 +298,7 @@ Over stdio (median of 5; the current readers failed at 10×):
 
 | Store | Build | Build peak memory |
 |---|---:|---:|
-| Published | 25–29 s | 138 MiB |
+| Published | 25–31 s | 138 MiB |
 | 10× | 250 s | 139 MiB |
 
 The build takes about twice as long as in the first stage (13 s, 125 s)
