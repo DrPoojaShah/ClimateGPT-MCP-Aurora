@@ -596,11 +596,13 @@ def run_metrics(evidences):
     """Tokens, pass counts and runtime of one variant (one or more batches)."""
     records = [r for e in evidences for r in e["results"]]
     requests = [q for r in records for q in r["requests"]]
-    prompt = [
-        (q.get("usage") or {}).get("prompt_tokens")
-        for q in requests
-        if (q.get("usage") or {}).get("prompt_tokens") is not None
-    ]
+    # A request that failed has no usage. Every answered request must report
+    # its tokens: a median over those that happened to report them is not
+    # comparable, so then no token figure is given.
+    answered = [q for q in requests if q.get("outcome", "success") == "success"]
+    reported = [(q.get("usage") or {}).get("prompt_tokens") for q in answered]
+    missing = sum(tokens is None for tokens in reported)
+    prompt = [] if missing else reported
     completion = [
         (q.get("usage") or {}).get("completion_tokens") or 0 for q in requests
     ]
@@ -621,7 +623,8 @@ def run_metrics(evidences):
         ),
         "overall_pass_by_grader_alone": sum(r["verdict"] == "pass" for r in graded),
         "requests": len(requests),
-        "prompt_tokens_total": sum(prompt),
+        "requests_without_prompt_tokens": missing,
+        "prompt_tokens_total": sum(prompt) if prompt else None,
         "prompt_tokens_median_per_request": (
             statistics.median(prompt) if prompt else None
         ),
@@ -735,7 +738,9 @@ INVARIANTS = (
     # The token gate can block a request: mode, limits and tokenizer files.
     "token_gate_01A_220",
     "commit",
+    # The GSA source and the published NASA POWER version the server read.
     "mcp_data_source",
+    "nasa_power_dataset_version",
 )
 
 
@@ -745,6 +750,41 @@ def invariant_settings(evidences):
         key: sorted({_canonical(e["config"].get(key)) for e in evidences})
         for key in INVARIANTS
     }
+
+
+NASA_VERSION = "nasa_power_dataset_version"
+
+
+def data_version_problems(evidences, relative, banks):
+    """Why the NASA POWER data of a variant's runs is not established.
+
+    Every run must record the published dataset version, and the bank that a
+    relative-date run is scored against must have been resolved against that
+    same version: its expected dates and statuses depend on the store.
+    """
+    problems = []
+    if any(not e["config"].get(NASA_VERSION) for e in evidences):
+        problems.append("NASA POWER dataset version not recorded in every run")
+    bank_versions = collections.defaultdict(set)
+    for rows in banks:
+        for row in rows:
+            bank_versions[row["run_date_utc"]].add(row.get("answer_data_version") or "")
+    for evidence in relative:
+        date = str(evidence["config"].get("run_date_utc"))
+        if date not in bank_versions:
+            continue  # reported as runs with no bank for their run date
+        versions = sorted(bank_versions[date] - {""})
+        if versions != [evidence["config"].get(NASA_VERSION)]:
+            problems.append(
+                "the relative-date bank of %s was resolved against NASA POWER "
+                "%s, the runs used %s"
+                % (
+                    date,
+                    ", ".join(versions) or "an unrecorded version",
+                    evidence["config"].get(NASA_VERSION) or "an unrecorded version",
+                )
+            )
+    return sorted(set(problems))
 
 
 def intended_problems(evidences, expected_ids, repeats, what):
@@ -835,7 +875,12 @@ def suggest(fail_to_pass, pass_to_fail, token_change):
         return "revert: pass-to-fail > 0 (01A-178 rule 4)"
     if fail_to_pass:
         return "keep: fail-to-pass > 0 and pass-to-fail = 0 (01A-178 rule 4)"
-    if token_change is not None and token_change < 0:
+    if token_change is None:
+        return (
+            "no decision: no quality change, and prompt tokens were not "
+            "reported for every request, so the token result is unknown"
+        )
+    if token_change < 0:
         return (
             "no quality change; fewer prompt tokens: keep only if agreed (no "
             "pass-to-fail, as in 01A-216)"
@@ -918,6 +963,9 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
                     "%d relative-date runs have no resolved bank for their run "
                     "date" % unscored
                 )
+        blockers[name] += data_version_problems(
+            run["bank"] + run[RELATIVE], run[RELATIVE], banks
+        )
         duplicated = duplicate_runs(run["bank"] + run[RELATIVE])
         if duplicated:
             blockers[name].append(
@@ -1052,8 +1100,11 @@ def compare(runs, banks=None, today=None, expected_ids=None, repeats=None):
                         "fail_to_pass": "" if gaps else len(fail_to_pass),
                         "pass_to_fail": "" if gaps else len(pass_to_fail),
                         "decision": decision
-                        + "; median prompt tokens per request %+d"
-                        % (token_change or 0),
+                        + (
+                            "; median prompt tokens per request unknown"
+                            if token_change is None
+                            else "; median prompt tokens per request %+d" % token_change
+                        ),
                         "evidence_file": "",
                     }
                 )

@@ -213,6 +213,7 @@ VARIANT_EVIDENCE_KEYS = {
     "run_date_utc",
     "run_date_in_system_prompt",
     "tools_sent_sha256",
+    "nasa_power_dataset_version",
 }
 
 

@@ -265,8 +265,15 @@ were added after the Astra reviews:
   both were asked about the same dates;
 - no run (question and repeat) is recorded twice;
 - every other recorded setting (model, request settings, repeats, timeout,
-  limits, commit, data source) is the same as the control's, and the
-  relative-date runs of each version were all made on one date.
+  limits, token gate, commit, GSA data source, published NASA POWER dataset
+  version) is the same as the control's, and the relative-date runs of each
+  version were all made on one date;
+- every run records its NASA POWER dataset version, and the relative-date bank
+  it is scored against was resolved against that same version.
+
+A token-based suggestion ("fewer prompt tokens") is made only when every
+answered request of the control and of the variant reported its prompt tokens;
+otherwise the token result is reported as unknown.
 
 Size of the run, for Matt's decision: on the 102-question sample (the 01A-223
 run needed 237 requests and 31 minutes for one repeat) seven variants at three

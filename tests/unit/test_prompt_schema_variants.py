@@ -276,7 +276,7 @@ def run_record(question, repeat, passed, tokens, calls=(), error=False):
         "requests": [
             {"latency_seconds": 2.0}
             | (
-                {}
+                {"outcome": "http_error"}
                 if error
                 else {"usage": {"prompt_tokens": tokens, "completion_tokens": 50}}
             )
@@ -288,6 +288,9 @@ def run_record(question, repeat, passed, tokens, calls=(), error=False):
     }
 
 
+NASA_VERSION = "nasa-power-daily-test"
+
+
 def evidence(variant, records, run_date="2026-11-20"):
     chosen = psv.VARIANTS[variant]
     return {
@@ -297,6 +300,7 @@ def evidence(variant, records, run_date="2026-11-20"):
             "started_at": "2026-11-20T10:00:00+00:00",
             "finished_at": "2026-11-20T10:10:00+00:00",
             "run_date_utc": run_date,
+            "nasa_power_dataset_version": NASA_VERSION,
             "system_prompt_version": chosen.prompt_version,
             "system_prompt_date": chosen.prompt_date,
             "system_prompt": chosen.prompts(run_date)["mcp"],
@@ -374,12 +378,14 @@ def runs(tmp_path):
     return tmp_path
 
 
-def bank_rows(run_date="2026-11-20", window=WINDOW):
+def bank_rows(run_date="2026-11-20", window=WINDOW, version=NASA_VERSION):
     """A resolved bank: here every question has the same expected window."""
     return [
         {
             "bank_id": question,
             "run_date_utc": run_date,
+            # As in a real bank: only the answered questions carry the version.
+            "answer_data_version": version if question == "R004" else "",
             "resolved_windows": json.dumps(
                 [
                     {
@@ -734,6 +740,64 @@ def test_a_setting_that_is_not_the_variants_must_match_the_control(runs):
     # Another commit or data source is a difference too.
     for key in ("commit", "mcp_data_source", "model"):
         assert key in psv.INVARIANTS
+
+
+def test_runs_on_another_nasa_power_store_get_no_decision(runs):
+    args = dict(today="2026-11-21", expected_ids=["B001", "B002"], repeats=3)
+    loaded = psv.load_runs(runs)
+    for run in loaded["date"]["bank"] + loaded["date"][psv.RELATIVE]:
+        run["config"]["nasa_power_dataset_version"] = "nasa-power-daily-other"
+    result = psv.compare(loaded, [bank_rows()], **args)
+    decision = result["variants"]["date"]["vs_frozen"]["suggested_decision"]
+    assert decision.startswith("no decision")
+    assert "nasa_power_dataset_version" in decision
+    assert "resolved against NASA POWER nasa-power-daily-test" in decision
+    other = result["variants"]["results"]["vs_frozen"]
+    assert other["comparable"]
+
+    # A version that is not recorded is not assumed to be the same one.
+    loaded = psv.load_runs(runs)
+    for name in loaded:
+        for run in loaded[name]["bank"] + loaded[name][psv.RELATIVE]:
+            del run["config"]["nasa_power_dataset_version"]
+    result = psv.compare(loaded, [bank_rows()], **args)
+    for name in ("date", "schema", "results", "wording"):
+        entry = result["variants"][name]["vs_frozen"]
+        assert not entry["comparable"]
+    assert any("not recorded in every run" in gap for gap in result["not_comparable"])
+
+    # A bank resolved against another store than the runs used.
+    result = psv.compare(psv.load_runs(runs), [bank_rows(version="older")], **args)
+    assert not result["variants"]["date"]["vs_frozen"]["comparable"]
+    assert any(
+        "resolved against NASA POWER older" in g for g in result["not_comparable"]
+    )
+
+
+def test_tokens_missing_from_an_answered_request_give_no_token_result(runs):
+    args = dict(today="2026-11-21", expected_ids=["B001", "B002"], repeats=3)
+    loaded = psv.load_runs(runs)
+    # "results" has fewer tokens and no quality change. Drop one usage.
+    del loaded["results"]["bank"][0]["results"][0]["requests"][0]["usage"]
+    result = psv.compare(loaded, [bank_rows()], **args)
+    entry = result["variants"]["results"]
+    assert entry["benchmark"]["requests_without_prompt_tokens"] == 1
+    assert entry["benchmark"]["prompt_tokens_median_per_request"] is None
+    assert entry["benchmark"]["prompt_tokens_total"] is None
+    assert entry["vs_frozen"]["prompt_tokens_median_per_request"] is None
+    decision = entry["vs_frozen"]["suggested_decision"]
+    assert decision.startswith("no decision") and "token result is unknown" in decision
+    row = next(
+        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+    )
+    assert row["decision"].endswith("median prompt tokens per request unknown")
+    # A failed request has no usage and does not hide the others' tokens.
+    wording = result["variants"]["wording"]["benchmark"]
+    assert wording["errors"] == 1 and wording["requests_without_prompt_tokens"] == 0
+    assert wording["prompt_tokens_median_per_request"] is not None
+    assert psv.suggest([], [], None).startswith("no decision")
+    assert psv.suggest(["B001"], [], None).startswith("keep")
+    assert psv.suggest([], ["B001"], None).startswith("revert")
 
 
 def test_compare_needs_a_control(tmp_path):
