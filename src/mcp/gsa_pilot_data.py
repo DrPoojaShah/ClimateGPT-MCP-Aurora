@@ -12,8 +12,13 @@ Data-source resolution order (first that exists wins):
 
 Records from a JSON source are returned unchanged: no relabelling, no
 recomputation. Place names are resolved through the pilot roster
-(``docs/limitations/evidence/pilot-places.csv``) because the generic schema
-carries coordinates, not names.
+(``docs/limitations/evidence/pilot-places.csv``, or the file named by
+``GSA_PLACES_PATH``) because the generic schema carries coordinates, not names.
+
+With ``NASA_POWER_SQLITE=on`` (off by default) the four public lookups are
+answered from the read-only SQLite store of the current published data version
+(``src/mcp/store_tables.py``) when it holds exactly the files named above;
+otherwise the file readers below answer, as before. Results are the same.
 """
 
 from __future__ import annotations
@@ -37,6 +42,23 @@ _SNAPSHOT_RECORDS_PATH = (
     _REPO_ROOT / "tests/fixtures/mcp/gsa_pvout_records_snapshot.json"
 )
 RECORDS_PATH_ENV = "GSA_RECORDS_PATH"
+PLACES_PATH_ENV = "GSA_PLACES_PATH"
+# How often each file reader ran in this process (replay and benchmark proof
+# that a call was answered without them).
+FILE_READS = {"records": 0, "places": 0, "pilot_values": 0, "manifest": 0}
+
+
+def pilot_places_path() -> Path:
+    """The place roster the GSA tools resolve names with."""
+    override = os.environ.get(PLACES_PATH_ENV)
+    return Path(override) if override else _PILOT_PLACES_PATH
+
+
+def _from_sqlite(lookup: str, *arguments):
+    """Answer from the SQLite store, or return the miss marker (file readers)."""
+    from src.mcp import store_tables
+
+    return store_tables.gsa_lookup(lookup, *arguments), store_tables.MISS
 
 
 class PilotLocationError(ValueError):
@@ -83,6 +105,7 @@ def load_records(path: Path | None = None) -> list[dict[str, Any]]:
     path = resolve_records_path() if path is None else path
     if path is None:
         raise RecordsSourceError("No processed records JSON is available.")
+    FILE_READS["records"] += 1
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except OSError as exc:
@@ -105,7 +128,8 @@ def load_records(path: Path | None = None) -> list[dict[str, Any]]:
 
 def _pilot_places() -> list[tuple[str, float, float]]:
     """Roster of (place, query_lat, query_lon) used to resolve names."""
-    with _PILOT_PLACES_PATH.open(encoding="utf-8", newline="") as handle:
+    FILE_READS["places"] += 1
+    with pilot_places_path().open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     roster = []
     for row in rows:
@@ -137,6 +161,9 @@ def _point_records(records: list[dict[str, Any]]) -> dict[tuple[float, float], d
 
 def list_pilot_places(data_path: Path = _DEFAULT_DATA_PATH) -> list[str]:
     """Return the place names the tools can serve, in roster order."""
+    found, miss = _from_sqlite("places", data_path)
+    if found is not miss:
+        return found
     if resolve_records_path() is None:
         return [row["place"] for row in load_pilot_rows(data_path)]
     points = _point_records(load_records())
@@ -153,6 +180,9 @@ def get_pilot_pvout_record(
     otherwise exact. Unknown places raise PilotLocationError; source problems
     raise RecordsSourceError (or OSError/csv.Error for the legacy CSV).
     """
+    found, miss = _from_sqlite("point_record", place, data_path)
+    if found is not miss:
+        return found
     if resolve_records_path() is None:
         return _legacy_pilot_record(place, data_path)
     normalized = place.strip().casefold()
@@ -168,6 +198,9 @@ def get_pilot_pvout_record(
 
 def list_area_names() -> list[str]:
     """Return the area names for which an area statistic record exists."""
+    found, miss = _from_sqlite("area_names")
+    if found is not miss:
+        return found
     if resolve_records_path() is None:
         return []
     return [
@@ -179,6 +212,9 @@ def list_area_names() -> list[str]:
 
 def get_area_statistic_record(area_name: str) -> dict[str, Any]:
     """Return the area_statistic record for a named area, unchanged."""
+    found, miss = _from_sqlite("area_record", area_name)
+    if found is not miss:
+        return found
     normalized = area_name.strip().casefold()
     if resolve_records_path() is not None:
         for record in load_records():
@@ -213,6 +249,7 @@ def _slug(value: str) -> str:
 
 def _load_manifest() -> dict[str, Any]:
     """Load the committed GSA provenance manifest."""
+    FILE_READS["manifest"] += 1
     with _MANIFEST_PATH.open(encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -221,29 +258,39 @@ def load_pilot_rows(
     data_path: Path = _DEFAULT_DATA_PATH,
 ) -> list[dict[str, str]]:
     """Load the committed real-data pilot PVOUT extract (legacy source)."""
+    FILE_READS["pilot_values"] += 1
     with data_path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
 def _legacy_pilot_record(place: str, data_path: Path) -> dict[str, Any]:
     """Rebuild one ADR-0002 record from the 01A-64 CSV (initial 01A-81 logic)."""
+    return legacy_record(place, lambda: load_pilot_rows(data_path), _load_manifest)
+
+
+def legacy_record(place: str, load_rows, load_manifest) -> dict[str, Any]:
+    """The legacy record of one place from pilot rows and the GSA manifest.
+
+    ``load_rows`` and ``load_manifest`` supply the CSV rows and the manifest:
+    from the files, or from the SQLite store that holds the same content.
+    """
     normalized = place.strip().casefold()
     row = next(
         (
             candidate
-            for candidate in load_pilot_rows(data_path)
+            for candidate in load_rows()
             if candidate["place"].strip().casefold() == normalized
         ),
         None,
     )
     if row is None:
-        available = ", ".join(r["place"] for r in load_pilot_rows(data_path))
+        available = ", ".join(r["place"] for r in load_rows())
         raise PilotLocationError(
             "Place is not in the prepared pilot artifact. "
             f"Available places: {available}"
         )
 
-    manifest = _load_manifest()
+    manifest = load_manifest()
     provider = manifest["provider"]
     product = manifest["layers"]["PVOUT_LTAy"]
     source_version = provider["model_version"].split()[0]

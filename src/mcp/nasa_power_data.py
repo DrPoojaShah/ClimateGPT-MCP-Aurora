@@ -131,6 +131,14 @@ def list_places(store: Path | None = None) -> list[str]:
 
     if store is None and "NASA_POWER_STORE" not in os.environ:
         places_path = Path(os.environ.get("NASA_POWER_PLACES", DEFAULT_PLACES))
+        if _index.index_enabled() and _sqlite.sqlite_enabled():
+            # Opt-in SQLite store: the roster from its shared places table,
+            # if that table was built from this very roster file.
+            from src.mcp import store_tables
+
+            names = store_tables.nasa_roster_places(places_path)
+            if names is not None:
+                return names
         try:
             with places_path.open(newline="", encoding="utf-8") as handle:
                 names = [

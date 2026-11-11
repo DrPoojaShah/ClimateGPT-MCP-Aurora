@@ -478,6 +478,7 @@ def test_default_setting_never_touches_the_sqlite_file(store):
     assert nsqlite.sqlite_stats() == {
         "opens": 0,
         "served": 0,
+        "served_by": {},
         "fallbacks": 0,
         "reasons": {},
         "open_files": 0,
@@ -786,9 +787,14 @@ def test_runner_forwards_and_records_the_sqlite_setting():
 
 
 def test_scaled_store_has_ten_times_the_places_and_identical_original_rows(
-    tmp_path, sqlite_on
+    tmp_path, sqlite_on, monkeypatch
 ):
-    from scripts.evaluation.scale_nasa_store import scale_store
+    import src.mcp.gsa_pilot_data as gsa
+    from scripts.evaluation.scale_nasa_store import (
+        gsa_sources,
+        scale_gsa,
+        scale_store,
+    )
 
     store = tmp_path / "source"
     rows = [
@@ -821,7 +827,39 @@ def test_scaled_store_has_ten_times_the_places_and_identical_original_rows(
     assert summary["rows"] == 10 * source_rows
     assert summary["places"] == 10 * 2
     assert summary["csv_sha256"] == _sha256(scaled_path)
+    # The GSA records and roster are scaled too and are the ones stored.
+    scaled_gsa = gsa_sources(out)
+    files_places = gsa.list_pilot_places()
+    assert summary["gsa_roster_places"] == 10 * len(files_places)
+    assert summary["gsa_records"] == 10 * len(gsa.load_records())
+    assert nsqlite.verify_sqlite(scaled_path, scaled_version)["ok"] is False
+    monkeypatch.setenv(gsa.RECORDS_PATH_ENV, str(scaled_gsa["gsa_records"]))
+    monkeypatch.setenv(gsa.PLACES_PATH_ENV, str(scaled_gsa["gsa_places"]))
     assert nsqlite.verify_sqlite(scaled_path, scaled_version)["ok"] is True
+    monkeypatch.setenv("NASA_POWER_STORE", str(out))
+    monkeypatch.setenv(nsqlite.SQLITE_ENV, "off")
+    from_files = (
+        gsa.list_pilot_places(),
+        gsa.list_area_names(),
+        gsa.get_pilot_pvout_record("Richmond, VA [copy 9]"),
+        gsa.get_area_statistic_record("Virginia bounding box [copy 3]"),
+    )
+    monkeypatch.setenv(nsqlite.SQLITE_ENV, "on")
+    reads = dict(gsa.FILE_READS)
+    from_sqlite = (
+        gsa.list_pilot_places(),
+        gsa.list_area_names(),
+        gsa.get_pilot_pvout_record("Richmond, VA [copy 9]"),
+        gsa.get_area_statistic_record("Virginia bounding box [copy 3]"),
+    )
+    assert json.dumps(from_sqlite) == json.dumps(from_files)
+    assert gsa.FILE_READS == reads
+    assert len(from_files[0]) == 10 * len(files_places)
+    assert from_files[0][: len(files_places)] == files_places
+    assert from_files[2]["value"] == gsa.get_pilot_pvout_record("Richmond, VA")["value"]
+    with pytest.raises(FileExistsError):
+        scale_gsa(out, 10)
+    monkeypatch.delenv("NASA_POWER_STORE")
     assert len(list_places(out)) == 20
     assert _data_path(store) == (data_path, version)  # the source is untouched
 

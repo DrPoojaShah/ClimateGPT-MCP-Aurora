@@ -1,4 +1,4 @@
-"""SQLite copy of one published NASA POWER data file (draft card after 01A-219).
+"""One SQLite store per published data version (draft card after 01A-219).
 
 01A-219 keeps an index of the published CSV in the memory of every server
 process: about 5.5 s to build and about 50 MiB more peak memory per process,
@@ -6,12 +6,15 @@ and both grow with every place, year and parameter. This module stores the
 same rows in one SQLite file per published store version, built once, and
 lets the server read that file instead.
 
-* **One file per version.** ``versions/<version>/nasa_power_daily.sqlite``
-  sits beside the published ``nasa_power_daily.csv``. It holds one table
-  (``nasa_power_daily``) with every CSV column as text, in file order
-  (``row_number``), an index on ``(place, parameter, date)``, the place list
-  and a ``store_meta`` table with the dataset version, the row count and the
-  SHA-256 of the CSV it was built from. A manifest beside it
+* **One file per version, all datasets.**
+  ``versions/<version>/nasa_power_daily.sqlite`` sits beside the published
+  ``nasa_power_daily.csv``. It holds the NASA POWER rows (``nasa_power_daily``:
+  every CSV column as text, in file order (``row_number``), with an index on
+  ``(place, parameter, date)``) and every other dataset the MCP server reads
+  (``src/mcp/store_tables.py``): the GSA PVOUT records and values, one shared
+  ``places`` table and the provenance manifests. ``store_meta`` records the
+  dataset version, the SHA-256 of each source file, and a row count and
+  SHA-256 for every table. A manifest beside the file
   (``nasa_power_daily.sqlite.json``) records the same facts plus the SHA-256
   and size of the SQLite file itself.
 * **Built once, never edited.** :func:`build_sqlite` writes a temporary file,
@@ -61,7 +64,7 @@ from typing import Any, Iterable
 from urllib.parse import quote
 
 SQLITE_ENV = "NASA_POWER_SQLITE"
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 TABLE = "nasa_power_daily"
 ROW_COLUMN = "row_number"
 INDEX_NAME = "nasa_power_daily_place_parameter_date"
@@ -184,8 +187,13 @@ def build_sqlite(
     expected_rows: int | None = None,
     expected_sha256: str | None = None,
     overwrite: bool = False,
+    sources: dict | None = None,
 ) -> dict:
     """Build the SQLite file of one published CSV and return its manifest.
+
+    The GSA, places and manifest tables are built from the files the server
+    reads now (``store_tables.default_sources``); ``sources`` replaces any of
+    them by name.
 
     ``expected_rows`` and ``expected_sha256`` (from ``current.json``) are
     checked against the CSV when given. The file is written under a temporary
@@ -257,12 +265,21 @@ def build_sqlite(
             "CREATE INDEX %s ON %s (%s)"
             % (INDEX_NAME, TABLE, ", ".join(_quoted(c) for c in INDEX_COLUMNS))
         )
-        connection.execute("CREATE TABLE places (place TEXT PRIMARY KEY) WITHOUT ROWID")
-        connection.execute(
-            f'INSERT INTO places SELECT DISTINCT "place" FROM {TABLE} '
-            "WHERE \"place\" <> ''"
-        )
-        place_count = connection.execute("SELECT count(*) FROM places").fetchone()[0]
+        from src.mcp import store_tables
+
+        extra = store_tables.add_tables(connection, TABLE, sources)
+        place_count = connection.execute(
+            "SELECT count(*) FROM places WHERE nasa_power_rows = 1"
+        ).fetchone()[0]
+        tables = {
+            name: store_tables.table_checksum(connection, name)
+            for name in store_tables.all_tables(TABLE)
+        }
+        if tables[TABLE]["rows"] != row_count:
+            raise SqliteBuildError(
+                "SQLite holds %d rows, the data file has %d"
+                % (tables[TABLE]["rows"], row_count)
+            )
         parameter_count = connection.execute(
             f'SELECT count(DISTINCT "parameter") FROM {TABLE}'
         ).fetchone()[0]
@@ -277,6 +294,8 @@ def build_sqlite(
             "parameters": parameter_count,
             "columns": list(fieldnames),
             "index": {"name": INDEX_NAME, "columns": list(INDEX_COLUMNS)},
+            "tables": tables,
+            "sources": extra["sources"],
             "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "sqlite_library_version": sqlite3.sqlite_version,
         }
@@ -367,7 +386,12 @@ class SqliteStore:
             if meta.get("schema_version") != SCHEMA_VERSION:
                 raise SqliteStoreMismatch("unknown SQLite store layout")
             columns = meta.get("columns")
-            if not isinstance(columns, list) or not isinstance(meta.get("rows"), int):
+            if (
+                not isinstance(columns, list)
+                or not isinstance(meta.get("rows"), int)
+                or not isinstance(meta.get("tables"), dict)
+                or not isinstance(meta.get("sources"), dict)
+            ):
                 raise SqliteStoreMismatch("incomplete SQLite store metadata")
             if (
                 dataset_version is not None
@@ -397,13 +421,19 @@ class SqliteStore:
     def close(self) -> None:
         self._connection.close()
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self._connection
+
     def places(self) -> tuple[str, ...]:
-        """Sorted non-empty place names, as the place list reads them."""
+        """Sorted non-empty place names of the NASA POWER rows."""
 
         return tuple(
             sorted(
                 place
-                for (place,) in self._connection.execute("SELECT place FROM places")
+                for (place,) in self._connection.execute(
+                    "SELECT place FROM places WHERE nasa_power_rows = 1"
+                )
                 if place
             )
         )
@@ -446,16 +476,25 @@ class SqliteStore:
 
 
 # One open file at a time: a published version replaces the previous one.
-_LOCK = threading.RLock()
+_LOCK = LOCK = threading.RLock()
 _OPEN: dict[tuple, SqliteStore] = {}
 _WARNED: set[tuple] = set()
-_STATS: dict[str, Any] = {"opens": 0, "served": 0, "fallbacks": 0, "reasons": {}}
+_STATS: dict[str, Any] = {
+    "opens": 0,
+    "served": 0,
+    "served_by": {},
+    "fallbacks": 0,
+    "reasons": {},
+}
 
 
-def _fallback(key: tuple, reason: str) -> None:
+def _fallback(key: tuple, reason: str, close: bool = True) -> None:
     # Whatever was open belongs to another version or is no longer usable.
-    # Closing it lets a pruned version's disk space be reclaimed.
-    _close_all()
+    # Closing it lets a pruned version's disk space be reclaimed. (A source
+    # file that differs from the stored one leaves the store open: its other
+    # tables are still right.)
+    if close:
+        _close_all()
     _STATS["fallbacks"] += 1
     _STATS["reasons"][reason] = _STATS["reasons"].get(reason, 0) + 1
     if (key, reason) not in _WARNED:
@@ -463,10 +502,32 @@ def _fallback(key: tuple, reason: str) -> None:
             _WARNED.clear()
         _WARNED.add((key, reason))
         log.warning(
-            "NASA POWER SQLite store not used (%s); using the in-memory index: %s",
+            "NASA POWER SQLite store not used (%s); using the file readers: %s",
             reason,
             key[1] if len(key) > 1 else key,
         )
+
+
+def note_fallback(key: tuple, reason: str, close: bool = False) -> None:
+    """Count (and log once) a lookup the file readers answer instead."""
+
+    with _LOCK:
+        _fallback(key, reason, close)
+
+
+def note_served(kind: str) -> None:
+    """Count one lookup answered from the SQLite store (``nasa``, ``gsa``...)."""
+
+    with _LOCK:
+        _STATS["served"] += 1
+        _STATS["served_by"][kind] = _STATS["served_by"].get(kind, 0) + 1
+
+
+def current_store(data_path: Path, dataset_version: str) -> "SqliteStore | None":
+    """The open SQLite store of this data file version, or None (fallback)."""
+
+    with _LOCK:
+        return _current(data_path, dataset_version)
 
 
 def _close_all() -> None:
@@ -536,7 +597,7 @@ def matching_rows(
         except sqlite3.Error:
             _fallback((str(dataset_version), str(store.path)), "SQLite query failed")
             return None
-        _STATS["served"] += 1
+        note_served("nasa")
         return rows
 
 
@@ -554,7 +615,7 @@ def places(data_path: Path, dataset_version: str) -> tuple[str, ...] | None:
             return None
         if not names:
             return None
-        _STATS["served"] += 1
+        note_served("places")
         return names
 
 
@@ -564,7 +625,10 @@ def close_sqlite() -> None:
     with _LOCK:
         _close_all()
         _WARNED.clear()
-        _STATS.update(opens=0, served=0, fallbacks=0, reasons={})
+        _STATS.update(opens=0, served=0, served_by={}, fallbacks=0, reasons={})
+        from src.mcp import store_tables
+
+        store_tables.clear_hashes()
 
 
 def sqlite_stats() -> dict[str, Any]:
@@ -574,6 +638,7 @@ def sqlite_stats() -> dict[str, Any]:
         return {
             "opens": _STATS["opens"],
             "served": _STATS["served"],
+            "served_by": dict(_STATS["served_by"]),
             "fallbacks": _STATS["fallbacks"],
             "reasons": dict(_STATS["reasons"]),
             "open_files": len(_OPEN),
@@ -587,10 +652,15 @@ def verify_sqlite(data_path: Path, dataset_version: str | None = None) -> dict:
     """Compare a SQLite file with its CSV, row by row, and return a report.
 
     Checks the recorded dataset version, the CSV's SHA-256 and row count, the
-    SQLite file's SHA-256 against the manifest, the index, and that every
-    stored row equals the CSV row at the same position. ``report["ok"]`` is
-    True only if every check passed.
+    SQLite file's SHA-256 against the manifest, the index, that every stored
+    NASA POWER row equals the CSV row at the same position, that every table
+    still has its recorded row count and SHA-256, and that the GSA, roster and
+    manifest files the server would read now are the ones stored (a file left
+    out when the store was built is reported with its reason and is not a
+    failure). ``report["ok"]`` is True only if every check passed.
     """
+
+    from src.mcp import store_tables
 
     data_path = Path(data_path)
     path = sqlite_path(data_path)
@@ -634,6 +704,30 @@ def verify_sqlite(data_path: Path, dataset_version: str | None = None) -> dict:
             if same and cursor.fetchone() is not None:
                 same = False
         report["rows_compared"] = compared
+        report["tables"] = {}
+        for name, recorded in meta["tables"].items():
+            found = store_tables.table_checksum(store.connection, name)
+            report["tables"][name] = {**found, "as_recorded": found == recorded}
+        checks["table_checksums"] = set(report["tables"]) == set(
+            store_tables.all_tables(TABLE)
+        ) and all(table["as_recorded"] for table in report["tables"].values())
+        current = store_tables.default_sources()
+        report["sources"] = {
+            name: {
+                "file": entry.get("file"),
+                "stored": bool(entry.get("stored")),
+                "reason": entry.get("reason"),
+                "same_as_current_file": store_tables._same_file(
+                    store, name, current.get(name)
+                ),
+            }
+            for name, entry in meta["sources"].items()
+        }
+        checks["stored_sources_current"] = all(
+            source["same_as_current_file"]
+            for source in report["sources"].values()
+            if source["stored"]
+        )
         checks["rows_identical"] = same
         checks["row_count"] = same and compared == meta.get("rows")
     finally:
@@ -655,8 +749,10 @@ def _pointer(store: Path) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build or verify the SQLite file of the current NASA POWER "
-        "store version (the version current.json points to)."
+        description="Build or verify the SQLite store of the current published "
+        "data version (the version current.json points to). It holds the NASA "
+        "POWER rows and the GSA, place and manifest files the server reads "
+        "(GSA_RECORDS_PATH, GSA_PLACES_PATH and NASA_POWER_PLACES are honoured)."
     )
     parser.add_argument("command", choices=("build", "verify"))
     parser.add_argument(
