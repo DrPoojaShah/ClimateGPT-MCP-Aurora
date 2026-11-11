@@ -9,9 +9,9 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 
 * **Scope change (10 November 2026).** The card first covered the NASA POWER
   store only. It now covers all data the MCP server reads. The evidence and
-  the three review rounds of the first stage are kept in
-  [`nasa-power-only-stage/`](nasa-power-only-stage/); everything below is for
-  the new scope and was measured again.
+  the three review rounds of the first stage (`nasa-power-only-stage/`) are
+  archived outside the repository (section 8); everything below is for the new
+  scope and was measured again.
 * All evidence here is offline. **No ClimateGPT or other model request was
   sent.**
 * Partner guide: [`docs/mcp/nasa-power-sqlite-store.md`](../../mcp/nasa-power-sqlite-store.md).
@@ -41,6 +41,9 @@ result. It does not:
   beside the data.
 * **Turned on, results are identical too** (section 3), but that is not what
   protects the campaigns: the default is.
+* **Both sides run in CI's normal `pytest`:** the default as above, and every
+  switch turned on inside the tests (`tests/unit/test_switches_on.py` and the
+  tests named in section 2).
 * **Campaign 2 runs with it off** (nothing set), as Campaign 1 does. Turning
   it on for a campaign would be a separate decision.
 
@@ -117,7 +120,7 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 ## 2. Tests
 
-94 tests added (`main` at `1bc98e7` has 1214; this branch has 1308):
+103 tests added (`main` at `1bc98e7` has 1214; this branch has 1317):
 
 * `tests/unit/test_nasa_power_sqlite.py` (58) and four in
   `tests/unit/test_nasa_power_update.py`: the first stage (builder, same
@@ -145,10 +148,18 @@ with the Python standard-library `sqlite3` module (no new dependency).
     every tool.
 * `tests/unit/test_default_path_same_as_main.py` (11): see "No effect on
   results".
+* `tests/unit/test_switches_on.py` (9): each switch set inside the test.
+
+| Switch, turned on in the test | Tests |
+|---|---|
+| `NASA_POWER_SQLITE` = `on`, `1`, `true`, `yes`, ` ON ` | `test_switches_on.py`: all three tool families answered by SQLite, 0 fallbacks, no index build. Also most of `test_nasa_power_sqlite.py` and `test_store_tables.py`, and `test_turned_on_the_output_is_still_the_same_as_main` (same bytes as `main`) |
+| `--build-sqlite`, `"build_sqlite": true` | `test_switches_on.py`: the flag and the configuration key reach the update job (off without them); `test_nasa_power_update.py`: the version is published with a verified SQLite file, and a failed build publishes nothing |
+| `GSA_PLACES_PATH` | `test_switches_on.py`: the named roster is used by the file readers, and is stored and served with SQLite on; `test_store_tables.py`: a roster changed after the build |
+| Runner evidence record | `test_switches_on.py`: `mcp_server_settings` holds `NASA_POWER_SQLITE` only when it is set |
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1308 passed at `a0658ba` |
+| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1317 passed with `tests/unit/test_switches_on.py` added (no change under `src/` since `a0658ba`) |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
 | Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1308 passed, 0 flake8 problems, black unchanged at `a0658ba` ([run-vm-a0658ba.txt](run-vm-a0658ba.txt)); 1306 at `6bdbba4` ([run-vm-6bdbba4.txt](run-vm-6bdbba4.txt)) and 1294 at `b6f7ff6`, before the later tests were added |
 | CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `a0658ba`, the last code commit (11 November 2026, 02:57 UTC), and on `6bdbba4` and `b6f7ff6`: flake8, black, pytest passed |
@@ -197,9 +208,11 @@ snapshot (the one the server serves there), commit `a0658ba`, the last code comm
   The differences are the same with both readers; the likely cause is output
   changes merged after those runs, which was not checked.
 * Mac (store version `…20261021-r20261024…`): 526 of 526 identical, 0
-  fallbacks ([replay-mac.json](replay-mac.json)).
+  fallbacks ([replay-mac-summary.json](replay-mac-summary.json)).
 
-Evidence: [replay-vm.json](replay-vm.json), [verify-vm.json](verify-vm.json).
+Evidence: [replay-vm-summary.json](replay-vm-summary.json) (settings, store,
+checksums, counters and totals; the 526 per-call comparisons are in the
+archived full file, section 8), [verify-vm.json](verify-vm.json).
 
 ## 4. Benchmark on the Aurora VM (method of 01A-219 section 5)
 
@@ -305,17 +318,18 @@ The build takes about twice as long as in the first stage (13 s, 125 s)
 because it now also computes the checksum of every table. Builder memory does
 not grow with the store.
 
-Evidence: [benchmark-vm.json](benchmark-vm.json),
-[benchmark-vm-x10.json](benchmark-vm-x10.json),
-[build-vm.json](build-vm.json), [manifest-vm.json](manifest-vm.json),
-[verify-vm.json](verify-vm.json), [build-vm-x10.json](build-vm-x10.json),
+Evidence: [benchmark-vm-summary.json](benchmark-vm-summary.json),
+[benchmark-vm-x10-summary.json](benchmark-vm-x10-summary.json) (every number
+in the tables above; the per-mode detail is in the archived full files),
+[manifest-vm.json](manifest-vm.json), [verify-vm.json](verify-vm.json),
 [manifest-vm-x10.json](manifest-vm-x10.json),
 [verify-vm-x10.json](verify-vm-x10.json),
 [scale-gsa-x10-vm.json](scale-gsa-x10-vm.json),
 [build-time-vm.txt](build-time-vm.txt),
 [build-time-vm-x10.txt](build-time-vm-x10.txt),
-[run-vm-b6f7ff6.txt](run-vm-b6f7ff6.txt),
-[benchmark-mac.json](benchmark-mac.json) (Mac, for comparison).
+[benchmark-mac-summary.json](benchmark-mac-summary.json) (Mac, for
+comparison). The build output (`build-vm*.json`, identical to the manifests)
+and the run log `run-vm-b6f7ff6.txt` are archived (section 8).
 
 ## 5. Partner documentation
 
@@ -374,7 +388,7 @@ folder; the round count restarted with the new scope) agree.
 * [x] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers (section 3: 526 of 526 on the VM and on the Mac; Astra rounds 1 to 3: met)
 * [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time and peak memory for each tool family, plus the same numbers on a store scaled to at least 10× the places, reported against the current readers (section 4; Astra rounds 1 to 3: met)
 * [x] Partner documentation updated: how to build the SQLite file, how to add a place and its data, and the memory and disk needed (section 5; Astra rounds 1 to 3: met)
-* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 94 tests added, `team-aurora/local-ci` passed on `a0658ba`, the last code commit (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
+* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 103 tests added, `team-aurora/local-ci` passed on `a0658ba`, the last code commit (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
 * [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
 ## 7. Reproduction
@@ -394,7 +408,7 @@ python -m src.mcp.nasa_power_sqlite build  --store ~/sqlite-bench/store
 python -m src.mcp.nasa_power_sqlite verify --store ~/sqlite-bench/store
 
 export NASA_POWER_STORE=~/sqlite-bench/store
-python -m scripts.evaluation.replay_nasa_sqlite --out replay-vm.json
+python -m scripts.evaluation.replay_nasa_sqlite --out replay-vm.json      # full output
 python -m scripts.evaluation.nasa_sqlite_benchmark --out benchmark-vm.json
 
 # 10x store: NASA POWER rows, GSA records and roster, and its SQLite file
@@ -407,6 +421,58 @@ NASA_POWER_STORE=~/sqlite-bench/store-x10 \
 The 10× store used here was written in the first stage; its `gsa` folder was
 added with `scale_nasa_store --gsa-only` and its SQLite file rebuilt with
 `GSA_RECORDS_PATH` and `GSA_PLACES_PATH` naming that folder
-([run-vm-b6f7ff6.txt](run-vm-b6f7ff6.txt)). None of these commands sends a
+(`run-vm-b6f7ff6.txt`, archived). None of these commands sends a
 request to ClimateGPT. The scratch stores are in `~/sqlite-bench` on the VM
 (6.6 GB for the 10× store) and can be deleted.
+
+## 8. Archived evidence
+
+To keep the pull request small, the bulky evidence was moved out of the
+repository on 11 November 2026. Nothing was deleted: every file below was
+copied, compared byte for byte, and only then removed from the branch. It is
+also still in the branch history (last present at `36da1ee`).
+
+* **Where now:** `~/Desktop/Capstone/evidence-archive/wt-draft-sqlite-nasa-index/`
+  on Matt's Mac, with the same relative paths. **It will be uploaded to
+  SharePoint** (not uploaded yet).
+* **What stays in the repository:** this README, the summaries of the replay
+  and the benchmarks (each names the SHA-256 of its full file), the manifests
+  and `verify` reports with the checksums, the latest Astra review and the
+  latest VM test log.
+* Paths are under `docs/evaluation/draft-sqlite-nasa-index/`.
+
+| Archived file | SHA-256 |
+|---|---|
+| `astra-review-1.md` | `5f53b4d0548e7cb1a4f32e1f9461861200ba5bd13db534240d2ecd2c4ce9ca07` |
+| `astra-review-2.md` | `3f753d16be5588f7a50d0944261740d36879a30afbf4c4fba80e177c6be6d45c` |
+| `benchmark-mac.json` | `d8a7fa7b65a8736ae35343e43a467a9095d58d37dc9d3466ee70924743012c61` |
+| `benchmark-vm-x10.json` | `f737cce2e632ef751f9607cc1bd95979930fb1e1c3cbdd4b1cccef3c9a7d5030` |
+| `benchmark-vm.json` | `8ed122c0b8643af90a5443501cfadc984ad8940d86a42be5e72e54068634eae9` |
+| `build-vm-x10.json` | `0940b8af500de3a85524fd7c16a33002f1852ee6d8f9bc440d46e5b5d4c751ac` |
+| `build-vm.json` | `6b3992f42d79d1dc37994c702cb032365becc7f93f7342a835efc75a76539dea` |
+| `nasa-power-only-stage/astra-review-1.md` | `80f16f782527936bf459bd26a92a4563dff91281f2f31e80550c888d0afe8f67` |
+| `nasa-power-only-stage/astra-review-2.md` | `91c0b050f7bef4bda114b86e996f3079ec9bc176d711732ae4fb35b46729439e` |
+| `nasa-power-only-stage/astra-review-3.md` | `7b4f6f32ccdb420fb4bb90dc02cff9225e6008e52890531bec5e4d76f937d4d2` |
+| `nasa-power-only-stage/benchmark-mac.json` | `f82344d7064f66a5a3b58eb57a596b8d26641818230232b4a3c09c46f2b9a77d` |
+| `nasa-power-only-stage/benchmark-vm-6005664.json` | `f5952c563d40fcca57de48a6894ae9cfda34f324dd38b1f822f7469edb767e92` |
+| `nasa-power-only-stage/benchmark-vm-x10.json` | `3225b7e66de261fa3a15dcc6c14ffd796c4be7ce136dad6d11b92b4d518f830e` |
+| `nasa-power-only-stage/benchmark-vm.json` | `a22e29679ccc77534e23d65c0062fb8cdc54672f87a12882ce409b1836dcde10` |
+| `nasa-power-only-stage/build-memory-vm.txt` | `577add8a1d9092a5098fa4ba068fc14fe9015c28a4528f55e9acca88ec0db13e` |
+| `nasa-power-only-stage/build-vm.json` | `69aa01cd4d8c3c0978101ece0510ce092099f3daeae8f1533d30c66fd5219f97` |
+| `nasa-power-only-stage/manifest-vm-x10.json` | `77eb75e2652b0b80a019328851873b31888da488bcab45f62ed27206f621cbb1` |
+| `nasa-power-only-stage/manifest-vm.json` | `69aa01cd4d8c3c0978101ece0510ce092099f3daeae8f1533d30c66fd5219f97` |
+| `nasa-power-only-stage/replay-mac.json` | `c87456b350e600caff2577a443af6e8555a6611b55139e63a60d05f62ed3c055` |
+| `nasa-power-only-stage/replay-vm-6005664.json` | `7d71e5afea30cd97e3fca5f4d05ecdf0f58636084fb2a69813c4f4775fbb1f6b` |
+| `nasa-power-only-stage/replay-vm-e0bdb65.json` | `70ed6a076d1f6ac6f7e19aff1f556939d5ef64f463003d3116877877f6179994` |
+| `nasa-power-only-stage/replay-vm.json` | `5a3d05af275df934b6dc848ae2ad4a440ae547b89b65c850b246c8878eb2def1` |
+| `nasa-power-only-stage/run-vm-6005664.txt` | `c8f5d2bd2e6c435da845c04212dd7acdd249fed7417040cecbccb521414805d4` |
+| `nasa-power-only-stage/run-vm-e0bdb65.txt` | `6ffebc86b95e299153b2fb6a2a3737bebcaab20ede509b38226a04f4947bb2c9` |
+| `nasa-power-only-stage/run-vm-x10.txt` | `eee8be80ab874a5df13ce98b55e276348ff25f6536d88e4cc3350a82ed8e4ef2` |
+| `nasa-power-only-stage/run-vm.txt` | `6da9a416d01a89d2c3fbb9082268a25ec3c190c6d1d889f5c3863932d7ca17e6` |
+| `nasa-power-only-stage/scale-x10-vm.json` | `85c79ba8eb90f724bee2b720b69784ef69dae66e89399c240a43fa64d1d12c8d` |
+| `nasa-power-only-stage/verify-vm.json` | `68361a0e57b7d6d6c4ccccedb87fcc3424857dec840e2a4c151a8b6e9fce83e4` |
+| `replay-mac.json` | `d1186b833d1b25cab43cb68bcca265895c64f1520c8888b1b103f7c3655d0608` |
+| `replay-vm.json` | `3d1c6006be93d20dbfcaf40213055395594b8b0f8bc6f1efbdeb4aec2468c612` |
+| `run-vm-6bdbba4.txt` | `571497c08a4a4a3d1bf3fe385989cce55e3c65963828737501200560d92e8a84` |
+| `run-vm-a0658ba.txt` | `133ddf2e57a16e84d4567d6b42e1cec282ba43f7c0c624316f8eb3eaf43a2ab6` |
+| `run-vm-b6f7ff6.txt` | `4e8da6b55a2aec45f6ddaad0db22045abcc9ca786c40c6bf46a4f37a910813e4` |
