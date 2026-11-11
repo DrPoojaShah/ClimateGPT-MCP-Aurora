@@ -373,6 +373,7 @@ now added.
 | `astra-review-6.md` | `8dd5c4984889f473d94df4543ed634d038ffc6741f77f89184d1edd8107b5d9a` |
 | `astra-review-7.md` | `4880a68d67762a3caaf7cdd1ebc8ddce4de892a328da71ec32b6b2c5b4932020` |
 | `astra-review-8.md` | `05a5461a5d99c3caa292e1af5922d39f151267e2829b2719f96f95c224265063` |
+| `astra-review-9.md` | `5ccf768ec8b8fdd0a6bf671fdd17c1d8dfabb0dd14646722e0fe0e22ab93bf70` |
 | `vm/tests-10109c5.log` | `6bf274336a8c1f7a98e05fd8c3a165563cfdd446d97718bdcb9da1ac1efe0389` |
 | `vm/tests-28efd18.log` | `878ada9175447561ec0aae1fc215c155c0c90367d8eb11fd4f00c4823192bc2b` |
 | `vm/tests-2b2d5d2.log` | `05e2e8c7011004ceb135b96af27161d61453794306a5fd0b9a112c3c7b3e2d10` |
@@ -447,14 +448,15 @@ only its latest review is kept here (`astra-review-<round>.md`); the earlier one
 | 2 | `bfd53f5` | Same verdicts on the criteria. Four more defects in the comparison of live runs. | All four fixed with tests: an invalid control blocks every decision, wrong settings give no decision, coverage is checked against the intended questions and repeats, and the runner refuses a relative-date bank resolved for another date. |
 | 3 | `e36e73c` | Same verdicts on the criteria. Three smaller defects in the comparison report. | All three fixed with tests: the nine relative-date questions are required from the committed template, a variant without its benchmark batch is reported instead of crashing, and the reported overall pass applies the date requirement (the grader's own count is kept beside it). |
 | 4 | `ae062d1` | Same verdicts on the criteria. Two more defects in the comparison of live runs, and the note that the VM log was for an earlier commit. | Both fixed with tests: relative-date runs are paired with the control only on the same run date, and a run recorded twice blocks the decision. `vm/` now has the log of the last code commit. |
-| 5 | `0732b7a` | Criteria 1 to 4 met; 5 not met (live comparison not run); 6 and 7 open. Two more defects in the comparison of live runs. Last line: NOT DONE, because of criterion 5. | Both fixed with tests in the next commit: relative-date runs of a version must all be on one date, and settings other than the variant's must equal the control's. Five rounds was the agreed limit, so these two fixes have not been reviewed by Astra. |
+| 5 | `0732b7a` | Criteria 1 to 4 met; 5 not met (live comparison not run); 6 and 7 open. Two more defects in the comparison of live runs. Last line: NOT DONE, because of criterion 5. | Both fixed with tests in the next commit: relative-date runs of a version must all be on one date, and settings other than the variant's must equal the control's. Five rounds was the limit agreed at that time; rounds 6 to 9 later reviewed these two fixes. |
 | 6 | `20a38c3` | Asked for by Matt on "no effect on results". No default-path difference from `main` found. Four findings: the default-path test was too narrow, its snapshot script called branch-only code, the token gate was not among the comparison's invariant settings, and this README overstated the test. | All four addressed: seven offline scenarios, a run of `main`'s own files on the same machine, the token gate added, and the limits of the test stated. |
 | 7 | `ace3530` | Criteria 1 to 4 met, 5 blocked. Two defects in the comparison of live runs. | Both fixed with tests: the NASA POWER dataset version is recorded, must equal the control's and the bank's; a token result needs complete token counts. |
 | 8 | `fbb835f` | Same verdicts. One defect: token completeness did not cover the relative-date runs; and the verification text was stale. | Fixed with a test; the verification table is for `72fe63f`. |
 | 9 | `e04f451` | Criteria 1 to 4 met; 5, 6 and 7 blocked (live comparison after Campaign 2, review and merge, verifier). No defect of medium or higher severity. Last line: ALL MET EXCEPT VERIFIER AND MERGE. | One low finding (this history stopped at round 5), fixed here. |
+| 10 | `e4fbf3b` | After the evidence trim and the added switch-on test: same verdicts, nothing regressed, no defect of medium or higher severity. Last line: ALL MET EXCEPT VERIFIER AND MERGE. | One low finding (the round 5 row read as if its fixes were still unreviewed), fixed here. |
 
-Across the nine rounds Astra and the evidence here agree on every criterion: 1 to 4 met, 5 blocked
+Across the ten rounds Astra and the evidence here agree on every criterion: 1 to 4 met, 5 blocked
 until the live runs (after Campaign 2), 6 and 7 open. All 17 defects it reported in code were in the
 comparison of live runs (`prompt_schema_variants.py compare` and the run script), which has not been
 used yet; none was in the prompt, the server settings, the relative-date questions or the token
-replay. Every fix up to round 8 was seen by a later round; round 9 found nothing further in the code.
+replay. Every fix up to round 8 was seen by a later round; rounds 9 and 10 found nothing further in the code.
