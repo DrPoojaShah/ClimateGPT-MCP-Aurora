@@ -1,0 +1,30 @@
+2026-11-11T20:17:35Z CHECK HEAD=bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39
+2026-11-11T20:17:35Z CHECK tracked_changes=0 (clean)
+2026-11-11T20:17:35Z CHECK bank_sha256=c0df51151c5b8b50a3f87e1eadb8c8ae4e82cc49cad0a3022774b36ad1e98b59
+2026-11-11T20:17:35Z CHECK NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3
+2026-11-11T20:17:35Z CHECK key_loaded=yes (not printed)
+2026-11-11T20:17:35Z START baseline B001-B139 cap=501
+2026-11-11T21:05:42Z END baseline B001-B139 rc=0
+2026-11-11T21:05:42Z START baseline B140-B277 cap=497
+2026-11-11T22:03:29Z END baseline B140-B277 rc=0
+2026-11-11T22:03:29Z START mcp B001-B069 cap=828
+2026-11-11T22:06:53Z END mcp B001-B069 rc=1
+2026-11-11T22:06:53Z STOP: batch mcp B001-B069 exited 1; resume manually with --only into a new file
+2026-11-11T22:55:23Z RESUME1 after mcp B001-B069 stop at B022 repeat 1 (connection_error); first file kept as is
+2026-11-11T22:55:23Z CHECK HEAD=bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39
+2026-11-11T22:55:23Z CHECK tracked_changes=0 (clean)
+2026-11-11T22:55:23Z CHECK bank_sha256=c0df51151c5b8b50a3f87e1eadb8c8ae4e82cc49cad0a3022774b36ad1e98b59
+2026-11-11T22:55:23Z CHECK NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3
+2026-11-11T22:55:23Z CHECK key_loaded=yes (not printed)
+2026-11-11T22:55:23Z START mcp B001-B069-resume1 cap=576 repeats=3
+2026-11-11T23:04:23Z NOTE Captain flagged gap (B001-B021 repeats 2-3, 42 runs): already queued as resume2 (--repeats 2) directly after resume1, before B070-B139
+2026-11-11T23:13:44Z END mcp B001-B069-resume1 rc=0
+2026-11-11T23:13:45Z START mcp B001-B069-resume2 cap=168 repeats=2
+2026-11-11T23:19:45Z END mcp B001-B069-resume2 rc=0
+2026-11-11T23:19:45Z START mcp B070-B139 cap=840 repeats=3
+2026-11-11T23:46:13Z END mcp B070-B139 rc=0
+2026-11-11T23:46:13Z START mcp B140-B208 cap=828 repeats=3
+2026-11-12T00:09:58Z END mcp B140-B208 rc=0
+2026-11-12T00:09:58Z START mcp B209-B277 cap=828 repeats=3
+2026-11-12T00:43:42Z END mcp B209-B277 rc=0
+2026-11-12T00:43:42Z CAMPAIGN-1-DONE

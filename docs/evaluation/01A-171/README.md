@@ -23,6 +23,8 @@ Owner: John Matthew Kope. Verifier: Pranavi Potnuru (`ppotnuru`).
 - [ ] Pull request reviewed and merged
 - [ ] Verifier: @ppotnuru
 
+> **Superseded.** The sections from here to [Evidence files](#evidence-files) are the 01A-170 preparation record (commit `7d2da23`, bank `0bf19f1f…`, `--pause 2`). Campaign 1 ran on the 01A-224 re-freeze instead: commit `bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39`, bank SHA-256 `c0df51151c5b…`, `--no-pause`, `--steps-out` in both modes, with the commands in [`docs/evaluation/01A-224/README.md`](../01A-224/README.md). Do not run the commands below.
+
 ## Inputs frozen by 01A-170
 
 Copied from [`docs/evaluation/01A-170/README.md`](../01A-170/README.md); that
@@ -89,6 +91,8 @@ batch).
 | | **Total** | | | **1,662** | **4,322** (ceiling, not an estimate) |
 
 ## Commands
+
+> **Superseded by the 01A-224 re-freeze** (commit `bc10701`, bank `c0df5115…`). Kept as the preparation record only.
 
 From the repository root of `~/campaign1-wt`. The key is loaded from
 `/etc/team-aurora/.env` into the environment of the runner process only (as
@@ -180,6 +184,8 @@ Batch 3 coverage: the runner runs repeat 1 of every question before repeat 2. Th
 B001–B021 and the error row for B022 repeat 1. Resume 1 holds B022–B069 × 3. Resume 2 holds repeats 2–3 of
 B001–B021 (labelled 1–2 in the file; the runner cannot select a single repeat). Every one of the 207 planned runs
 is recorded exactly once, plus the error row.
+
+**Grading and analysis must remap resume 2:** in `RUN-mcp-B001-B069-resume2.json` (and its steps file), repeat `1` is repeat 2 and repeat `2` is repeat 3 of B001–B021. `scripts/evaluation/campaign1_token_time_summary.py` already does this: it never treats resume 2 rows as repeat 1.
 
 Tool schemas sent (MCP): 7 tools in every steps file, SHA-256 `029072d476adaf43…`, equal to the 01A-224 recorded
 hash. Key search over every file: 0 matches. Store `dataset_version` and HEAD unchanged after the last batch.
