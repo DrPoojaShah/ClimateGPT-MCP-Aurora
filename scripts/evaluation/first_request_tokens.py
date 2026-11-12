@@ -39,6 +39,8 @@ from scripts.integration.token_budget import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+# A representative fixed question, the same at every commit. Exact totals for
+# other questions differ with their length; the tool-schema count does not.
 QUESTION = "What is the long-term PV power potential in Madrid?"
 
 

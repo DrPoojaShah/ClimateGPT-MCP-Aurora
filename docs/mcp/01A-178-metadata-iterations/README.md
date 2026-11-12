@@ -128,10 +128,13 @@ checked against the 01A-220 SHA-256 pins; no model request sent):
 
 - `first_request_tokens_before` / `_after`: the first request of a question
   (MCP system prompt + all tool schemas + the question, as the runner sends
-  it). The question is the only part that differs between questions, so one
-  question ("What is the long-term PV power potential in Madrid?", 11
-  tokens) stands for all; the baseline before any change is the system
-  prompt (41) plus the tool schemas.
+  it), counted for one representative fixed question ("What is the
+  long-term PV power potential in Madrid?", 11 tokens). The same question is
+  used at every commit, so the before and after values are comparable. The
+  exact total of another question's first request differs with the length
+  of that question. The tool-schema count is the same for every question,
+  so it is the general comparison across questions. The baseline before
+  any change is the system prompt (41) plus the tool schemas.
 - `median_result_tokens_before` / `_after`: the median size of one tool
   result, for changes to the tool-output format. These affect the later
   requests of a question, not the first.
