@@ -6,6 +6,7 @@ Offline: a fake transport and a fake MCP client; no request is sent.
 import datetime
 import hashlib
 import json
+import os
 
 import pytest
 
@@ -334,3 +335,98 @@ def test_a_run_on_another_date_than_expected_stops_before_any_request(
     )
     assert status == 0 and len(payloads) == 1
     assert evidence["config"]["run_date_utc"] == "2026-11-11"
+
+
+# --------------------------------------------------------------------------- #
+# --prompt-schema-variant: the one switch for the follow-up run
+# --------------------------------------------------------------------------- #
+
+
+def test_the_one_switch_turns_every_change_on_and_is_recorded(monkeypatch, tmp_path):
+    for name in VARIANT_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    clock = TickingClock(datetime.datetime(2026, 11, 20, 9, 0, tzinfo=UTC))
+    status, payloads, evidence = run_main(
+        monkeypatch,
+        tmp_path,
+        ["--only", "Q01", "--prompt-schema-variant", "all-five"],
+        clock,
+    )
+    assert status == 0
+    prompt = system_messages(payloads)[0]
+    assert (
+        prompt
+        == runner.BOTH_FAMILIES_SYSTEM_PROMPT + " Today's date is 2026-11-20 (UTC)."
+    )
+    config = evidence["config"]
+    assert config["prompt_schema_variant"] == "all-five"
+    assert config["system_prompt_version"] == "v2-both-families"
+    assert config["system_prompt_date"] == "run"
+    assert config["run_date_in_system_prompt"] == "2026-11-20"
+    assert config["system_prompt"] == prompt
+    recorded = config["mcp_server_settings"]
+    assert {k: recorded[k] for k in VARIANT_SETTINGS} == VARIANT_SETTINGS
+    # The switch is the "all" variant of the comparison, and nothing is left
+    # in the environment after the run.
+    assert runner.PROMPT_SCHEMA_VARIANTS["all-five"]["server"] == VARIANT_SETTINGS
+    assert not [name for name in VARIANT_SETTINGS if name in os.environ]
+    # The settings are what the server started by a run would be given.
+    args = runner.parse_args(["--out", "x", "--prompt-schema-variant", "all-five"])[1]
+    environ = {}
+    assert runner.apply_prompt_schema_variant(args, environ) is None
+    assert {
+        k: runner.server_env(environ)[k] for k in VARIANT_SETTINGS
+    } == VARIANT_SETTINGS
+
+
+def test_the_one_switch_is_off_by_default_and_adds_nothing(monkeypatch, tmp_path):
+    for name in VARIANT_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    clock = TickingClock(datetime.datetime(2026, 11, 20, 9, 0, tzinfo=UTC))
+    _, payloads, evidence = run_main(monkeypatch, tmp_path, ["--only", "Q01"], clock)
+    assert system_messages(payloads) == [runner.SYSTEM_PROMPTS[MODE_MCP]]
+    assert "prompt_schema_variant" not in evidence["config"]
+    assert not [name for name in VARIANT_SETTINGS if name in os.environ]
+
+
+def test_the_one_switch_refuses_a_conflicting_single_setting(
+    monkeypatch, tmp_path, capsys
+):
+    monkeypatch.setenv("TEAM_AURORA_RESULT_FORMAT", "frozen")
+    monkeypatch.setenv("CLIMATEGPT_TEAM_A_KEY", FAKE_KEY)
+    monkeypatch.setattr(runner, "default_lock_dir", lambda: tmp_path / "lock")
+
+    async def must_not_run(*args, **kwargs):
+        raise AssertionError("a request would have been sent")
+
+    monkeypatch.setattr(runner, "run_campaign", must_not_run)
+    out = tmp_path / "refused.json"
+    with pytest.raises(SystemExit) as refused:
+        runner.main(["--out", str(out), "--prompt-schema-variant", "all-five"])
+    assert refused.value.code == 2 and not out.exists()
+    assert "TEAM_AURORA_RESULT_FORMAT to compact-v1, but it is frozen" in (
+        capsys.readouterr().err
+    )
+
+
+def test_the_planned_follow_up_switch_is_short_schemas_and_the_date(
+    monkeypatch, tmp_path
+):
+    for name in VARIANT_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    clock = TickingClock(datetime.datetime(2026, 11, 20, 9, 0, tzinfo=UTC))
+    argv = ["--only", "Q01", "--prompt-schema-variant", "short-schemas-date"]
+    status, payloads, evidence = run_main(monkeypatch, tmp_path, argv, clock)
+    assert status == 0
+    prompt = system_messages(payloads)[0]
+    assert (
+        prompt == runner.SYSTEM_PROMPTS[MODE_MCP] + " Today's date is 2026-11-20 (UTC)."
+    )
+    config = evidence["config"]
+    assert config["prompt_schema_variant"] == "short-schemas-date"
+    assert config["system_prompt_version"] == "frozen"
+    recorded = config["mcp_server_settings"]
+    assert recorded["TEAM_AURORA_TOOL_DESCRIPTIONS"] == "short-v1"
+    assert recorded["TEAM_AURORA_RESULT_QUALIFICATIONS"] == "in-result (default)"
+    assert recorded["TEAM_AURORA_RESULT_FORMAT"] == "frozen (default)"
+    assert not [name for name in VARIANT_SETTINGS if name in os.environ]

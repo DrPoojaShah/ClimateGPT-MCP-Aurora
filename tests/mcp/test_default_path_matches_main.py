@@ -1,20 +1,28 @@
-"""The default path is the same as on ``main`` (Matt, 10 November 2026: this
-branch may be merged after Campaign 1 but must not change any result).
+"""With every switch of this card off, nothing the model sees changes.
 
-tests/fixtures/mcp/default-path-main-1bc98e7.json was written by running
-tests/mcp/default_path_snapshot.py against a checkout of ``main`` at 1bc98e7,
-the commit this branch starts from (the command is in the evidence README).
-Here the same snapshot is built from this branch with every variant setting
-unset, and must be equal to it: the tool list, the result text of every
-sample call, the system prompts, every request an offline run sends, and the
-evidence settings and records of that run.
+Matt, 12 November 2026: this branch is merged before the Campaign 2 freeze
+with everything off, and must never interfere with 01A-178, which owns the
+default tool descriptions. So nothing here holds a copy of that wording.
+
+Two kinds of test:
+
+* Against ``main`` as it is when the test runs. The files of the base commit
+  (the merge base with ``origin/main``, or the commit named in
+  ``DEFAULT_PATH_BASE``) are unpacked, tests/mcp/default_path_snapshot.py is
+  run on them and on this checkout, on the same machine, and the two outputs
+  must be the same bytes: the tool list as sent, the result text of every
+  sample call, the system prompts, every request of the offline runs, and
+  their evidence. A later edit of the default wording on ``main`` moves both
+  sides together. Skipped where there is no base to compare with (no git, no
+  ``origin/main``, or this checkout is already ``main``).
+* Without git, everywhere: with the settings unset the server advertises
+  exactly the descriptions the tools are registered with, calls none of this
+  card's functions that change text, and returns each result object as it
+  is; the runner passes no variant setting on.
 """
 
-import hashlib
-import json
-import math
+import asyncio
 import os
-import platform
 import shutil
 import subprocess
 import sys
@@ -22,18 +30,20 @@ import tarfile
 from pathlib import Path
 
 import pytest
+from mcp.server import MCPServer
 
+import src.mcp.server as server_module
 from scripts.integration import climategpt_mcp_nl as runner
 from src.mcp import model_facing
 from tests.mcp import default_path_snapshot as default_path
 from tests.mcp.test_model_facing_variants import nasa_store  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[2]
-# The commit of main this branch starts from, and the snapshot written from it.
-MAIN_COMMIT = "1bc98e78e9f154d3a4584f9370aca8ff5dc89897"
+BASE_ENV = "DEFAULT_PATH_BASE"
 VARIANT_SETTINGS = tuple(model_facing.ENVIRONMENT)
-# What a run of main needs: the code, the tests' helpers and the GSA snapshot.
-MAIN_FOLDERS = [
+# What a run of the base needs: the code, the tests' helpers, the prepared
+# data and the question banks.
+BASE_FOLDERS = [
     "src",
     "scripts",
     "tests",
@@ -41,91 +51,44 @@ MAIN_FOLDERS = [
     "config",
     "docs/provenance",
     "docs/limitations/evidence",
+    "docs/testing",
 ]
-STORED = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "mcp"
-    / "default-path-main-1bc98e7.json"
-)
-STORED_SHA256 = "4d5f7b271c25d2499d46e2723bf333e981cb0c1aa6d5ec7a8b9db3a1f09b0ec1"
 
 
-def differences(now, before, path="", tolerant=False):
-    """Where two JSON values differ: same keys in the same order, same types,
-    same values.
-
-    With `tolerant`, two floats are equal when they agree to nine significant
-    digits. That is used only for the numbers of tool results compared with
-    the stored snapshot, which was written on arm64: the means of the
-    temporary NASA POWER store differ after the 12th digit on x86-64
-    (0.04925877685455582 and 0.04925877685455493), on main as on this branch.
-    """
-    if isinstance(before, dict) and isinstance(now, dict):
-        if list(now) != list(before):
-            return ["%s: keys %s, not %s" % (path, list(now), list(before))]
-        return [
-            found
-            for key in before
-            for found in differences(now[key], before[key], path + "." + key, tolerant)
-        ]
-    if isinstance(before, list) and isinstance(now, list):
-        if len(now) != len(before):
-            return ["%s: %d items, not %d" % (path, len(now), len(before))]
-        return [
-            found
-            for index, (new, old) in enumerate(zip(now, before))
-            for found in differences(new, old, "%s[%d]" % (path, index), tolerant)
-        ]
-    if type(now) is not type(before):
-        return ["%s: %r, not %r" % (path, now, before)]
-    if tolerant and isinstance(before, float):
-        same = math.isclose(now, before, rel_tol=1e-9, abs_tol=0.0)
-    else:
-        same = now == before
-    return [] if same else ["%s: %r, not %r" % (path, now, before)]
-
-
-def result_differences(now, before):
-    """Tool results against the stored ones; "text" is parsed, so that the
-    string the model receives is compared key by key, in order."""
-    found = []
-    if len(now) != len(before):
-        return ["%d results, not %d" % (len(now), len(before))]
-    for new, old in zip(now, before):
-        where = old["tool"]
-        parsed_new = {**new, "text": [json.loads(text) for text in new["text"]]}
-        parsed_old = {**old, "text": [json.loads(text) for text in old["text"]]}
-        found += differences(parsed_new, parsed_old, where, tolerant=True)
-    return found
-
-
-def snapshot_differences(now, before):
-    """A whole snapshot against the stored one: exact, except the result numbers."""
-    rest_now = {**now, "server": {**now["server"], "results": None}}
-    rest_before = {**before, "server": {**before["server"], "results": None}}
-    return differences(rest_now, rest_before) + result_differences(
-        now["server"]["results"], before["server"]["results"]
+def _git(*arguments):
+    git = shutil.which("git")
+    if not git:
+        return None
+    done = subprocess.run(
+        [git, "-C", str(ROOT)] + list(arguments), capture_output=True, text=True
     )
+    return done.stdout.strip() if done.returncode == 0 else None
 
 
-@pytest.fixture(scope="module")
-def stored():
-    return json.loads(STORED.read_text(encoding="utf-8"))
+def base_commit():
+    """The commit of main to compare with, or None when there is none."""
+    named = os.environ.get(BASE_ENV, "").strip()
+    if named:
+        commit = _git("rev-parse", "--verify", named + "^{commit}")
+        if not commit:
+            raise ValueError("%s=%s is not a commit here" % (BASE_ENV, named))
+        return commit
+    head = _git("rev-parse", "HEAD")
+    base = head and _git("merge-base", "HEAD", "origin/main")
+    return base if base and base != head else None
 
 
 @pytest.fixture(scope="module")
 def fresh(nasa_store, tmp_path_factory):  # noqa: F811
     value = default_path.snapshot(tmp_path_factory.mktemp("default_path"), nasa_store)
-    # As the stored file is read: keys sorted. The order of the keys that the
-    # model sees is kept inside the serialised strings (results, requests,
-    # the tool list), which are compared as they are or parsed in order.
-    return json.loads(default_path.dumps(value))
+    return default_path.dumps(value)
 
 
-def test_the_stored_snapshot_of_main_is_the_reviewed_file():
-    digest = hashlib.sha256(STORED.read_bytes()).hexdigest()
-    assert digest == STORED_SHA256
+@pytest.fixture
+def unset(monkeypatch, nasa_store):  # noqa: F811
+    monkeypatch.setenv("NASA_POWER_STORE", str(nasa_store))
+    for name in model_facing.ENVIRONMENT:
+        monkeypatch.delenv(name, raising=False)
 
 
 def test_the_snapshot_code_uses_nothing_this_branch_added():
@@ -133,35 +96,52 @@ def test_the_snapshot_code_uses_nothing_this_branch_added():
     source = Path(default_path.__file__).read_text(encoding="utf-8")
     for added in ("model_facing", "clock", "record_variant", "system_prompt_"):
         assert added not in source, added
+    for added in ("prompt_schema", "tool_descriptions", "describe."):
+        assert added not in source, added
     assert tuple(default_path.VARIANT_ENVIRONMENT) == tuple(model_facing.ENVIRONMENT)
 
 
-def test_default_tool_list_is_byte_identical_to_main(stored, fresh):
-    assert fresh["server"]["tools"] == stored["server"]["tools"]
-    assert fresh["server"]["tools_as_sent"] == stored["server"]["tools_as_sent"]
-
-
-def test_default_results_are_identical_to_main(stored, fresh):
-    assert len(stored["server"]["results"]) == len(default_path.CALLS)
-    assert not result_differences(
-        fresh["server"]["results"], stored["server"]["results"]
+def test_default_path_is_the_same_bytes_as_main_at_test_time(tmp_path, fresh):
+    """Main's own files, run here, give what this checkout gives."""
+    base = base_commit()
+    if base is None:
+        pytest.skip("no commit of main to compare with here")
+    present = [
+        f
+        for f in BASE_FOLDERS
+        if _git("cat-file", "-e", "%s:%s" % (base, f)) is not None
+    ]
+    archive = tmp_path / "base.tar"
+    subprocess.run(
+        ["git", "-C", str(ROOT), "archive", "-o", str(archive), base] + present,
+        check=True,
     )
-    assert {r["is_error"] for r in stored["server"]["results"]} == {True, False}
-
-
-def test_the_comparison_notices_a_changed_value_key_or_order():
-    old = [{"tool": "t", "text": ['{"a":1.5,"b":[1,null]}'], "is_error": False}]
-
-    def changed(text):
-        return result_differences([{**old[0], "text": [text]}], old)
-
-    assert not changed('{"a":1.5000000000001,"b":[1,null]}')
-    assert changed('{"a":1.5001,"b":[1,null]}')
-    assert changed('{"b":[1,null],"a":1.5}')
-    assert changed('{"a":1.5,"b":[1]}')
-    assert changed('{"a":1.5,"b":[1.0,null]}')
-    assert changed('{"a":1.5,"b":[1,null],"c":2}')
-    assert differences({"a": 1.5000000000001}, {"a": 1.5})
+    checkout = tmp_path / "base"
+    with tarfile.open(archive) as tar:
+        tar.extractall(checkout)
+    script = tmp_path / "snapshot.py"
+    shutil.copy(default_path.__file__, script)
+    out = tmp_path / "out.json"
+    environment = {k: v for k, v in os.environ.items() if k not in VARIANT_SETTINGS}
+    environment["PYTHONPATH"] = str(checkout)
+    done = subprocess.run(
+        [sys.executable, str(script), str(out)],
+        cwd=checkout,
+        env=environment,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    before = out.read_text(encoding="utf-8")
+    assert before == fresh, "the default path differs from %s" % base[:7]
+    # The snapshot is not empty: tools, results of both kinds, requests.
+    value = default_path.json.loads(before)
+    assert len(value["server"]["tools"]) >= 7
+    assert {r["is_error"] for r in value["server"]["results"]} == {True, False}
+    runs = value["runner"]["runs"]
+    assert set(runs) == set(RUNS) and all(runs[name]["requests"] for name in RUNS)
+    assert any('"role": "tool"' in p for p in runs["mcp_tool_round_trip"]["requests"])
+    assert runs["mcp_empty_settings"]["requests"] == runs["mcp"]["requests"]
 
 
 RUNS = (
@@ -175,35 +155,55 @@ RUNS = (
 )
 
 
-def test_default_system_prompts_and_requests_are_byte_identical_to_main(stored, fresh):
-    assert fresh["runner"]["system_prompts"] == stored["runner"]["system_prompts"]
-    assert tuple(stored["runner"]["runs"]) == tuple(sorted(RUNS))
-    for name in RUNS:
-        now, before = fresh["runner"]["runs"][name], stored["runner"]["runs"][name]
-        # Each request is the serialised payload, key order included.
-        assert before["requests"], name
-        assert all(isinstance(p, str) for p in before["requests"])
-        assert now["requests"] == before["requests"], name
-    runs = stored["runner"]["runs"]
-    # The scenarios are what they claim to be.
-    assert any('"role": "tool"' in p for p in runs["mcp_tool_round_trip"]["requests"])
-    assert runs["mcp_multi_turn"]["requests"][-1].count('"role": "user"') == 2
-    assert runs["mcp_endpoint_error"]["status"] == 1
-    assert runs["mcp_empty_settings"]["requests"] == runs["mcp"]["requests"]
+def test_off_the_server_advertises_the_registered_descriptions(unset, monkeypatch):
+    """Whatever wording the tools are registered with (01A-178) is sent as it
+    is, and none of this card's text functions is called."""
+
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("a variant function ran with every setting off")
+
+    for name in ("tool_description", "tool_schema", "compact_result"):
+        monkeypatch.setattr(model_facing, name, must_not_run)
+    registered = asyncio.run(MCPServer.list_tools(server_module.server))
+    wording = {tool.name: tool.description for tool in registered}
+    sent = asyncio.run(server_module.server.list_tools())
+    assert {tool.name: tool.description for tool in sent} == wording
+    assert len(wording) >= 7 and all(wording.values())
+    for name, arguments in default_path.CALLS:
+        result = asyncio.run(server_module.server.call_tool(name, arguments))
+        assert result.content[0].text
 
 
-def test_default_evidence_has_the_same_keys_and_values_as_main(stored, fresh):
-    for name in RUNS:
-        now, before = fresh["runner"]["runs"][name], stored["runner"]["runs"][name]
-        assert now["status"] == before["status"], name
-        assert now["config_keys"] == before["config_keys"], name
-        assert now["left_out"] == before["left_out"], name
-        assert now["evidence"] == before["evidence"], name
-        assert now.get("steps") == before.get("steps"), name
-        assert now.get("regraded") == before.get("regraded"), name
-    runs = stored["runner"]["runs"]
-    assert runs["mcp_tool_round_trip"]["steps"]["evidence"]
-    assert runs["mcp"]["regraded"]["status"] == 0
+def test_off_a_result_is_returned_as_the_same_object():
+    payload = {"status": "available", "limitations": ["x"], "value": None, "a": {}}
+    assert model_facing.present_result(payload, model_facing.Settings()) is payload
+    assert model_facing.settings({}).frozen
+
+
+def test_a_default_description_edit_is_followed_not_overridden(unset, monkeypatch):
+    """01A-178 may edit a default description at any time: off, the server
+    sends the new text; on, a variant that keeps the default text starts
+    from the new text."""
+    tool = asyncio.run(MCPServer.list_tools(server_module.server))[0]
+    edited = tool.description + " EDITED-BY-01A-178."
+
+    async def registered(self):
+        tools = await real(self)
+        for item in tools:
+            if item.name == tool.name:
+                item.description = edited
+        return tools
+
+    real = MCPServer.list_tools
+    monkeypatch.setattr(MCPServer, "list_tools", registered)
+
+    def sent():
+        listed = asyncio.run(server_module.server.list_tools())
+        return {item.name: item.description for item in listed}[tool.name]
+
+    assert sent() == edited
+    monkeypatch.setenv(model_facing.RESULT_FORMAT_ENV, model_facing.COMPACT_V1)
+    assert sent().startswith(edited)
 
 
 def test_unset_or_empty_settings_are_off_and_reach_no_server(monkeypatch):
@@ -219,64 +219,16 @@ def test_unset_or_empty_settings_are_off_and_reach_no_server(monkeypatch):
     assert not runner.variant_settings_recorded(args)
 
 
-def test_main_run_here_gives_the_same_bytes_as_this_branch(tmp_path, stored, fresh):
-    """Run the snapshot code on the files of main itself, here, and compare
-    it with this branch and with the stored snapshot.
-
-    Skipped where the commit is not in the local repository (a shallow copy).
-    """
-    git = shutil.which("git")
-    known = git and subprocess.run(
-        [git, "-C", str(ROOT), "cat-file", "-e", MAIN_COMMIT + "^{commit}"],
-        capture_output=True,
-    )
-    if not known or known.returncode != 0:
-        pytest.skip("commit %s of main is not available here" % MAIN_COMMIT[:7])
-    archive = tmp_path / "main.tar"
-    subprocess.run(
-        [git, "-C", str(ROOT), "archive", "-o", str(archive), MAIN_COMMIT]
-        + MAIN_FOLDERS,
-        check=True,
-    )
-    checkout = tmp_path / "main"
-    with tarfile.open(archive) as tar:
-        tar.extractall(checkout)
-    assert not (checkout / "src" / "mcp" / "model_facing.py").exists()
-    script = tmp_path / "snapshot.py"
-    shutil.copy(default_path.__file__, script)
-    out = tmp_path / "out.json"
-    environment = {k: v for k, v in os.environ.items() if k not in VARIANT_SETTINGS}
-    environment["PYTHONPATH"] = str(checkout)
-    done = subprocess.run(
-        [sys.executable, str(script), str(out)],
-        cwd=checkout,
-        env=environment,
-        capture_output=True,
-        text=True,
-    )
-    assert done.returncode == 0, done.stderr[-2000:]
-    main_now = out.read_text(encoding="utf-8")
-    # Same machine, same interpreter: main and this branch, byte for byte.
-    assert default_path.dumps(fresh) == main_now
-    # And the stored file is main's output.
-    assert not snapshot_differences(json.loads(main_now), stored)
-
-
-def test_the_whole_default_snapshot_is_identical_to_main(stored, fresh):
-    assert not snapshot_differences(fresh, stored)
-    if platform.machine() == "arm64":
-        # Where the stored file was written, not even the last digit differs.
-        assert default_path.dumps(fresh) == STORED.read_text(encoding="utf-8")
-
-
 def test_the_snapshot_would_notice_a_variant(
-    nasa_store, tmp_path, monkeypatch
+    nasa_store, tmp_path, monkeypatch, fresh
 ):  # noqa: F811
     """A setting that is on changes the snapshot, so the check has teeth."""
     monkeypatch.setenv(model_facing.RESULT_FORMAT_ENV, model_facing.COMPACT_V1)
     # snapshot() clears the variant settings itself; build the server part
     # directly with one of them on.
-    changed = json.loads(json.dumps(default_path.server_side(nasa_store)))
-    before = json.loads(STORED.read_text(encoding="utf-8"))["server"]
+    changed = default_path.json.loads(
+        default_path.json.dumps(default_path.server_side(nasa_store))
+    )
+    before = default_path.json.loads(fresh)["server"]
     assert changed["tools"] != before["tools"]
     assert changed["results"] != before["results"]

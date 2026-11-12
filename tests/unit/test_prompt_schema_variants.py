@@ -463,7 +463,7 @@ def test_compare_reports_tokens_passes_runtime_and_both_directions(runs):
     assert relative["overall_pass"] == relative["overall_pass_by_grader_alone"] == 27
 
 
-def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
+def test_compare_writes_change_log_rows_in_the_format_of_this_cards_log(runs, tmp_path):
     out = tmp_path / "comparison"
     write_bank(runs, bank_rows())
     code = psv.main(
@@ -477,16 +477,16 @@ def test_compare_writes_change_log_rows_in_the_01a_178_format(runs, tmp_path):
         assert reader.fieldnames == header == psv.CHANGELOG_FIELDS
         rows = {row["version"]: row for row in reader}
     assert set(rows) == {
-        "v2.1-date",
-        "v2.2-prompt-wording",
-        "v2.4-short-schemas",
-        "v2.5-compact-results",
+        "01A-229-v2.1-date",
+        "01A-229-v2.2-prompt-wording",
+        "01A-229-v2.4-short-schemas",
+        "01A-229-v2.5-compact-results",
     }
     assert "NOT COMPARABLE" not in (out / "comparison.md").read_text()
-    assert rows["v2.1-date"]["fail_to_pass"] == "9"
-    assert rows["v2.4-short-schemas"]["pass_to_fail"] == "1"
-    assert rows["v2.4-short-schemas"]["decision"].startswith("revert")
-    assert rows["v2.1-date"]["commit"] == "abcdef1"
+    assert rows["01A-229-v2.1-date"]["fail_to_pass"] == "9"
+    assert rows["01A-229-v2.4-short-schemas"]["pass_to_fail"] == "1"
+    assert rows["01A-229-v2.4-short-schemas"]["decision"].startswith("revert")
+    assert rows["01A-229-v2.1-date"]["commit"] == "abcdef1"
     report = (out / "comparison.md").read_text()
     assert "| `schema` |" in report and "Pass to fail: B001" in report
     assert json.loads((out / "comparison.json").read_text())["changelog_rows"]
@@ -541,7 +541,9 @@ def test_a_variant_that_misses_questions_or_runs_gets_no_decision(runs, tmp_path
     assert "results: questions not run: B001" in result["not_comparable"]
     assert any("B002 2 vs 3" in p for p in result["not_comparable"])
     row = next(
-        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+        r
+        for r in result["changelog_rows"]
+        if r["version"] == "01A-229-v2.5-compact-results"
     )
     assert row["fail_to_pass"] == row["pass_to_fail"] == ""
     assert row["decision"].startswith("no decision")
@@ -583,7 +585,9 @@ def test_a_run_with_the_wrong_settings_gets_no_decision(runs):
     assert decisions(result)["results"].startswith("no decision")
     assert decisions(result)["date"].startswith("keep")
     row = next(
-        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+        r
+        for r in result["changelog_rows"]
+        if r["version"] == "01A-229-v2.5-compact-results"
     )
     assert row["decision"].startswith("no decision") and row["pass_to_fail"] == ""
 
@@ -654,7 +658,9 @@ def test_a_variant_without_its_benchmark_batch_is_reported_not_a_crash(runs):
         result["not_comparable"]
     )
     row = next(
-        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+        r
+        for r in result["changelog_rows"]
+        if r["version"] == "01A-229-v2.5-compact-results"
     )
     assert row["commit"] == "abcdef1" and row["decision"].startswith("no decision")
     assert "| `results` |" in psv.comparison_markdown(result)
@@ -788,7 +794,9 @@ def test_tokens_missing_from_an_answered_request_give_no_token_result(runs):
     decision = entry["vs_frozen"]["suggested_decision"]
     assert decision.startswith("no decision") and "token result is unknown" in decision
     row = next(
-        r for r in result["changelog_rows"] if r["version"] == "v2.5-compact-results"
+        r
+        for r in result["changelog_rows"]
+        if r["version"] == "01A-229-v2.5-compact-results"
     )
     assert row["decision"].endswith("median prompt tokens per request unknown")
     # The same holds for a relative-date run, of the variant or the control.
@@ -813,7 +821,7 @@ def test_compare_needs_a_control(tmp_path):
         psv.compare(psv.load_runs(tmp_path))
 
 
-def test_every_versioned_variant_has_a_row_in_the_01a_178_change_log():
+def test_every_versioned_variant_has_a_row_in_this_cards_change_log():
     with psv.CHANGELOG.open(newline="") as handle:
         rows = {row["version"]: row for row in csv.DictReader(handle)}
     versioned = [v for v in psv.VARIANTS.values() if v.version]
@@ -825,3 +833,147 @@ def test_every_versioned_variant_has_a_row_in_the_01a_178_change_log():
         assert row["decision"].startswith("pending live comparison after Campaign 2")
         assert row["fail_to_pass"] == row["pass_to_fail"] == ""
         assert (psv.ROOT / row["evidence_file"]).is_file()
+
+
+# --------------------------------------------------------------------------- #
+# Follow-up run against Campaign 2: any size, matched on question and repeat
+# --------------------------------------------------------------------------- #
+
+
+def campaign2(records):
+    """Campaign 2 evidence: every switch off, so no variant key is recorded."""
+    return {"config": {"mode": "mcp", "commit": "abcdef1234567"}, "results": records}
+
+
+def follow_up(records, switch="short-schemas-date", commit="abcdef1234567"):
+    config = {"mode": "mcp", "commit": commit, "prompt_schema_variant": switch}
+    return {"config": config, "results": records}
+
+
+FULL = [
+    run_record(question, repeat, passed, 5100)
+    for question, passes in (("B001", "110"), ("B002", "000"), ("B003", "111"))
+    for repeat, passed in enumerate(map(int, passes), 1)
+]
+
+
+def test_follow_up_sample_is_matched_on_question_and_repeat():
+    sample = [
+        run_record("B001", 1, True, 3900),
+        run_record("B001", 2, False, 3900),
+        run_record("B001", 3, True, 3900),
+        run_record("B002", 1, True, 3900),
+        run_record("B002", 2, False, 3900),
+        run_record("B002", 3, False, 3900, error=True),
+    ]
+    result = psv.compare_followup([campaign2(FULL)], [follow_up(sample)])
+    assert result["problems"] == [] and result["decision"].startswith("comparable")
+    assert result["campaign_2_runs"] == 9 and result["follow_up_runs"] == 6
+    assert result["matched_runs"] == 6 and result["matched_questions"] == 2
+    assert result["campaign_2_runs_not_in_follow_up"] == 3
+    assert result["matched_runs_with_an_error"] == 1 and result["compared_runs"] == 5
+    assert result["pass_campaign_2"] == 2 and result["pass_follow_up"] == 3
+    assert result["fail_to_pass_by_question"] == {"B001": 1, "B002": 1}
+    assert result["pass_to_fail_by_question"] == {"B001": 1}
+    assert result["first_request_prompt_tokens_median_campaign_2"] == 5100
+    assert result["first_request_prompt_tokens_median_follow_up"] == 3900
+    assert result["switches"] == ["short-schemas-date"]
+    assert (
+        result["answer_pass_campaign_2"] == 2 and result["answer_pass_follow_up"] == 3
+    )
+    assert result["tool_pass_campaign_2"] == result["tool_pass_follow_up"] == 5
+    assert result["endpoint_errors_campaign_2"] == 0
+    assert result["endpoint_errors_follow_up"] == 1
+    assert (
+        result["model_seconds_campaign_2"] == result["model_seconds_follow_up"] == 10.0
+    )
+
+
+def test_follow_up_full_bank_in_batches_gives_the_same_counts_per_run(tmp_path):
+    after = [run_record(r["id"], r["repeat"], True, 3900) for r in FULL]
+    paths = {}
+    for name, parts in (("c2", [FULL[:5], FULL[5:]]), ("fu", [after[:3], after[3:]])):
+        paths[name] = []
+        for index, part in enumerate(parts):
+            path = tmp_path / ("%s-%d.json" % (name, index))
+            make = campaign2 if name == "c2" else follow_up
+            path.write_text(json.dumps(make(part)))
+            paths[name].append(str(path))
+    out = tmp_path / "out"
+    argv = ["followup", "--campaign2"] + paths["c2"] + ["--followup"] + paths["fu"]
+    assert psv.main(argv + ["--out", str(out)]) == 0
+    result = json.loads((out / "followup-comparison.json").read_text())
+    assert result["matched_runs"] == result["compared_runs"] == 9
+    assert result["campaign_2_runs_not_in_follow_up"] == 0
+    assert result["fail_to_pass_runs"] == 4 and result["pass_to_fail_runs"] == 0
+    assert "matched runs | 9" in (out / "followup-comparison.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "before, after, problem",
+    [
+        (
+            [campaign2(FULL)],
+            [follow_up([run_record("B999", 1, True, 1)])],
+            "no Campaign 2 run",
+        ),
+        ([campaign2(FULL)], [follow_up(FULL[:1] + FULL[:1])], "recorded twice"),
+        ([campaign2(FULL)], [follow_up(FULL[:1], commit="1234567")], "commits differ"),
+        ([campaign2(FULL)], [follow_up(FULL[:1], switch="off")], "records no"),
+        (
+            [follow_up(FULL)],
+            [follow_up(FULL[:1])],
+            "Campaign 2 was run with a switch on",
+        ),
+        (
+            [
+                {
+                    "config": {"mode": "baseline", "commit": "abcdef1234567"},
+                    "results": FULL,
+                }
+            ],
+            [follow_up(FULL[:1])],
+            "not MCP mode only",
+        ),
+    ],
+)
+def test_follow_up_that_cannot_be_compared_gets_no_decision(before, after, problem):
+    result = psv.compare_followup(before, after)
+    assert result["decision"].startswith("no decision")
+    assert any(problem in text for text in result["problems"]), result["problems"]
+
+
+def test_follow_up_handles_a_resumed_batch_and_its_remapped_repeats(tmp_path):
+    """01A-171: the stopped file has repeat 1 and an error row; resume 2 has
+    repeats 2 and 3 numbered 1 and 2."""
+    stopped = [
+        run_record("B001", 1, True, 5100),
+        run_record("B002", 1, False, 5100, error=True),
+    ]
+    resume1 = [run_record("B002", repeat, False, 5100) for repeat in (1, 2, 3)]
+    resume2 = [run_record("B001", 1, False, 5100), run_record("B001", 2, True, 5100)]
+    after = [run_record(q, r, True, 3900) for q in ("B001", "B002") for r in (1, 2, 3)]
+    files = {
+        "RUN.json": stopped,
+        "RUN-resume1.json": resume1,
+        "RUN-resume2.json": resume2,
+    }
+    paths = []
+    for name, records in files.items():
+        (tmp_path / name).write_text(json.dumps(campaign2(records)))
+        paths.append(str(tmp_path / name))
+    (tmp_path / "fu.json").write_text(json.dumps(follow_up(after)))
+    out = tmp_path / "out"
+    argv = (
+        ["followup", "--campaign2"] + paths + ["--followup", str(tmp_path / "fu.json")]
+    )
+    psv.main(argv + ["--repeat-offset", "RUN-resume2.json=1", "--out", str(out)])
+    result = json.loads((out / "followup-comparison.json").read_text())
+    assert result["problems"] == []
+    assert result["campaign_2_runs"] == result["compared_runs"] == 6
+    assert result["pass_campaign_2"] == 2
+    assert result["fail_to_pass_by_question"] == {"B001": 1, "B002": 3}
+    # Without the offset, repeat 1 of B001 is graded twice: no decision.
+    psv.main(argv + ["--out", str(tmp_path / "out2")])
+    again = json.loads((tmp_path / "out2" / "followup-comparison.json").read_text())
+    assert "B001 repeat 1" in again["decision"]

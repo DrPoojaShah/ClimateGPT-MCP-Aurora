@@ -176,9 +176,11 @@ class TeamAuroraServer(MCPServer):
                 pass
 
             schema["properties"] = properties
-            # Opt-in description and schema variants; frozen by default.
+            # Opt-in description and schema variants; not used by default.
             if not chosen.frozen:
-                tool.description = model_facing.tool_description(tool.name, chosen)
+                tool.description = model_facing.tool_description(
+                    tool.name, chosen, tool.description
+                )
                 schema = model_facing.tool_schema(tool.name, schema, chosen)
             tool.input_schema = schema
 

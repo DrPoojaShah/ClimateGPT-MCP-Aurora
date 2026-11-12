@@ -2,9 +2,11 @@
 "Optimise the System Prompt and Tool Schemas", partner meeting 10 November 2026).
 
 Three independent settings, read from the environment each time the tools
-are listed or a result is returned. Unset, every one keeps the frozen
-Campaign 1 behaviour: the same descriptions, schemas and results, byte for
-byte.
+are listed or a result is returned. Unset, the server does not use this
+module's text at all: it sends the descriptions, schemas and results that
+the rest of the server defines (the default wording is 01A-178's, in
+tool_descriptions.py above the marked line), byte for byte, whatever that
+wording is at the time.
 
 ``TEAM_AURORA_TOOL_DESCRIPTIONS``
     ``frozen`` (default) or ``short-v1``: shorter tool and parameter
@@ -86,10 +88,19 @@ def settings(environ: Mapping[str, str] | None = None) -> Settings:
 # --------------------------------------------------------------------------- #
 
 
-def tool_description(name: str, chosen: Settings) -> str:
-    """The description of one tool under the chosen settings."""
-    source = describe.SHORT if chosen.descriptions == SHORT_V1 else describe.FROZEN
-    text = source[name]
+def tool_description(name: str, chosen: Settings, current: str | None = None) -> str:
+    """The description of one tool under the chosen settings.
+
+    `current` is the description the tool is registered with (the default
+    wording, owned by 01A-178). A variant that does not replace the text
+    starts from it, so this module never holds a copy of that wording, and a
+    tool this module does not know keeps its own description.
+    """
+    if current is None:
+        current = describe.FROZEN[name]
+    text = current
+    if chosen.descriptions == SHORT_V1:
+        text = describe.SHORT.get(name, current)
     if chosen.qualifications == IN_DESCRIPTION:
         for old, new in describe.QUALIFICATION_EDITS:
             text = text.replace(old, new)

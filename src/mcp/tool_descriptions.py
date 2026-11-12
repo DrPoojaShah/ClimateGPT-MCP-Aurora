@@ -215,8 +215,11 @@ PARAMETERS = {
 # Draft card "Optimise the System Prompt and Tool Schemas" (10 November 2026)
 #
 # Opt-in variants, selected with src/mcp/model_facing.py. Everything above
-# this line is the frozen Campaign 1 text and is what the server advertises
-# unless a setting says otherwise.
+# this line is the default wording (01A-178) and is what the server
+# advertises unless a setting says otherwise. Nothing below changes it: the
+# variants have their own names (SHORT, SHORT_PARAMETERS, QUALIFICATIONS,
+# COMPACT_NOTES), and FROZEN only refers to the constants above, so an edit
+# of the default wording needs no change here.
 # --------------------------------------------------------------------------- #
 
 _GSA_POINT = "get_global_solar_atlas_annual_pv_power_potential_at_location"

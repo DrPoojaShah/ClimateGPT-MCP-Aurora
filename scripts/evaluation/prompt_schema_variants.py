@@ -1,9 +1,10 @@
 """Prompt and schema variants: offline token replay and the live comparison.
 
 Draft card "Optimise the System Prompt and Tool Schemas, and Give the Model
-Today's Date" (partner meeting, 10 November 2026). It extends the 01A-178
-measured loop: one element changes per version, and each version is compared
-with the frozen control.
+Today's Date" (partner meeting, 10 November 2026). It follows the same
+method as the 01A-178 measured loop (one element changes per version, and
+each version is compared with the control) but is separate from it: it uses
+none of 01A-178's files, data or scripts, and keeps its own change log.
 
 Variants (each is one change; ``all`` is every change together):
 
@@ -26,7 +27,7 @@ It cannot measure answer quality: the model was not asked again.
 
 ``compare`` (offline, reads evidence of live runs). For each variant: prompt
 tokens, answer pass, tool pass, runtime, and the questions that changed from
-fail to pass or pass to fail against the control, with a row for the 01A-178
+fail to pass or pass to fail against the control, with a row for this card's
 change log. A relative-date run passes only if it also asked for the expected
 dates, scored against the bank resolved for its own run date. No decision is
 given unless the control and the variant were made with their own settings
@@ -71,10 +72,21 @@ from src.mcp import model_facing
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_STEPS = ROOT / "docs/evaluation/01A-223/01A-223-mcp-20261103-steps.json"
-CHANGELOG = ROOT / "docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv"
+# This card's own change log, a separate file: nothing here reads or writes
+# docs/mcp/01A-178-metadata-iterations/, so this branch cannot conflict with
+# 01A-178's pull requests. Its rows have the 01A-229- prefix and the columns
+# of the 01A-178 change log with the token columns of its pull request #143,
+# so they can be appended there as one block once that is merged.
+CHANGELOG = (
+    ROOT
+    / "docs/evaluation/draft-system-prompt-date-schema-optimisation"
+    / "variant-changelog.csv"
+)
 CHANGELOG_FIELDS = (
     "version,date,commit,element,change,failure_pattern,questions_targeted,"
-    "fail_to_pass,pass_to_fail,decision,evidence_file"
+    "fail_to_pass,pass_to_fail,first_request_tokens_before,"
+    "first_request_tokens_after,median_result_tokens_before,"
+    "median_result_tokens_after,decision,evidence_file"
 ).split(",")
 CONTROL = "frozen"
 RELATIVE = "relative"
@@ -83,7 +95,7 @@ RELATIVE = "relative"
 @dataclasses.dataclass(frozen=True)
 class Variant:
     name: str
-    version: str  # label in the 01A-178 change log
+    version: str  # label in this card's change log (variant-changelog.csv)
     element: str
     change: str
     prompt_version: str = runner.PROMPT_VERSION_FROZEN
@@ -129,7 +141,7 @@ SINGLE = [
     ),
     Variant(
         "date",
-        "v2.1-date",
+        "01A-229-v2.1-date",
         "system prompt",
         "System prompt ends with today's date (UTC, ISO), read once from the "
         "run clock and the same in every request of the run",
@@ -137,7 +149,7 @@ SINGLE = [
     ),
     Variant(
         "wording",
-        "v2.2-prompt-wording",
+        "01A-229-v2.2-prompt-wording",
         "system prompt",
         "System prompt names both tool families (Global Solar Atlas and NASA "
         "POWER) instead of the Global Solar Atlas tools only",
@@ -145,7 +157,7 @@ SINGLE = [
     ),
     Variant(
         "qualifications",
-        "v2.3-qualifications-in-descriptions",
+        "01A-229-v2.3-qualifications-in-descriptions",
         "tool description; tool-output format",
         "Fixed qualification sentences removed from every successful result "
         "and stated once in the tool description; result-specific caveats "
@@ -154,7 +166,7 @@ SINGLE = [
     ),
     Variant(
         "schema",
-        "v2.4-short-schemas",
+        "01A-229-v2.4-short-schemas",
         "tool description",
         "Shorter tool and parameter descriptions (no worked examples or "
         "result-layout text) and no schema title keys; constraints unchanged",
@@ -162,7 +174,7 @@ SINGLE = [
     ),
     Variant(
         "results",
-        "v2.5-compact-results",
+        "01A-229-v2.5-compact-results",
         "tool-output format",
         "Compact results: null and empty fields, fixed reconstruction notes "
         "and repeated provenance removed; daily rows give constant fields once",
@@ -194,7 +206,7 @@ CUMULATIVE = [
     ),
     Variant(
         "all",
-        "v2-all",
+        "01A-229-v2-all",
         "system prompt; tool description; tool-output format",
         "All five changes together (date, wording, qualifications in "
         "descriptions, short schemas, compact results)",
@@ -1221,6 +1233,221 @@ def cmd_compare(args):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# Follow-up run against Campaign 2 (any size: a sample or the full bank)
+# --------------------------------------------------------------------------- #
+
+
+def _load_evidence(paths):
+    loaded = []
+    for path in paths:
+        evidence = json.loads(Path(path).read_text(encoding="utf-8"))
+        evidence["_file"] = Path(path).name
+        loaded.append(evidence)
+    return loaded
+
+
+def _by_run(evidences, offsets=None):
+    """(question id, repeat) -> record, and the pairs graded more than once.
+
+    A stopped batch is resumed into a new file (01A-171), so two things are
+    handled. `offsets` (file name -> number) is added to the repeat numbers of
+    a resume file whose repeats start again at 1: with offset 1 its repeat 1
+    is repeat 2. And where a run is in two files, an endpoint-error row gives
+    way to the graded run of the resume; two graded runs are reported.
+    """
+    offsets = offsets or {}
+    found, twice = {}, []
+    for evidence in evidences:
+        shift = offsets.get(evidence.get("_file"), 0)
+        for record in evidence["results"]:
+            repeat = record.get("repeat")
+            if shift and isinstance(repeat, int):
+                repeat += shift
+            key = (record["id"], repeat)
+            old = found.get(key)
+            if old is None or old["verdict"] == "error":
+                found[key] = record
+            elif record["verdict"] != "error":
+                twice.append("%s repeat %s" % key)
+    return found, sorted(set(twice))
+
+
+def _passed(record):
+    return record["verdict"] == "pass"
+
+
+def _first_request_tokens(records):
+    """Prompt tokens of the first request of each run; None if one is missing."""
+    values = []
+    for record in records:
+        requests = record.get("requests") or []
+        tokens = (
+            (requests[0].get("usage") or {}).get("prompt_tokens") if requests else None
+        )
+        if tokens is None:
+            return None
+        values.append(tokens)
+    return values
+
+
+def compare_followup(campaign2, followup, offsets=None):
+    """A follow-up MCP run with this card switched on, against Campaign 2.
+
+    Runs are matched on question id and repeat, so the follow-up can be any
+    part of Campaign 2: a sample, a list of failed questions, or the full
+    bank. Only matched runs are compared. No decision is given when a
+    follow-up run has no Campaign 2 partner, a run is recorded twice, a run is
+    not MCP mode, the commits differ, or Campaign 2 was not run with every
+    switch off.
+    """
+    problems = []
+    for name, evidences in (("Campaign 2", campaign2), ("follow-up", followup)):
+        modes = sorted({str(e["config"].get("mode")) for e in evidences})
+        if modes != [runner.MODE_MCP]:
+            problems.append("%s is not MCP mode only: %s" % (name, ", ".join(modes)))
+    before, twice_before = _by_run(campaign2, offsets)
+    after, twice_after = _by_run(followup, offsets)
+    if twice_before:
+        problems.append("Campaign 2 runs recorded twice: " + ", ".join(twice_before))
+    if twice_after:
+        problems.append("follow-up runs recorded twice: " + ", ".join(twice_after))
+    alone = sorted(set(after) - set(before), key=str)
+    if alone:
+        problems.append(
+            "follow-up runs with no Campaign 2 run: "
+            + ", ".join("%s repeat %s" % key for key in alone)
+        )
+    commits = {
+        name: sorted({str(e["config"].get("commit")) for e in evidences})
+        for name, evidences in (("campaign_2", campaign2), ("follow_up", followup))
+    }
+    if commits["campaign_2"] != commits["follow_up"]:
+        problems.append(
+            "commits differ: Campaign 2 %s, follow-up %s"
+            % (", ".join(commits["campaign_2"]), ", ".join(commits["follow_up"]))
+        )
+    switched = sorted({str(e["config"].get("prompt_schema_variant")) for e in followup})
+    for evidence in campaign2:
+        config = evidence["config"]
+        on = [
+            key
+            for key in ("prompt_schema_variant", "system_prompt_date")
+            if config.get(key) not in (None, "off")
+        ]
+        on += [
+            name
+            for name, value in (config.get("mcp_server_settings") or {}).items()
+            if name in runner.VARIANT_SERVER_DEFAULTS and "(default)" not in str(value)
+        ]
+        if on:
+            problems.append("Campaign 2 was run with a switch on: " + ", ".join(on))
+    if switched in (["None"], ["off"]):
+        problems.append("the follow-up records no --prompt-schema-variant")
+
+    pairs = sorted(set(before) & set(after), key=str)
+    graded = [
+        key
+        for key in pairs
+        if before[key]["verdict"] != "error" and after[key]["verdict"] != "error"
+    ]
+    fail_to_pass = [k for k in graded if not _passed(before[k]) and _passed(after[k])]
+    pass_to_fail = [k for k in graded if _passed(before[k]) and not _passed(after[k])]
+    tokens_before = _first_request_tokens([before[k] for k in graded])
+    tokens_after = _first_request_tokens([after[k] for k in graded])
+
+    def per_question(keys):
+        counts = collections.Counter(question for question, _ in keys)
+        return dict(sorted(counts.items()))
+
+    def median(values):
+        return statistics.median(values) if values else None
+
+    def side(records, part):
+        return sum(records[k][part]["verdict"] == "pass" for k in graded)
+
+    def seconds(records):
+        return round(
+            sum(
+                q.get("latency_seconds") or 0
+                for k in graded
+                for q in records[k].get("requests") or []
+            ),
+            1,
+        )
+
+    return {
+        "switches": switched,
+        "commits": commits,
+        "campaign_2_runs": len(before),
+        "follow_up_runs": len(after),
+        "matched_runs": len(pairs),
+        "matched_questions": len({question for question, _ in pairs}),
+        "campaign_2_runs_not_in_follow_up": len(set(before) - set(after)),
+        "matched_runs_with_an_error": len(pairs) - len(graded),
+        "compared_runs": len(graded),
+        "pass_campaign_2": sum(_passed(before[k]) for k in graded),
+        "pass_follow_up": sum(_passed(after[k]) for k in graded),
+        "answer_pass_campaign_2": side(before, "answer"),
+        "answer_pass_follow_up": side(after, "answer"),
+        "tool_pass_campaign_2": side(before, "tool"),
+        "tool_pass_follow_up": side(after, "tool"),
+        "endpoint_errors_campaign_2": sum(
+            before[k]["verdict"] == "error" for k in pairs
+        ),
+        "endpoint_errors_follow_up": sum(after[k]["verdict"] == "error" for k in pairs),
+        "model_seconds_campaign_2": seconds(before),
+        "model_seconds_follow_up": seconds(after),
+        "fail_to_pass_runs": len(fail_to_pass),
+        "pass_to_fail_runs": len(pass_to_fail),
+        "fail_to_pass_by_question": per_question(fail_to_pass),
+        "pass_to_fail_by_question": per_question(pass_to_fail),
+        "first_request_prompt_tokens_median_campaign_2": median(tokens_before),
+        "first_request_prompt_tokens_median_follow_up": median(tokens_after),
+        "problems": problems,
+        "decision": (
+            "no decision: " + "; ".join(problems)
+            if problems
+            else "comparable; a person decides from the counts above"
+        ),
+    }
+
+
+def followup_markdown(result):
+    lines = [
+        "# Follow-up run against Campaign 2 (MCP, matched on question id and repeat)",
+        "",
+        "| Measure | Value |",
+        "|---|---|",
+    ]
+    for key, value in result.items():
+        if key in ("problems", "fail_to_pass_by_question", "pass_to_fail_by_question"):
+            continue
+        lines.append("| %s | %s |" % (key.replace("_", " "), value))
+    for key in ("fail_to_pass_by_question", "pass_to_fail_by_question"):
+        lines += ["", "%s: %s" % (key.replace("_", " "), result[key] or "none")]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_followup(args):
+    offsets = {}
+    for item in args.repeat_offset or []:
+        name, _, number = item.rpartition("=")
+        offsets[Path(name).name] = int(number)
+    result = compare_followup(
+        _load_evidence(args.campaign2), _load_evidence(args.followup), offsets
+    )
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "followup-comparison.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    (args.out / "followup-comparison.md").write_text(
+        followup_markdown(result), encoding="utf-8"
+    )
+    print(followup_markdown(result))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1258,6 +1485,27 @@ def main(argv=None):
     )
     two.add_argument("--out", type=Path, required=True)
 
+    three = commands.add_parser(
+        "followup",
+        help="compare a follow-up run (switches on) with Campaign 2 MCP "
+        "results, matched on question id and repeat (no requests)",
+    )
+    three.add_argument(
+        "--campaign2", type=Path, nargs="+", required=True, help="evidence files"
+    )
+    three.add_argument(
+        "--followup", type=Path, nargs="+", required=True, help="evidence files"
+    )
+    three.add_argument(
+        "--repeat-offset",
+        action="append",
+        metavar="FILE=N",
+        help="add N to the repeat numbers of one resume file (01A-171: in "
+        "RUN-mcp-B001-B069-resume2.json repeat 1 is repeat 2, so =1); may be "
+        "given more than once",
+    )
+    three.add_argument("--out", type=Path, required=True)
+
     for name in ("args", "env"):
         sub = commands.add_parser(name, help="print one variant's %s" % name)
         sub.add_argument("variant", choices=sorted(VARIANTS))
@@ -1268,6 +1516,8 @@ def main(argv=None):
         return cmd_replay(args)
     if args.command == "compare":
         return cmd_compare(args)
+    if args.command == "followup":
+        return cmd_followup(args)
     if args.command == "list":
         print(" ".join(LIVE))
     elif args.command == "args":
