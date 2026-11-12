@@ -1,0 +1,411 @@
+{
+  "task": "01A-219",
+  "description": "NASA POWER tool call time, cold and warm, and index memory (01A-219).\n\nOffline: calls the team MCP server's NASA POWER tools against the published\nstore and sends no model request. Each mode runs in a fresh Python process so\nthat its memory and cold start are measured on their own:\n\n* ``old``: ``NASA_POWER_INDEX=off``, the reader used before 01A-219 (every call\n  scans the whole CSV);\n* ``index``: the in-memory index; the first call is the cold call (it builds\n  the index of the current version), later calls are warm;\n* ``cache``: index plus ``NASA_POWER_RESULT_CACHE``; the index is warmed with\n  another call, then each benchmark call is made once with a cold result cache\n  and repeated as a cache hit;\n* ``stdio``: the server started over stdio exactly as the runner starts it\n  (``open_mcp_session``), with the time of each ``call_tool`` round trip, cold\n  and warm.\n\nIn-process modes call ``server.call_tool`` (schema validation included). Peak\nmemory is the process high-water mark (``VmHWM`` on Linux, ``ru_maxrss``\nelsewhere); the index's own size is estimated by ``StoreIndex.memory_bytes``.\nThe cold load is also timed alone (``StoreIndex.build``).",
+  "created_at": "2026-11-03T18:15:52.840627+00:00",
+  "commit": "0255ba39870a75234e7ab3fcfb7ef2f6a3026a45",
+  "tracked_files_clean": true,
+  "host": {
+    "os": "Linux",
+    "release": "7.0.0-31-generic",
+    "machine": "x86_64",
+    "node": "aurora",
+    "python": "3.14.4",
+    "cpus": 8,
+    "load_average_at_start": [
+      1.9619140625,
+      1.43310546875,
+      1.04443359375
+    ],
+    "load_average_at_end": [
+      1.1748046875,
+      1.3876953125,
+      1.1279296875
+    ]
+  },
+  "repeats_old_reader": 3,
+  "modes": {
+    "build": {
+      "mode": "build",
+      "import_seconds": 0.678,
+      "peak_memory_after_import_mib": 77.9,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+        "rows": 1713972,
+        "bytes": 281523486
+      },
+      "calls": {},
+      "cold_load_seconds": {
+        "n": 3,
+        "median": 5.5259,
+        "p90": 5.5259,
+        "min": 5.462,
+        "max": 5.5423
+      },
+      "peak_memory_mib": 131.3
+    },
+    "old": {
+      "mode": "old",
+      "import_seconds": 0.678,
+      "peak_memory_after_import_mib": 78.0,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+        "rows": 1713972,
+        "bytes": 281523486
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "n": 3,
+          "median": 5.7779,
+          "p90": 5.7779,
+          "min": 5.7074,
+          "max": 11.3514
+        },
+        "daily_7_days_3_parameters": {
+          "n": 3,
+          "median": 5.6924,
+          "p90": 5.6924,
+          "min": 5.6791,
+          "max": 5.8012
+        },
+        "seasonal_cycle_10_years": {
+          "n": 3,
+          "median": 5.6414,
+          "p90": 5.6414,
+          "min": 5.6264,
+          "max": 5.6811
+        },
+        "seasonal_cycle_24_years": {
+          "n": 3,
+          "median": 5.743,
+          "p90": 5.743,
+          "min": 5.7378,
+          "max": 5.7501
+        },
+        "period_comparison_2x10_years": {
+          "n": 3,
+          "median": 5.7997,
+          "p90": 5.7997,
+          "min": 5.6755,
+          "max": 5.8353
+        }
+      },
+      "peak_memory_mib": 80.9
+    },
+    "index": {
+      "mode": "index",
+      "import_seconds": 0.679,
+      "peak_memory_after_import_mib": 78.1,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+        "rows": 1713972,
+        "bytes": 281523486
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "first_call_seconds": 11.2478,
+          "includes_index_build": true,
+          "warm": {
+            "n": 20,
+            "median": 0.0162,
+            "p90": 0.0223,
+            "min": 0.0146,
+            "max": 0.0259
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "first_call_seconds": 0.0196,
+          "includes_index_build": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0219,
+            "p90": 0.0231,
+            "min": 0.0189,
+            "max": 0.0233
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "first_call_seconds": 0.0634,
+          "includes_index_build": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0679,
+            "p90": 0.0694,
+            "min": 0.0506,
+            "max": 0.0725
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "first_call_seconds": 0.1065,
+          "includes_index_build": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0953,
+            "p90": 0.105,
+            "min": 0.0532,
+            "max": 0.1084
+          }
+        },
+        "period_comparison_2x10_years": {
+          "first_call_seconds": 0.0657,
+          "includes_index_build": false,
+          "warm": {
+            "n": 20,
+            "median": 0.0867,
+            "p90": 0.1083,
+            "min": 0.0434,
+            "max": 0.1153
+          }
+        }
+      },
+      "index_memory_estimate_mib": 24.5,
+      "index_rows": 1713972,
+      "index_stats": {
+        "builds": 1,
+        "hits": 105,
+        "cached_versions": 1
+      },
+      "peak_memory_mib": 130.5
+    },
+    "cache": {
+      "mode": "cache",
+      "import_seconds": 0.733,
+      "peak_memory_after_import_mib": 78.2,
+      "store": {
+        "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+        "rows": 1713972,
+        "bytes": 281523486
+      },
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "cold_result_cache_seconds": 0.028,
+          "cache_hit": {
+            "n": 20,
+            "median": 0.0102,
+            "p90": 0.0186,
+            "min": 0.0064,
+            "max": 0.0204
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "cold_result_cache_seconds": 0.0088,
+          "cache_hit": {
+            "n": 20,
+            "median": 0.0068,
+            "p90": 0.007,
+            "min": 0.0059,
+            "max": 0.007
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "cold_result_cache_seconds": 0.0577,
+          "cache_hit": {
+            "n": 20,
+            "median": 0.0068,
+            "p90": 0.0069,
+            "min": 0.0061,
+            "max": 0.007
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "cold_result_cache_seconds": 0.0949,
+          "cache_hit": {
+            "n": 20,
+            "median": 0.0067,
+            "p90": 0.0069,
+            "min": 0.0065,
+            "max": 0.0069
+          }
+        },
+        "period_comparison_2x10_years": {
+          "cold_result_cache_seconds": 0.0935,
+          "cache_hit": {
+            "n": 20,
+            "median": 0.0069,
+            "p90": 0.0071,
+            "min": 0.0068,
+            "max": 0.0071
+          }
+        }
+      },
+      "result_cache": {
+        "hits": 100,
+        "misses": 6,
+        "entries": 6
+      },
+      "peak_memory_mib": 130.4
+    },
+    "stdio_index": {
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "first_call_seconds": 5.501,
+          "includes_index_build": true,
+          "warm": {
+            "n": 5,
+            "median": 0.0231,
+            "p90": 0.0245,
+            "min": 0.0183,
+            "max": 0.0248
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "first_call_seconds": 0.0194,
+          "includes_index_build": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0167,
+            "p90": 0.0184,
+            "min": 0.0165,
+            "max": 0.019
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "first_call_seconds": 0.0382,
+          "includes_index_build": false,
+          "warm": {
+            "n": 5,
+            "median": 0.043,
+            "p90": 0.0457,
+            "min": 0.0412,
+            "max": 0.0458
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "first_call_seconds": 0.0753,
+          "includes_index_build": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0573,
+            "p90": 0.0618,
+            "min": 0.0558,
+            "max": 0.0619
+          }
+        },
+        "period_comparison_2x10_years": {
+          "first_call_seconds": 0.0584,
+          "includes_index_build": false,
+          "warm": {
+            "n": 5,
+            "median": 0.0586,
+            "p90": 0.0598,
+            "min": 0.0578,
+            "max": 0.0613
+          }
+        }
+      },
+      "start_and_list_tools_seconds": 7.357
+    },
+    "stdio_old": {
+      "calls": {
+        "daily_31_days_1_parameter": {
+          "first_call_seconds": 5.7448,
+          "includes_index_build": false,
+          "warm": {
+            "n": 2,
+            "median": 5.6681,
+            "p90": 5.662,
+            "min": 5.662,
+            "max": 5.6743
+          }
+        },
+        "daily_7_days_3_parameters": {
+          "first_call_seconds": 5.7092,
+          "includes_index_build": false,
+          "warm": {
+            "n": 2,
+            "median": 5.6643,
+            "p90": 5.6339,
+            "min": 5.6339,
+            "max": 5.6946
+          }
+        },
+        "seasonal_cycle_10_years": {
+          "first_call_seconds": 5.665,
+          "includes_index_build": false,
+          "warm": {
+            "n": 2,
+            "median": 5.6705,
+            "p90": 5.6692,
+            "min": 5.6692,
+            "max": 5.6718
+          }
+        },
+        "seasonal_cycle_24_years": {
+          "first_call_seconds": 5.6469,
+          "includes_index_build": false,
+          "warm": {
+            "n": 2,
+            "median": 5.6766,
+            "p90": 5.6659,
+            "min": 5.6659,
+            "max": 5.6872
+          }
+        },
+        "period_comparison_2x10_years": {
+          "first_call_seconds": 5.699,
+          "includes_index_build": false,
+          "warm": {
+            "n": 2,
+            "median": 5.6759,
+            "p90": 5.6577,
+            "min": 5.6577,
+            "max": 5.6942
+          }
+        }
+      },
+      "start_and_list_tools_seconds": 7.22
+    }
+  },
+  "summary": {
+    "store_rows": 1713972,
+    "cold_load_seconds_median": 5.5259,
+    "peak_memory_mib": {
+      "old": 80.9,
+      "index": 130.5,
+      "cache": 130.4,
+      "build": 131.3
+    },
+    "index_memory_estimate_mib": 24.5,
+    "per_call_seconds": {
+      "daily_31_days_1_parameter": {
+        "old_reader_median": 5.7779,
+        "index_cold_first_call": 11.2478,
+        "index_warm_median": 0.0162,
+        "result_cache_hit_median": 0.0102,
+        "stdio_old_median": 5.6681,
+        "stdio_index_warm_median": 0.0231
+      },
+      "daily_7_days_3_parameters": {
+        "old_reader_median": 5.6924,
+        "index_cold_first_call": 0.0196,
+        "index_warm_median": 0.0219,
+        "result_cache_hit_median": 0.0068,
+        "stdio_old_median": 5.6643,
+        "stdio_index_warm_median": 0.0167
+      },
+      "seasonal_cycle_10_years": {
+        "old_reader_median": 5.6414,
+        "index_cold_first_call": 0.0634,
+        "index_warm_median": 0.0679,
+        "result_cache_hit_median": 0.0068,
+        "stdio_old_median": 5.6705,
+        "stdio_index_warm_median": 0.043
+      },
+      "seasonal_cycle_24_years": {
+        "old_reader_median": 5.743,
+        "index_cold_first_call": 0.1065,
+        "index_warm_median": 0.0953,
+        "result_cache_hit_median": 0.0067,
+        "stdio_old_median": 5.6766,
+        "stdio_index_warm_median": 0.0573
+      },
+      "period_comparison_2x10_years": {
+        "old_reader_median": 5.7997,
+        "index_cold_first_call": 0.0657,
+        "index_warm_median": 0.0867,
+        "result_cache_hit_median": 0.0069,
+        "stdio_old_median": 5.6759,
+        "stdio_index_warm_median": 0.0586
+      }
+    }
+  }
+}

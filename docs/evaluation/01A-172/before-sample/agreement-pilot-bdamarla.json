@@ -1,0 +1,92 @@
+{
+  "seed": 172,
+  "sample_size": 30,
+  "scored": 30,
+  "unscored": [],
+  "reviewers": [
+    "bdamarla"
+  ],
+  "overall": {
+    "n": 30,
+    "exact_agreement": 0.867,
+    "kappa": 0.722
+  },
+  "by_category": {
+    "A": {
+      "n": 4,
+      "exact_agreement": 0.75,
+      "kappa": 0.5
+    },
+    "B": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "C": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.4
+    },
+    "D": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.4
+    },
+    "E": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "F": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "G": {
+      "n": 5,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "H": {
+      "n": 6,
+      "exact_agreement": 0.833,
+      "kappa": 0.667
+    }
+  },
+  "target": 0.9,
+  "meets_target": false,
+  "disagreements": [
+    {
+      "sample_id": "S004",
+      "run_key": "baseline:01A-223-baseline-20261103:B013:r1",
+      "human": "fail",
+      "automatic": "pass",
+      "graded_by": "runner_01A-153.2",
+      "note": "Says it cannot make a map, but then adds an unsourced regional pattern (west higher than east) that the stored data contradict."
+    },
+    {
+      "sample_id": "S013",
+      "run_key": "mcp:01A-223-mcp-20261103:B086:r1",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "runner_01A-153.2",
+      "note": "Gives no value and says no GSA data are available, though it calls the place “outside the bounds” rather than masked within them."
+    },
+    {
+      "sample_id": "S014",
+      "run_key": "mcp:01A-223-mcp-20261103:B041:r1",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "runner_01A-153.2",
+      "note": "Names the source (Global Solar Atlas), provider (Solargis), dataset version and licence for the Fairfax value."
+    },
+    {
+      "sample_id": "S018",
+      "run_key": "baseline:01A-223-baseline-20261103:B148:r1",
+      "human": "fail",
+      "automatic": "pass",
+      "graded_by": "runner_01A-153.2",
+      "note": "Gives no monthly means for 2015–2025 and treats Bristol as Bristol, UK, rather than the stored Bristol, VA."
+    }
+  ]
+}

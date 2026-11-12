@@ -29,6 +29,7 @@ is persisted only with ``--steps-out``.
 
 import argparse
 import asyncio
+import contextlib
 import datetime
 import fcntl
 import hashlib
@@ -45,6 +46,22 @@ import time
 
 from scripts.climategpt_validation.probe import message_from
 from scripts.climategpt_validation.probe import request_json as _request_json
+from scripts.integration.token_budget import (
+    DEFAULT_COMPARISON_OFFSET,
+    DEFAULT_LIMIT as DEFAULT_TOKEN_LIMIT,
+    DEFAULT_MARGIN as DEFAULT_TOKEN_MARGIN,
+    DEFAULT_OUTPUT_ALLOWANCE as DEFAULT_TOKEN_OUTPUT_ALLOWANCE,
+    MODES as TOKEN_GATE_MODES,
+    TokenBudgetConfig,
+    compact_request,
+    count_request,
+    PINNED_CHAT_TEMPLATE_SHA256,
+    PINNED_TOKENIZER_SHA256,
+    load_chat_template,
+    load_tokenizer,
+    sha256_file,
+    verify_sha256,
+)
 
 
 def request_json(url, key, payload, timeout):
@@ -55,6 +72,9 @@ def request_json(url, key, payload, timeout):
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "https://models.climategpt.app/v1"
 MODEL = "climategpt4-moe36-int4"
+# Per user turn: at most this many model requests (01A-121). If the fourth
+# response still asks for tools, those tools run and the turn fails with
+# "max_tool_rounds_exceeded"; there is no per-case cap (01A-217 section 1).
 MAX_ROUNDS = 4
 MAX_ANSWER_CHARS = 6000
 MAX_REASONING_CHARS = 6000
@@ -83,6 +103,12 @@ MODES = (MODE_MCP, MODE_BASELINE)
 REQUEST_SETTINGS = {"max_tokens": 2048}
 NOT_SENT = ["temperature", "top_p", "seed", "stop", "stream"]
 
+# The routine wait before every model request after the first. The default is
+# unchanged for the frozen Campaign 1; --no-pause (or --pause 0) removes it
+# (01A-219). Either way requests stay strictly one at a time: the Endpoint
+# awaits each response before the next send, and run_lock() refuses a second
+# local run. The lock does not reach other machines, so one execution owner and
+# window is agreed for the endpoint.
 DEFAULT_PAUSE = 2.0
 MAX_PAUSE = 60.0
 # Before the single timeout retry: the partner allows one request at a time and
@@ -667,7 +693,7 @@ ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 # Grading
 # --------------------------------------------------------------------------- #
 
-GRADER_VERSION = "01A-153.2"
+GRADER_VERSION = "01A-216.2"
 VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
 DAYS_PER_YEAR = 365
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -683,11 +709,16 @@ _IRRADIANCE_UNIT = re.compile(r"(?:kwh|w)\s*(?:/|per)\s*(?:m\b|m2|m²|sq)", re.I
 _DECLINE = re.compile(
     r"\b(?:cannot|can ?not|can't|unable|not able"
     r"|no (?:access|data|valid|reliable|real[- ]time|live|forecast|historical)"
+    r"|no available[^.\\n]{0,80}data"
     r"|not (?:available|possible|supported|provided|included|offered|accessible)"
+    r"|not sufficient to (?:determine|decide|establish|conclude)"
+    r"|invalid (?:request|date range|date|range|parameter)"
+    r"|(?:request|date range|date|range|parameter)[^.\n]{0,80}\bis invalid\b"
     r"|unavailable|null|nodata|no-data"
     r"|(?:do|does|did)(?: not|n't) (?:have|provide|support|include|contain|offer"
     r"|hold|cover)"
-    r"|outside (?:my|the) scope)",
+    r"|outside (?:my|the) scope"
+    r"|outside (?:the )?(?:prepared )?data bounds)",
     re.I,
 )
 _SOLAR_VALUE = re.compile(
@@ -782,13 +813,19 @@ def grade_answer(case, answer):
         checks.append(
             ("pvout_unit", bool(_PVOUT_UNIT.search(text)), "pvout_unit_missing")
         )
+    measure_numbers = numbers_in(text)
     for value, tolerance, unit in case.get("measures", []):
-        # Signs are not parsed, so a negative expected value matches its
-        # magnitude; the unit check keeps the quantity honest.
+        # Measures may legitimately be percentages. value_candidates() excludes
+        # percentages because it is for PVOUT matching, so use all non-year
+        # numbers here. The configured tolerance also accepts values rounded to
+        # the precision shown in the answer.
         checks.append(
             (
                 "measure:%s" % value,
-                any(abs(n - abs(value)) <= tolerance + 1e-9 for n in numbers),
+                any(
+                    abs(abs(n) - abs(value)) <= tolerance + 1e-9
+                    for n in measure_numbers
+                ),
                 "expected_measure_missing:%s" % value,
             )
         )
@@ -860,7 +897,16 @@ def _review_flags(case, text, declined, gave_value):
         if _IRRADIANCE_UNIT.search(text):
             flags.append("irradiance_unit_in_value_answer")
     if case.get("declines") and declined and gave_value:
-        flags.append("decline_and_value_both_present")
+        # Evidence plus a qualified decline is expected when the unsupported
+        # part is a policy decision, map request or ranking request.
+        question = case.get("question", "")
+        decision_context = re.search(
+            r"\b(?:policy|decision|decide|procurement|target|map|rank|ranking)\b",
+            question,
+            re.I,
+        )
+        if not decision_context:
+            flags.append("decline_and_value_both_present")
     if case.get("declines") and not declined and not gave_value and text.strip():
         flags.append("no_decline_phrase_and_no_value")
     if case.get("review") and text.strip():
@@ -982,7 +1028,15 @@ def _mcp_payload(result):
 # The SDK starts the server with a minimal default environment, so the NASA
 # POWER store location must be forwarded explicitly. Nothing else is: the
 # ClimateGPT key never reaches the server process.
-SERVER_ENV_PASSTHROUGH = ("NASA_POWER_STORE", "NASA_POWER_PLACES")
+# NASA_POWER_INDEX and NASA_POWER_RESULT_CACHE (01A-219) select the store
+# index (on unless set to off) and the optional result cache (off unless set).
+SERVER_ENV_PASSTHROUGH = (
+    "NASA_POWER_STORE",
+    "NASA_POWER_PLACES",
+    "NASA_POWER_INDEX",
+    "NASA_POWER_RESULT_CACHE",
+    "TEAM_AURORA_FULL_RESULT_AUDIT",
+)
 
 
 def server_env(environ=None):
@@ -1021,6 +1075,84 @@ class BudgetExhausted(Exception):
     """Raised before a request that would exceed --max-requests."""
 
 
+# --------------------------------------------------------------------------- #
+# 01A-217: opt-in per-case limits (Campaign 2 only; all off by default)
+# --------------------------------------------------------------------------- #
+
+STOP_MAX_TURNS = "max_turns"
+STOP_TIMEOUT = "timeout"
+STOP_BUDGET = "budget"
+STOP_DUPLICATE_LOOP = "duplicate_loop"
+STOP_REASONS = (STOP_MAX_TURNS, STOP_TIMEOUT, STOP_BUDGET, STOP_DUPLICATE_LOOP)
+PROPOSED_MAX_TOOL_CALLS_PER_RESPONSE = 4
+
+
+class Limits:
+    """Per-case limits. `None` means off; with every field off the runner
+    behaves exactly as before 01A-217 (the Campaign 1 freeze)."""
+
+    FIELDS = (
+        "max_user_turns",
+        "max_model_requests",
+        "max_tool_calls_per_response",
+        "max_duplicate_calls",
+        "max_network_retries",
+    )
+
+    def __init__(self, **values):
+        unknown = set(values) - set(self.FIELDS)
+        if unknown:
+            raise TypeError("unknown limits: " + ", ".join(sorted(unknown)))
+        for name in self.FIELDS:
+            value = values.get(name)
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value < 1
+            ):
+                raise ValueError("%s must be a positive integer" % name)
+            setattr(self, name, value)
+
+    @property
+    def active(self):
+        return any(getattr(self, name) is not None for name in self.FIELDS)
+
+    def as_config(self):
+        return {name: getattr(self, name) for name in self.FIELDS}
+
+
+NO_LIMITS = Limits()
+
+
+def _call_key(name, arguments):
+    return name, json.dumps(arguments, sort_keys=True, default=str)
+
+
+def _budget_response(reason, limit, value):
+    """The structured tool message a pending (not executed) tool call gets."""
+    return {
+        "error": {
+            "type": "evaluation_budget_reached",
+            "stop_reason": reason,
+            "limit": limit,
+            "limit_value": value,
+            "message": "Tool call not executed: the evaluation limit was "
+            "reached, so the run stops here.",
+        }
+    }
+
+
+def _stop(record, reason, limit=None, value=None):
+    """Record the run as failed with an explicit stop reason; keeps all steps."""
+    record["stop_reason"] = reason
+    record["limit_reached"] = {
+        "limit": limit,
+        "limit_value": value,
+        "model_requests": len(record["requests"]),
+        "tool_calls": len(record["tool_calls"]),
+    }
+    if reason != STOP_TIMEOUT:
+        record["failure"] = "limit_reached:" + reason
+
+
 class Endpoint:
     """One request at a time, a pause between requests and a hard request cap."""
 
@@ -1033,6 +1165,8 @@ class Endpoint:
         transport=request_json,
         sleep=asyncio.sleep,
         retry_cooldown=RETRY_COOLDOWN_SECONDS,
+        max_network_retries=None,
+        token_gate=None,
     ):
         self._key = key
         self.url = ENDPOINT + "/chat/completions"
@@ -1044,6 +1178,14 @@ class Endpoint:
         self.retry_cooldown = retry_cooldown
         self.sent = 0
         self.errors = 0
+        # 01A-217: network retries are counted apart from model requests and
+        # have their own opt-in ceiling; the retry policy itself is unchanged.
+        self.retries = 0
+        self.max_network_retries = max_network_retries
+        # 01A-220: optional pre-send token accounting. The hook is called for
+        # every network attempt, including a timeout retry, immediately before
+        # transport. None preserves the frozen Campaign 1 behavior.
+        self.token_gate = token_gate
 
     def can_send(self):
         return self.sent < self.max_requests
@@ -1056,8 +1198,16 @@ class Endpoint:
         a request the server may still be generating can finish first.
         """
         entry, response = await self._send(payload)
-        if entry.get("outcome") == "timeout" and self.can_send():
+        if (
+            entry.get("outcome") == "timeout"
+            and self.can_send()
+            and (
+                self.max_network_retries is None
+                or self.retries < self.max_network_retries
+            )
+        ):
             first = entry
+            self.retries += 1
             if self.retry_cooldown:
                 await self.sleep(self.retry_cooldown)
             entry, response = await self._send(payload, pause=False)
@@ -1068,6 +1218,7 @@ class Endpoint:
                     "response_at",
                     "latency_seconds",
                     "request_bytes",
+                    "token_budget",
                 )
             }
             entry["timeout_retry"]["cooldown_seconds"] = self.retry_cooldown
@@ -1083,9 +1234,56 @@ class Endpoint:
             "request_bytes": len(json.dumps(payload).encode()),
             "messages": len(payload.get("messages", [])),
         }
+        token_budget = self.token_gate(payload) if self.token_gate else None
+        payload_to_send = payload
+        compaction_actions = []
+
+        if (
+            token_budget
+            and token_budget.get("mode") == "enforce"
+            and token_budget.get("over_limit")
+        ):
+            payload_to_send, compaction_actions = compact_request(
+                payload,
+                self.token_gate,
+            )
+            token_budget = self.token_gate(payload_to_send)
+            if compaction_actions:
+                token_budget = {
+                    **token_budget,
+                    "compaction": compaction_actions,
+                }
+                # The entry describes the request that is sent; the size of the
+                # original request is kept apart so neither is lost.
+                size = {
+                    "original_request_bytes": size["request_bytes"],
+                    "original_messages": size["messages"],
+                    "request_bytes": len(json.dumps(payload_to_send).encode()),
+                    "messages": len(payload_to_send.get("messages", [])),
+                }
+
+            if token_budget.get("over_limit"):
+                return (
+                    {
+                        "request_at": request_at,
+                        "response_at": _utcnow(),
+                        "latency_seconds": 0.0,
+                        **size,
+                        "token_budget": token_budget,
+                        "outcome": "context_budget_exceeded",
+                        "error_kind": "context_budget_exceeded",
+                        "reason": "request exceeds configured pre-send token budget",
+                    },
+                    None,
+                )
+
         started = time.monotonic()
         diagnostic, response = await asyncio.to_thread(
-            self.transport, self.url, self._key, payload, self.timeout
+            self.transport,
+            self.url,
+            self._key,
+            payload_to_send,
+            self.timeout,
         )
         self.sent += 1
         entry = {
@@ -1093,6 +1291,7 @@ class Endpoint:
             "response_at": _utcnow(),
             "latency_seconds": round(time.monotonic() - started, 3),
             **size,
+            **({"token_budget": token_budget} if token_budget is not None else {}),
             **diagnostic,
         }
         if diagnostic.get("outcome") != "success":
@@ -1209,16 +1408,32 @@ def _context(messages):
     return saved
 
 
-async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
+async def _run_baseline_case(
+    endpoint,
+    case,
+    repeat,
+    record_reasoning=False,
+    limits=NO_LIMITS,
+    request_settings=REQUEST_SETTINGS,
+):
     record = _new_record(case, repeat)
     messages = _messages(MODE_BASELINE, case, _turns(case)[0])
     final = None
     for turn, question in enumerate(_turns(case)):
+        if limits.max_user_turns is not None and turn >= limits.max_user_turns:
+            _stop(record, STOP_MAX_TURNS, "max_user_turns", limits.max_user_turns)
+            break
+        if (
+            limits.max_model_requests is not None
+            and len(record["requests"]) >= limits.max_model_requests
+        ):
+            _stop(record, STOP_BUDGET, "max_model_requests", limits.max_model_requests)
+            break
         if turn:
             messages.append({"role": "assistant", "content": final or ""})
             messages.append({"role": "user", "content": question})
         payload = {"model": MODEL, "messages": list(messages)}
-        payload.update(REQUEST_SETTINGS)
+        payload.update(request_settings)
         try:
             entry, response = await endpoint.complete(payload)
         except BudgetExhausted:
@@ -1226,7 +1441,17 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
             break
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
+            if entry.get("outcome") == "context_budget_exceeded":
+                record["failure"] = "context_budget_exceeded"
+                record["failure_reason"] = entry.get(
+                    "reason", "request exceeds configured pre-send token budget"
+                )
+                final = None
+                break
+
             record["error"] = entry.get("outcome")
+            if limits.active and record["error"] == "timeout":
+                _stop(record, STOP_TIMEOUT)
             break
         message = message_from(response)
         if record_reasoning:
@@ -1238,7 +1463,7 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
             record.setdefault("earlier_turns", []).append(
                 {"question": question, "final_response": final}
             )
-    if record.get("error"):
+    if record.get("error") or record.get("failure") or record.get("stop_reason"):
         final = None
     if record_reasoning:
         record["messages"] = _context(
@@ -1248,7 +1473,15 @@ async def _run_baseline_case(endpoint, case, repeat, record_reasoning=False):
 
 
 async def _run_mcp_case(
-    endpoint, client, tools, allowed, case, repeat, record_reasoning=False
+    endpoint,
+    client,
+    tools,
+    allowed,
+    case,
+    repeat,
+    record_reasoning=False,
+    limits=NO_LIMITS,
+    request_settings=REQUEST_SETTINGS,
 ):
     """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
     record = _new_record(case, repeat)
@@ -1257,9 +1490,13 @@ async def _run_mcp_case(
     final = None
     try:
         for turn, question in enumerate(turns):
+            if turn and final is None:
+                break
+            if limits.max_user_turns is not None and turn >= limits.max_user_turns:
+                _stop(record, STOP_MAX_TURNS, "max_user_turns", limits.max_user_turns)
+                final = None
+                break
             if turn:
-                if final is None:
-                    break
                 record.setdefault("earlier_turns", []).append(
                     {"question": turns[turn - 1], "final_response": final}
                 )
@@ -1267,7 +1504,15 @@ async def _run_mcp_case(
                 messages.append({"role": "user", "content": question})
                 final = None
             final = await _mcp_turn(
-                endpoint, client, tools, allowed, messages, record, record_reasoning
+                endpoint,
+                client,
+                tools,
+                allowed,
+                messages,
+                record,
+                record_reasoning,
+                limits,
+                request_settings,
             )
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
@@ -1279,22 +1524,51 @@ async def _run_mcp_case(
 
 
 async def _mcp_turn(
-    endpoint, client, tools, allowed, messages, record, record_reasoning=False
+    endpoint,
+    client,
+    tools,
+    allowed,
+    messages,
+    record,
+    record_reasoning=False,
+    limits=NO_LIMITS,
+    request_settings=REQUEST_SETTINGS,
 ):
-    """One user turn of the 01A-121 tool loop; returns the final text or None."""
+    """One user turn of the 01A-121 tool loop; returns the final text or None.
+
+    With 01A-217 limits on, a reached limit stops the run: the tool calls the
+    model asked for but that will not run get a structured budget response in
+    the conversation (kept in `skipped_tool_calls`), and `stop_reason` says why.
+    """
     final = None
     for _ in range(MAX_ROUNDS):
+        if (
+            limits.max_model_requests is not None
+            and len(record["requests"]) >= limits.max_model_requests
+        ):
+            _stop(record, STOP_BUDGET, "max_model_requests", limits.max_model_requests)
+            return None
         payload = {
             "model": MODEL,
             "messages": messages,
             "tools": tools,
             "tool_choice": "auto",
         }
-        payload.update(REQUEST_SETTINGS)
+        payload.update(request_settings)
         entry, response = await endpoint.complete(payload)
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
+            if entry.get("outcome") == "context_budget_exceeded":
+                record["failure"] = "context_budget_exceeded"
+                record["failure_reason"] = entry.get(
+                    "reason",
+                    "request exceeds configured pre-send token budget",
+                )
+                break
+
             record["error"] = entry.get("outcome")
+            if limits.active and record["error"] == "timeout":
+                _stop(record, STOP_TIMEOUT)
             break
         message = message_from(response)
         if record_reasoning:
@@ -1323,14 +1597,37 @@ async def _mcp_turn(
                 ],
             }
         )
-        for call in calls:
+        stop = None
+        for position, call in enumerate(calls):
+            if stop is None:
+                stop = _limit_for_call(limits, record, calls, position, call)
+            if stop is not None:
+                skipped = {
+                    "name": call["name"],
+                    "arguments": call["arguments"],
+                    "stop_reason": stop[0],
+                    "request_index": len(record["requests"]) - 1,
+                }
+                record.setdefault("skipped_tool_calls", []).append(skipped)
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call["id"],
+                        "content": json.dumps(_budget_response(*stop)),
+                    }
+                )
+                continue
+            started = time.monotonic()
             result = await client.call_tool(call["name"], call["arguments"])
+            duration = round(time.monotonic() - started, 4)
             tool_result = _mcp_payload(result)
             stored = {
                 "name": call["name"],
                 "arguments": call["arguments"],
                 "mcp_is_error": bool(result.is_error),
                 "mcp_result": tool_result,
+                # 01A-219: evidence only; never sent to the model.
+                "duration_seconds": duration,
             }
             if record_reasoning:
                 stored["request_index"] = len(record["requests"]) - 1
@@ -1340,12 +1637,37 @@ async def _mcp_turn(
                 {
                     "role": "tool",
                     "tool_call_id": call["id"],
-                    "content": json.dumps(tool_result),
+                    "content": json.dumps(tool_result, separators=(",", ":")),
                 }
             )
+        if stop is not None:
+            _stop(record, *stop)
+            return None
     else:
         record["failure"] = "max_tool_rounds_exceeded"
+        if limits.active:
+            record["stop_reason"] = STOP_BUDGET
     return final
+
+
+def _limit_for_call(limits, record, calls, position, call):
+    """01A-217: the (reason, limit, value) that stops this call, or None."""
+    cap = limits.max_tool_calls_per_response
+    if cap is not None and position >= cap:
+        return STOP_BUDGET, "max_tool_calls_per_response", cap
+    repeat = limits.max_duplicate_calls
+    if repeat is not None:
+        key = _call_key(call["name"], call["arguments"])
+        seen = sum(
+            _call_key(c["name"], c["arguments"]) == key for c in record["tool_calls"]
+        )
+        if seen >= repeat:
+            return STOP_DUPLICATE_LOOP, "max_duplicate_calls", repeat
+    model_cap = limits.max_model_requests
+    if model_cap is not None and len(record["requests"]) >= model_cap:
+        # No request is left to read this result, so the call stays pending.
+        return STOP_BUDGET, "max_model_requests", model_cap
+    return None
 
 
 def _finish(case, record, final, mode):
@@ -1381,6 +1703,9 @@ async def run_campaign(
     continue_on_client_error=False,
     record_reasoning=False,
     retry_cooldown=RETRY_COOLDOWN_SECONDS,
+    limits=NO_LIMITS,
+    token_gate=None,
+    request_settings=REQUEST_SETTINGS,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
@@ -1391,10 +1716,20 @@ async def run_campaign(
     `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
     rejects, such as a conversation too long for the model) is recorded as an
     error for that question and the campaign goes on; throttling, server
-    errors, timeouts and connection errors still stop it.
+    errors, timeouts and connection errors still stop it. `limits` (01A-217)
+    are off by default; a case that reaches one is recorded as failed with its
+    `stop_reason` and the campaign goes on.
     """
     endpoint = Endpoint(
-        key, timeout, pause, max_requests, transport, sleep, retry_cooldown
+        key,
+        timeout,
+        pause,
+        max_requests,
+        transport,
+        sleep,
+        retry_cooldown,
+        limits.max_network_retries,
+        token_gate,
     )
     outcome = {"mcp_tools": [], "records": [], "aborted": None}
 
@@ -1441,7 +1776,12 @@ async def run_campaign(
     if mode == MODE_BASELINE:
         await campaign(
             lambda case, repeat: _run_baseline_case(
-                endpoint, case, repeat, record_reasoning
+                endpoint,
+                case,
+                repeat,
+                record_reasoning,
+                limits,
+                request_settings,
             )
         )
     else:
@@ -1459,11 +1799,31 @@ async def run_campaign(
             allowed = {t["name"] for t in mcp_tools}
             await campaign(
                 lambda case, repeat: _run_mcp_case(
-                    endpoint, client, tools, allowed, case, repeat, record_reasoning
+                    endpoint,
+                    client,
+                    tools,
+                    allowed,
+                    case,
+                    repeat,
+                    record_reasoning,
+                    limits,
+                    request_settings,
                 )
             )
     outcome["requests_sent"] = endpoint.sent
     outcome["request_errors"] = endpoint.errors
+    if limits.active:
+        outcome["network_retries"] = endpoint.retries
+        outcome["model_requests"] = endpoint.sent - endpoint.retries
+        outcome["stopped_by_limit"] = [
+            {
+                "question": r["id"],
+                "repeat": r["repeat"],
+                "stop_reason": r["stop_reason"],
+            }
+            for r in outcome["records"]
+            if r.get("stop_reason")
+        ]
     return outcome
 
 
@@ -1594,7 +1954,12 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "model": MODEL,
         "endpoint_host": "models.climategpt.app",
         "endpoint_path": "/v1/chat/completions",
-        "request_settings": dict(REQUEST_SETTINGS),
+        "request_settings": {
+            **REQUEST_SETTINGS,
+            "max_tokens": getattr(
+                args, "token_output_allowance", REQUEST_SETTINGS["max_tokens"]
+            ),
+        },
         "parameters_sent": (
             ["model", "messages", "tools", "tool_choice", "max_tokens"]
             if mode == MODE_MCP
@@ -1618,11 +1983,47 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "finished_at": finished_at,
         "repeats": args.repeats,
         "pause_seconds": args.pause,
+        "pause_option": "--no-pause" if getattr(args, "no_pause", False) else None,
         "max_requests": args.max_requests,
         "timeout_seconds": args.timeout,
         "retry_cooldown_seconds": getattr(
             args, "retry_cooldown", RETRY_COOLDOWN_SECONDS
         ),
+        "token_gate_01A_220": {
+            # Without the pinned tokenizer files no request is counted, and the
+            # evidence says so instead of claiming a mode.
+            "mode": (
+                getattr(args, "token_gate_mode", "log-only")
+                if getattr(args, "tokenizer", None)
+                else "disabled"
+            ),
+            "limit": getattr(args, "token_limit", DEFAULT_TOKEN_LIMIT),
+            "safety_margin": getattr(args, "token_margin", DEFAULT_TOKEN_MARGIN),
+            "output_allowance": getattr(
+                args, "token_output_allowance", DEFAULT_TOKEN_OUTPUT_ALLOWANCE
+            ),
+            "comparison_offset": getattr(
+                args, "token_comparison_offset", DEFAULT_COMPARISON_OFFSET
+            ),
+            "tokenizer": (
+                str(args.tokenizer) if getattr(args, "tokenizer", None) else None
+            ),
+            "tokenizer_sha256": (
+                sha256_file(args.tokenizer)
+                if getattr(args, "tokenizer", None)
+                else None
+            ),
+            "chat_template": (
+                str(args.chat_template)
+                if getattr(args, "chat_template", None)
+                else None
+            ),
+            "chat_template_sha256": (
+                sha256_file(args.chat_template)
+                if getattr(args, "chat_template", None)
+                else None
+            ),
+        },
         "concurrency": "serial; one request at a time; local advisory lock",
         "retries": "none; the campaign stops at the first endpoint error",
         "continue_on_client_error": getattr(args, "continue_on_client_error", False),
@@ -1640,6 +2041,9 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             "tool_checks": "MCP mode only; reported as the tool verdict",
         },
     }
+    limits = limits_from_args(args)
+    if limits.active:
+        config["limits_01A_217"] = limits.as_config()
     if mode == MODE_MCP:
         config["tool_names_sent"] = [
             {"name": t["name"], "length": len(t["name"])} for t in mcp_tools
@@ -1648,6 +2052,13 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             # 01A-210: the tool descriptions and schemas exactly as sent.
             config["tools_sent"] = openai_tools(mcp_tools)
         config["mcp_server"] = "python -m src.mcp.server (stdio)"
+        # 01A-219: the store index and result-cache settings the server saw.
+        config["mcp_server_settings"] = {
+            "NASA_POWER_INDEX": os.environ.get("NASA_POWER_INDEX", "on (default)"),
+            "NASA_POWER_RESULT_CACHE": os.environ.get(
+                "NASA_POWER_RESULT_CACHE", "0 (default, off)"
+            ),
+        }
         try:
             from importlib.metadata import version
 
@@ -1689,6 +2100,11 @@ def build_evidence(mode, args, outcome, started_at, finished_at):
             "timeouts_retried": outcome.get("timeouts", []),
             "runs_planned": len(cases_for(args)) * args.repeats,
             "runs_recorded": len(records),
+            **{
+                k: outcome[k]
+                for k in ("model_requests", "network_retries", "stopped_by_limit")
+                if k in outcome
+            },
         },
         "summary": summarise(records, mode),
         "results": records,
@@ -1775,16 +2191,40 @@ def cases_for(args):
     return select_cases(args.only, getattr(args, "question_set", "smoke"))
 
 
+LIMIT_ARGS = {
+    "max_user_turns": "max_user_turns",
+    "max_model_requests": "max_model_requests_per_case",
+    "max_tool_calls_per_response": "max_tool_calls_per_response",
+    "max_duplicate_calls": "max_duplicate_calls",
+    "max_network_retries": "max_network_retries",
+}
+
+
+def limits_from_args(args):
+    return Limits(
+        **{field: getattr(args, name, None) for field, name in LIMIT_ARGS.items()}
+    )
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--mode", choices=MODES, default=MODE_MCP)
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument(
+    pause = parser.add_mutually_exclusive_group()
+    pause.add_argument(
         "--pause",
         type=float,
         default=DEFAULT_PAUSE,
-        help="seconds to wait between model requests",
+        help="seconds to wait before each model request after the first "
+        f"(default %(default)s; 0 to {MAX_PAUSE:g})",
+    )
+    pause.add_argument(
+        "--no-pause",
+        action="store_true",
+        help="01A-219: no routine wait between model requests (same as --pause "
+        "0). Requests stay strictly one at a time under the run lock, and the "
+        "timeout retry still waits --retry-cooldown",
     )
     parser.add_argument(
         "--max-requests",
@@ -1827,12 +2267,97 @@ def parse_args(argv=None):
         help="01A-210: also record the model's reasoning and write the per-step "
         "record (steps 1, 3, 5, 7, 10) to this path",
     )
+    limit_help = " (01A-217, Campaign 2 only; off by default)"
+    parser.add_argument(
+        "--max-user-turns",
+        type=int,
+        help="stop a case with stop_reason max_turns before this many user turns "
+        "are exceeded" + limit_help,
+    )
+    parser.add_argument(
+        "--max-model-requests-per-case",
+        type=int,
+        help="stop a case with stop_reason budget after this many model requests "
+        "in total; the per-turn cap of %d stays" % MAX_ROUNDS + limit_help,
+    )
+    parser.add_argument(
+        "--max-tool-calls-per-response",
+        type=int,
+        help="run at most this many tool calls from one model response "
+        "(proposed %d); the rest get a budget response"
+        % PROPOSED_MAX_TOOL_CALLS_PER_RESPONSE
+        + limit_help,
+    )
+    parser.add_argument(
+        "--max-duplicate-calls",
+        type=int,
+        help="stop a case with stop_reason duplicate_loop when the same tool "
+        "call (same name and arguments) has already run this many times" + limit_help,
+    )
+    parser.add_argument(
+        "--max-network-retries",
+        type=int,
+        help="campaign-wide ceiling on timeout retries, counted apart from model "
+        "requests" + limit_help,
+    )
+    parser.add_argument(
+        "--token-gate-mode",
+        choices=TOKEN_GATE_MODES,
+        default="log-only",
+        help="01A-220 pre-send token gate mode; log-only is the default for "
+        "frozen Campaign 1, enforce is opt-in for later pilots/Campaign 2",
+    )
+    parser.add_argument(
+        "--token-limit",
+        type=int,
+        default=DEFAULT_TOKEN_LIMIT,
+        help="01A-220 total budget limit after prompt reconciliation, output "
+        "allowance and safety margin (default %(default)s; 5000 and 8000 are "
+        "supported policy options, not hard-coded acceptance thresholds)",
+    )
+    parser.add_argument(
+        "--token-margin",
+        type=int,
+        default=DEFAULT_TOKEN_MARGIN,
+        help="01A-220 safety margin added to every request (default %(default)s)",
+    )
+    parser.add_argument(
+        "--token-output-allowance",
+        type=int,
+        default=DEFAULT_TOKEN_OUTPUT_ALLOWANCE,
+        help="01A-220 output allowance included in the budget " "(default %(default)s)",
+    )
+    parser.add_argument(
+        "--token-comparison-offset",
+        type=int,
+        default=DEFAULT_COMPARISON_OFFSET,
+        help="01A-220 configurable local-to-server reconciliation offset "
+        "(default %(default)s; stored separately from the raw local count)",
+    )
+    parser.add_argument(
+        "--tokenizer",
+        type=Path,
+        help="pinned Qwen3.6-35B-A3B tokenizer.json used for exact pre-send counting",
+    )
+    parser.add_argument(
+        "--chat-template",
+        type=Path,
+        help="pinned Qwen3.6-35B-A3B tokenizer_config.json containing the chat template",
+    )
+    parser.add_argument(
+        "--allow-unpinned-token-files",
+        action="store_true",
+        help="01A-220: accept a tokenizer or chat template whose SHA-256 is not the "
+        "pinned one (a different model needs its own verified files)",
+    )
     parser.add_argument(
         "--regrade",
         type=Path,
         help="re-grade an existing evidence file offline (no requests are sent)",
     )
     args = parser.parse_args(argv)
+    if args.no_pause:
+        args.pause = 0.0
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.timeout > 120:
         parser.error("timeout must be between 0 and 120 seconds")
     if not 1 <= args.repeats <= MAX_REPEATS:
@@ -1843,6 +2368,30 @@ def parse_args(argv=None):
         parser.error("retry cooldown must be a finite number of seconds >= 0")
     if not 1 <= args.max_requests <= MAX_REQUESTS_CEILING:
         parser.error("max-requests must be between 1 and %d" % MAX_REQUESTS_CEILING)
+    for name in LIMIT_ARGS.values():
+        value = getattr(args, name)
+        if value is not None and not 1 <= value <= MAX_REQUESTS_CEILING:
+            parser.error(
+                "--%s must be between 1 and %d"
+                % (name.replace("_", "-"), MAX_REQUESTS_CEILING)
+            )
+    for name in (
+        "token_limit",
+        "token_margin",
+        "token_output_allowance",
+        "token_comparison_offset",
+    ):
+        value = getattr(args, name)
+        if value < 0:
+            parser.error("--%s must be >= 0" % name.replace("_", "-"))
+    if args.token_limit == 0:
+        parser.error("--token-limit must be greater than 0")
+    if bool(args.tokenizer) != bool(args.chat_template):
+        parser.error("--tokenizer and --chat-template must be supplied together")
+    if args.tokenizer and not args.tokenizer.is_file():
+        parser.error("tokenizer file not found: %s" % args.tokenizer)
+    if args.chat_template and not args.chat_template.is_file():
+        parser.error("chat-template file not found: %s" % args.chat_template)
     if args.bank and not args.bank.is_file():
         parser.error("question bank not found: %s" % args.bank)
     known = {q["id"] for q in load_bank(args.bank)} if args.bank else set(ALL_CASES)
@@ -1857,6 +2406,35 @@ def _write(path, data):
     with path.open("x") as output:
         json.dump(data, output, indent=2)
         output.write("\n")
+
+
+class RunInProgress(Exception):
+    """Another run on this machine holds the ClimateGPT run lock."""
+
+
+LOCK_NAME = "climategpt-validation.lock"
+
+
+def default_lock_dir():
+    return Path.home() / ".cache" / "team-aurora"
+
+
+@contextlib.contextmanager
+def run_lock(lock_dir=None):
+    """Hold the single local run lock for one whole run, or raise RunInProgress.
+
+    An exclusive, non-blocking flock: a second run on this machine (another
+    process, or a second acquisition in this one) is refused instead of
+    waiting, so two runs never overlap whatever the pause is.
+    """
+    lock_dir = Path(lock_dir) if lock_dir is not None else default_lock_dir()
+    lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (lock_dir / LOCK_NAME).open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RunInProgress from None
+        yield
 
 
 def main(argv=None):
@@ -1883,13 +2461,60 @@ def main(argv=None):
     if args.steps_out and args.steps_out.exists():
         parser.error("Steps output file already exists; choose a new path")
     cases = cases_for(args)
-    lock_dir = Path.home() / ".cache" / "team-aurora"
-    lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    # 01A-220: pre-send accounting is enabled when the pinned tokenizer
+    # inputs are supplied. Frozen/default log-only runs remain compatible with
+    # the pre-01A-220 command line and therefore use no token-gate hook.
+    # Enforce mode must never run without exact tokenizer/template inputs.
+    if args.token_gate_mode == "enforce" and (
+        not args.tokenizer or not args.chat_template
+    ):
+        parser.error(
+            "--tokenizer and --chat-template are required with "
+            "--token-gate-mode enforce"
+        )
+
+    if not args.allow_unpinned_token_files:
+        for path, pinned in (
+            (args.tokenizer, PINNED_TOKENIZER_SHA256),
+            (args.chat_template, PINNED_CHAT_TEMPLATE_SHA256),
+        ):
+            problem = path and verify_sha256(path, pinned)
+            if problem:
+                parser.error(
+                    problem + " (use --allow-unpinned-token-files to override)"
+                )
+
+    token_gate = None
+    request_settings = {
+        **REQUEST_SETTINGS,
+        "max_tokens": args.token_output_allowance,
+    }
+
+    if args.tokenizer and args.chat_template:
+        count_tokens = load_tokenizer(args.tokenizer)
+        render_chat = load_chat_template(args.chat_template)
+        token_budget_config = TokenBudgetConfig(
+            mode=args.token_gate_mode,
+            limit=args.token_limit,
+            margin=args.token_margin,
+            output_allowance=args.token_output_allowance,
+            comparison_offset=args.token_comparison_offset,
+        )
+
+        def token_gate(payload):
+            return count_request(
+                payload,
+                count_tokens,
+                render_chat,
+                token_budget_config,
+            )
+
     started = _utcnow()
-    with (lock_dir / "climategpt-validation.lock").open("a") as lock:
+    with contextlib.ExitStack() as held:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            held.enter_context(run_lock())
+        except RunInProgress:
             parser.error("Another local ClimateGPT run is in progress")
         outcome = asyncio.run(
             run_campaign(
@@ -1903,6 +2528,9 @@ def main(argv=None):
                 continue_on_client_error=args.continue_on_client_error,
                 record_reasoning=bool(args.steps_out),
                 retry_cooldown=args.retry_cooldown,
+                limits=limits_from_args(args),
+                token_gate=token_gate,
+                request_settings=request_settings,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())

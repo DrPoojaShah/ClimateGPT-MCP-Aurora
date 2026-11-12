@@ -1,0 +1,49 @@
+{
+  "task": "01A-219",
+  "method": "Time per MCP run and per component from stored runner evidence (01A-219).\n\nOffline: reads evidence files written by scripts/integration/climategpt_mcp_nl.py\nand sends nothing. For each MCP run the time between the run's start and end\nis split into\n\n* model: the latency of every model request (``requests[].latency_seconds``);\n* pause: the wait before each model request, measured from the previous event\n  (run start, model response or tool result) to the request; with the default\n  ``--pause 2`` this is the routine 2-second pause;\n* tool execution: from the previous event to each tool result\n  (``tool_calls[].called_at`` is written when the result arrives, so this needs\n  evidence recorded with ``--steps-out``), split into NASA POWER and other\n  tools;\n* other: the rest of the run (grading, bookkeeping);\n\nplus the gaps between runs.",
+  "files": [
+    {
+      "evidence": "docs/evaluation/01A-219/pilot-rerun-2-frozen-reference/pilot-rerun-2-frozen-2026-11-03-vm.json",
+      "commit": "7d2da23c1cd3d7d7a3162a6ec764d52eb202d346",
+      "host": "Linux",
+      "mode": "mcp",
+      "pause_seconds": 0.0,
+      "runs": 30,
+      "requests": 60,
+      "tool_calls_timed": true,
+      "wall_seconds": 280.6,
+      "seconds": {
+        "model": 209.8,
+        "pause": 0.0,
+        "tool_nasa": 62.4,
+        "tool_other": 0.9,
+        "other": 0.0,
+        "between_runs": 7.5
+      },
+      "share_percent": {
+        "model": 74.8,
+        "pause": 0.0,
+        "tool_nasa": 22.2,
+        "tool_other": 0.3,
+        "other": 0.0,
+        "between_runs": 2.7
+      },
+      "per_run_seconds": {
+        "total": 9.35,
+        "model": 6.99,
+        "pause": 0.0,
+        "tool_nasa": 2.08,
+        "tool_other": 0.03,
+        "other": 0.0,
+        "between_runs": 0.25
+      },
+      "per_run_p90_seconds": 16.29,
+      "nasa_calls": 11,
+      "nasa_call_seconds": {
+        "median": 5.66,
+        "min": 5.61,
+        "max": 5.75
+      }
+    }
+  ]
+}

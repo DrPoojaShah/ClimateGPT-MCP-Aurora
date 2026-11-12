@@ -32,7 +32,11 @@ A place, parameter or year is an input, never a new tool (ADR-0003). Both tools 
 
 The M3 difference uses the existing `comparison` kind with the two period-mean record ids as operands, exactly as 01A-146 does for M1.
 
-## 3. Calculations (from 01A-127, unchanged)
+## 3. Calculations and representation
+
+Source ADR records remain unchanged. Apart from the new seasonal
+`mean_daily_over_period` output, the change is only the representation sent
+to the model.
 
 Inputs: daily records for one place and one parameter over whole calendar years, read from the published store (`current.json` pointer, same reader rules as 01A-116; no 31-day cap for the internal analysis reader, which is not exposed as a tool).
 
@@ -51,6 +55,25 @@ Seasonal cycle: 12 `derived_statistic` records (one per calendar month: `statist
 Period comparison: two `derived_statistic` period-mean records (`statistic = mean`, `aggregation_method` names the day-weighted annual mean of monthly means, `weighting = day_weighted_calendar`, `n_expected` = years in the period, `n_valid` = complete years), then one `comparison` record (`statistic = difference`, direction "period 2 minus period 1", operands = the two period-mean ids, `within_uncertainty = null`). Envelope: `relative_difference` (null for temperature), `interannual_sd_all_years`, `difference_in_sd_units`, `annual_means`, `explanation`, `limitations`.
 
 Every response: the derived records first pass `validate_record`; a failure is an `error / data_access_failure` with no partial numbers. Invalid arguments are `error / invalid_parameter`; a window outside the published availability is `unsupported / temporal_not_available`; too little data is `insufficient_data` with counts kept and `value = null`.
+
+
+### Model-facing compact representation added by 01A-216
+
+The calculations and ADR-0002 records described above remain the analytical
+source of truth. From Campaign 2, the MCP boundary uses compact model-facing
+representations so repeated record metadata is not serialized into the prompt.
+
+- Seasonal cycle format: `01A-216-v1.1r2`.
+- Period comparison format: `01A-216-v1.2r1`.
+
+For both tools, the full validated ADR records may be written to the opt-in
+local audit path configured by `TEAM_AURORA_FULL_RESULT_AUDIT`; the audit copy
+is not included in the model-facing payload.
+
+The compact formats preserve values, units, source/version, temporal meaning,
+counts/completeness, provisional state and limitations. Calculations continue
+to use the original unrounded values. Null-only ADR semantics are represented
+by shared-null/reconstruction metadata rather than repeated JSON null fields.
 
 ## 5. Explanation (R-L3)
 

@@ -1,0 +1,55 @@
+01A-216 Period Comparison Compaction v1.2
+
+Sample request
+--------------
+Place: Fairfax, VA (GMU)
+Parameter: solar_irradiance_all_sky
+Period 1: 2015-2019
+Period 2: 2020-2024
+
+Dense JSON measurement
+----------------------
+Full bytes: 6531
+Compact bytes: 4482
+Byte reduction: 31.4%
+
+Full chars: 6531
+Compact chars: 4482
+
+Approximate tokens using chars/4
+--------------------------------
+Full tokens: ~1633
+Compact tokens: ~1120
+Approximate token reduction: 31.4%
+
+Notes
+-----
+- Same scientific result was used for the full and compact representations.
+- Compact output preserves scientific values without recalculation or display rounding.
+- Full ADR-0002 result remains available through the local audit path.
+- Only the compact representation is returned by the MCP tool.
+- Token values above are estimates based on chars/4 and are not tokenizer counts.
+
+Frozen same-request measurement
+-------------------------------
+Frozen calls: 10
+
+Before median bytes: 6923.0
+Before min/max bytes: 6855 / 6988
+
+After median bytes: 4860.5
+After min/max bytes: 4790 / 4908
+
+Median paired byte reduction: 29.8%
+Median-to-median byte reduction: 29.8%
+
+The frozen-call replay is the authoritative byte measurement for v1.2.
+The earlier Fairfax example above remains a representative same-result example only.
+
+Exact after-Qwen token counts remain pending because the exact project
+tokenizer JSON is not available locally. No chars/4 estimate is used as an
+authoritative frozen-call token count.
+
+Detailed evidence:
+docs/evaluation/01A-216/v1.2-period-comparison/frozen-after-measurement.json
+docs/evaluation/01A-216/v1.2-period-comparison/frozen-after-measurement.txt

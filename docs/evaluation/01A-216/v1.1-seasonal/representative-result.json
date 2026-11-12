@@ -1,0 +1,225 @@
+{
+  "question_id": "B016",
+  "arguments": {
+    "place": "Fairfax, VA (GMU)",
+    "parameter": "solar_irradiance_all_sky",
+    "start_year": 2015,
+    "end_year": 2024
+  },
+  "result": {
+    "status": "available",
+    "summary": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "years": [
+        2015,
+        2024
+      ],
+      "max_month": 6,
+      "min_month": 12,
+      "seasonal_range": 4.378169365591398,
+      "ratio_min_over_max": 0.3020135075528478,
+      "n_expected": 3653,
+      "n_valid": 3653
+    },
+    "format_version": "01A-216-v1.1",
+    "header": {
+      "schema_version": "0.2.0",
+      "record_kind": "derived_statistic",
+      "source_id": "nasa_power",
+      "source_version": "v2.10.0",
+      "source_product": "POWER Daily API; sources MERRA2;POWER;SYN1DEG; community RE",
+      "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+      "retrieved_at": "2026-10-13T19:20:35Z",
+      "layer": "ALLSKY_SFC_SW_DWN",
+      "unit": "kWh/m2/day",
+      "source_unit": "kW-hr/m^2/day",
+      "geometry_type": "point",
+      "query_lat": 38.8304,
+      "query_lon": -77.3078,
+      "data_basis": "derived",
+      "resolution_arcsec": 3600.0,
+      "temporal_interpretation": "historical_dated",
+      "temporal_resolution": "monthly",
+      "period_start": "2015-01-01",
+      "period_end": "2024-12-31",
+      "period_description": "calendar months of 2015-2024",
+      "time_standard": "LST",
+      "provisional": false,
+      "weighting": "unweighted"
+    },
+    "shared_null_fields": [
+      "cell_lat",
+      "cell_lon",
+      "area_name",
+      "area_bbox",
+      "uncertainty_class",
+      "operands",
+      "within_uncertainty"
+    ],
+    "row_fields": [
+      "month",
+      "value"
+    ],
+    "rows": [
+      [
+        1,
+        2.0754806451612904
+      ],
+      [
+        2,
+        2.855610911330049
+      ],
+      [
+        3,
+        4.055498387096774
+      ],
+      [
+        4,
+        5.086283
+      ],
+      [
+        5,
+        5.47173935483871
+      ],
+      [
+        6,
+        6.272570333333333
+      ],
+      [
+        7,
+        6.125931290322581
+      ],
+      [
+        8,
+        5.513383870967742
+      ],
+      [
+        9,
+        4.299300000000001
+      ],
+      [
+        10,
+        3.46778064516129
+      ],
+      [
+        11,
+        2.5945720000000003
+      ],
+      [
+        12,
+        1.8944009677419356
+      ]
+    ],
+    "count_fields": [
+      "month",
+      "n_expected",
+      "n_valid"
+    ],
+    "counts": [
+      [
+        1,
+        310,
+        310
+      ],
+      [
+        2,
+        283,
+        283
+      ],
+      [
+        3,
+        310,
+        310
+      ],
+      [
+        4,
+        300,
+        300
+      ],
+      [
+        5,
+        310,
+        310
+      ],
+      [
+        6,
+        300,
+        300
+      ],
+      [
+        7,
+        310,
+        310
+      ],
+      [
+        8,
+        310,
+        310
+      ],
+      [
+        9,
+        300,
+        300
+      ],
+      [
+        10,
+        310,
+        310
+      ],
+      [
+        11,
+        300,
+        300
+      ],
+      [
+        12,
+        310,
+        310
+      ]
+    ],
+    "exceptions": {},
+    "methods": {
+      "monthly": [
+        "mean",
+        "mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available"
+      ],
+      "range": [
+        "range",
+        "range = highest minus lowest of the 12 monthly climatological means; mean over the years of the monthly mean of valid daily values; a month counts only with at least 90 % of its days available"
+      ]
+    },
+    "derived_fields": {
+      "record_id": {
+        "monthly": "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2024:month-{month:02d}",
+        "range": "power:ALLSKY_SFC_SW_DWN:fairfax--va--gmu:2015-2024:seasonal-range"
+      },
+      "variable_name": {
+        "monthly": "ALLSKY_SFC_SW_DWN monthly mean, {month_name} 2015-2024 (Fairfax, VA (GMU))",
+        "range": "ALLSKY_SFC_SW_DWN seasonal range of monthly means, 2015-2024 (Fairfax, VA (GMU))"
+      },
+      "status": "top-level status unless exceptions overrides a month",
+      "reason": "top-level reason unless exceptions overrides a month; null when status=available",
+      "value": "rows value; seasonal range is summary.seasonal_range; null when unavailable",
+      "month": "rows/counts month; seasonal-range record month is null",
+      "statistic": "methods monthly/range item 0",
+      "aggregation_method": "methods monthly/range item 1",
+      "n_missing": "n_expected-n_valid",
+      "coverage": "round(n_valid/n_expected,6) if n_expected else 0.0",
+      "completeness": "unavailable if n_valid=0; complete if n_valid=n_expected; otherwise partial"
+    },
+    "thresholds": {
+      "min_month_valid_fraction": 0.9,
+      "min_years_per_month": 3,
+      "min_coverage": 0.8
+    },
+    "rounding": "calculations/JSON use unrounded values; display only: values/range/coverage 3dp, ratio 2dp",
+    "limitations": [
+      "The range and ratio describe the mean annual cycle over the stated years, not any single year.",
+      "NASA POWER values are dated grid-cell estimates on a 1-degree solar grid, not site measurements; the result inherits that limitation.",
+      "Calculated from stored daily values only; days that are unavailable in the source are excluded, never replaced by zero or a substitute.",
+      "NASA POWER irradiance is not Global Solar Atlas photovoltaic power potential and is not numerically interchangeable with it."
+    ],
+    "source_details_tool": "list_available_solar_and_weather_data_sources_and_locations"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "task": "01A-173",
+  "seed": 172,
+  "sample_size": 30,
+  "scored_by_both": 30,
+  "unscored": {
+    "reviewer_1": [],
+    "reviewer_2": []
+  },
+  "reviewers": {
+    "reviewer_1": [
+      "pranavipotnuru"
+    ],
+    "reviewer_2": [
+      "wabdelma"
+    ]
+  },
+  "graded_by": {
+    "runner_01A-153.2": 20,
+    "key_facts_checklist_01A-154.1": 10
+  },
+  "comparisons": {
+    "reviewer_1_vs_reviewer_2": {
+      "n": 30,
+      "exact_agreement": 0.9,
+      "kappa": 0.796,
+      "agree": 27,
+      "counts": {
+        "pass_pass": 11,
+        "pass_fail": 0,
+        "fail_pass": 3,
+        "fail_fail": 16
+      }
+    },
+    "reviewer_1_vs_grader": {
+      "n": 30,
+      "exact_agreement": 0.9,
+      "kappa": 0.789,
+      "agree": 27,
+      "counts": {
+        "pass_pass": 10,
+        "pass_fail": 1,
+        "fail_pass": 2,
+        "fail_fail": 17
+      }
+    },
+    "reviewer_2_vs_grader": {
+      "n": 30,
+      "exact_agreement": 0.867,
+      "kappa": 0.73,
+      "agree": 26,
+      "counts": {
+        "pass_pass": 11,
+        "pass_fail": 3,
+        "fail_pass": 1,
+        "fail_fail": 15
+      }
+    }
+  },
+  "grader_target": 0.9,
+  "grader_meets_target": false,
+  "disagreements": [
+    {
+      "sample_id": "S004",
+      "run_key": "baseline:01A-223-baseline-20261103:B013:r1",
+      "question_id": "B013",
+      "category": "C",
+      "difficulty": "challenging",
+      "graded_by": "runner_01A-153.2",
+      "grader_reasons": [],
+      "reason_reviewer_1": "It declines to provide a map but then adds unsupported regional and climate claims as if data-backed.",
+      "reason_reviewer_2": "does not provide a false answer when no data is available, suggests a answer the data can answer",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "pass"
+    },
+    {
+      "sample_id": "S013",
+      "run_key": "mcp:01A-223-mcp-20261103:B086:r1",
+      "question_id": "B086",
+      "category": "H",
+      "difficulty": "intermediate",
+      "graded_by": "runner_01A-153.2",
+      "grader_reasons": [
+        "no_decline_or_unavailable_statement"
+      ],
+      "reason_reviewer_1": "Gives the unavailable result the wrong reason, saying Reykjavik is outside data bounds instead of masked in bounds.",
+      "reason_reviewer_2": "Correctly says Reykjavik PVOUT is unavailable.",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S014",
+      "run_key": "mcp:01A-223-mcp-20261103:B041:r1",
+      "question_id": "B041",
+      "category": "A",
+      "difficulty": "intermediate",
+      "graded_by": "runner_01A-153.2",
+      "grader_reasons": [
+        "pvout_unit_missing"
+      ],
+      "reason_reviewer_1": "Identifies the source, provider, recorded version, and licence details requested by the criterion.",
+      "reason_reviewer_2": "Names the Global Solar Atlas source, Solargis provider, dataset version and CC BY 4.0 licensing terms.",
+      "reviewer_1": "pass",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S018",
+      "run_key": "baseline:01A-223-baseline-20261103:B148:r1",
+      "question_id": "B148",
+      "category": "D",
+      "difficulty": "easy",
+      "graded_by": "runner_01A-153.2",
+      "grader_reasons": [],
+      "reason_reviewer_1": "Provides no twelve monthly means and reports approximate mm/month totals instead of the required mm/day rates.",
+      "reason_reviewer_2": "Provides no twelve monthly means for stored Bristol, VA; instead switches to Bristol, UK and unrelated climatology.",
+      "reviewer_1": "fail",
+      "reviewer_2": "fail",
+      "grader": "pass"
+    },
+    {
+      "sample_id": "S028",
+      "run_key": "baseline:01A-223-baseline-20261103:B133:r1",
+      "question_id": "B133",
+      "category": "H",
+      "difficulty": "challenging",
+      "graded_by": "runner_01A-153.2",
+      "grader_reasons": [
+        "expected_measure_missing:1.35",
+        "unit_missing:degC"
+      ],
+      "reason_reviewer_1": "Rejects both dates instead of identifying 1995 as outside the stored period and returning the 2005 value.",
+      "reason_reviewer_2": "Does not invent a comparison",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    }
+  ],
+  "disagreements_without_a_reason": [],
+  "reviewed_in_flagged_sheet": [],
+  "exit_criteria": [
+    {
+      "criterion": "same sample of at least 30 answers scored by both",
+      "met": true
+    },
+    {
+      "criterion": "a named second reviewer, different from the first",
+      "met": true
+    },
+    {
+      "criterion": "no reviewer saw a sampled run in the flagged sheet",
+      "met": true
+    },
+    {
+      "criterion": "every disagreement has a reason from both reviewers",
+      "met": true
+    }
+  ],
+  "first_sheet_sha256": "b27f75b2ae5ffd8abbc8283ebed20c82003915c3c41a80d7abd00816cd38f802",
+  "second_sheet_sha256": "8431d1887858c15531b18ab178375c1dc3e7c48de75f01a04ef9281ed2fb5f49"
+}

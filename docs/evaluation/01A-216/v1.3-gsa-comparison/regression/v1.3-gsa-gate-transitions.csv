@@ -1,0 +1,17 @@
+question_id,frozen_01A_223,v1_3_affected,v1_3_confirmation,pre_v1_3_control,additional_confirmation,classification
+B010,pass,1/3,0/3,2/3,before_combined_2/6_after_combined_0/6; pre-v1.3 reproduced 0/3,policy_wording_variability_not_attributable
+B043,pass,3/3,,,,no_regression
+B048,pass,3/3,,,,no_regression
+B073,fail,0/3,,,,existing_failure_no_regression
+B075,fail,2/3,,,,existing_failure_improved_variable
+B124,fail,3/3,,,,fail_to_pass
+B221,pass,3/3,,,,no_regression
+B223,pass,3/3,,,,no_regression
+B225,pass,3/3,,,,no_regression
+B228,pass,3/3,,,,no_regression
+B251,pass,3/3,,,,no_regression
+B253,pass,2/3,3/3,,,transient_failure_confirmed_3_of_3
+B254,pass,answer_3/3_tool_2/3,answer_3/3_tool_2/3,answer_3/3_tool_1/3,,tool_selection_variability_pre_existing
+B264,fail,0/3,,,,existing_failure_no_regression
+B269,fail,2/3,,,,existing_failure_improved_variable
+B275,pass,2/3,2/3,3/3,before_combined_6/6_after_combined_4/6; one wording miss and one max_tool_rounds,no_attributable_information_regression

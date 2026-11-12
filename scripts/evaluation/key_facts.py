@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BANK = ROOT / "docs/testing/01A-151-question-generation/question_bank.csv"
-CHECKLIST_VERSION = "01A-154.1"
+CHECKLIST_VERSION = "01A-154.2"
 
 # --------------------------------------------------------------------------- #
 # Item constructors. Each returns a plain dict so the checklist is data.
@@ -583,7 +583,6 @@ CHECKLISTS = {
     # --------------------------- G: decision support ------------------------
     "B024": [
         ASKS_FOR_INPUTS,
-        SEASONAL_NOT_SERVED,
         phrase(
             "screening_only",
             "Frames the result as solar screening only, not an investment decision",

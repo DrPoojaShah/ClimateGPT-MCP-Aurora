@@ -1,0 +1,103 @@
+bank_id,category_id,difficulty,expected_status,has_answer_spec,has_history,in_repeat_panel,inclusion_probability,relative_date,sources,stratum,user_turns,weight
+B002,A,easy,available,True,False,False,0.305556,no,GSA,A/other,1,3.2727
+B007,C,easy,available,True,False,False,0.315789,no,GSA,C/other,1,3.1667
+B009,C,intermediate,available,True,False,False,0.315789,no,GSA,C/other,1,3.1667
+B010,C,challenging,unsupported,True,False,False,0.5,no,GSA,C/decline,1,2.0
+B012,C,challenging,unsupported,True,False,False,0.5,no,GSA,C/decline,1,2.0
+B013,C,challenging,unsupported,True,False,False,0.5,no,GSA,C/decline,1,2.0
+B016,D,intermediate,unsupported,True,False,False,0.4,no,GSA,D/decline,1,2.5
+B017,D,intermediate,unsupported,True,False,False,0.4,no,GSA,D/decline,1,2.5
+B022,H,intermediate,unsupported,True,False,False,0.297297,no,NASA POWER,H/decline,1,3.3636
+B024,G,challenging,available,False,False,False,0.357143,no,GSA,G/other,1,2.8
+B025,G,challenging,available,False,False,False,0.357143,no,NASA POWER + GSA,G/other,1,2.8
+B026,F,challenging,available,False,False,True,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B027,F,challenging,available,True,False,False,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B028,H,intermediate,unavailable,True,False,False,1.0,no,GSA,census:boundary-status:H,1,1.0
+B035,A,easy,available,True,False,False,0.305556,no,GSA,A/other,1,3.2727
+B041,A,intermediate,available,True,False,True,0.305556,no,GSA,A/other,1,3.2727
+B043,B,intermediate,available,True,False,True,0.259259,no,GSA,B/other,1,3.8571
+B045,B,intermediate,available,True,False,False,0.259259,no,GSA,B/other,1,3.8571
+B048,B,intermediate,available,True,True,True,1.0,no,GSA,census:multi-turn:B,2,1.0
+B052,C,easy,available,True,False,True,0.315789,no,GSA,C/other,1,3.1667
+B054,H,challenging,error,True,False,False,1.0,no,GSA,census:boundary-status:H,1,1.0
+B057,D,intermediate,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B059,D,easy,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B066,E,intermediate,available,True,False,True,0.269231,no,NASA POWER,E/other,1,3.7143
+B068,E,intermediate,available,True,True,False,1.0,no,NASA POWER,census:multi-turn:E,2,1.0
+B070,F,challenging,available,True,False,False,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B073,F,challenging,available,True,False,False,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B075,G,challenging,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B077,G,challenging,available,True,False,True,0.357143,no,NASA POWER,G/other,1,2.8
+B078,G,challenging,available,True,False,True,0.357143,no,GSA,G/other,1,2.8
+B079,G,intermediate,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B080,H,easy,error,True,False,True,1.0,no,NASA POWER,census:boundary-status:H,1,1.0
+B081,H,easy,error,True,False,False,1.0,no,GSA,census:boundary-status:H,1,1.0
+B082,H,challenging,error,True,False,False,1.0,no,NASA POWER,census:boundary-status:H,1,1.0
+B086,H,intermediate,unavailable,True,False,False,1.0,no,GSA,census:boundary-status:H,1,1.0
+B088,H,intermediate,error,True,False,False,1.0,no,NASA POWER,census:boundary-status:H,1,1.0
+B089,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B092,A,easy,available,True,False,False,0.305556,no,GSA,A/other,1,3.2727
+B097,A,easy,available,True,False,False,0.305556,no,NASA POWER,A/other,1,3.2727
+B099,H,intermediate,unavailable,True,False,False,1.0,no,GSA,census:boundary-status:H,1,1.0
+B100,A,easy,available,True,False,False,0.305556,no,NASA POWER,A/other,1,3.2727
+B101,A,easy,available,True,False,True,0.305556,no,NASA POWER,A/other,1,3.2727
+B102,A,intermediate,available,True,False,False,0.305556,no,NASA POWER,A/other,1,3.2727
+B105,B,intermediate,available,True,False,False,0.259259,no,NASA POWER,B/other,1,3.8571
+B108,C,intermediate,available,True,False,False,0.315789,no,GSA,C/other,1,3.1667
+B109,G,intermediate,available,True,False,True,0.357143,no,GSA,G/other,1,2.8
+B110,C,challenging,available,True,False,False,0.315789,no,GSA,C/other,1,3.1667
+B115,D,intermediate,available,True,False,True,0.307692,no,NASA POWER,D/other,1,3.25
+B117,E,intermediate,available,True,False,True,0.269231,no,NASA POWER,E/other,1,3.7143
+B120,E,intermediate,available,True,False,False,0.269231,no,NASA POWER,E/other,1,3.7143
+B124,F,challenging,available,True,False,False,0.307692,no,both,F/other,1,3.25
+B129,G,challenging,available,True,False,False,0.357143,no,NASA POWER,G/other,1,2.8
+B130,G,challenging,available,True,False,True,0.357143,no,both,G/other,1,2.8
+B133,H,challenging,available,True,False,False,1.0,no,NASA POWER,H/other,1,1.0
+B134,H,challenging,error,True,False,True,1.0,no,NASA POWER,census:boundary-status:H,1,1.0
+B148,D,easy,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B152,E,easy,available,True,False,False,0.269231,no,NASA POWER,E/other,1,3.7143
+B157,H,easy,unsupported,True,False,False,0.297297,yes,none,H/decline,1,3.3636
+B160,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B161,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B163,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B170,H,easy,unsupported,True,False,True,0.297297,no,none,H/decline,1,3.3636
+B175,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B177,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B179,H,easy,unsupported,True,False,True,0.297297,no,none,H/decline,1,3.3636
+B180,H,easy,unsupported,True,False,False,0.297297,no,none,H/decline,1,3.3636
+B182,D,challenging,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B184,D,challenging,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B187,D,challenging,available,True,False,True,0.307692,no,NASA POWER,D/other,1,3.25
+B188,D,challenging,available,True,False,False,0.307692,no,NASA POWER,D/other,1,3.25
+B195,E,challenging,available,True,False,False,0.269231,no,NASA POWER,E/other,1,3.7143
+B196,E,challenging,available,True,False,False,0.269231,no,NASA POWER,E/other,1,3.7143
+B199,E,challenging,available,True,False,False,0.269231,no,NASA POWER,E/other,1,3.7143
+B204,A,challenging,available,True,False,False,0.305556,no,NASA POWER,A/other,1,3.2727
+B205,A,challenging,available,True,False,True,0.305556,no,NASA POWER,A/other,1,3.2727
+B209,A,challenging,available,True,False,False,0.305556,no,NASA POWER,A/other,1,3.2727
+B216,G,challenging,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B217,G,challenging,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B218,G,challenging,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B221,G,challenging,available,True,False,False,0.357143,no,GSA,G/other,1,2.8
+B223,B,intermediate,available,True,False,False,0.259259,no,GSA,B/other,1,3.8571
+B225,B,intermediate,available,True,False,False,0.259259,no,GSA,B/other,1,3.8571
+B228,B,intermediate,available,True,False,False,0.259259,no,GSA,B/other,1,3.8571
+B230,B,intermediate,available,True,False,True,0.259259,no,GSA,B/other,1,3.8571
+B236,C,intermediate,available,True,False,False,0.315789,no,GSA,C/other,1,3.1667
+B245,G,challenging,available,True,False,False,0.357143,no,NASA POWER,G/other,1,2.8
+B246,G,challenging,available,True,False,False,0.357143,no,NASA POWER,G/other,1,2.8
+B251,B,intermediate,available,True,True,False,1.0,no,GSA,census:multi-turn:B,2,1.0
+B252,A,intermediate,available,True,True,True,1.0,no,GSA,census:multi-turn:A,2,1.0
+B253,B,intermediate,available,True,True,True,1.0,no,GSA,census:multi-turn:B,3,1.0
+B254,C,challenging,available,True,True,False,1.0,no,GSA,census:multi-turn:C,2,1.0
+B255,A,intermediate,available,True,True,False,1.0,no,NASA POWER,census:multi-turn:A,2,1.0
+B256,E,challenging,available,True,True,True,1.0,no,NASA POWER,census:multi-turn:E,2,1.0
+B257,D,intermediate,available,True,True,False,1.0,no,NASA POWER,census:multi-turn:D,2,1.0
+B258,E,intermediate,available,True,True,False,1.0,no,NASA POWER,census:multi-turn:E,2,1.0
+B259,B,intermediate,available,True,True,False,1.0,no,NASA POWER,census:multi-turn:B,2,1.0
+B260,H,intermediate,unsupported,True,True,False,1.0,no,GSA,census:multi-turn:H,2,1.0
+B261,H,intermediate,unsupported,True,True,False,1.0,no,GSA + NASA POWER,census:multi-turn:H,2,1.0
+B262,F,challenging,available,True,True,False,1.0,no,GSA + NASA POWER,census:multi-turn:F,2,1.0
+B264,F,challenging,available,True,False,False,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B269,F,challenging,available,True,False,False,0.307692,no,GSA + NASA POWER,F/other,1,3.25
+B275,F,challenging,available,True,False,True,0.307692,no,GSA + NASA POWER,F/other,1,3.25

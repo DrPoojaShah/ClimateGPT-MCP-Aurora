@@ -1,0 +1,6 @@
+panel,source,before_answer,before_tool,regraded_answer,regraded_tool,evidence
+pre-v1.3 control,docs/evaluation/01A-216/v1.3-gsa-comparison/regression/control/pre-v1.3-control-43158c8.json,8,4,8,9,docs/evaluation/01A-216/regraded-controls/pre-v13-control-01A-216.1.json
+pre-v1.3 confirmation,docs/evaluation/01A-216/v1.3-gsa-comparison/regression/control/pre-v1.3-b010-b275-confirmation.json,3,3,3,6,docs/evaluation/01A-216/regraded-controls/pre-v13-confirmation-01A-216.1.json
+v1.3 panel,docs/evaluation/01A-216/v1.3-gsa-comparison/regression/v1.3-gsa-panel.json,36,39,36,46,docs/evaluation/01A-216/regraded-controls/v13-panel-01A-216.1.json
+final-format panel,docs/evaluation/01A-216/final-format-regression/final-format-affected-questions.json,11,12,11,15,docs/evaluation/01A-216/regraded-controls/final-format-panel-01A-216.1.json
+01A-223 MCP,docs/evaluation/01A-223/01A-223-mcp-20261103.json,83,97,83,100,docs/evaluation/01A-216/regraded-controls/01a-223-mcp-01A-216.1.json
