@@ -3,8 +3,8 @@
 YouTrack: [01A-172](https://daencapstone.myjetbrains.com/youtrack/issue/01A-172) · Owner: Bhuvan Sri Sai Damarla · Verifier: Pooja Jitendra Shah
 
 > **Status (12 November 2026): Campaign 1 graded automatically, 1,662 runs;
-> human review not started (0 of 740 flagged runs reviewed, blind sample not
-> scored). Before sample graded automatically (5 November 2026), blind sample
+> human review started on 12 November with the reviewers named below (0 of 740
+> flagged runs reviewed, blind sample not scored). Before sample graded automatically (5 November 2026), blind sample
 > scored, flagged-run verdicts not applied yet.** See
 > [Campaign 1 results so far](#campaign-1-results-so-far-12-november-2026).
 > Grading runs in two passes
@@ -382,16 +382,45 @@ Of the flagged runs, 333 pass and 407 fail automatically, so the review can
 move the rates in both directions.
 
 **Truncation.** 70 runs have a response cut at the 2,048-token limit (65
-baseline, 5 MCP); in 68 the final answer itself was cut (63 baseline, 5 MCP).
-A failure there shows truncation, not wrong content. Only 13 of the 68 are
+baseline, 5 MCP). In 68 of them the final answer itself was cut (63 baseline,
+5 MCP); in the other 2 (baseline B068 and B257) only an earlier turn was cut
+and the graded final answer is complete. A failure with a cut final answer
+shows truncation, not wrong content. Only 13 of the 68 are
 flagged, so the reviewers do not see the others in the flagged sheet.
 `results-automatic.md` lists the questions and gives the pass rate without
 these runs.
 
-Reviewers for Campaign 1 are named by the verifier (the flagged sheet split by
-category across two or three people, nobody reviewing a question they wrote;
-the blind reviewer is not a flagged-sheet reviewer and not the 01A-173 second
-reviewer).
+### Campaign 1 reviewers
+
+Named by the verifier on 12 November 2026.
+
+| Sheet | Runs | Reviewer |
+|---|---|---|
+| Flagged runs, part 1: categories A and B, and the questions B162–B250 and B263–B277 of categories D, E and F | 230 | bdamarla |
+| Flagged runs, part 2: categories C, G and H | 255 | pranavipotnuru |
+| Flagged runs, part 3: categories D, E and F without the questions B162–B250 and B263–B277 | 255 | santhu1001 |
+| Blind sample, first scoring | 30 answers | Matt2434 |
+| Second independent review of the blind sample (01A-173) | 30 answers | wabdelma |
+
+* **Nobody reviews a question they wrote.** The bank does not record authors,
+  so the check uses the `origin` column and the owner of the task that added
+  each set. B162–B250 and B263–B277 (origins `01A-166` and `01A-168`) were
+  added by the tasks of the reviewer of part 3, so the 168 flagged runs of
+  these questions in categories D, E and F are in part 1, and part 3 takes
+  the other 120 runs of category D in exchange. Part 2 is the plain category
+  split. No flagged reviewer has a question of their own set.
+* One blind answer, S023 (B255), is a multi-turn follow-up (origin `01A-169`),
+  a set added by the blind reviewer's own task. He leaves it blank, and the
+  verifier names who scores that one answer.
+* For any other question a reviewer wrote, the reviewer leaves the row blank
+  and reports it.
+* 20 of the 30 blind questions are also in the flagged sheet, so the blind
+  reviewer and the second reviewer review no flagged run and do not open
+  `graded.json`, `blind-sample-key.json`, `flagged-review.csv` or the results
+  tables before their scores are in.
+* Each row of a returned sheet records its own reviewer. `apply-review` is run
+  once per returned sheet; a part-finished sheet can be merged, and blank rows
+  stay "not reviewed".
 
 ## Dry run on existing evidence (29 October 2026)
 
@@ -437,7 +466,7 @@ verdict before a rate is reported.
 ## Exit criteria
 
 * [x] Every campaign 1 run has an answer, a tool and an overall verdict. *1,662 of 1,662 runs (12 November, `campaign1/graded.json`), each counted once.*
-* [ ] Every flagged run has a human verdict and a note. *Campaign 1: 0 of 740 reviewed. Before sample: the 82 verdicts are not applied yet.*
+* [ ] Every flagged run has a human verdict and a note. *Campaign 1: 0 of 740 reviewed, reviewers named on 12 November. Before sample: the 82 verdicts are not applied yet.*
 * [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: the 30 answers are drawn, not scored yet.*
 * [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *Automatic tables only so far (`before-sample/results-automatic.md`, `campaign1/results-automatic.md`). The tables with the human verdicts follow the review.*
 * [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Both graded automatically (5 and 12 November). Still open in both: the human verdicts on the flagged runs and the final table.*
