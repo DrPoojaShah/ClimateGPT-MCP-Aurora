@@ -26,12 +26,20 @@ def run_metrics(model, result):
     requests = result.get("requests") or []
     usage = [r.get("usage") or {} for r in requests]
     costs = [r.get("cost_usd") for r in requests if r.get("cost_usd") is not None]
+    final_finish = requests[-1].get("finish_reason") if requests else None
+    answer_verdict = (result.get("answer") or {}).get("verdict")
+    # A final answer that stopped at max_tokens is incomplete: it is never
+    # counted as a pass here, whatever the automatic grade says.
+    capped = bool(result.get("final_response")) and final_finish == "length"
     return {
         "model": model,
         "id": result.get("id"),
         "repeat": result.get("repeat"),
         "verdict": result.get("verdict"),
-        "answer_verdict": (result.get("answer") or {}).get("verdict"),
+        "answer_verdict": answer_verdict,
+        "final_finish_reason": final_finish,
+        "answer_capped_at_max_tokens": capped,
+        "counted_answer_verdict": "incomplete" if capped else answer_verdict,
         "tool_verdict": (result.get("tool") or {}).get("verdict"),
         "error": result.get("error") or result.get("stop_reason"),
         "tool_calls": len(calls),
@@ -76,7 +84,13 @@ def per_case(rows):
                 "id": qid,
                 "model": model,
                 "runs": len(runs),
-                "answer_pass": sum(r["answer_verdict"] == "pass" for r in runs),
+                "answer_pass_automatic": sum(
+                    r["answer_verdict"] == "pass" for r in runs
+                ),
+                "answers_capped": sum(r["answer_capped_at_max_tokens"] for r in runs),
+                "answer_pass_counted": sum(
+                    r["counted_answer_verdict"] == "pass" for r in runs
+                ),
                 "tool_pass": sum(r["tool_verdict"] == "pass" for r in runs),
                 "median_tool_calls": statistics.median(r["tool_calls"] for r in runs),
                 "repeated_identical_calls": sum(
@@ -95,19 +109,26 @@ def per_case(rows):
     return out
 
 
+def cost(value):
+    return "—" if value is None else f"{value:.4f}"
+
+
 def markdown(cases):
     head = (
-        "| Case | Model | Runs | Answer pass | Tool pass | Median tool calls "
+        "| Case | Model | Runs | Answer pass (counted) | Capped at 2,048 "
+        "(incomplete, not counted) | Automatic answer pass | Tool pass "
+        "| Median tool calls "
         "| Repeated identical calls | Median prompt tokens "
         "| Median completion tokens | Median s | Cost (USD) |\n"
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n"
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n"
     )
     lines = [
-        f"| {c['id']} | {c['model']} | {c['runs']} | {c['answer_pass']} "
+        f"| {c['id']} | {c['model']} | {c['runs']} | {c['answer_pass_counted']} "
+        f"| {c['answers_capped']} | {c['answer_pass_automatic']} "
         f"| {c['tool_pass']} | {c['median_tool_calls']} "
         f"| {c['repeated_identical_calls']} | {c['median_prompt_tokens']} "
         f"| {c['median_completion_tokens']} | {c['median_seconds']:.1f} "
-        f"| {'—' if c['cost_usd'] is None else f'{c['cost_usd']:.4f}'} |"
+        f"| {cost(c['cost_usd'])} |"
         for c in cases
     ]
     return head + "\n".join(lines) + "\n"

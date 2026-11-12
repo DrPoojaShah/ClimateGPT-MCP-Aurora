@@ -938,6 +938,69 @@ def test_compare_skips_requests_over_the_climategpt_context():
     assert outcome["records"][0]["error"] == "context_over_limit"
 
 
+def test_compare_refuses_before_sending_what_the_old_estimate_let_through():
+    # 200,000 characters: the old size/4 estimate (50,000 + 2,048) would have
+    # sent it; the byte upper bound refuses it before any request is made.
+    transport = FakeTransport()
+    case = dict(CASES["Q29"], question="x" * 200_000)
+    outcome = run(
+        [case],
+        mode=MODE_BASELINE,
+        transport=transport,
+        target="qwen3.6-35b-a3b",
+    )
+    assert transport.payloads == []
+    [rec] = outcome["records"]
+    assert rec["error"] == "context_over_limit"
+    [entry] = rec["requests"]
+    assert entry["sent"] is False
+    assert entry["context_check"]["method"] == "byte_upper_bound"
+    assert entry["context_check"]["total"] > runner.CLIMATEGPT_CONTEXT
+
+
+def test_byte_upper_bound_never_undercounts_a_tokenizer():
+    # Byte-level BPE gives each token at least one byte, so with any text the
+    # bound is at least the token count of the serialised request.
+    payload = {
+        "messages": [{"role": "user", "content": "é" * 3000 + " Fairfax"}],
+        "tools": [{"type": "function", "function": {"name": "t"}}],
+    }
+    check = runner.context_check_before_send(payload)
+    one_token_per_byte = sum(
+        len(json.dumps(payload[k], ensure_ascii=False).encode())
+        for k in ("messages", "tools")
+    )
+    assert check["prompt_tokens"] >= one_token_per_byte
+    assert check["max_tokens"] == runner.REQUEST_SETTINGS["max_tokens"]
+
+
+@pytest.mark.parametrize(
+    "prompt_tokens, sent",
+    [
+        (runner.CLIMATEGPT_CONTEXT - runner.REQUEST_SETTINGS["max_tokens"], True),
+        (runner.CLIMATEGPT_CONTEXT - runner.REQUEST_SETTINGS["max_tokens"] + 1, False),
+    ],
+)
+def test_compare_with_the_tokenizer_refuses_exactly_over_the_limit(prompt_tokens, sent):
+    transport = FakeTransport()
+
+    def gate(payload):
+        return {"mode": "log-only", "prompt_tokens_reconciled": prompt_tokens}
+
+    outcome = run(
+        [CASES["Q29"]],
+        mode=MODE_BASELINE,
+        transport=transport,
+        target="qwen3.6-35b-a3b",
+        token_gate=gate,
+    )
+    assert bool(transport.payloads) is sent
+    entry = outcome["records"][0]["requests"][0]
+    assert entry["context_check"]["method"] == "tokenizer"
+    assert entry["context_check"]["prompt_tokens"] == prompt_tokens
+    assert entry["context_check"]["over_limit"] is (not sent)
+
+
 def test_compare_flags_responses_whose_prompt_exceeded_the_context():
     big = completion("4.01 kWh/kWp/day")
     big["usage"]["prompt_tokens"] = runner.CLIMATEGPT_CONTEXT - 100
@@ -951,6 +1014,9 @@ def test_compare_flags_responses_whose_prompt_exceeded_the_context():
     )
     [rec] = outcome["records"]
     assert rec["error"] == "context_over_limit"
+    assert rec["requests"][0]["context_check_after_send"]["prompt_tokens"] == (
+        runner.CLIMATEGPT_CONTEXT - 100
+    )
     assert rec["requests"][0]["provider"] == "Parasail"
     assert rec["requests"][0]["cost_usd"] == 0.01
 
@@ -975,6 +1041,7 @@ def test_compare_config_records_target_provider_and_limit():
     assert config["endpoint_path"] == "/api/v1/chat/completions"
     assert config["provider_pinned"] == "inference-net/fp8"
     assert config["context_limit_tokens"] == 65536
+    assert config["context_check_before_send"] == "byte_upper_bound"
     _, args = parse_args("--out x.json --only Q01".split())
     config = runner.build_config(MODE_MCP, args, "t0", "t1")
     assert config["endpoint_host"] == "models.climategpt.app"

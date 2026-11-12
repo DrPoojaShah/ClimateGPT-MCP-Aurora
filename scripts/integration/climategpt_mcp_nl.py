@@ -141,9 +141,14 @@ TARGETS = {
     },
 }
 COMPARE_TARGETS = sorted(t for t in TARGETS if t != "climategpt")
-# Conservative: JSON-heavy prompts run well under 4 characters per token, so
-# this flags only requests that are clearly over the limit before sending.
-CHARS_PER_TOKEN_FLOOR = 4
+# Pre-send context check for --compare (01A-209). With the pinned tokenizer
+# and chat template (--tokenizer, --chat-template; 01A-220) the prompt is
+# counted exactly as ClimateGPT counts it. Without them an upper bound is used:
+# a byte-level BPE token is at least one UTF-8 byte, so the request's bytes
+# plus a template allowance can only overcount. Either way a request whose
+# prompt plus max_tokens exceeds 65,536 is refused before it is sent.
+TEMPLATE_ALLOWANCE_TOKENS = 8192
+TOKENS_PER_MESSAGE_ALLOWANCE = 8
 
 # The routine wait before every model request after the first. The default is
 # unchanged for the frozen Campaign 1; --no-pause (or --pause 0) removes it
@@ -1280,9 +1285,17 @@ class Endpoint:
         if not self.can_send():
             raise BudgetExhausted
         payload = {**payload, **self.extra}
-        if self.extra and _over_context(payload):
+        context_check = (
+            context_check_before_send(payload, self.token_gate) if self.extra else None
+        )
+        if context_check and context_check["over_limit"]:
             self.errors += 1
-            return {"request_at": _utcnow(), "outcome": "context_over_limit"}, None
+            return {
+                "request_at": _utcnow(),
+                "outcome": "context_over_limit",
+                "context_check": context_check,
+                "sent": False,
+            }, None
         if pause and self.sent and self.pause:
             await self.sleep(self.pause)
         request_at = _utcnow()
@@ -1348,6 +1361,7 @@ class Endpoint:
             "latency_seconds": round(time.monotonic() - started, 3),
             **size,
             **({"token_budget": token_budget} if token_budget is not None else {}),
+            **({"context_check": context_check} if context_check else {}),
             **diagnostic,
         }
         if diagnostic.get("outcome") != "success":
@@ -1361,8 +1375,14 @@ class Endpoint:
                 and prompt
                 and prompt + _max_tokens(payload) > CLIMATEGPT_CONTEXT
             ):
+                # Second check, after sending: the provider's own count says
                 # ClimateGPT could not have taken this request; do not grade it.
                 entry["outcome"] = "context_over_limit"
+                entry["context_check_after_send"] = {
+                    "prompt_tokens": prompt,
+                    "max_tokens": _max_tokens(payload),
+                    "limit": CLIMATEGPT_CONTEXT,
+                }
                 self.errors += 1
                 return entry, None
         return entry, response
@@ -1372,12 +1392,37 @@ def _max_tokens(payload):
     return payload.get("max_tokens") or REQUEST_SETTINGS["max_tokens"]
 
 
-def _over_context(payload):
-    """True when the request clearly exceeds ClimateGPT's context window."""
-    size = len(json.dumps(payload.get("messages", []))) + len(
-        json.dumps(payload.get("tools", []))
-    )
-    return size / CHARS_PER_TOKEN_FLOOR + _max_tokens(payload) > CLIMATEGPT_CONTEXT
+def context_check_before_send(payload, token_gate=None):
+    """Decide before sending whether ClimateGPT's context could take the request.
+
+    With ``token_gate`` (the 01A-220 counter) the prompt is counted with the
+    pinned tokenizer and chat template. Without it the count is an upper bound
+    (UTF-8 bytes of messages and tools, plus allowances for the template and
+    per-message wrapping), so a refused request may in fact have fitted, but an
+    accepted one always fits.
+    """
+    max_tokens = _max_tokens(payload)
+    if token_gate is not None:
+        method = "tokenizer"
+        prompt_tokens = token_gate(payload)["prompt_tokens_reconciled"]
+    else:
+        method = "byte_upper_bound"
+        messages = payload.get("messages", [])
+        prompt_tokens = (
+            len(json.dumps(messages, ensure_ascii=False).encode())
+            + len(json.dumps(payload.get("tools", []), ensure_ascii=False).encode())
+            + TEMPLATE_ALLOWANCE_TOKENS
+            + TOKENS_PER_MESSAGE_ALLOWANCE * len(messages)
+        )
+    total = prompt_tokens + max_tokens
+    return {
+        "method": method,
+        "prompt_tokens": prompt_tokens,
+        "max_tokens": max_tokens,
+        "total": total,
+        "limit": CLIMATEGPT_CONTEXT,
+        "over_limit": total > CLIMATEGPT_CONTEXT,
+    }
 
 
 _CONTEXT_ERROR = re.compile(
@@ -1838,8 +1883,10 @@ async def run_campaign(
     `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
     rejects, such as a conversation too long for the model) is recorded as an
     error for that question and the campaign goes on; throttling, server
-    errors, timeouts and connection errors still stop it. A request over ClimateGPT's context (comparison
-    targets only) is recorded as ``context_over_limit`` and the campaign goes on.
+    errors, timeouts and connection errors still stop it. For comparison targets a
+    request over ClimateGPT's context is refused before sending (and a response
+    whose reported prompt shows it was over is not graded); both are recorded as
+    ``context_over_limit`` and the campaign goes on.
     errors, timeouts and connection errors still stop it. `limits` (01A-217)
     are off by default; a case that reaches one is recorded as failed with its
     `stop_reason` and the campaign goes on. `memory` (01A-221, a
@@ -2124,6 +2171,16 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
         "provider_pinned": TARGETS[_target(args)]["provider"],
         "context_limit_tokens": (
             CLIMATEGPT_CONTEXT if _target(args) != "climategpt" else None
+        ),
+        "context_check_before_send": (
+            None
+            if _target(args) == "climategpt"
+            else (
+                "tokenizer"
+                if getattr(args, "tokenizer", None)
+                and getattr(args, "chat_template", None)
+                else "byte_upper_bound"
+            )
         ),
         "endpoint_path": "/"
         + TARGETS[_target(args)]["base_url"].split("/", 3)[3]

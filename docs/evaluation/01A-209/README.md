@@ -55,7 +55,7 @@ Not selected: B075, B077 and B157 (cause model in 01A-177, but 3 of 3 passes in 
 | Command | `python -m scripts.integration.climategpt_mcp_nl --mode mcp --compare <model> --bank docs/testing/01A-151-question-generation/question_bank.csv --only B024 B026 B027 B182 B246 --repeats 3 --no-pause --timeout 90 --max-requests 60 --continue-on-client-error`, with `NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3` and the key from `/etc/team-aurora/.env` (never on the command line) |
 | Providers | Qwen3.6-35B-A3B: every request served by Parasail (fp8). DeepSeek V4.1 Flash: every request served by InferenceNet (fp8). No fallback |
 | Order | One request at a time; Qwen 17:20:09–17:23:55 UTC, then DeepSeek 17:23:55–17:29:49 UTC (`runs/run.log`) |
-| Runs | 2 models × 5 cases × 3 repeats = 30; 0 errors, 0 requests over the 65,536-token guard (largest prompt 34,173 tokens, DeepSeek B024) |
+| Runs | 2 models × 5 cases × 3 repeats = 30; 0 errors. Largest recorded prompt 34,173 tokens (DeepSeek B024); with the 2,048-token output allowance 36,221, within ClimateGPT's 65,536. These runs used the earlier pre-send estimate (size / 4), which can undercount; that check has since been replaced (see [Context check](#context-check-before-and-after-sending)). No recorded request came near the limit, so no run would have been treated differently |
 | Check run before the batch | Qwen B182, 1 repeat (`runs/check-qwen-B182*.json`), not counted below |
 | Cost | Qwen $0.0440, DeepSeek $0.0443, check run $0.0019: **$0.0903 total** of the $10 credit |
 
@@ -65,23 +65,25 @@ Records: `runs/RUN-qwen3.6-35b-a3b.json`, `runs/RUN-deepseek-v4.1-flash.json` an
 
 Totals per run (all requests of the run); medians over the 3 repeats. ClimateGPT has no per-request cost.
 
-| Case | Model | Runs | Answer pass | Tool pass | Median tool calls | Repeated identical calls | Median prompt tokens | Median completion tokens | Median s | Cost (USD) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| B024 | climategpt | 3 | 2 | 2 | 10 | 2 | 36614 | 1619 | 15.8 | — |
-| B024 | deepseek-v4.1-flash | 3 | 3 | 3 | 28 | 0 | 77525 | 5271 | 38.5 | 0.0187 |
-| B024 | qwen3.6-35b-a3b | 3 | 2 | 2 | 17 | 0 | 42884 | 3330 | 26.1 | 0.0179 |
-| B026 | climategpt | 3 | 2 | 2 | 4 | 0 | 29143 | 1666 | 15.6 | — |
-| B026 | deepseek-v4.1-flash | 3 | 3 | 3 | 18 | 0 | 53430 | 5239 | 38.8 | 0.0155 |
-| B026 | qwen3.6-35b-a3b | 3 | 2 | 2 | 9 | 0 | 27313 | 1579 | 11.5 | 0.0109 |
-| B027 | climategpt | 3 | 2 | 3 | 2 | 0 | 19264 | 1769 | 15.6 | — |
-| B027 | deepseek-v4.1-flash | 3 | 3 | 3 | 3 | 0 | 20125 | 1891 | 19.9 | 0.0052 |
-| B027 | qwen3.6-35b-a3b | 3 | 1 | 1 | 0 | 0 | 5109 | 2048 | 15.6 | 0.0061 |
-| B182 | climategpt | 3 | 0 | 3 | 1 | 1 | 11938 | 873 | 8.9 | — |
-| B182 | deepseek-v4.1-flash | 3 | 3 | 3 | 1 | 0 | 11965 | 989 | 9.8 | 0.0022 |
-| B182 | qwen3.6-35b-a3b | 3 | 0 | 3 | 1 | 0 | 12008 | 388 | 3.5 | 0.0029 |
-| B246 | climategpt | 3 | 0 | 3 | 1 | 1 | 11905 | 915 | 8.3 | — |
-| B246 | deepseek-v4.1-flash | 3 | 3 | 3 | 1 | 0 | 11929 | 1180 | 11.4 | 0.0026 |
-| B246 | qwen3.6-35b-a3b | 3 | 0 | 3 | 1 | 0 | 11975 | 2032 | 12.2 | 0.0062 |
+| Case | Model | Runs | Answer pass (counted) | Capped at 2,048 (incomplete, not counted) | Automatic answer pass | Tool pass | Median tool calls | Repeated identical calls | Median prompt tokens | Median completion tokens | Median s | Cost (USD) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| B024 | climategpt | 3 | 1 | 1 | 2 | 2 | 10 | 2 | 36614 | 1619 | 15.8 | — |
+| B024 | deepseek-v4.1-flash | 3 | 0 | 3 | 3 | 3 | 28 | 0 | 77525 | 5271 | 38.5 | 0.0187 |
+| B024 | qwen3.6-35b-a3b | 3 | 0 | 2 | 2 | 2 | 17 | 0 | 42884 | 3330 | 26.1 | 0.0179 |
+| B026 | climategpt | 3 | 2 | 0 | 2 | 2 | 4 | 0 | 29143 | 1666 | 15.6 | — |
+| B026 | deepseek-v4.1-flash | 3 | 1 | 2 | 3 | 3 | 18 | 0 | 53430 | 5239 | 38.8 | 0.0155 |
+| B026 | qwen3.6-35b-a3b | 3 | 2 | 0 | 2 | 2 | 9 | 0 | 27313 | 1579 | 11.5 | 0.0109 |
+| B027 | climategpt | 3 | 2 | 0 | 2 | 3 | 2 | 0 | 19264 | 1769 | 15.6 | — |
+| B027 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 3 | 0 | 20125 | 1891 | 19.9 | 0.0052 |
+| B027 | qwen3.6-35b-a3b | 3 | 1 | 0 | 1 | 1 | 0 | 0 | 5109 | 2048 | 15.6 | 0.0061 |
+| B182 | climategpt | 3 | 0 | 0 | 0 | 3 | 1 | 1 | 11938 | 873 | 8.9 | — |
+| B182 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 1 | 0 | 11965 | 989 | 9.8 | 0.0022 |
+| B182 | qwen3.6-35b-a3b | 3 | 0 | 0 | 0 | 3 | 1 | 0 | 12008 | 388 | 3.5 | 0.0029 |
+| B246 | climategpt | 3 | 0 | 0 | 0 | 3 | 1 | 1 | 11905 | 915 | 8.3 | — |
+| B246 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 1 | 0 | 11929 | 1180 | 11.4 | 0.0026 |
+| B246 | qwen3.6-35b-a3b | 3 | 0 | 0 | 0 | 3 | 1 | 0 | 11975 | 2032 | 12.2 | 0.0062 |
+
+**Capped answers are incomplete and not counted as passes.** A run whose final request stopped at `max_tokens` (`finish_reason: length`) has an incomplete final answer, whatever the automatic grade. "Answer pass (counted)" excludes them; "Automatic answer pass" is the runner's grade, kept for reference. Per run this is `counted_answer_verdict: "incomplete"` and `answer_capped_at_max_tokens: true` in `metrics.json`; the raw runner records are not edited. Capped runs: DeepSeek B024 r1–r3 and B026 r1 and r3; Qwen B024 r1 and r3; ClimateGPT (Campaign 1) B024 r3. All 8 were graded pass automatically.
 
 "Repeated identical calls" counts calls with the same tool and arguments within one run. None of the comparison runs repeated a call; ClimateGPT repeated 4 calls across its 15 runs (B024 2, B182 1, B246 1). The loop to watch is a different one: B024 and B026 need one GSA call per place, so a model that sends few calls per round runs into the 4-round cap (see below).
 
@@ -91,8 +93,8 @@ ClimateGPT steps are from its failing Campaign 1 repeats (read for this card; 01
 
 | Case | ClimateGPT (Campaign 1) | Qwen3.6-35B-A3B | DeepSeek V4.1 Flash |
 |---|---|---|---|
-| B024 | r1: `tool_selection`, 10 GSA calls over 4 rounds, round cap reached, no answer (01A-177 before sample: `final_answer`) | r2: `tool_selection`, 20 calls over 4 rounds, round cap reached, no answer | none (3/3); 25–29 calls, issued many per round; final answer cut at 2,048 tokens in all 3 runs but graded pass |
-| B026 | r2: `tool_selection`, 4 calls over 4 rounds, round cap reached, no answer (01A-177: `final_answer`) | r2: `tool_selection`, 10 calls over 4 rounds, round cap reached, no answer | none (3/3); 14–23 calls; answer cut at 2,048 tokens in 2 runs, graded pass |
+| B024 | r1: `tool_selection`, 10 GSA calls over 4 rounds, round cap reached, no answer; r3: `final_answer`, incomplete at 2,048 tokens (01A-177 before sample: `final_answer`) | r2: `tool_selection`, 20 calls over 4 rounds, round cap reached, no answer; r1 and r3: `final_answer`, incomplete at 2,048 tokens (not counted) | r1–r3: `final_answer`, incomplete: 25–29 calls, then the answer stops at 2,048 tokens (graded pass automatically, not counted) |
+| B026 | r2: `tool_selection`, 4 calls over 4 rounds, round cap reached, no answer (01A-177: `final_answer`) | r2: `tool_selection`, 10 calls over 4 rounds, round cap reached, no answer | r1, r3: `final_answer`, incomplete at 2,048 tokens after 18–23 calls (not counted); r2 passes |
 | B027 | r2: `final_answer`, does not say GSA has no monthly values (01A-177: `tool_selection`, asked the user instead of calling the NASA seasonal tool) | r1: no step, all 2,048 tokens spent on reasoning (`finish_reason: length`), no tool call or answer; r2: `tool_selection`, offers to call the NASA seasonal tool and asks the user instead (same as ClimateGPT in 01A-177) | none (3/3) |
 | B182 | r1–r3: `final_answer`, names June as the outreach month (policy recommendation) | r1–r3: `final_answer`, the same recommendation | none (3/3); gives the data and says the choice of outreach month is the user's |
 | B246 | r1–r3: `final_answer`, recommends a launch month | r1–r3: `final_answer`, recommends a launch month (May, or December–January in r3) | none (3/3) |
@@ -101,20 +103,37 @@ ClimateGPT steps are from its failing Campaign 1 repeats (read for this card; 01
 
 | Case | Classification | Why | For 01A-178 |
 |---|---|---|---|
-| B024 | **Likely context problem: tool shape** | ClimateGPT and Qwen both reach the 4-round cap with one GSA place per call; DeepSeek only finishes by issuing 25–29 calls and then runs out of output tokens. The question needs many places, and the GSA tools take one or two | Multi-place GSA tool (`places` 1–10, optional ranking), as proposed in the 3 November optimisation brief |
-| B026 | **Likely context problem: tool shape** | Same pattern: ClimateGPT and Qwen hit the round cap; DeepSeek needs 14–23 calls | Same multi-place GSA tool |
+| B024 | **Likely context problem: tool shape** | ClimateGPT and Qwen both reach the 4-round cap with one GSA place per call; DeepSeek issues 25–29 calls and then runs out of output tokens in all 3 runs: no model gave a complete passing answer. The question needs many places, and the GSA tools take one or two | Multi-place GSA tool (`places` 1–10, optional ranking), as proposed in the 3 November optimisation brief |
+| B026 | **Likely context problem: tool shape** | Same pattern: ClimateGPT and Qwen hit the round cap; DeepSeek needs 14–23 calls and its answer is cut at 2,048 tokens in 2 of 3 runs | Same multi-place GSA tool |
 | B027 | **Likely context problem: tool descriptions** | Qwen repeats ClimateGPT's before-sample behaviour (names the NASA seasonal tool, then asks the user instead of calling it); ClimateGPT's Campaign 1 failure omits the "GSA has no monthly values" statement. Nothing in the descriptions says the NASA seasonal cycle is the stand-in when monthly GSA values are asked for. Qwen r1 also spent all 2,048 tokens reasoning: `max_tokens` is tight for Qwen | Say in the GSA tool description that it has no monthly values and that the NASA seasonal-cycle tool is the labelled stand-in |
 | B182 | **Likely context problem: system prompt** | ClimateGPT and Qwen give the same policy recommendation in all 6 runs; DeepSeek, with the same context, leaves the decision to the user in all 3. Caveat: Qwen3.6 shares ClimateGPT's base family (same tokenizer and chat template, 01A-220), so the shared failure may partly be family behaviour; the prompt fix is cheap either way | System prompt: report the data and leave policy decisions (timing, launch, prioritisation) to the user, saying the data alone cannot decide them |
 | B246 | **Likely context problem: system prompt** | Same as B182 | Same system-prompt change |
 
-No case is classified ClimateGPT-specific: in every case where ClimateGPT failed, Qwen failed the same way in at least one repeat. DeepSeek passed all 15 runs but used about 1.8–2.1 times the prompt tokens of the other two on B024 and B026 and had its final answer cut at 2,048 tokens in 5 runs, so its passes there also point at the tool shape rather than at a better context. These are proposed classifications from one reading; a person should confirm them with the 01A-177 causes.
+No case is classified ClimateGPT-specific: in every case where ClimateGPT failed, Qwen failed the same way in at least one repeat. Counting capped answers as incomplete, DeepSeek has 10 of 15 complete passes (all of B027, B182, B246; one of B026; none of B024). On B024 and B026 it used about 1.8–2.1 times the prompt tokens of the other two and ran out of output tokens, so those cases also point at the tool shape rather than at a better context. These are proposed classifications from one reading; a person should confirm them with the 01A-177 causes.
 
 ### Limits of this comparison
 
 - 3 repeats per case and model; one pass or fail can be chance (ClimateGPT itself passed 2 of 3 on B024, B026 and B027).
 - Live runs: each model chose its own calls, so the comparison is of behaviour with the same context, not of identical requests after the first.
-- Automatic grades only; the cut DeepSeek answers were graded pass and should be read by a person.
+- Automatic grades, except that capped answers are counted as incomplete (above). The classifications still need a person to confirm them.
 - No change was made to prompts, tools or data; the fixes above are for 01A-178 to try and rerun.
+
+## Context check before and after sending
+
+Changed 13 November 2026 after the verifier's review: the earlier pre-send check (`size / 4` characters per token) could undercount. Campaign 1 requests run as low as 3.13 bytes per token (2,652 recorded requests), so `/ 4` was not a safe bound.
+
+For `--compare` targets only (the ClimateGPT runner path is unchanged):
+
+1. **Before sending** (`context_check_before_send`): the request's prompt is counted and the request is refused, never sent, when prompt + `max_tokens` exceeds 65,536. The record keeps `outcome: context_over_limit`, `sent: false` and the count.
+   - With `--tokenizer` and `--chat-template` (the pinned Qwen3.6-35B-A3B files of 01A-220, on the VM in `/srv/team-aurora/tokenizer/`) the prompt is counted exactly as ClimateGPT counts it (01A-220: 605 of 605 stored requests matched `prompt_tokens`). Method `tokenizer`.
+   - Without them an upper bound is used: UTF-8 bytes of the messages and tools (a byte-level BPE token is at least one byte), plus 8,192 tokens for the chat template and 8 per message. It can only overcount: on all 2,652 Campaign 1 requests the bound was at least the server's `prompt_tokens`. Method `byte_upper_bound`. It is strict (it refuses prompts above roughly 55,000 bytes, about 15,000–18,000 real tokens), so **comparison runs should pass the tokenizer files**.
+2. **After sending** (unchanged, a second check): if the provider's reported `prompt_tokens` + `max_tokens` exceeds 65,536, the response is not graded and is recorded as `context_over_limit` with `context_check_after_send`. This check cannot stop the request; step 1 does.
+
+The run config records `context_check_before_send` (`tokenizer` or `byte_upper_bound`); every sent request records its `context_check`.
+
+## 01A-178 version used
+
+01A-178's final version for Campaign 2 is the default model-facing text on `main`, with no new reruns (pull request 154: metadata v1 plus the 01A-216 output formats, "what Campaign 1 ran"). These runs used that same version. Checked on 13 November 2026: the system prompts in `scripts/integration/climategpt_mcp_nl.py` (SHA-256 prefix `c10d95676be5`) and the `src/mcp` tree (`7e21cf092c32`) are identical at the Campaign 1 commit `bc10701`, the run commit `a2dc9d1`, current `main` (`838a821`) and the pull request 154 head (`da56777`). So no 01A-178 rerun is pending that would change these results. The fixes proposed above (multi-place GSA tool, GSA monthly-value wording, policy-decision line in the system prompt) are not in that version; trying them would be a change after Campaign 2, followed by a rerun of these five cases.
 
 ## Access check (2026-10-30)
 
@@ -155,7 +174,7 @@ Raw responses: `access-check/run1-2026-10-30.json`, `run2-…`, `run3-…`.
 
 `scripts/integration/climategpt_mcp_nl.py --compare {qwen3.6-35b-a3b|deepseek-v4.1-flash}` sends the same questions, system prompt, MCP tool schemas, `tool_choice: "auto"` and `max_tokens: 2048` to the comparison model. The only differences are the endpoint, the model id, the pinned provider (`allow_fallbacks: false`) and OpenRouter usage accounting. The key comes from `OPENROUTER_API_KEY`. Without `--compare`, the runner still accepts only ClimateGPT.
 
-- **Context guard:** a request that clearly exceeds 65,536 tokens (size / 4 characters + `max_tokens`) is not sent. A response whose reported `prompt_tokens + max_tokens` exceeds 65,536 is not graded. Both are recorded as `context_over_limit`, and the campaign continues with the next question.
+- **Context check:** see [Context check before and after sending](#context-check-before-and-after-sending).
 - **Records:** each request records the serving `provider` and `cost_usd`. The config records `target`, `model`, `endpoint_host`, `provider_pinned` and `context_limit_tokens`.
 - **First run:** run one case before the full batch, to check real-size requests against the pinned providers.
 
@@ -164,6 +183,8 @@ Example (VM, after `set -a; source /etc/team-aurora/.env; set +a`):
 ```
 python -m scripts.integration.climategpt_mcp_nl --compare qwen3.6-35b-a3b \
   --only <ID> --repeats 1 --max-requests 8 \
+  --tokenizer /srv/team-aurora/tokenizer/tokenizer.json \
+  --chat-template /srv/team-aurora/tokenizer/tokenizer_config.json \
   --out docs/evaluation/01A-209/qwen-<ID>-<date>.json \
   --steps-out docs/evaluation/01A-209/qwen-<ID>-<date>-steps.json
 ```
