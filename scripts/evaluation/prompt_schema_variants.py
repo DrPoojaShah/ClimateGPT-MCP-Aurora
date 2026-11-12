@@ -51,6 +51,7 @@ import contextlib
 import csv
 import dataclasses
 import datetime as dt
+import hashlib
 import json
 import os
 import statistics
@@ -1448,6 +1449,35 @@ def cmd_followup(args):
     return 0
 
 
+# --------------------------------------------------------------------------- #
+# Short schemas against the current default wording (01A-178)
+# --------------------------------------------------------------------------- #
+
+
+def short_drift():
+    """Which short texts were written from a default wording that has changed.
+
+    tool (or "parameters") -> "current", "review" (the default wording was
+    edited after the short text was written) or "no short text" (a tool the
+    short set does not know; it keeps its default description).
+    """
+    from src.mcp import tool_descriptions as describe
+
+    def digest(text):
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+    now = {name: digest(text) for name, text in describe.FROZEN.items()}
+    now["parameters"] = digest(json.dumps(describe.PARAMETERS, sort_keys=True))
+    report = {}
+    for name, value in now.items():
+        basis = describe.SHORT_BASIS.get(name)
+        if name != "parameters" and name not in describe.SHORT:
+            report[name] = "no short text"
+        else:
+            report[name] = "current" if basis == value else "review"
+    return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1510,6 +1540,11 @@ def main(argv=None):
         sub = commands.add_parser(name, help="print one variant's %s" % name)
         sub.add_argument("variant", choices=sorted(VARIANTS))
     commands.add_parser("list", help="print the live variants")
+    commands.add_parser(
+        "short-drift",
+        help="say which short descriptions were written from a default "
+        "wording that 01A-178 has since edited (exit status 1 if any)",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "replay":
@@ -1518,6 +1553,11 @@ def main(argv=None):
         return cmd_compare(args)
     if args.command == "followup":
         return cmd_followup(args)
+    if args.command == "short-drift":
+        report = short_drift()
+        for name, state in report.items():
+            print("%-70s %s" % (name, state))
+        return int(any(state != "current" for state in report.values()))
     if args.command == "list":
         print(" ".join(LIVE))
     elif args.command == "args":

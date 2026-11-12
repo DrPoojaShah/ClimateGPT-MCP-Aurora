@@ -239,6 +239,24 @@ FROZEN = {
     _NASA_PERIODS: NASA_PERIOD_COMPARE,
 }
 
+# The default wording each short text was written from: the first 16 hex
+# digits of the SHA-256 of the default description (and, under "parameters",
+# of the PARAMETERS texts as sorted JSON). Not a copy of the wording. When
+# 01A-178 edits a default description the hash no longer matches, and
+# `python -m scripts.evaluation.prompt_schema_variants short-drift` names the
+# short texts to review. Nothing fails because of it: off, the server sends
+# the new default wording; on, it sends the short text as written here.
+SHORT_BASIS = {
+    _GSA_POINT: "63f721a608b6deff",
+    _GSA_AREA: "d78fcb2ca9080886",
+    DISCOVERY_TOOL: "5595a59fd960cf03",
+    _NASA_DAILY: "3502a7b76774a2a8",
+    _GSA_COMPARE: "c958a1d53c55f9fb",
+    _NASA_SEASONAL: "ea1379e548d62f20",
+    _NASA_PERIODS: "810afa88a0e7c6a4",
+    "parameters": "a291d5df691b62be",
+}
+
 # short-v1: the same source, operation, unit, temporal meaning, routing,
 # "Cannot answer" boundary and statuses, without the worked examples and the
 # description of the result layout (the result names its own fields).

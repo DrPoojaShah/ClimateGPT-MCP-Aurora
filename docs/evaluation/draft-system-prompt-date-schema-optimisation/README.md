@@ -4,8 +4,10 @@ Draft card (not yet on YouTrack): Optimise the System Prompt and Tool Schemas, a
 
 Partner meeting, 10 November 2026: put today's date in the system prompt,
 shorten the tool schemas, make tool results more compact, and compare prompt
-and schema variants, reporting negative results too. This work extends the
-01A-178 measured loop and uses its change log.
+and schema variants, reporting negative results too (card 01A-229). The
+method is that of the 01A-178 measured loop (one change per version, compared
+with the control), but the work is independent of 01A-178: see "Independent
+of 01A-178" below.
 
 **Status.** Everything that needs no model request is built, tested and
 measured. The live comparison of the variants has not been run: it sends
@@ -13,23 +15,197 @@ ClimateGPT requests, and it is blocked until Campaign 2 is complete and Matt
 approves it (Matt, 11 November 2026).
 No model request was sent for this work.
 
+## Plan (agreed with Matt, 12 November 2026)
+
+1. 01A-178's open pull requests (#141, #143) merge first, in her order.
+2. This branch is rebased on that `main` and merged before the Campaign 2
+   freeze, with everything off. The rebase is the moment its rows are
+   appended to the 01A-178 change log ("Independent of 01A-178").
+3. Campaign 2 (full bank, baseline and MCP, three repeats) runs with every
+   switch of this card off.
+4. Right after Campaign 2, on the same commit, one follow-up run in MCP mode
+   with the switch on, a sample or the full bank ("Follow-up run").
+5. The follow-up is compared with the Campaign 2 MCP results on the same
+   question id and repeat and reported as its own section, "Campaign 2 vs
+   Campaign 2 + #138", labelled a Sprint 5 follow-up.
+
+## Independent of 01A-178
+
+01A-178 owns the default tool descriptions; its final version is what
+Campaign 2 uses. This card only adds optional alternatives behind switches.
+
+**Files.** This branch changes no file of 01A-178: nothing under
+`docs/mcp/01A-178-metadata-iterations/`, and none of its scripts or data. It
+therefore cannot conflict with #141 or #143, which both edit that folder
+(#143 rewrites every line of `CHANGELOG.csv` to add token columns, so any row
+appended there now would conflict with it).
+
+**Change-log rows (criterion 5).** The rows are ready in
+[`variant-changelog.csv`](variant-changelog.csv): one block, every id with
+the `01A-229-` prefix, in the 15 columns of #143's header, including the row
+"Date in system prompt: tested in 01A-229, off for Campaign 2". They are
+appended to the end of `docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv`
+when this branch is rebased after #143 is merged (her pull requests first,
+then these rows last):
+
+```sh
+tail -n +2 docs/evaluation/draft-system-prompt-date-schema-optimisation/variant-changelog.csv \
+  >> docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv
+```
+
+Until then the 01A-178 change log does not have them, and criterion 5 stays
+open for that reason as well as for the live comparison.
+
+**Git (checked 12 November).** In a scratch worktree, `main` (`0d0f011`),
+#141 (`bec039f`), #143 (`73c08b9`) and this branch were merged in five
+orders (main, 141, 143, 138; main, 143, 141, 138; main, 138, 141, 143; main,
+138, 143, 141; main, 141, 138, 143): no conflict in any of them. Nothing was
+pushed to her branches. On the merged tree (`main` + #141 + #143 + this
+branch) the unit and MCP suites pass (1,336 at the first check).
+
+**Behaviour.** With the switches off, the server sends the descriptions the
+tools are registered with, whatever they are at that time. This card holds no
+copy of that wording: `FROZEN` in `src/mcp/tool_descriptions.py` refers to
+the default constants, the variants have their own names (`SHORT`,
+`SHORT_PARAMETERS`, `QUALIFICATIONS`, `COMPACT_NOTES`), and a variant that
+keeps the default text starts from the registered description. The
+default-path test (next section) passed against `main` and against `main` +
+#141 + #143.
+
+**Quality of the short schemas.** 01A-178's own check
+(`scripts/evaluation/cannot_answer_check.py`, branch of #141, run read-only
+on the merged scratch tree, 12 November): the short descriptions keep 40 of
+40 "cannot answer" statements (every `keep` phrase present); the same with
+all three server settings on (40 of 40); the default has 40 of 40.
+
+**First-request tokens** (01A-178's `scripts/evaluation/first_request_tokens.py`,
+branch of #143, read-only, on `main` + #141 + #143 + this branch, 12
+November, Mac; pinned Qwen3.6-35B-A3B tokenizer and chat template; the
+question "What is the long-term PV power potential in Madrid?"; no model
+request). The dated rows use the same function with the dated prompt.
+
+| Setting | First request | Tool schemas | System prompt |
+|---|---:|---:|---:|
+| Default (what Campaign 2 sends) | 5,056 | 4,785 | 41 |
+| Short schemas | 3,905 | 3,634 | 41 |
+| Short schemas + date (`short-schemas-date`) | 3,923 | 3,634 | 59 |
+| All five (`all-five`) | 4,247 | 3,931 | 86 |
+
+**If 01A-178 changes the default wording before Campaign 2.** Nothing here
+breaks and nothing has to change for Campaign 2, because the switches are
+off. The short texts are then older than the wording they were shortened
+from. To see which, and to rebuild them:
+
+```sh
+python -m scripts.evaluation.prompt_schema_variants short-drift   # exit 1 names the texts to review
+```
+
+1. For each tool it marks "review", read the new default description and
+   rewrite that tool's entry in `SHORT` (and `SHORT_PARAMETERS`) in
+   `src/mcp/tool_descriptions.py` by the same rule: drop worked examples and
+   result-layout text; keep source, unit, temporal meaning, routing, the
+   "Cannot answer" boundary and the statuses.
+2. Set the tool's entry in `SHORT_BASIS` to the new hash (the command above
+   then reports "current").
+3. Run `python -m scripts.evaluation.cannot_answer_check --env
+   TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` (01A-178, after #141): every
+   statement must be kept.
+4. Run `pytest tests/mcp/test_model_facing_variants.py` (required terms,
+   constraints, qualification coverage) and the token count above.
+
+A tool the short set does not know keeps its default description.
+
+## Follow-up run (after Campaign 2; not run)
+
+One switch on the runner turns this card on for one command:
+`--prompt-schema-variant short-schemas-date` (short tool schemas and today's
+date in the system prompt; the planned follow-up) or `--prompt-schema-variant
+all-five` (also the both-families wording, qualifications in the
+descriptions and compact results). It is recorded in the evidence settings
+as `prompt_schema_variant`, with the settings it turned on. It applies only
+to that command: nothing has to be turned off afterwards. It refuses to run
+together with a different value of a single setting.
+
+Both sizes use the same script, which keeps the live-run gate, requires the
+Campaign 2 commit, runs MCP mode only with three repeats and `--steps-out`,
+and writes new output files:
+
+```sh
+# (a) Sample: the 102 questions of the paired sample (docs/evaluation/01A-222/sample.csv),
+#     two batches (69 + 33 questions), about 45 minutes
+CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+FROZEN_COMMIT=<Campaign 2 commit> SIZE=sample \
+  bash scripts/evaluation/run_prompt_schema_followup.sh
+
+#     or the questions that failed in Campaign 2, one ID per line
+CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+FROZEN_COMMIT=<Campaign 2 commit> SIZE=sample IDS_FILE=campaign2-failures.txt \
+  bash scripts/evaluation/run_prompt_schema_followup.sh
+
+# (b) Full: the four Campaign 2 MCP batches (B001-B069, B070-B139, B140-B208,
+#     B209-B277), about 2.5 hours
+CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+FROZEN_COMMIT=<Campaign 2 commit> SIZE=full \
+  bash scripts/evaluation/run_prompt_schema_followup.sh
+
+# All five changes instead of the default pair: add SWITCH=all-five
+```
+
+Each batch is this runner command (the limits, pause and timeout are those
+of `scripts/evaluation/run_campaign_2.sh`; set `PAUSE_ARGS` if Campaign 2
+was run differently):
+
+```sh
+python -m scripts.integration.climategpt_mcp_nl --mode mcp \
+  --prompt-schema-variant short-schemas-date \
+  --bank docs/testing/01A-151-question-generation/question_bank.csv \
+  --repeats 3 --pause 2 --timeout 90 --max-requests <3 x N x 4> \
+  --continue-on-client-error --only <IDs of the batch> --max-user-turns 5 \
+  --token-gate-mode log-only --tokenizer ~/01A-220-tokenizer/tokenizer.json \
+  --chat-template ~/01A-220-tokenizer/tokenizer_config.json \
+  --out $OUT/01A-229-followup-<switch>-<size>-<UTC time>-batch<k>.json \
+  --steps-out $OUT/01A-229-followup-<switch>-<size>-<UTC time>-batch<k>-steps.json
+```
+
+If time allows both: the sample first, then the full bank. If not: stop at
+the sample and report it as a sample.
+
+Comparison, offline, for either size:
+
+```sh
+python -m scripts.evaluation.prompt_schema_variants followup \
+  --campaign2 <Campaign 2 MCP evidence files> \
+  --followup $OUT/01A-229-followup-*-batch?.json --out $OUT/comparison
+```
+
+It matches runs on question id and repeat and compares only matched runs:
+passes, answer pass, tool pass, fail to pass and pass to fail (per
+question), first-request prompt tokens, model time and endpoint errors, for
+Campaign 2 and the follow-up. Resumed batches are handled as in 01A-171: an
+endpoint-error row gives way to the graded run of the resume file, and
+`--repeat-offset FILE=N` renumbers a resume file whose repeats start again
+at 1. It gives no decision when a follow-up run has no Campaign 2 partner, a
+run is graded twice, a run is not MCP mode, the commits differ, Campaign 2
+was run with a switch on, or the follow-up records no switch.
+
 ## No effect on results
 
-Matt's decision (10 November 2026): this branch may be merged after Campaign 1,
-and merging it must not change any result. Campaign 2 runs with everything
-below off, which is the default.
+Matt's decision (10 and 12 November 2026): this branch is merged before the
+Campaign 2 freeze, and merging it must not change any result. Campaign 2
+runs with everything below off, which is the default.
 
 **Off by default.** With no setting, the tool list, every tool result, the
 system prompts, every request and the evidence settings are byte-identical to
-`main` (`1bc98e7`, the commit this branch starts from).
+`main` at the time of the test.
 
 | New behaviour | Default (off) | How to turn it on |
 |---|---|---|
 | Today's date in the system prompt | no date | runner `--system-prompt-date run` |
-| Prompt wording that names both tool families | Campaign 1 wording | runner `--system-prompt-version v2-both-families` |
+| Prompt wording that names both tool families | default wording | runner `--system-prompt-version v2-both-families` |
 | Qualifications in the tool descriptions, not in each result | in each result | server `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` |
-| Short tool descriptions and schemas | Campaign 1 descriptions and schemas | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` |
-| Compact results | Campaign 1 results | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` |
+| Short tool descriptions and schemas | default descriptions and schemas (01A-178) | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` |
+| Compact results | default results | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` |
+| One switch for the follow-up run | off | runner `--prompt-schema-variant short-schemas-date` or `all-five` |
 | Extra evidence keys (variant settings, run date, hash of the tools sent) | not written | written when a prompt option above is used, when one of the three server variables is set to any non-empty value (also its default, such as `frozen`), with `--expect-run-date`, or with `--record-variant-settings` |
 | Stop if the run date is not the expected one | no check | runner `--expect-run-date YYYY-MM-DD` |
 
@@ -37,20 +213,25 @@ The three server settings are environment variables of the MCP server; the
 runner forwards them only when they are set. Unset or empty means off, and an
 unknown value is an error, not a silent default.
 
-**Test.** `tests/mcp/test_default_path_matches_main.py` (11 tests) builds one
-snapshot of the default path from this branch, with every setting unset, and
-compares it two ways:
+**Test.** `tests/mcp/test_default_path_matches_main.py` (7 tests) holds no
+copy of the default wording. It checks two ways:
 
-1. With `main` itself, on the same machine: the test extracts the files of
-   `main` (`1bc98e7`) from git, runs `tests/mcp/default_path_snapshot.py` on
-   them in a separate process, and requires the same bytes as this branch
-   gives. It is skipped where that commit is not in the local repository.
-2. With `tests/fixtures/mcp/default-path-main-1bc98e7.json`, the same snapshot
-   written from `main` on the Mac. This runs everywhere. Numbers in tool
-   results must agree to nine significant digits, because the means of the
-   temporary NASA POWER store differ after the 12th digit between arm64 and
-   x86-64, on `main` as on this branch; everything else, and on arm64 the
-   numbers too, is compared exactly.
+1. Against `main` at the time of the test, on the same machine: the test
+   extracts the files of the base commit from git (the merge base with
+   `origin/main`, or the commit named in `DEFAULT_PATH_BASE`), runs
+   `tests/mcp/default_path_snapshot.py` on them in a separate process, and
+   requires the same bytes as this checkout gives with every setting unset.
+   A later edit of the default wording on `main` moves both sides together,
+   so it cannot break this test. It is skipped where there is no base to
+   compare with (no git, no `origin/main`, or the checkout is `main`
+   itself). Run on 12 November against `1bc98e7` (the merge base), against
+   `main` `0d0f011` and against `main` + #141 + #143, the last two on the
+   merged scratch tree: the same bytes each time.
+2. Without git, everywhere: with the settings unset the server advertises
+   exactly the descriptions the tools are registered with, none of this
+   card's text functions is called, a result is returned as the same
+   object, and a default description edited after the fact is sent as
+   edited (off) and used as the starting text (on).
 
 The snapshot script calls only what `main` also has. It holds:
 
@@ -75,18 +256,6 @@ once through a function, that the prompts are passed as an argument whose
 default is the frozen text, and one `if` in the server that is false unless a
 setting is on.
 
-To write the stored snapshot again from `main`:
-
-```sh
-git worktree add --detach /tmp/main-wt origin/main
-cp tests/mcp/default_path_snapshot.py /tmp/snapshot.py
-(cd /tmp/main-wt && PYTHONPATH=/tmp/main-wt python /tmp/snapshot.py /tmp/default-path-main.json)
-```
-
-If `main` changes what a default run sends before the merge, the test fails
-after the rebase. Then set `MAIN_COMMIT` in the test to the new commit and
-write the snapshot again from it.
-
 ## Tests with each setting on
 
 The normal CI run (`pytest tests/unit tests/mcp`) covers both sides: off (the
@@ -104,6 +273,7 @@ arguments), so CI needs no configuration change and none was made.
 | `TEAM_AURORA_RESULT_FORMAT=compact-v1` | same file: no empty field or fixed note, every value kept, daily rows rebuild to the frozen rows, cached results unchanged |
 | Each of the three, and all together | same file: `test_each_switch_on_changes_what_the_model_sees_and_off_restores_it` (on differs from the default; unset or empty equals it), errors equal under every variant, and the settings reach a real stdio server |
 | Server settings through the runner | `tests/unit/test_system_prompt_date.py::test_variant_settings_reach_the_server_and_the_evidence` |
+| `--prompt-schema-variant short-schemas-date`, `all-five` | same file: the switch turns on exactly its settings, is recorded, leaves nothing in the environment, and refuses a conflicting single setting |
 
 ## The five changes
 
@@ -248,7 +418,10 @@ The 15 August column only shows that the expected answers move with the run date
 published later than that date. Files: `benchmark/relative-date-bank-2026-11-10-vm.csv`,
 `-2026-11-10-mac.csv` and `-2026-08-15-mac.csv`.
 
-## Live comparison (built, not run)
+## Live comparison of every variant, one at a time (built, not run)
+
+The agreed live step is the follow-up run above. This larger comparison of
+each single change stays available behind the same gate.
 
 `scripts/evaluation/run_prompt_schema_variants.sh` runs, for each of `frozen`,
 `date`, `wording`, `qualifications`, `schema`, `results` and `all`, the
@@ -261,8 +434,9 @@ and loads the key only after every check has passed.
 for each variant against the frozen control: prompt tokens, answer pass, tool
 pass, overall pass, errors, model and tool time, the questions that went from
 fail to pass and from pass to fail, and how many relative-date runs asked for
-the right dates. It writes rows in the 01A-178 change-log format with a
-suggested decision under rule 4 of that loop. A variant with a pass-to-fail,
+the right dates. It writes rows for this card's change log (the 01A-178
+columns with #143's token columns) with a suggested decision under rule 4 of
+that loop. A variant with a pass-to-fail,
 or with no benefit, is reported as such, not dropped. It gives **no decision**
 for a variant (and exits with an error) unless all of these hold; the checks
 were added after the Astra reviews:
@@ -300,48 +474,14 @@ repeats are about 5,000 requests plus about 600 for the relative-date
 questions, roughly 11 to 12 hours of endpoint time. The full 277-question bank
 is about 2.7 times that.
 
-## Plan: rebuild the short schemas on 01A-178's final wording
-
-`short-v1` was written from the tool descriptions on `main` at `1bc98e7`
-(01A-178 metadata v1). 01A-178 is still iterating on that wording. When its
-final wording is merged into `main`, and not before:
-
-1. Rebase this branch on that `main`. It is not rebased now.
-2. Write the default-path snapshot again from the new `main` and set
-   `MAIN_COMMIT` in `tests/mcp/test_default_path_matches_main.py` (see "No
-   effect on results"). The frozen default then is 01A-178's final wording.
-3. Rebuild the short descriptions from the final wording as `short-v2` in
-   `src/mcp/tool_descriptions.py`: same rule as v1 (drop worked examples and
-   result-layout text, keep source, unit, temporal meaning, routing, the
-   "Cannot answer" boundary and statuses). `short-v1` stays as measured, so
-   its offline numbers remain reproducible.
-4. Redo the same for the qualification text (`QUALIFICATIONS`,
-   `QUALIFICATION_COVERAGE`) if 01A-178 changed the limitation sentences of
-   the results; the coverage test in `tests/mcp/test_model_facing_variants.py`
-   fails if a sentence is no longer stated in the description.
-5. Run the offline token replay again and replace the pending change-log rows
-   with rows for the rebuilt variants.
-
-The live comparison (after Campaign 2) uses the rebuilt variants, so no live
-run is spent on wording that 01A-178 has replaced.
-
-## 01A-178 change log
-
-Six pending rows were added to
-`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` (`v2.1-date` to
-`v2.5-compact-results`, and `v2-all`), in its existing format. Their
-fail-to-pass and pass-to-fail cells are empty and the decision says "pending
-live comparison after Campaign 2" with the offline token result.
-
-## Overlap with open pull requests (checked 10 November)
+## Overlap with open pull requests (checked 12 November)
 
 | PR | Overlap |
 |---|---|
-| No open PR for 01A-178 | Its merged work (metadata v1, change log) is reused, not repeated. |
-| #113 (01A-209) | Also edits `scripts/integration/climategpt_mcp_nl.py` and its test file. Different functions; a textual merge conflict is possible. |
-| #136 (01A-179) | Also edits the runner and its test file, `bank_cases.py` and `question_bank.csv`. The relative-date questions are in their own file for this reason. |
-| #134 (01A-177), #105 (01A-171) | Documents only; no shared files. |
-| #137, draft place-code branch | Other draft cards from the same meeting; no shared files. |
+| #141, #143 (01A-178) | No shared file. Merged with this branch in five orders without conflict ("Independent of 01A-178"). |
+| `main` since `1bc98e7` (01A-179, 01A-224) | Also edits `scripts/integration/climategpt_mcp_nl.py` and its tests; merges without conflict, and the suites pass on the merged tree. |
+| #145 (01A-221), #113 (01A-209) | Also edit the runner; different functions; not merged here. |
+| #137, #139 | Other draft cards from the same meeting; no shared files. |
 
 ## Archived evidence
 
@@ -353,8 +493,10 @@ Nothing was deleted without a copy whose SHA-256 was checked. Kept here: this
 README, the token summaries (`token-replay.md`, `token-replay.json`), the
 relative-date questions and resolved banks, the latest Astra review and the
 latest VM test log. The stored snapshot of `main`
-(`tests/fixtures/mcp/default-path-main-1bc98e7.json`, 4,846 lines) stays
-because the default-path test reads it.
+(`tests/fixtures/mcp/default-path-main-1bc98e7.json`, 4,846 lines) was
+removed on 12 November: it was a copy of the default wording of that day, and
+the default-path test now compares with `main` at the time of the test. It
+is in git history (`e6fd667`).
 
 Paths are under `docs/evaluation/draft-system-prompt-date-schema-optimisation/`.
 The per-request CSVs can be written again with the replay command above; the
@@ -393,9 +535,9 @@ now added.
 - [x] Invariant qualifications moved from result text into the tool descriptions; empty fields and repeated provenance or limitation text removed; prompt tokens per request measured before and after each step
   - Behind server settings; measured offline by token replay (table above).
 - [ ] Each variant (date, prompt wording, schema shortening, result compaction) compared one at a time on the expanded benchmark: tokens, answer pass, tool pass and runtime, with negative results reported; entries added to the 01A-178 change log
-  - **Blocked until after Campaign 2.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for the end of Campaign 2 and Matt's approval; they were not run. Done so far: the comparison harness and run script, the offline token comparison of each variant, and pending change-log rows.
+  - **Blocked until after Campaign 2.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for the end of Campaign 2 and Matt's approval; they were not run. Done so far: the comparison harness and run script, the offline token comparison of each variant, and change-log rows ready in `variant-changelog.csv` (appended to the 01A-178 change log at the rebase after #143; see "Independent of 01A-178"). The planned live step is now the follow-up run against Campaign 2 ("Follow-up run").
 - [ ] Unit tests passing in CI; pull request reviewed and merged after Campaign 1
-  - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1.
+  - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1 and before the Campaign 2 freeze, off by default.
 - [ ] Verifier: @pshah33 (GitHub @DrPoojaShah)
 
 ## Verification

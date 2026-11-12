@@ -977,3 +977,62 @@ def test_follow_up_handles_a_resumed_batch_and_its_remapped_repeats(tmp_path):
     psv.main(argv + ["--out", str(tmp_path / "out2")])
     again = json.loads((tmp_path / "out2" / "followup-comparison.json").read_text())
     assert "B001 repeat 1" in again["decision"]
+
+
+# --------------------------------------------------------------------------- #
+# The follow-up run script, and the short texts against the default wording
+# --------------------------------------------------------------------------- #
+
+FOLLOWUP = psv.ROOT / "scripts/evaluation/run_prompt_schema_followup.sh"
+
+
+def test_follow_up_script_refuses_without_campaign_2_and_approval():
+    printed = subprocess.run(
+        ["bash", str(FOLLOWUP), "--print-switches"], capture_output=True, text=True
+    )
+    assert set(printed.stdout.split()) == set(runner.PROMPT_SCHEMA_VARIANTS)
+    for env in (
+        {},
+        {"CAMPAIGN_2_COMPLETE": "yes"},
+        {"LIVE_COMPARISON_APPROVED_BY_MATT": "yes"},
+    ):
+        refused = subprocess.run(
+            ["bash", str(FOLLOWUP)],
+            capture_output=True,
+            text=True,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "HOME": "/nonexistent",
+                "SIZE": "sample",
+                **env,
+            },
+        )
+        assert refused.returncode == 2 and "PREFLIGHT FAILED" in refused.stderr
+    text = FOLLOWUP.read_text()
+    # The key is loaded only after every check has passed.
+    assert text.index("LIVE_COMPARISON_APPROVED_BY_MATT:-") < text.index(
+        "/etc/team-aurora/.env"
+    )
+    assert text.index("HEAD is not the Campaign 2 commit") < text.index(
+        "/etc/team-aurora/.env"
+    )
+    assert "--mode mcp" in text and "--mode baseline" not in text
+    assert '--prompt-schema-variant "$SWITCH"' in text and "--steps-out" in text
+    assert "REPEATS=3" in text and "STARTS=(0 69 139 208); COUNTS=(69 70 69 69)" in text
+    sample = (psv.ROOT / "docs/evaluation/01A-222/sample.csv").read_text().splitlines()
+    assert sample[0].startswith("bank_id,") and len(sample) == 103
+
+
+def test_short_drift_names_the_short_texts_to_review(monkeypatch, capsys):
+    from src.mcp import tool_descriptions as describe
+
+    report = psv.short_drift()
+    assert set(report) == set(describe.FROZEN) | {"parameters"}
+    assert set(report.values()) <= {"current", "review"}
+    name = next(iter(describe.FROZEN))
+    monkeypatch.setitem(describe.FROZEN, name, describe.FROZEN[name] + " Edited.")
+    monkeypatch.setitem(describe.FROZEN, "a_new_tool", "New.")
+    report = psv.short_drift()
+    assert report[name] == "review" and report["a_new_tool"] == "no short text"
+    assert psv.main(["short-drift"]) == 1
+    assert name in capsys.readouterr().out
