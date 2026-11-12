@@ -46,5 +46,145 @@
     "T2",
     "T3",
     "T4"
-  ]
+  ],
+  "keep_phrases": {
+    "P1": [
+      "specific year or day"
+    ],
+    "P2": [
+      "current or forecast generation"
+    ],
+    "P3": [
+      "specific roof"
+    ],
+    "P4": [
+      "irradiance",
+      "is not PVOUT"
+    ],
+    "P5": [
+      "roof or site is suitable"
+    ],
+    "P6": [
+      "whether or where to install"
+    ],
+    "P7": [
+      "costs",
+      "savings",
+      "payback",
+      "incentives"
+    ],
+    "P8": [
+      "monthly PVOUT"
+    ],
+    "P9": [
+      "any forecast"
+    ],
+    "P10": [
+      "\"best\"",
+      "less than 5 %"
+    ],
+    "P11": [
+      "say so, do not estimate"
+    ],
+    "P12": [
+      "temporal_not_available",
+      "any date"
+    ],
+    "A1": [
+      "not the state border"
+    ],
+    "A2": [
+      "single place, roof or site"
+    ],
+    "A3": [
+      "whether or where to install"
+    ],
+    "A4": [
+      "costs and savings"
+    ],
+    "A5": [
+      "report a partial area as partial"
+    ],
+    "D1": [
+      "never data values"
+    ],
+    "D2": [
+      "forecasts",
+      "current generation",
+      "hourly data",
+      "arbitrary coordinates",
+      "outside every tool"
+    ],
+    "D3": [
+      "say the data is not available",
+      "without calling a tool"
+    ],
+    "N1": [
+      "1 to 3",
+      "31 days"
+    ],
+    "N2": [
+      "do not assemble long periods with repeated daily calls"
+    ],
+    "N3": [
+      "not ground measurements or forecasts"
+    ],
+    "N4": [
+      "not PV output",
+      "never report or compare it as GSA PVOUT"
+    ],
+    "N5": [
+      "hourly or monthly",
+      "2001-01-01",
+      "latest stored day"
+    ],
+    "C1": [
+      "not scientific uncertainty"
+    ],
+    "C2": [
+      "ordering should not be relied on"
+    ],
+    "C3": [
+      "a ranking of more than two places"
+    ],
+    "C4": [
+      "NASA POWER values"
+    ],
+    "C5": [
+      "a siting or installation recommendation"
+    ],
+    "C6": [
+      "difference null; do not estimate"
+    ],
+    "S1": [
+      "not one year's observations",
+      "not a forecast"
+    ],
+    "S2": [
+      "non-negative parameters only"
+    ],
+    "S3": [
+      "not GSA PVOUT"
+    ],
+    "S4": [
+      "value null, do not estimate"
+    ],
+    "S5": [
+      "at most 30"
+    ],
+    "T1": [
+      "never for temperature"
+    ],
+    "T2": [
+      "not a trend",
+      "not a projection",
+      "not a significance test"
+    ],
+    "T3": [
+      "must not overlap"
+    ],
+    "T4": [
+      "value null, do not estimate"
+    ]
+  }
 }

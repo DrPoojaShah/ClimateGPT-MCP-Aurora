@@ -117,13 +117,22 @@ tool cannot answer, checked by the verifier against the v1 text. The check is
   model reads both), so a statement moved into a parameter description still
   counts. Matching ignores case and whitespace; every keep phrase must be
   present.
+- A statement with several parts keeps every part. D3 checks both "say the
+  data is not available" and "without calling a tool"; P11, C6, S4 and T4
+  check the whole quote ("say so, do not estimate", "difference null; do
+  not estimate", "value null, do not estimate"), not only "do not estimate".
+  The whole quote is used where a part alone ("say so", "value null") also
+  appears elsewhere in the same tool's text and could match there instead
+  (verifier review, 12 November 2026). Each report lists the phrases
+  checked for every item (`keep_phrases`).
 
-Results (11 November 2026, Mac), tools listed over stdio:
+Results (12 November 2026, Mac, rerun after the verifier review), tools
+listed over stdio:
 
 | Text checked | Setting | Kept | Evidence |
 |---|---|---:|---|
-| `main` `1bc98e7` (frozen v1) | none | 40 / 40 | [`main-frozen.json`](cannot-answer-check/main-frozen.json) |
-| `draft-system-prompt-date-schema-optimisation` `d5d4c92` | `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | 40 / 40 | [`draft-short-v1.json`](cannot-answer-check/draft-short-v1.json) |
+| `main` `838a821` (frozen v1) | none | 40 / 40 | [`main-frozen.json`](cannot-answer-check/main-frozen.json) |
+| `draft-system-prompt-date-schema-optimisation` (#138) `78a67c0` | `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | 40 / 40 | [`draft-short-v1.json`](cannot-answer-check/draft-short-v1.json) |
 | same | `short-v1`, `in-description`, `compact-v1` | 40 / 40 | [`draft-all-three.json`](cannot-answer-check/draft-all-three.json) |
 
 The short-v1 text checked is the shortened one: descriptions plus parameter

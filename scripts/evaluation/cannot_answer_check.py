@@ -114,7 +114,6 @@ INVENTORY: tuple[Statement, ...] = (
         "P11",
         GSA_POINT,
         "say so, do not estimate",
-        "do not estimate",
     ),
     _s(
         "P12",
@@ -151,6 +150,7 @@ INVENTORY: tuple[Statement, ...] = (
         "D3",
         DISCOVERY,
         "say the data is not available, without calling a tool",
+        "say the data is not available",
         "without calling a tool",
     ),
     # NASA POWER daily
@@ -189,7 +189,7 @@ INVENTORY: tuple[Statement, ...] = (
     _s("C3", GSA_COMPARE, "a ranking of more than two places"),
     _s("C4", GSA_COMPARE, "NASA POWER values"),
     _s("C5", GSA_COMPARE, "a siting or installation recommendation"),
-    _s("C6", GSA_COMPARE, "difference null; do not estimate", "do not estimate"),
+    _s("C6", GSA_COMPARE, "difference null; do not estimate"),
     # NASA POWER seasonal cycle
     _s(
         "S1",
@@ -205,7 +205,7 @@ INVENTORY: tuple[Statement, ...] = (
         "non-negative parameters only",
     ),
     _s("S3", NASA_SEASONAL, "not GSA PVOUT"),
-    _s("S4", NASA_SEASONAL, "value null, do not estimate", "do not estimate"),
+    _s("S4", NASA_SEASONAL, "value null, do not estimate"),
     _s("S5", NASA_SEASONAL, "(at most 30)", "at most 30"),
     # NASA POWER period comparison
     _s("T1", NASA_PERIODS, "never for temperature"),
@@ -218,7 +218,7 @@ INVENTORY: tuple[Statement, ...] = (
         "not a significance test",
     ),
     _s("T3", NASA_PERIODS, "Periods must not overlap", "must not overlap"),
-    _s("T4", NASA_PERIODS, "value null, do not estimate", "do not estimate"),
+    _s("T4", NASA_PERIODS, "value null, do not estimate"),
 )
 
 
@@ -305,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
         "kept": len(rows) - len(lost),
         "missing": lost,
         "kept_ids": [row["id"] for row in rows if row["kept"]],
+        "keep_phrases": {item.id: list(item.keep) for item in INVENTORY},
     }
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -80,3 +80,21 @@ def test_a_statement_moved_into_a_parameter_description_still_counts():
     rows = {row["id"]: row for row in cac.check(cac.tool_texts(tools))}
     assert rows["A1"]["kept"] is True
     assert rows["P1"]["missing"] == ["(tool not listed)"]
+
+
+def test_each_part_of_a_multi_part_statement_is_checked():
+    # Dropping any one part of D3, P11, C6, S4 or T4 is reported, not only
+    # the "do not estimate" or "without calling a tool" part.
+    cases = {
+        "D3": (cac.DISCOVERY, "say the data is not available, ", ""),
+        "P11": (cac.GSA_POINT, "say so, do not estimate", "do not estimate"),
+        "C6": (cac.GSA_COMPARE, "difference null; ", ""),
+        "S4": (cac.NASA_SEASONAL, "value null, do not estimate", "do not estimate"),
+        "T4": (cac.NASA_PERIODS, "value null, do not estimate", "do not estimate"),
+    }
+    for item_id, (tool, old, new) in cases.items():
+        assert old in V1[tool], item_id
+        shortened = dict(V1)
+        shortened[tool] = V1[tool].replace(old, new)
+        rows = {row["id"]: row for row in cac.check(shortened)}
+        assert rows[item_id]["kept"] is False, item_id
