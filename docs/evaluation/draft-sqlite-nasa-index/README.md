@@ -226,12 +226,14 @@ fresh process.
 * **Families and calls:** NASA POWER (the five 01A-219 calls); Global Solar
   Atlas (point value, area mean, comparison); discovery (source list, tool
   list).
-* **Where:** Aurora VM (8 CPUs), 11 November 2026, 02:22–02:32 UTC, commit
-  `b6f7ff6`, clean tree, load average 1.0–2.4. The benchmark was not repeated
-  after the two later code commits: `6bdbba4` adds a setting check before the
-  GSA lookups, and `a0658ba` adds one comparison of the CSV's modification
-  time when the file is opened. Both SQLite files were rebuilt and verified
-  at `a0658ba` (the manifests and `verify` reports here are from that build).
+* **Where:** Aurora VM (8 CPUs), 12 November 2026, 22:34–23:05 UTC, commit
+  `91c4931`, clean tree. Its `src/` is the final source (`a0658ba` was the
+  last source change; later commits change only docs, docstrings and tests),
+  so the CSV modification-time check of `a0658ba` and the setting check of
+  `6bdbba4` are in these numbers. Both SQLite files were rebuilt and verified
+  at `91c4931` (the manifests, `verify` reports and build times here are from
+  that run). The first run, at `b6f7ff6` (11 November), gave the same
+  conclusions; its summaries are archived (section 8).
 * **Published store:** the frozen version, read through a scratch store folder
   (`~/sqlite-bench/store`) whose data file is a symbolic link to the published
   CSV. Nothing was written to `/srv/team-aurora/data`.
@@ -249,15 +251,15 @@ fresh process.
 
 | Family | Measure | Current, published | SQLite, published | Current, 10× | SQLite, 10× |
 |---|---|---:|---:|---:|---:|
-| NASA POWER | Cold start, in process | 12.01 s | **0.70 s** | 115.47 s | **0.74 s** |
-| NASA POWER | Peak memory | 131.9 MiB | **98.6 MiB** | 515.2 MiB | **98.6 MiB** |
-| Global Solar Atlas | Cold start, in process | 6.42 s | **0.70 s** | 59.56 s | **0.73 s** |
-| Global Solar Atlas | Peak memory | 81.3 MiB | 81.6 MiB | 82.6 MiB | 81.8 MiB |
-| Discovery | Cold start, in process | 6.51 s | **0.70 s** | 60.35 s | **0.70 s** |
-| Discovery | Peak memory | 81.1 MiB | 81.8 MiB | 82.6 MiB | 81.7 MiB |
-| All (stdio) | Start and list the tools | 7.20 s | **1.47 s** | failed | **1.53 s** |
-| All (stdio) | Start to first NASA POWER answer | 12.67 s | **1.48 s** | failed | **1.55 s** |
-| All (stdio) | Start to first GSA answer | 7.22 s | **1.48 s** | failed | **1.55 s** |
+| NASA POWER | Cold start, in process | 11.87 s | **0.71 s** | 115.35 s | **0.71 s** |
+| NASA POWER | Peak memory | 132.1 MiB | **98.5 MiB** | 514.8 MiB | **98.6 MiB** |
+| Global Solar Atlas | Cold start, in process | 6.58 s | **0.70 s** | 59.20 s | **0.69 s** |
+| Global Solar Atlas | Peak memory | 81.0 MiB | 81.5 MiB | 82.7 MiB | 81.9 MiB |
+| Discovery | Cold start, in process | 6.48 s | **0.70 s** | 59.08 s | **0.70 s** |
+| Discovery | Peak memory | 80.9 MiB | 81.8 MiB | 82.6 MiB | 81.7 MiB |
+| All (stdio) | Start and list the tools | 7.25 s | **1.46 s** | failed | **1.47 s** |
+| All (stdio) | Start to first NASA POWER answer | 12.71 s | **1.48 s** | failed | **1.48 s** |
+| All (stdio) | Start to first GSA answer | 7.27 s | **1.48 s** | failed | **1.49 s** |
 
 * Memory after import, before any call, is 79.3–79.6 MiB in every case.
 * **Why GSA and discovery are slow to start with the current readers:** the
@@ -275,34 +277,35 @@ fresh process.
 
 | Family | Call | Current, published | SQLite, published | Current, 10× | SQLite, 10× |
 |---|---|---:|---:|---:|---:|
-| NASA POWER | Daily, 31 days, 1 parameter | 0.015 s | 0.009 s | 0.026 s | 0.009 s |
-| NASA POWER | Daily, 7 days, 3 parameters | 0.016 s | 0.008 s | 0.030 s | 0.009 s |
-| NASA POWER | Seasonal cycle, 10 years | 0.049 s | 0.077 s | 0.087 s | 0.056 s |
-| NASA POWER | Seasonal cycle, 24 years | 0.065 s | 0.111 s | 0.131 s | 0.092 s |
-| NASA POWER | Period comparison, 2 × 10 years | 0.078 s | 0.114 s | 0.135 s | 0.091 s |
-| Global Solar Atlas | Point value | 0.008 s | 0.004 s | 0.047 s | 0.006 s |
-| Global Solar Atlas | Area mean | 0.007 s | 0.003 s | 0.043 s | 0.005 s |
-| Global Solar Atlas | Comparison of two places | 0.011 s | 0.005 s | 0.079 s | 0.006 s |
-| Discovery | Source and location list | 0.015 s | 0.007 s | 0.120 s | 0.010 s |
+| NASA POWER | Daily, 31 days, 1 parameter | 0.018 s | 0.009 s | 0.026 s | 0.009 s |
+| NASA POWER | Daily, 7 days, 3 parameters | 0.020 s | 0.008 s | 0.030 s | 0.009 s |
+| NASA POWER | Seasonal cycle, 10 years | 0.069 s | 0.073 s | 0.106 s | 0.070 s |
+| NASA POWER | Seasonal cycle, 24 years | 0.104 s | 0.114 s | 0.141 s | 0.089 s |
+| NASA POWER | Period comparison, 2 × 10 years | 0.108 s | 0.115 s | 0.141 s | 0.096 s |
+| Global Solar Atlas | Point value | 0.008 s | 0.005 s | 0.048 s | 0.006 s |
+| Global Solar Atlas | Area mean | 0.006 s | 0.004 s | 0.049 s | 0.005 s |
+| Global Solar Atlas | Comparison of two places | 0.010 s | 0.006 s | 0.090 s | 0.006 s |
+| Discovery | Source and location list | 0.015 s | 0.007 s | 0.123 s | 0.010 s |
 | Discovery | Tool list | 0.002 s | 0.001 s | 0.017 s | 0.002 s |
 
 Over stdio (median of 5; the current readers failed at 10×):
 
 | Family | Call | Current, published | SQLite, published | SQLite, 10× |
 |---|---|---:|---:|---:|
-| NASA POWER | Daily, 31 days, 1 parameter | 0.023 s | 0.011 s | 0.012 s |
-| NASA POWER | Seasonal cycle, 24 years | 0.058 s | 0.081 s | 0.088 s |
-| NASA POWER | Period comparison, 2 × 10 years | 0.060 s | 0.082 s | 0.086 s |
-| Global Solar Atlas | Point value | 0.018 s | 0.016 s | 0.017 s |
-| Global Solar Atlas | Comparison of two places | 0.016 s | 0.010 s | 0.010 s |
-| Discovery | Source and location list | 0.021 s | 0.012 s | 0.012 s |
+| NASA POWER | Daily, 31 days, 1 parameter | 0.025 s | 0.011 s | 0.011 s |
+| NASA POWER | Seasonal cycle, 24 years | 0.060 s | 0.081 s | 0.083 s |
+| NASA POWER | Period comparison, 2 × 10 years | 0.059 s | 0.081 s | 0.085 s |
+| Global Solar Atlas | Point value | 0.017 s | 0.016 s | 0.017 s |
+| Global Solar Atlas | Comparison of two places | 0.009 s | 0.011 s | 0.011 s |
+| Discovery | Source and location list | 0.011 s | 0.013 s | 0.015 s |
 
-* **GSA and discovery calls** are about twice as fast from SQLite on the
-  published store and 8 to 12 times as fast at 10×: the file readers read and
+* **GSA and discovery calls** are about 1.5 to 2 times as fast from SQLite on
+  the published store and 8 to 15 times as fast at 10×: the file readers read and
   validate every record on every call; SQLite looks one record up.
 * **NASA POWER daily calls** are faster from SQLite.
-* **NASA POWER calls that read 10 to 24 years** are up to about 0.05 s slower
-  from SQLite on the published store (0.111 s against 0.065 s) and faster at
+* **NASA POWER calls that read 10 to 24 years** are up to about 0.01 s slower
+  from SQLite on the published store in process (0.114 s against 0.104 s;
+  over stdio up to about 0.02 s, 0.081 s against 0.059 s) and faster at
   10×. Model time per run is about 7 s, so this is not visible in a run.
 * Warm times vary by a few hundredths of a second between runs on the shared
   VM.
@@ -311,8 +314,8 @@ Over stdio (median of 5; the current readers failed at 10×):
 
 | Store | Build | Build peak memory |
 |---|---:|---:|
-| Published | 25–31 s | 138 MiB |
-| 10× | 250 s | 139 MiB |
+| Published | 25 s | 138 MiB |
+| 10× | 248 s (5 min 35 s including writing the 10× CSV) | 139 MiB |
 
 The build takes about twice as long as in the first stage (13 s, 125 s)
 because it now also computes the checksum of every table. Builder memory does
@@ -328,8 +331,12 @@ in the tables above; the per-mode detail is in the archived full files),
 [build-time-vm.txt](build-time-vm.txt),
 [build-time-vm-x10.txt](build-time-vm-x10.txt),
 [benchmark-mac-summary.json](benchmark-mac-summary.json) (Mac, for
-comparison). The build output (`build-vm*.json`, identical to the manifests)
-and the run log `run-vm-b6f7ff6.txt` are archived (section 8).
+comparison). The full outputs and logs of the 12 November run are archived
+under `rerun-91c4931/`, and the replaced 11 November summaries, manifests,
+`verify` reports and build times under `superseded-b6f7ff6-benchmarks/`
+(section 8). `scale-gsa-x10-vm.json` is from the 11 November run; the
+12 November 10× store was scaled with the same script (its GSA counts, 270
+records and 260 places, are the same).
 
 ## 5. Partner documentation
 
@@ -421,10 +428,12 @@ NASA_POWER_STORE=~/sqlite-bench/store-x10 \
   python -m scripts.evaluation.nasa_sqlite_benchmark --out benchmark-vm-x10.json
 ```
 
-The 10× store used here was written in the first stage; its `gsa` folder was
-added with `scale_nasa_store --gsa-only` and its SQLite file rebuilt with
-`GSA_RECORDS_PATH` and `GSA_PLACES_PATH` naming that folder
-(`run-vm-b6f7ff6.txt`, archived). None of these commands sends a
+For the 10× store, `verify` and the benchmark run with `GSA_RECORDS_PATH` and
+`GSA_PLACES_PATH` naming its `gsa` folder (`gsa_pvout_records.json`,
+`pilot-places.csv`); without them `verify` compares the scaled GSA tables
+with the published GSA files and reports `"ok": false`. The 12 November run
+(`91c4931`) built every store from scratch this way
+(`~/run-228-bench.sh` on the VM). None of these commands sends a
 request to ClimateGPT. The scratch stores were in `~/sqlite-bench` on the VM
 (6.6 GB for the 10× store). That folder was no longer there on 11 November
 2026, 05:15 UTC, so repeating the VM replay or benchmark starts with the
@@ -483,3 +492,16 @@ also still in the branch history (last present at `36da1ee`).
 | `run-vm-87c4b28.txt` | `5656c88a264e0fcdc0ba96e3ea01d78be4dbc1b8fd34c47e3ccbc4a59f559304` |
 | `run-vm-a0658ba.txt` | `133ddf2e57a16e84d4567d6b42e1cec282ba43f7c0c624316f8eb3eaf43a2ab6` |
 | `run-vm-b6f7ff6.txt` | `4e8da6b55a2aec45f6ddaad0db22045abcc9ca786c40c6bf46a4f37a910813e4` |
+| `rerun-91c4931/benchmark-vm.json` | `5ee04adebbe0c272ec2379e79adba426081fea6fb6c047ca893cbfdc029a116f` |
+| `rerun-91c4931/benchmark-vm-x10.json` | `7af2a70ad93bbcff730f0d8c9121db230e59e7a9850e0bb63dc234108d5e7240` |
+| `rerun-91c4931/bench-pub.log` | `ba35ee1b89341be43e18ebdb1fea5e403949b97e39f66576c4f0ca3094f5b7d3` |
+| `rerun-91c4931/bench-x10.log` | `263a1667076a11e005f4cac447c85145ef8bbda3fe286111db90d245a4eff1ef` |
+| `rerun-91c4931/scale-x10-vm.json` | `13a56cd43b04543084379b24366c7384bc0a2d477667b82120acbcd2fc63a678` |
+| `superseded-b6f7ff6-benchmarks/benchmark-vm-summary.json` | `9ce0e6fc15d286c8fd6a285f508f7e15ebf673e514b984bde909eb710ffeb5e6` |
+| `superseded-b6f7ff6-benchmarks/benchmark-vm-x10-summary.json` | `9bde05f6dfb7cbff0e7f0b66f2d37b5ccac380b8239f718dde51f30a23310e11` |
+| `superseded-b6f7ff6-benchmarks/manifest-vm.json` | `6b3992f42d79d1dc37994c702cb032365becc7f93f7342a835efc75a76539dea` |
+| `superseded-b6f7ff6-benchmarks/manifest-vm-x10.json` | `0940b8af500de3a85524fd7c16a33002f1852ee6d8f9bc440d46e5b5d4c751ac` |
+| `superseded-b6f7ff6-benchmarks/verify-vm.json` | `4f34242f532ac7438a8bc72a715e83ec67bd2288fdcc9cc12d26f2e8d01cef1d` |
+| `superseded-b6f7ff6-benchmarks/verify-vm-x10.json` | `c3bdab3aed29a582131260a90ef81d60ce2bf1c15db22ce8c77d991ac63bc1cd` |
+| `superseded-b6f7ff6-benchmarks/build-time-vm.txt` | `ed366e875dbb1990e16d6990367817726bd70e1883a9773c21875b510ef494d6` |
+| `superseded-b6f7ff6-benchmarks/build-time-vm-x10.txt` | `ec7013c4cfd2f8c02db3bcd0aeccfe3bfcbc42ab03c3d86cda97c151ac4b4d9b` |

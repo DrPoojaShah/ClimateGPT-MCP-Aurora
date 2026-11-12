@@ -127,10 +127,10 @@
       "reason": null
     }
   },
-  "built_at": "2026-11-11T02:45:15Z",
+  "built_at": "2026-11-12T22:34:14Z",
   "sqlite_library_version": "3.46.1",
   "sqlite_file": "nasa_power_daily.sqlite",
   "sqlite_bytes": 381464576,
-  "sqlite_sha256": "77c2889f0a7f1e310acb7b650672ece9fea97e6572fd04f41dbd7135180fa082",
-  "build_seconds": 25.27
+  "sqlite_sha256": "8e56bd669bc13836b2241d1d55207c2ec050eeb328dc34a1823e66fd24483e78",
+  "build_seconds": 25.06
 }

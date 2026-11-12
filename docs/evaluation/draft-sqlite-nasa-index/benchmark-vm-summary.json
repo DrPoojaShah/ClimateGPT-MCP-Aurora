@@ -1,9 +1,9 @@
 {
- "task": "draft card: all MCP server data in one indexed SQLite store",
+ "task": "01A-228: all MCP server data in one indexed SQLite store",
  "label": "Aurora VM, published store",
- "description": "All MCP tools: current readers against the SQLite store (draft card).\n\nSame method as 01A-219 section 5 (``scripts/evaluation/nasa_index_benchmark.py``):\noffline, the team MCP server's tools are called against a published store, and\nno model request is sent. Two readers are compared:\n\n* ``current``: the default. NASA POWER tools use the in-memory index (01A-219),\n  built by the first NASA POWER call; Global Solar Atlas and discovery tools\n  read their files on every call.\n* ``sqlite``: ``NASA_POWER_SQLITE=on``. Every tool reads the read-only SQLite\n  store of the current version.\n\nEach reader is measured once per tool family, each time in a fresh Python\nprocess, so that a family's cold start and peak memory are its own:\n\n* ``nasa_power``: the five 01A-219 benchmark calls;\n* ``global_solar_atlas``: a point value, an area mean and a comparison;\n* ``discovery``: the list of sources and locations, and the advertised tool\n  list (``list_tools``), which carries the place lists.\n\nThe three numbers reported for each reader and family are:\n\n* **cold start**: seconds from a new process to its first answer of that\n  family (importing the server plus the first call);\n* **warm call time**: the median of 20 repeated calls, for each call;\n* **peak memory**: the process high-water mark (``VmHWM`` on Linux,\n  ``ru_maxrss`` elsewhere) after all calls of that family.\n\nTwo more modes: ``load`` (the cold load on its own, three times:\n``StoreIndex.build`` and ``SqliteStore.open``) and ``stdio`` (the server\nstarted over stdio exactly as the runner starts it, for both readers: the time\nto start and list the tools, then every call of every family, first and warm).\n\nRun it once against the published store and once against a store scaled to at\nleast 10 times the places (``scripts/evaluation/scale_nasa_store.py``); the\nSQLite file must already be built for both. For a scaled store the scaled GSA\nfiles in its ``gsa`` folder are served (``GSA_RECORDS_PATH``,\n``GSA_PLACES_PATH``).",
- "created_at": "2026-11-11T02:22:53.150796+00:00",
- "commit": "b6f7ff607c5ca731a5a6ab8934392e2a6937111a",
+ "description": "All MCP tools: current readers against the SQLite store (01A-228).\n\nSame method as 01A-219 section 5 (``scripts/evaluation/nasa_index_benchmark.py``):\noffline, the team MCP server's tools are called against a published store, and\nno model request is sent. Two readers are compared:\n\n* ``current``: the default. NASA POWER tools use the in-memory index (01A-219),\n  built by the first NASA POWER call; Global Solar Atlas and discovery tools\n  read their files on every call.\n* ``sqlite``: ``NASA_POWER_SQLITE=on``. Every tool reads the read-only SQLite\n  store of the current version.\n\nEach reader is measured once per tool family, each time in a fresh Python\nprocess, so that a family's cold start and peak memory are its own:\n\n* ``nasa_power``: the five 01A-219 benchmark calls;\n* ``global_solar_atlas``: a point value, an area mean and a comparison;\n* ``discovery``: the list of sources and locations, and the advertised tool\n  list (``list_tools``), which carries the place lists.\n\nThe three numbers reported for each reader and family are:\n\n* **cold start**: seconds from a new process to its first answer of that\n  family (importing the server plus the first call);\n* **warm call time**: the median of 20 repeated calls, for each call;\n* **peak memory**: the process high-water mark (``VmHWM`` on Linux,\n  ``ru_maxrss`` elsewhere) after all calls of that family.\n\nTwo more modes: ``load`` (the cold load on its own, three times:\n``StoreIndex.build`` and ``SqliteStore.open``) and ``stdio`` (the server\nstarted over stdio exactly as the runner starts it, for both readers: the time\nto start and list the tools, then every call of every family, first and warm).\n\nRun it once against the published store and once against a store scaled to at\nleast 10 times the places (``scripts/evaluation/scale_nasa_store.py``); the\nSQLite file must already be built for both. For a scaled store the scaled GSA\nfiles in its ``gsa`` folder are served (``GSA_RECORDS_PATH``,\n``GSA_PLACES_PATH``).",
+ "created_at": "2026-11-12T22:34:39.517711+00:00",
+ "commit": "91c4931914d628a9247fc9d0c21d7cb7864b26b7",
  "tracked_files_clean": true,
  "host": {
   "os": "Linux",
@@ -13,14 +13,14 @@
   "python": "3.14.4",
   "cpus": 8,
   "load_average_at_start": [
-   1.10302734375,
-   1.20751953125,
-   0.97021484375
+   1.63134765625,
+   0.70263671875,
+   0.3720703125
   ],
   "load_average_at_end": [
-   1.0595703125,
-   1.17236328125,
-   0.98291015625
+   1.470703125,
+   0.84912109375,
+   0.4501953125
   ]
  },
  "store": {
@@ -57,7 +57,7 @@
   "scaled_gsa_files_served": false,
   "csv_bytes": 281523486,
   "sqlite_bytes": 381464576,
-  "sqlite_build_seconds_once_per_version": 25.49
+  "sqlite_build_seconds_once_per_version": 25.06
  },
  "warm_calls_per_benchmark_call": 20,
  "summary": {
@@ -66,16 +66,16 @@
   "gsa_records": 27,
   "csv_mib": 268.5,
   "sqlite_mib": 363.8,
-  "sqlite_build_seconds_once_per_version": 25.49,
+  "sqlite_build_seconds_once_per_version": 25.06,
   "sqlite_mode_served_by_sqlite_only": true,
   "cold_load_seconds_median": {
-   "index_build": 5.513,
+   "index_build": 5.4816,
    "sqlite_open": 0.0004
   },
   "index_memory_estimate_mib": 24.5,
   "stdio_start_and_list_tools_seconds": {
-   "current": 7.196,
-   "sqlite": 1.466
+   "current": 7.252,
+   "sqlite": 1.464
   },
   "stdio_failed": {
    "current": false,
@@ -84,138 +84,138 @@
   "by_family": {
    "nasa_power": {
     "cold_start_seconds_in_process": {
-     "current": 12.009,
-     "sqlite": 0.695
+     "current": 11.874,
+     "sqlite": 0.711
     },
     "cold_start_seconds_stdio": {
-     "current": 12.668,
+     "current": 12.709,
      "sqlite": 1.481
     },
     "peak_memory_mib": {
-     "current": 131.9,
-     "sqlite": 98.6
+     "current": 132.1,
+     "sqlite": 98.5
     },
     "per_call_seconds": {
      "daily_31_days_1_parameter": {
-      "current_first_call": 11.3243,
-      "sqlite_first_call": 0.0198,
-      "current_warm_median": 0.0148,
+      "current_first_call": 11.1913,
+      "sqlite_first_call": 0.0202,
+      "current_warm_median": 0.0182,
       "sqlite_warm_median": 0.0086,
-      "stdio_current_warm_median": 0.0233,
+      "stdio_current_warm_median": 0.0247,
       "stdio_sqlite_warm_median": 0.0108
      },
      "daily_7_days_3_parameters": {
-      "current_first_call": 0.0157,
-      "sqlite_first_call": 0.0083,
-      "current_warm_median": 0.0158,
-      "sqlite_warm_median": 0.0077,
-      "stdio_current_warm_median": 0.0244,
+      "current_first_call": 0.0196,
+      "sqlite_first_call": 0.0084,
+      "current_warm_median": 0.0196,
+      "sqlite_warm_median": 0.0078,
+      "stdio_current_warm_median": 0.0198,
       "stdio_sqlite_warm_median": 0.0099
      },
      "seasonal_cycle_10_years": {
-      "current_first_call": 0.0616,
-      "sqlite_first_call": 0.0796,
-      "current_warm_median": 0.0493,
-      "sqlite_warm_median": 0.0768,
-      "stdio_current_warm_median": 0.049,
-      "stdio_sqlite_warm_median": 0.0446
+      "current_first_call": 0.0573,
+      "sqlite_first_call": 0.0789,
+      "current_warm_median": 0.0689,
+      "sqlite_warm_median": 0.0734,
+      "stdio_current_warm_median": 0.048,
+      "stdio_sqlite_warm_median": 0.0519
      },
      "seasonal_cycle_24_years": {
-      "current_first_call": 0.0752,
-      "sqlite_first_call": 0.1074,
-      "current_warm_median": 0.0648,
-      "sqlite_warm_median": 0.1105,
-      "stdio_current_warm_median": 0.0579,
-      "stdio_sqlite_warm_median": 0.0813
+      "current_first_call": 0.1072,
+      "sqlite_first_call": 0.1356,
+      "current_warm_median": 0.1043,
+      "sqlite_warm_median": 0.1144,
+      "stdio_current_warm_median": 0.0604,
+      "stdio_sqlite_warm_median": 0.0807
      },
      "period_comparison_2x10_years": {
-      "current_first_call": 0.1001,
-      "sqlite_first_call": 0.1337,
-      "current_warm_median": 0.0779,
-      "sqlite_warm_median": 0.1139,
-      "stdio_current_warm_median": 0.0599,
-      "stdio_sqlite_warm_median": 0.0815
+      "current_first_call": 0.1088,
+      "sqlite_first_call": 0.0798,
+      "current_warm_median": 0.1082,
+      "sqlite_warm_median": 0.1152,
+      "stdio_current_warm_median": 0.0591,
+      "stdio_sqlite_warm_median": 0.0814
      }
     }
    },
    "global_solar_atlas": {
     "cold_start_seconds_in_process": {
-     "current": 6.42,
-     "sqlite": 0.7
+     "current": 6.582,
+     "sqlite": 0.704
     },
     "cold_start_seconds_stdio": {
-     "current": 7.218,
-     "sqlite": 1.483
+     "current": 7.273,
+     "sqlite": 1.481
     },
     "peak_memory_mib": {
-     "current": 81.3,
-     "sqlite": 81.6
+     "current": 81.0,
+     "sqlite": 81.5
     },
     "per_call_seconds": {
      "gsa_point_value": {
-      "current_first_call": 5.7362,
-      "sqlite_first_call": 0.0147,
-      "current_warm_median": 0.0084,
-      "sqlite_warm_median": 0.0043,
-      "stdio_current_warm_median": 0.0183,
-      "stdio_sqlite_warm_median": 0.0158
+      "current_first_call": 5.9008,
+      "sqlite_first_call": 0.0155,
+      "current_warm_median": 0.0081,
+      "sqlite_warm_median": 0.0053,
+      "stdio_current_warm_median": 0.017,
+      "stdio_sqlite_warm_median": 0.0157
      },
      "gsa_area_mean": {
-      "current_first_call": 0.0068,
+      "current_first_call": 0.0064,
       "sqlite_first_call": 0.0031,
-      "current_warm_median": 0.0066,
-      "sqlite_warm_median": 0.003,
-      "stdio_current_warm_median": 0.0124,
-      "stdio_sqlite_warm_median": 0.0089
+      "current_warm_median": 0.0064,
+      "sqlite_warm_median": 0.0039,
+      "stdio_current_warm_median": 0.0088,
+      "stdio_sqlite_warm_median": 0.0095
      },
      "gsa_comparison": {
-      "current_first_call": 0.0105,
-      "sqlite_first_call": 0.0039,
-      "current_warm_median": 0.0105,
-      "sqlite_warm_median": 0.0046,
-      "stdio_current_warm_median": 0.0162,
-      "stdio_sqlite_warm_median": 0.01
+      "current_first_call": 0.0104,
+      "sqlite_first_call": 0.0061,
+      "current_warm_median": 0.0101,
+      "sqlite_warm_median": 0.0056,
+      "stdio_current_warm_median": 0.0092,
+      "stdio_sqlite_warm_median": 0.0109
      }
     }
    },
    "discovery": {
     "cold_start_seconds_in_process": {
-     "current": 6.513,
-     "sqlite": 0.7
+     "current": 6.48,
+     "sqlite": 0.705
     },
     "cold_start_seconds_stdio": {
-     "current": 7.217,
-     "sqlite": 1.478
+     "current": 7.263,
+     "sqlite": 1.477
     },
     "peak_memory_mib": {
-     "current": 81.1,
+     "current": 80.9,
      "sqlite": 81.8
     },
     "per_call_seconds": {
      "list_sources_and_locations": {
-      "current_first_call": 5.7863,
-      "sqlite_first_call": 0.0145,
-      "current_warm_median": 0.015,
-      "sqlite_warm_median": 0.0068,
-      "stdio_current_warm_median": 0.021,
-      "stdio_sqlite_warm_median": 0.0119
+      "current_first_call": 5.7988,
+      "sqlite_first_call": 0.0178,
+      "current_warm_median": 0.0149,
+      "sqlite_warm_median": 0.007,
+      "stdio_current_warm_median": 0.0105,
+      "stdio_sqlite_warm_median": 0.0125
      },
      "list_tools": {
-      "current_first_call": 0.0026,
-      "sqlite_first_call": 0.0012,
+      "current_first_call": 0.0025,
+      "sqlite_first_call": 0.0014,
       "current_warm_median": 0.0024,
       "sqlite_warm_median": 0.001,
-      "stdio_current_warm_median": 0.009,
-      "stdio_sqlite_warm_median": 0.0064
+      "stdio_current_warm_median": 0.0053,
+      "stdio_sqlite_warm_median": 0.0069
      }
     }
    }
   }
  },
  "summary_of": {
-  "file": "benchmark-vm.json",
-  "sha256": "8ed122c0b8643af90a5443501cfadc984ad8940d86a42be5e72e54068634eae9",
-  "bytes": 29363,
+  "file": "rerun-91c4931/benchmark-vm.json",
+  "sha256": "5ee04adebbe0c272ec2379e79adba426081fea6fb6c047ca893cbfdc029a116f",
+  "bytes": 29382,
   "left_out": [
    "modes"
   ],

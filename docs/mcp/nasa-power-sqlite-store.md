@@ -249,7 +249,8 @@ and the list the server resolves names with.
 Measured on the Aurora VM on 11 November 2026 with the published store
 (26 places, 7 parameters, 2001 to 2026, 27 GSA records) and with a store
 scaled to 10 times the places. Details:
-`docs/evaluation/draft-sqlite-nasa-index/README.md`, section 4.
+`docs/evaluation/draft-sqlite-nasa-index/README.md`, section 4 (measured
+at commit `91c4931`, 12 November 2026, the final source).
 
 **Server memory and start-up, per server process**
 
@@ -260,8 +261,8 @@ scaled to 10 times the places. Details:
 | Peak memory, GSA tools only | 81 to 83 MiB | 82 MiB |
 | Start to first NASA POWER answer, 26 places | 12 s | 0.7 s |
 | Start to first NASA POWER answer, 260 places | 115 s (too slow to start over stdio) | 0.7 s |
-| Start to first GSA answer, 26 places | 6 s | 0.7 s |
-| Start to first GSA answer, 260 places | 60 s | 0.7 s |
+| Start to first GSA answer, 26 places | 7 s | 0.7 s |
+| Start to first GSA answer, 260 places | 59 s | 0.7 s |
 
 * With SQLite, plan for about **100 MiB per server process**, whatever the
   number of places. Of this, about 80 MiB is the server itself.
@@ -293,7 +294,7 @@ scaled to 10 times the places. Details:
 
 | | 26 places | 260 places |
 |---|---:|---:|
-| Build time | 25 to 29 s | about 4 min |
+| Build time | 25 to 31 s | about 4 min |
 | Build peak memory | 138 MiB | 139 MiB |
 
 * The build needs free disk for the SQLite file only; nothing larger is
