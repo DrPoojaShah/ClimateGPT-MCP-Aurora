@@ -159,10 +159,10 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1317 passed at `8f74fdd` (no change under `src/` since `a0658ba`) |
+| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1383 passed, 19 skipped at `685b05c` (12 November, after merging current `main`; no change under `src/` since `a0658ba`); 1317 at `8f74fdd` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
-| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1317 passed, 0 flake8 problems, black unchanged at `8f74fdd` ([run-vm-8f74fdd.txt](run-vm-8f74fdd.txt)) and at `87c4b28`; 1308 at `a0658ba`, 1306 at `6bdbba4` and 1294 at `b6f7ff6`, before the later tests were added (those logs are archived, section 8) |
-| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `8f74fdd` (11 November 2026, 05:48 UTC), which holds all 1317 tests, and earlier on `a0658ba` (the last commit that changed `src/`), `6bdbba4` and `b6f7ff6`. It failed once in between, on `bf665ce`: a new switch-on test ran out of temporary space in the CI sandbox; the tests now delete their stores (`8f74fdd`): flake8, black, pytest passed |
+| Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1383 passed, 19 skipped, 0 flake8 problems, black unchanged at `685b05c` ([run-vm-685b05c.txt](run-vm-685b05c.txt)) and at `9eff38f`; 1317 at `8f74fdd` (log archived, section 8) and at `87c4b28`; 1308 at `a0658ba`, 1306 at `6bdbba4` and 1294 at `b6f7ff6`, before the later tests were added (those logs are archived, section 8) |
+| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `685b05c` (12 November 2026, 23:10 UTC), `91c4931` and `9eff38f` (merge with current `main`), which hold all 1383 tests; on `8f74fdd` (11 November 2026, 05:48 UTC), and earlier on `a0658ba` (the last commit that changed `src/`), `6bdbba4` and `b6f7ff6`. It failed once in between, on `bf665ce`: a new switch-on test ran out of temporary space in the CI sandbox; the tests now delete their stores (`8f74fdd`): flake8, black, pytest passed |
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
 
@@ -388,10 +388,11 @@ Linked from `docs/mcp/01A-213-docker.md` (section 3) and
 
 Copied from YouTrack card 01A-228. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
-folder; the round count restarted with the new scope) agree. Round 4 (after
-the evidence trim and the switch-on tests, at `bf665ce`): criteria 1 to 5 met,
-no bug; it ended "NOT DONE" only because CI had not yet run with the nine new
-tests, which is now recorded in section 2. Rounds 1 to 3 are archived.
+folder; the round count restarted with the new scope) agree. Round 5, the
+last (12 November, at `685b05c`, after the verifier's two points were fixed):
+criteria 1 to 5 met, no bug, both review points resolved, "ALL MET EXCEPT
+VERIFIER AND MERGE". Its one note, the stale test table in section 2, is
+fixed. Rounds 1 to 4 are archived.
 
 * [x] SQLite store builder added: one `.sqlite` file per published data version holding every dataset the MCP server reads (NASA POWER store, GSA PVOUT values and records, place list, provenance manifests), with indexes on (place, parameter, date) and a shared places table, built from the existing files, with row counts and a checksum per table recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json), [verify-vm.json](verify-vm.json); Astra rounds 1 to 3: met)
 * [x] All MCP tools (NASA POWER and Global Solar Atlas) read from SQLite (read-only) behind one setting, with the current file readers kept as a fallback; a new data version is picked up without a restart (sections 1 and 2; Astra rounds 1 to 3: met)
@@ -505,3 +506,5 @@ also still in the branch history (last present at `36da1ee`).
 | `superseded-b6f7ff6-benchmarks/verify-vm-x10.json` | `c3bdab3aed29a582131260a90ef81d60ce2bf1c15db22ce8c77d991ac63bc1cd` |
 | `superseded-b6f7ff6-benchmarks/build-time-vm.txt` | `ed366e875dbb1990e16d6990367817726bd70e1883a9773c21875b510ef494d6` |
 | `superseded-b6f7ff6-benchmarks/build-time-vm-x10.txt` | `ec7013c4cfd2f8c02db3bcd0aeccfe3bfcbc42ab03c3d86cda97c151ac4b4d9b` |
+| `run-vm-8f74fdd.txt` | `4a7cedd740d9dbe647c66bfe40f9c88f96aeea3dd36696cb24ba4ee02aa06fcd` |
+| `astra-review-4.md` | `91f356ab59d179846402f083602ad99d516c391d724dbb5df71852073a44f8dc` |
