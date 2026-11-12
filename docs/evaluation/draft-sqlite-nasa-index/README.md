@@ -5,7 +5,7 @@ Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
 (draft) · Owner: John Matthew Kope (`jkope`) · Verifier: Pranavi Potnuru
 (`ppotnuru`) · Related: 01A-219, 01A-205, 01A-202, 01A-77.
 
-**Do not merge until Campaign 1 (01A-171) is complete.**
+**Campaign 1 (01A-171) is complete (12 Nov 2026); waiting on Pranavi's review, then merge.**
 
 * **Scope change (10 November 2026).** The card first covered the NASA POWER
   store only. It now covers all data the MCP server reads. The evidence and
@@ -391,7 +391,7 @@ tests, which is now recorded in section 2. Rounds 1 to 3 are archived.
 * [x] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers (section 3: 526 of 526 on the VM and on the Mac; Astra rounds 1 to 3: met)
 * [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time and peak memory for each tool family, plus the same numbers on a store scaled to at least 10× the places, reported against the current readers (section 4; Astra rounds 1 to 3: met)
 * [x] Partner documentation updated: how to build the SQLite file, how to add a place and its data, and the memory and disk needed (section 5; Astra rounds 1 to 3: met)
-* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. **First half done:** 103 tests added, `team-aurora/local-ci` passed on `8f74fdd` with all of them (section 2). **Blocked:** review and merge must wait until Campaign 1 (01A-171) is complete, so the box stays open
+* [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. Tests done (103 added, local-ci passed on 8f74fdd and 9eff38f). Campaign 1 is complete; waiting on Pranavi's review, then merge.
 * [ ] Verifier: @ppotnuru (requested as reviewer on the pull request; not asked to review yet)
 
 ## 7. Reproduction
