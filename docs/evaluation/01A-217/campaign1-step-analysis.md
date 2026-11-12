@@ -11,10 +11,10 @@ Inputs: the Campaign 1 step files in `docs/evaluation/01A-171/` (01A-171, merged
 - **MCP: 67 runs over 3 requests (38 questions), 5 runs over 5 (3 questions), 0 over 8.** Baseline: 0 at every threshold.
 - **The "2 of the 14 stored multi-turn cases use 6 requests" note is updated for Campaign 1: 3 of the 14 multi-turn cases reach 6 requests**, in 5 runs:
   - B253 (3 turns) in all 3 repeats: `at_location → answer → at_location → answer → compare → answer`, one lookup and one answer per turn. All pass.
-  - B257 repeat 1 and B258 repeat 1 (2 turns each). Both pass, but both repeat an identical call: B257 calls the same `seasonal` (Fairfax, all-sky irradiance, 2011–2020) three times; B258 calls the same `periods` comparison twice in each turn.
+  - B257 repeat 1 and B258 repeat 1 (2 turns each). Both pass, but both repeat an identical call: B257 makes 4 `seasonal` calls: the same call (Fairfax, all-sky irradiance, 2011–2020) 3 times in total in turn 1 (2 repeats after the first), then one different call (`cloud_amount`) in turn 2. B258 makes the same `periods` comparison twice in each turn (2 identical calls per turn, 4 `periods` calls in total).
   - B256, one of the two 6-request cases in the 01A-169 dry run, uses 4 requests in all three Campaign 1 repeats. The original note (B253 and B256 in 01A-169) still holds for that dry run.
 - **10 MCP runs (9 questions) were stopped by the existing per-turn cap of 4** (`max_tool_rounds_exceeded`): B012, B015 ×2, B018, B024, B026, B107, B221, B250, B274. All 10 fail. Most issue many calls per response (up to 10 `at_location` calls in one response in B012; 22 calls in that run).
-- **Looping: 32 MCP runs (27 questions) repeat an identical call** (same tool, same arguments); 18 of them still pass, 14 fail. 19 are single-turn runs that ended normally, so the model re-requested a result it already had. The worst cases are B221 repeat 1 (three `compare` pairs requested 3, 3 and 2 times until the cap) and B257 repeat 1 (×3). Most repeats are `compare`, `seasonal` or `periods` calls.
+- **Looping: 32 MCP runs (27 questions) repeat an identical call** (same tool, same arguments); 18 of them still pass, 14 fail. 19 are single-turn runs that ended normally, so the model re-requested a result it already had. The worst cases are B221 repeat 1 (three `compare` pairs requested 3, 3 and 2 times until the cap) and B257 repeat 1 (the same `seasonal` call 3 times in total, 2 repeats). Most repeats are `compare`, `seasonal` or `periods` calls.
 - **One error row, counted separately:** B022 repeat 1 in `RUN-mcp-B001-B069-steps.json` is a `connection_error` (the run aborted there). The good run of B022 repeat 1 is in `resume1` and is the one counted.
 
 ## What the loops say about the tools
@@ -23,7 +23,7 @@ Inputs: the Campaign 1 step files in `docs/evaluation/01A-171/` (01A-171, merged
 |---|---|---|
 | Many single-place calls in one response | B012 (10 `at_location` per response, 22 in the run), B015, B018 (3 `seasonal` per response) | `at_location` and `seasonal` take one place, so multi-place questions need one call per place. **Too granular** for multi-place questions. |
 | The same pair compared again until the cap | B221 (3 pairs requested 3, 3 and 2 times), B024, B107, B274 | `compare` takes exactly two places, so a ranking of 3 or more places takes several calls. **Too granular**; a multi-place compare or ranking would remove these loops. |
-| Identical `seasonal` / `periods` call repeated with nothing in between | B257 (×3), B258, B003, B059, B061, B115, B119, B182, B192, B195, B200, B246, B250 | The model already had the result and asked again. No tool is missing. The responses may be **too broad** (long records that the model does not read back); this needs checking against the step-7 tool responses. |
+| Identical `seasonal` / `periods` call repeated with nothing in between | B257 (same call 3 times in total), B258, B003, B059, B061, B115, B119, B182, B192, B195, B200, B246, B250 | The model already had the result and asked again. No tool is missing. The responses may be **too broad** (long records that the model does not read back); this needs checking against the step-7 tool responses. |
 | `list_sources` called twice | B008 repeat 3 | Minor; no tool missing. |
 
 No Campaign 1 run points to a **missing** tool: every loop repeats a tool that can already answer the question.
@@ -35,17 +35,17 @@ These match the pre-Campaign-1 recommendation in `README.md` section 3: keep the
 - Input: the 8 Campaign 1 step files (01A-210 format), 1,663 records: 831 baseline, 832 MCP.
 - A model request is one entry in `step_5_tool_selection.rounds`, over all user turns. This matched `step_10_final_response.total_model_requests` and the request list in the matching result file for all 1,663 records.
 - User turns = `len(step_1_user_query.earlier_turns) + 1`. Campaign 1 is single-turn except the bank's 14 multi-turn cases (B048, B068, B251–B262), which hold 2 or 3 turns.
-- Tool-call pattern: one step per model request, the calls in that response joined with `+`, `answer` when no tool was called. Stop reason: `step_5.selection_failure` if set, else the error, else the last `finish_reason`.
-- Identical repeat: the same tool name and arguments (sorted JSON) called more than once in a run, across all its turns.
+- Tool-call pattern: one step per model request, the calls in that response joined with `+`, `answer` when no tool was called. Stop reason: `error:<type>` if `step_10_final_response.error` is set, else `step_5_tool_selection.selection_failure` if set (for example `max_tool_rounds_exceeded`), else the last `finish_reason`.
+- Identical repeat: the same tool name and arguments (sorted JSON) called more than once in a run, across all its turns. In the tables, `×N` is the total number of times that identical call was made (N − 1 repeats); `identical_repeats` in the JSON counts the repeats.
 - Repeats: `RUN-mcp-B001-B069-resume2-steps.json` stores repeats 2 and 3 as 1 and 2; the script adds 1 (`--repeat-offset resume2:1`, as in #105's summary script). A key seen twice keeps the good run; error rows are listed separately and are not runs.
 - Thresholds: more than 3, 5 and 8 model requests; more than 5 user turns. Questions = distinct question ids with at least one such run.
 
-Regenerate from the repository root:
+The JSON and the tables under "Tables (generated)" are script output. The findings, tool-design note and method above are written by hand from that output. Regenerate the output from the repository root:
 
 ```bash
 python -m scripts.evaluation.campaign1_step_analysis docs/evaluation/01A-171/RUN-*-steps.json \
   --json docs/evaluation/01A-217/campaign1-step-analysis.json \
-  --markdown campaign1-step-tables.md
+  --markdown /tmp/campaign1-step-tables.md   # the generated tables, pasted below
 ```
 
 Full per-run detail is in [`campaign1-step-analysis.json`](campaign1-step-analysis.json).
