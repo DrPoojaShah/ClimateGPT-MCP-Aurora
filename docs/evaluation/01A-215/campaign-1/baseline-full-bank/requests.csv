@@ -1,0 +1,877 @@
+file,mode,kind,question_id,repeat,request,prompt_tokens,completion_tokens,max_tokens,latency_s,tool schemas,system prompt,earlier turns,question,tool calls,tool results,earlier tool results,template and wrappers,template_diff
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B001,1,1,50,467,2048,4.33,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B002,1,1,49,592,2048,5.086,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B003,1,1,46,1524,2048,11.678,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B004,1,1,46,1097,2048,8.734,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B005,1,1,45,791,2048,6.32,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B006,1,1,46,1205,2048,9.62,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B007,1,1,49,860,2048,6.8,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B008,1,1,52,217,2048,2.051,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B009,1,1,52,323,2048,2.871,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B010,1,1,46,686,2048,5.314,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B011,1,1,47,210,2048,1.98,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B012,1,1,45,768,2048,6.373,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B013,1,1,49,1608,2048,12.552,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B014,1,1,49,319,2048,2.825,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B015,1,1,50,1009,2048,8.024,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B016,1,1,49,1039,2048,8.512,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B017,1,1,48,952,2048,7.586,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B018,1,1,51,162,2048,1.633,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B019,1,1,50,526,2048,4.442,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B020,1,1,50,1828,2048,14.247,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B021,1,1,53,399,2048,3.431,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B022,1,1,51,129,2048,1.372,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B023,1,1,52,233,2048,2.185,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B024,1,1,57,984,2048,7.845,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B025,1,1,52,1324,2048,10.403,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B026,1,1,59,1299,2048,10.614,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B027,1,1,64,871,2048,6.872,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B028,1,1,58,1964,2048,15.132,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B029,1,1,46,157,2048,1.435,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B030,1,1,46,897,2048,7.515,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B031,1,1,52,330,2048,2.928,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B032,1,1,50,170,2048,1.501,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B033,1,1,51,235,2048,2.149,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B034,1,1,52,141,2048,1.444,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B035,1,1,48,600,2048,4.768,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B036,1,1,51,511,2048,4.272,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B037,1,1,44,1152,2048,9.331,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B038,1,1,54,170,2048,1.718,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B039,1,1,51,362,2048,2.965,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B040,1,1,55,451,2048,3.812,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B041,1,1,56,1088,2048,8.62,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B042,1,1,51,1049,2048,8.377,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B043,1,1,46,811,2048,6.85,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B044,1,1,46,814,2048,6.39,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B045,1,1,50,1016,2048,8.105,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B046,1,1,48,2048,2048,16.132,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B047,1,1,51,412,2048,3.473,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,1,1,50,697,2048,5.482,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,1,2,201,1123,2048,8.912,0,20,148,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B049,1,1,57,1132,2048,9.302,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B050,1,1,55,182,2048,1.768,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B051,1,1,52,418,2048,3.538,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B052,1,1,43,283,2048,2.353,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B053,1,1,44,1389,2048,10.73,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B054,1,1,45,1593,2048,12.58,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B055,1,1,47,829,2048,6.515,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B056,1,1,61,1560,2048,12.162,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B057,1,1,59,2048,2048,16.185,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B058,1,1,59,199,2048,1.899,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B059,1,1,61,712,2048,5.609,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B060,1,1,64,382,2048,3.266,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B061,1,1,69,1223,2048,9.675,0,20,0,34,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B062,1,1,57,302,2048,2.541,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B063,1,1,56,841,2048,7.026,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B064,1,1,57,375,2048,3.066,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B065,1,1,64,549,2048,4.407,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B066,1,1,65,1726,2048,13.396,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B067,1,1,49,323,2048,2.846,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,1,1,64,512,2048,4.548,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,1,2,233,319,2048,2.87,0,20,180,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B069,1,1,67,1044,2048,8.289,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B070,1,1,61,745,2048,5.888,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B071,1,1,72,1113,2048,8.855,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B072,1,1,64,1333,2048,10.656,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B073,1,1,68,1817,2048,13.998,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B074,1,1,75,965,2048,7.67,0,20,0,40,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B075,1,1,55,1443,2048,11.41,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B076,1,1,72,1229,2048,9.464,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B077,1,1,70,608,2048,6.519,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B078,1,1,49,1315,2048,10.381,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B079,1,1,52,1110,2048,8.814,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B080,1,1,52,592,2048,4.905,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B081,1,1,44,1629,2048,12.804,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B082,1,1,54,341,2048,2.989,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B083,1,1,51,431,2048,3.513,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B084,1,1,49,451,2048,3.781,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B085,1,1,46,544,2048,4.317,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B086,1,1,47,469,2048,3.752,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B087,1,1,55,165,2048,1.646,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B088,1,1,63,490,2048,4.075,0,20,0,28,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B089,1,1,53,816,2048,6.827,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B090,1,1,60,287,2048,2.405,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B091,1,1,44,181,2048,1.592,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B092,1,1,45,510,2048,4.275,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B093,1,1,43,621,2048,4.912,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B094,1,1,45,296,2048,2.534,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B095,1,1,46,995,2048,7.788,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B096,1,1,53,514,2048,4.568,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B097,1,1,53,368,2048,3.011,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B098,1,1,49,1025,2048,7.95,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B099,1,1,47,862,2048,6.912,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B100,1,1,57,888,2048,7.152,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B101,1,1,59,384,2048,3.175,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B102,1,1,78,291,2048,2.893,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B103,1,1,51,1702,2048,13.296,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B104,1,1,54,2048,2048,15.99,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B105,1,1,64,1526,2048,12.008,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B106,1,1,65,1899,2048,14.675,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B107,1,1,78,712,2048,6.122,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B108,1,1,52,907,2048,7.271,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B109,1,1,60,1427,2048,11.178,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B110,1,1,61,930,2048,7.302,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B111,1,1,56,446,2048,4.091,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B112,1,1,62,859,2048,6.897,0,20,0,27,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B113,1,1,68,729,2048,5.949,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B114,1,1,72,189,2048,1.82,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B115,1,1,74,1461,2048,11.406,0,20,0,39,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B116,1,1,58,615,2048,5.169,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B117,1,1,70,723,2048,5.899,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B118,1,1,65,138,2048,1.307,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B119,1,1,78,955,2048,7.488,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B120,1,1,68,648,2048,5.342,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B121,1,1,67,784,2048,6.326,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B122,1,1,64,1198,2048,9.779,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B123,1,1,76,1026,2048,8.17,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B124,1,1,70,870,2048,6.99,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B125,1,1,80,2048,2048,16.148,0,20,0,45,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B126,1,1,54,561,2048,4.473,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B127,1,1,71,427,2048,3.629,0,20,0,36,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B128,1,1,68,553,2048,4.594,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B129,1,1,78,1473,2048,11.827,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B130,1,1,89,1482,2048,11.523,0,20,0,54,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B131,1,1,55,150,2048,1.526,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B132,1,1,60,509,2048,4.135,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B133,1,1,70,473,2048,3.793,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B134,1,1,76,446,2048,3.791,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B135,1,1,49,510,2048,4.353,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B136,1,1,54,367,2048,3.158,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B137,1,1,56,213,2048,1.888,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B138,1,1,54,296,2048,2.491,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B139,1,1,49,932,2048,7.254,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B001,2,1,50,760,2048,6.102,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B002,2,1,49,368,2048,3.203,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B003,2,1,46,662,2048,5.234,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B004,2,1,46,1141,2048,9.094,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B005,2,1,45,467,2048,3.749,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B006,2,1,46,1209,2048,9.388,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B007,2,1,49,559,2048,4.458,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B008,2,1,52,113,2048,1.106,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B009,2,1,52,753,2048,6.233,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B010,2,1,46,1268,2048,10.006,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B011,2,1,47,328,2048,2.862,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B012,2,1,45,821,2048,6.61,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B013,2,1,49,714,2048,5.822,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B014,2,1,49,643,2048,5.386,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B015,2,1,50,401,2048,3.416,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B016,2,1,49,1189,2048,9.356,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B017,2,1,48,658,2048,5.199,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B018,2,1,51,224,2048,1.93,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B019,2,1,50,833,2048,6.5,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B020,2,1,50,830,2048,6.834,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B021,2,1,53,667,2048,5.311,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B022,2,1,51,784,2048,6.179,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B023,2,1,52,231,2048,1.996,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B024,2,1,57,2048,2048,15.883,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B025,2,1,52,944,2048,7.427,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B026,2,1,59,1011,2048,7.889,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B027,2,1,64,736,2048,5.963,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B028,2,1,58,634,2048,5.364,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B029,2,1,46,247,2048,2.162,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B030,2,1,46,605,2048,4.798,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B031,2,1,52,140,2048,1.454,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B032,2,1,50,130,2048,1.212,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B033,2,1,51,262,2048,2.215,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B034,2,1,52,149,2048,1.504,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B035,2,1,48,545,2048,4.528,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B036,2,1,51,1154,2048,9.089,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B037,2,1,44,914,2048,7.504,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B038,2,1,54,310,2048,2.847,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B039,2,1,51,338,2048,2.795,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B040,2,1,55,240,2048,2.217,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B041,2,1,56,1163,2048,9.164,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B042,2,1,51,1389,2048,11.024,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B043,2,1,46,619,2048,4.945,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B044,2,1,46,1152,2048,9.11,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B045,2,1,50,588,2048,4.84,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B046,2,1,48,710,2048,5.752,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B047,2,1,51,649,2048,5.593,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,2,1,50,679,2048,5.511,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,2,2,242,888,2048,6.955,0,20,189,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B049,2,1,57,672,2048,5.324,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B050,2,1,55,80,2048,0.838,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B051,2,1,52,504,2048,4.229,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B052,2,1,43,511,2048,4.099,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B053,2,1,44,1186,2048,9.484,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B054,2,1,45,594,2048,4.905,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B055,2,1,47,1090,2048,8.735,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B056,2,1,61,1043,2048,8.264,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B057,2,1,59,526,2048,4.687,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B058,2,1,59,357,2048,2.92,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B059,2,1,61,2048,2048,15.939,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B060,2,1,64,1007,2048,8.193,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B061,2,1,69,788,2048,6.313,0,20,0,34,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B062,2,1,57,67,2048,0.93,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B063,2,1,56,355,2048,3.054,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B064,2,1,57,2048,2048,15.722,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B065,2,1,64,1129,2048,9.061,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B066,2,1,65,829,2048,6.479,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B067,2,1,49,322,2048,2.884,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,2,1,64,1119,2048,8.833,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,2,2,212,795,2048,6.42,0,20,159,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B069,2,1,67,1369,2048,11.066,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B070,2,1,61,2048,2048,15.747,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B071,2,1,72,613,2048,4.98,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B072,2,1,64,1076,2048,8.553,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B073,2,1,68,966,2048,8.106,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B074,2,1,75,1096,2048,8.728,0,20,0,40,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B075,2,1,55,1280,2048,10.299,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B076,2,1,72,1729,2048,13.356,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B077,2,1,70,1021,2048,7.927,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B078,2,1,49,2048,2048,16.052,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B079,2,1,52,1988,2048,15.455,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B080,2,1,52,354,2048,3.395,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B081,2,1,44,918,2048,7.389,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B082,2,1,54,488,2048,3.986,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B083,2,1,51,362,2048,3.191,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B084,2,1,49,300,2048,2.501,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B085,2,1,46,306,2048,2.53,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B086,2,1,47,1157,2048,9.103,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B087,2,1,55,304,2048,3.15,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B088,2,1,63,466,2048,3.754,0,20,0,28,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B089,2,1,53,735,2048,5.959,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B090,2,1,60,275,2048,2.316,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B091,2,1,44,333,2048,2.851,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B092,2,1,45,607,2048,5.018,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B093,2,1,43,998,2048,7.932,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B094,2,1,45,1161,2048,9.295,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B095,2,1,46,545,2048,4.913,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B096,2,1,53,143,2048,1.308,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B097,2,1,53,174,2048,1.713,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B098,2,1,49,902,2048,7.201,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B099,2,1,47,568,2048,4.525,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B100,2,1,57,308,2048,2.69,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B101,2,1,59,1177,2048,9.201,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B102,2,1,78,298,2048,2.638,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B103,2,1,51,1556,2048,12.284,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B104,2,1,54,1247,2048,9.921,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B105,2,1,64,793,2048,6.406,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B106,2,1,65,101,2048,1.218,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B107,2,1,78,1171,2048,9.239,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B108,2,1,52,1225,2048,9.468,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B109,2,1,60,1027,2048,8.378,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B110,2,1,61,1617,2048,12.616,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B111,2,1,56,412,2048,3.571,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B112,2,1,62,913,2048,7.574,0,20,0,27,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B113,2,1,68,1270,2048,9.778,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B114,2,1,72,1125,2048,8.752,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B115,2,1,74,214,2048,2.031,0,20,0,39,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B116,2,1,58,614,2048,5.021,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B117,2,1,70,2048,2048,16.235,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B118,2,1,65,219,2048,2.055,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B119,2,1,78,1583,2048,12.375,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B120,2,1,68,324,2048,2.673,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B121,2,1,67,730,2048,6.272,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B122,2,1,64,1201,2048,9.282,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B123,2,1,76,637,2048,5.079,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B124,2,1,70,932,2048,7.287,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B125,2,1,80,1430,2048,11.554,0,20,0,45,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B126,2,1,54,2016,2048,15.61,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B127,2,1,71,550,2048,4.519,0,20,0,36,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B128,2,1,68,1379,2048,11.036,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B129,2,1,78,2048,2048,15.811,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B130,2,1,89,1332,2048,10.601,0,20,0,54,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B131,2,1,55,235,2048,2.167,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B132,2,1,60,248,2048,2.278,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B133,2,1,70,135,2048,1.407,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B134,2,1,76,731,2048,5.904,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B135,2,1,49,1418,2048,10.973,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B136,2,1,54,146,2048,1.501,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B137,2,1,56,266,2048,2.715,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B138,2,1,54,136,2048,1.253,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B139,2,1,49,969,2048,7.913,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B001,3,1,50,825,2048,7.087,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B002,3,1,49,386,2048,3.361,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B003,3,1,46,1297,2048,11.145,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B004,3,1,46,1029,2048,8.725,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B005,3,1,45,765,2048,6.295,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B006,3,1,46,726,2048,5.925,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B007,3,1,49,712,2048,6.212,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B008,3,1,52,268,2048,2.82,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B009,3,1,52,385,2048,3.52,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B010,3,1,46,1499,2048,12.438,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B011,3,1,47,166,2048,1.769,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B012,3,1,45,991,2048,8.258,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B013,3,1,49,581,2048,5.408,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B014,3,1,49,1743,2048,14.287,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B015,3,1,50,2048,2048,16.895,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B016,3,1,49,923,2048,7.871,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B017,3,1,48,1379,2048,11.704,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B018,3,1,51,192,2048,1.91,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B019,3,1,50,925,2048,8.002,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B020,3,1,50,155,2048,1.624,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B021,3,1,53,895,2048,7.532,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B022,3,1,51,253,2048,2.374,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B023,3,1,52,368,2048,3.183,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B024,3,1,57,1602,2048,13.014,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B025,3,1,52,1402,2048,11.905,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B026,3,1,59,1588,2048,13.177,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B027,3,1,64,2048,2048,17.031,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B028,3,1,58,2048,2048,16.909,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B029,3,1,46,308,2048,2.908,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B030,3,1,46,454,2048,4.105,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B031,3,1,52,218,2048,1.975,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B032,3,1,50,142,2048,1.595,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B033,3,1,51,246,2048,2.333,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B034,3,1,52,172,2048,1.81,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B035,3,1,48,592,2048,5.114,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B036,3,1,51,1419,2048,11.53,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B037,3,1,44,1237,2048,10.417,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B038,3,1,54,284,2048,2.478,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B039,3,1,51,355,2048,3.214,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B040,3,1,55,1304,2048,10.68,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B041,3,1,56,2048,2048,16.83,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B042,3,1,51,446,2048,4.012,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B043,3,1,46,456,2048,3.98,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B044,3,1,46,1090,2048,9.213,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B045,3,1,50,314,2048,2.938,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B046,3,1,48,1148,2048,9.822,0,20,0,13,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B047,3,1,51,811,2048,7.025,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,3,1,50,996,2048,8.494,0,20,0,15,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B048,3,2,256,966,2048,8.708,0,20,203,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B049,3,1,57,143,2048,1.607,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B050,3,1,55,178,2048,1.776,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B051,3,1,52,633,2048,5.327,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B052,3,1,43,289,2048,2.575,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B053,3,1,44,722,2048,6.073,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B054,3,1,45,721,2048,6.191,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B055,3,1,47,609,2048,5.559,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B056,3,1,61,1481,2048,12.004,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B057,3,1,59,694,2048,5.917,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B058,3,1,59,832,2048,6.79,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B059,3,1,61,931,2048,8.128,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B060,3,1,64,940,2048,7.874,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B061,3,1,69,510,2048,4.314,0,20,0,34,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B062,3,1,57,405,2048,3.581,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B063,3,1,56,255,2048,2.523,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B064,3,1,57,222,2048,2.025,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B065,3,1,64,1407,2048,11.798,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B066,3,1,65,830,2048,6.893,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B067,3,1,49,444,2048,3.801,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,3,1,64,2048,2048,16.957,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,multi-turn,B068,3,2,87,1703,2048,14.268,0,20,34,8,0,0,0,25,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B069,3,1,67,771,2048,6.764,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B070,3,1,61,1815,2048,15.097,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B071,3,1,72,1151,2048,9.544,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B072,3,1,64,2048,2048,16.814,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B073,3,1,68,1102,2048,9.025,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B074,3,1,75,1601,2048,13.293,0,20,0,40,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B075,3,1,55,1795,2048,14.826,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B076,3,1,72,1528,2048,12.722,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B077,3,1,70,2025,2048,16.517,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B078,3,1,49,665,2048,5.765,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B079,3,1,52,625,2048,5.283,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B080,3,1,52,277,2048,2.525,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B081,3,1,44,290,2048,2.587,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B082,3,1,54,402,2048,3.73,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B083,3,1,51,318,2048,3.258,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B084,3,1,49,264,2048,2.526,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B085,3,1,46,359,2048,3.301,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B086,3,1,47,985,2048,8.357,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B087,3,1,55,431,2048,3.921,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B088,3,1,63,269,2048,2.593,0,20,0,28,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B089,3,1,53,848,2048,7.244,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B090,3,1,60,444,2048,4.174,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B091,3,1,44,380,2048,3.458,0,20,0,9,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B092,3,1,45,1593,2048,12.903,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B093,3,1,43,1180,2048,9.76,0,20,0,8,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B094,3,1,45,1549,2048,12.916,0,20,0,10,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B095,3,1,46,949,2048,7.756,0,20,0,11,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B096,3,1,53,112,2048,1.304,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B097,3,1,53,211,2048,2.122,0,20,0,18,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B098,3,1,49,110,2048,1.242,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B099,3,1,47,1305,2048,11.042,0,20,0,12,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B100,3,1,57,288,2048,2.747,0,20,0,22,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B101,3,1,59,493,2048,4.483,0,20,0,24,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B102,3,1,78,377,2048,3.437,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B103,3,1,51,590,2048,4.961,0,20,0,16,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B104,3,1,54,676,2048,6.489,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B105,3,1,64,986,2048,8.534,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B106,3,1,65,2048,2048,16.84,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B107,3,1,78,739,2048,6.254,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B108,3,1,52,1322,2048,10.988,0,20,0,17,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B109,3,1,60,1390,2048,11.701,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B110,3,1,61,436,2048,3.828,0,20,0,26,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B111,3,1,56,568,2048,4.778,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B112,3,1,62,513,2048,4.778,0,20,0,27,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B113,3,1,68,1478,2048,12.065,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B114,3,1,72,682,2048,5.789,0,20,0,37,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B115,3,1,74,490,2048,4.209,0,20,0,39,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B116,3,1,58,309,2048,2.808,0,20,0,23,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B117,3,1,70,2048,2048,17.202,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B118,3,1,65,246,2048,2.244,0,20,0,30,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B119,3,1,78,2048,2048,17.042,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B120,3,1,68,380,2048,3.436,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B121,3,1,67,767,2048,6.568,0,20,0,32,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B122,3,1,64,1186,2048,9.978,0,20,0,29,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B123,3,1,76,1133,2048,9.527,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B124,3,1,70,1228,2048,9.739,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B125,3,1,80,1721,2048,13.918,0,20,0,45,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B126,3,1,54,2048,2048,16.906,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B127,3,1,71,2048,2048,16.833,0,20,0,36,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B128,3,1,68,1813,2048,15.379,0,20,0,33,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B129,3,1,78,2048,2048,16.759,0,20,0,43,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B130,3,1,89,1809,2048,15.127,0,20,0,54,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B131,3,1,55,178,2048,1.729,0,20,0,20,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B132,3,1,60,695,2048,5.825,0,20,0,25,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B133,3,1,70,543,2048,4.663,0,20,0,35,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B134,3,1,76,2048,2048,17.042,0,20,0,41,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B135,3,1,49,692,2048,5.93,0,20,0,14,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B136,3,1,54,349,2048,3.19,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B137,3,1,56,258,2048,2.482,0,20,0,21,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B138,3,1,54,767,2048,6.865,0,20,0,19,0,0,0,15,0
+RUN-baseline-B001-B139-steps.json,baseline,"single turn, no tool call",B139,3,1,49,424,2048,3.769,0,20,0,14,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B140,1,1,60,1318,2048,11.025,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B141,1,1,67,722,2048,6.137,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B142,1,1,58,344,2048,3.167,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B143,1,1,51,447,2048,3.946,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B144,1,1,66,2048,2048,16.992,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B145,1,1,58,475,2048,4.036,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B146,1,1,59,532,2048,4.557,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B147,1,1,69,1804,2048,15.014,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B148,1,1,62,417,2048,3.701,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B149,1,1,72,2048,2048,16.819,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B150,1,1,55,104,2048,1.131,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B151,1,1,72,1906,2048,15.96,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B152,1,1,61,271,2048,2.599,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B153,1,1,59,159,2048,1.665,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B154,1,1,66,1731,2048,14.277,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B155,1,1,79,2048,2048,16.644,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B156,1,1,57,721,2048,6.206,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B157,1,1,51,392,2048,3.557,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B158,1,1,53,646,2048,5.688,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B159,1,1,57,647,2048,5.422,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B160,1,1,54,210,2048,2.031,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B161,1,1,56,247,2048,2.352,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B162,1,1,52,785,2048,6.668,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B163,1,1,50,230,2048,2.252,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B164,1,1,52,876,2048,7.688,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B165,1,1,52,746,2048,6.216,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B166,1,1,56,712,2048,6.062,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B167,1,1,54,163,2048,1.72,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B168,1,1,57,502,2048,4.379,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B169,1,1,50,700,2048,5.952,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B170,1,1,57,217,2048,2.139,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B171,1,1,52,397,2048,3.59,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B172,1,1,52,275,2048,2.714,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B173,1,1,47,202,2048,1.86,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B174,1,1,46,169,2048,1.574,0,20,0,11,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B175,1,1,55,525,2048,4.421,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B176,1,1,50,452,2048,4.072,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B177,1,1,53,1065,2048,8.933,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B178,1,1,56,1164,2048,9.691,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B179,1,1,50,826,2048,6.849,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B180,1,1,54,1068,2048,8.731,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B181,1,1,44,202,2048,1.819,0,20,0,9,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B182,1,1,83,1831,2048,15.058,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B183,1,1,77,1023,2048,8.399,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B184,1,1,77,811,2048,6.731,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B185,1,1,78,1526,2048,12.486,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B186,1,1,82,563,2048,4.761,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B187,1,1,79,1268,2048,10.281,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B188,1,1,76,904,2048,7.451,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B189,1,1,79,1349,2048,11.216,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B190,1,1,79,689,2048,5.618,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B191,1,1,76,608,2048,5.108,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B192,1,1,85,1564,2048,12.66,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B193,1,1,86,268,2048,2.728,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B194,1,1,83,930,2048,7.67,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B195,1,1,83,2048,2048,16.427,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B196,1,1,87,519,2048,4.261,0,20,0,52,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B197,1,1,89,658,2048,5.827,0,20,0,54,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B198,1,1,85,1962,2048,15.558,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B199,1,1,82,1911,2048,15.451,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B200,1,1,83,532,2048,4.464,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B201,1,1,90,813,2048,6.773,0,20,0,55,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B202,1,1,66,341,2048,3.095,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B203,1,1,70,2031,2048,16.617,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B204,1,1,74,353,2048,3.073,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B205,1,1,74,427,2048,3.569,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B206,1,1,74,798,2048,6.558,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B207,1,1,76,376,2048,3.244,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B208,1,1,77,649,2048,5.454,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B209,1,1,76,1103,2048,9.245,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B210,1,1,75,695,2048,5.687,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B211,1,1,69,1484,2048,11.946,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B212,1,1,67,2048,2048,16.697,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B213,1,1,72,1632,2048,13.206,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B214,1,1,69,1565,2048,12.87,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B215,1,1,70,487,2048,4.217,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B216,1,1,70,1748,2048,14.173,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B217,1,1,69,1172,2048,9.739,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B218,1,1,75,486,2048,4.294,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B219,1,1,68,611,2048,5.092,0,20,0,33,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B220,1,1,55,1319,2048,10.5,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B221,1,1,57,769,2048,6.2,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B222,1,1,55,885,2048,7.581,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B223,1,1,55,959,2048,7.944,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B224,1,1,51,1218,2048,9.743,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B225,1,1,53,845,2048,7.286,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B226,1,1,54,910,2048,7.618,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B227,1,1,58,1221,2048,9.829,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B228,1,1,54,1206,2048,9.742,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B229,1,1,55,1132,2048,9.27,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B230,1,1,57,1746,2048,13.757,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B231,1,1,58,808,2048,6.667,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B232,1,1,56,706,2048,6.278,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B233,1,1,59,473,2048,3.903,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B234,1,1,56,2048,2048,16.48,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B235,1,1,59,2048,2048,16.775,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B236,1,1,60,127,2048,1.459,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B237,1,1,62,774,2048,6.427,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B238,1,1,55,1110,2048,9.091,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B239,1,1,55,442,2048,4.108,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B240,1,1,59,1782,2048,14.343,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B241,1,1,61,658,2048,5.6,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B242,1,1,66,1059,2048,8.422,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B243,1,1,64,861,2048,7.217,0,20,0,29,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B244,1,1,82,859,2048,7.075,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B245,1,1,82,970,2048,8.023,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B246,1,1,79,709,2048,5.942,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B247,1,1,76,1354,2048,11.336,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B248,1,1,73,2048,2048,16.171,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B249,1,1,69,2048,2048,16.712,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B250,1,1,88,1613,2048,13.033,0,20,0,53,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,1,1,47,337,2048,3.056,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,1,2,165,2048,2048,17.219,0,20,113,7,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,1,1,45,531,2048,4.368,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,1,2,204,308,2048,2.816,0,20,142,17,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,1,1,45,948,2048,7.791,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,1,2,340,951,2048,8.162,0,20,291,4,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,1,3,638,957,2048,7.999,0,20,575,8,0,0,0,35,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,1,1,51,1027,2048,8.4,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,1,2,272,854,2048,6.982,0,20,216,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,1,1,54,428,2048,3.891,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,1,2,136,397,2048,3.307,0,20,82,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,1,1,56,532,2048,4.451,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,1,2,110,70,2048,0.754,0,20,55,10,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,1,1,62,2048,2048,16.215,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,1,2,81,1038,2048,8.852,0,20,27,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,1,1,69,286,2048,2.693,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,1,2,174,747,2048,6.224,0,20,123,6,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,1,1,61,1148,2048,9.324,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,1,2,163,696,2048,5.871,0,20,110,8,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,1,1,45,1055,2048,8.974,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,1,2,101,274,2048,2.57,0,20,45,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,1,1,45,399,2048,3.523,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,1,2,201,716,2048,5.878,0,20,147,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,1,1,49,1005,2048,8.043,0,20,0,14,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,1,2,185,1708,2048,13.989,0,20,114,26,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B263,1,1,78,1402,2048,11.339,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B264,1,1,79,1024,2048,8.439,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B265,1,1,77,1404,2048,11.548,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B266,1,1,77,162,2048,1.684,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B267,1,1,95,2048,2048,16.307,0,20,0,60,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B268,1,1,78,2048,2048,16.651,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B269,1,1,79,869,2048,7.201,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B270,1,1,80,1323,2048,11.055,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B271,1,1,78,1774,2048,14.249,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B272,1,1,85,1101,2048,9.033,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B273,1,1,73,1749,2048,14.477,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B274,1,1,85,1275,2048,10.179,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B275,1,1,86,453,2048,3.763,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B276,1,1,80,2048,2048,16.485,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B277,1,1,87,2048,2048,16.743,0,20,0,52,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B140,2,1,60,680,2048,5.977,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B141,2,1,67,633,2048,5.419,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B142,2,1,58,455,2048,3.898,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B143,2,1,51,464,2048,3.973,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B144,2,1,66,1725,2048,13.381,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B145,2,1,58,376,2048,3.547,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B146,2,1,59,388,2048,3.13,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B147,2,1,69,596,2048,4.875,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B148,2,1,62,458,2048,3.9,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B149,2,1,72,1744,2048,13.641,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B150,2,1,55,218,2048,2.076,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B151,2,1,72,132,2048,1.428,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B152,2,1,61,201,2048,1.887,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B153,2,1,59,350,2048,3.083,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B154,2,1,66,816,2048,6.486,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B155,2,1,79,1065,2048,8.461,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B156,2,1,57,362,2048,3.138,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B157,2,1,51,151,2048,1.547,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B158,2,1,53,965,2048,7.789,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B159,2,1,57,749,2048,5.908,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B160,2,1,54,324,2048,2.86,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B161,2,1,56,735,2048,5.968,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B162,2,1,52,700,2048,5.734,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B163,2,1,50,328,2048,2.699,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B164,2,1,52,774,2048,6.41,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B165,2,1,52,442,2048,3.776,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B166,2,1,56,654,2048,5.186,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B167,2,1,54,1279,2048,9.945,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B168,2,1,57,380,2048,3.154,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B169,2,1,50,352,2048,2.917,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B170,2,1,57,254,2048,2.339,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B171,2,1,52,347,2048,3.398,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B172,2,1,52,237,2048,2.033,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B173,2,1,47,228,2048,2.126,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B174,2,1,46,224,2048,1.942,0,20,0,11,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B175,2,1,55,128,2048,1.275,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B176,2,1,50,228,2048,2.132,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B177,2,1,53,1260,2048,9.942,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B178,2,1,56,390,2048,3.346,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B179,2,1,50,324,2048,2.857,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B180,2,1,54,253,2048,2.3,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B181,2,1,44,256,2048,2.632,0,20,0,9,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B182,2,1,83,2048,2048,15.76,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B183,2,1,77,1026,2048,8.004,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B184,2,1,77,1269,2048,10.372,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B185,2,1,78,2048,2048,15.745,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B186,2,1,82,1486,2048,11.999,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B187,2,1,79,1526,2048,11.73,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B188,2,1,76,1069,2048,8.473,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B189,2,1,79,884,2048,6.943,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B190,2,1,79,1008,2048,8.192,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B191,2,1,76,748,2048,6.037,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B192,2,1,85,720,2048,5.896,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B193,2,1,86,805,2048,6.311,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B194,2,1,83,760,2048,6.306,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B195,2,1,83,443,2048,3.757,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B196,2,1,87,350,2048,3.029,0,20,0,52,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B197,2,1,89,1204,2048,9.401,0,20,0,54,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B198,2,1,85,645,2048,5.225,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B199,2,1,82,901,2048,7.403,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B200,2,1,83,1639,2048,12.825,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B201,2,1,90,569,2048,4.545,0,20,0,55,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B202,2,1,66,593,2048,4.871,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B203,2,1,70,1336,2048,10.651,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B204,2,1,74,818,2048,6.574,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B205,2,1,74,375,2048,3.174,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B206,2,1,74,534,2048,4.299,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B207,2,1,76,245,2048,2.219,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B208,2,1,77,1293,2048,10.023,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B209,2,1,76,861,2048,7.247,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B210,2,1,75,931,2048,7.404,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B211,2,1,69,483,2048,3.897,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B212,2,1,67,964,2048,7.713,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B213,2,1,72,2048,2048,16.247,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B214,2,1,69,946,2048,7.428,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B215,2,1,70,648,2048,5.296,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B216,2,1,70,1069,2048,8.683,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B217,2,1,69,1196,2048,9.28,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B218,2,1,75,1321,2048,10.508,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B219,2,1,68,782,2048,6.364,0,20,0,33,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B220,2,1,55,2034,2048,16.041,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B221,2,1,57,1211,2048,9.464,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B222,2,1,55,1197,2048,9.827,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B223,2,1,55,1403,2048,11.138,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B224,2,1,51,1816,2048,14.1,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B225,2,1,53,386,2048,3.308,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B226,2,1,54,784,2048,6.494,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B227,2,1,58,1160,2048,9.026,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B228,2,1,54,1645,2048,12.942,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B229,2,1,55,919,2048,7.619,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B230,2,1,57,2048,2048,15.753,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B231,2,1,58,1006,2048,8.0,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B232,2,1,56,495,2048,4.447,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B233,2,1,59,485,2048,4.104,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B234,2,1,56,1098,2048,8.568,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B235,2,1,59,2048,2048,16.293,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B236,2,1,60,211,2048,1.987,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B237,2,1,62,1221,2048,9.461,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B238,2,1,55,510,2048,4.251,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B239,2,1,55,900,2048,7.036,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B240,2,1,59,2006,2048,15.913,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B241,2,1,61,1664,2048,12.982,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B242,2,1,66,751,2048,6.124,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B243,2,1,64,1377,2048,11.06,0,20,0,29,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B244,2,1,82,1447,2048,11.373,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B245,2,1,82,1237,2048,9.809,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B246,2,1,79,956,2048,7.491,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B247,2,1,76,469,2048,3.923,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B248,2,1,73,820,2048,6.586,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B249,2,1,69,922,2048,7.371,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B250,2,1,88,1415,2048,11.413,0,20,0,53,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,2,1,47,510,2048,4.074,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,2,2,266,1631,2048,12.474,0,20,214,7,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,2,1,45,247,2048,2.296,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,2,2,155,511,2048,4.08,0,20,93,17,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,2,1,45,514,2048,4.592,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,2,2,256,865,2048,6.976,0,20,207,4,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,2,3,480,1159,2048,9.019,0,20,417,8,0,0,0,35,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,2,1,51,748,2048,5.915,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,2,2,329,1353,2048,10.771,0,20,273,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,2,1,54,244,2048,2.08,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,2,2,146,183,2048,1.779,0,20,92,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,2,1,56,272,2048,2.327,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,2,2,204,293,2048,2.479,0,20,149,10,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,2,1,62,685,2048,5.66,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,2,2,172,575,2048,4.757,0,20,118,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,2,1,69,855,2048,6.948,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,2,2,178,859,2048,7.252,0,20,127,6,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,2,1,61,764,2048,6.212,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,2,2,156,360,2048,3.144,0,20,103,8,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,2,1,45,783,2048,6.289,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,2,2,357,1351,2048,10.877,0,20,301,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,2,1,45,947,2048,7.442,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,2,2,165,857,2048,6.934,0,20,111,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,2,1,49,849,2048,6.866,0,20,0,14,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,2,2,363,783,2048,6.566,0,20,292,26,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B263,2,1,78,1110,2048,8.803,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B264,2,1,79,708,2048,5.719,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B265,2,1,77,985,2048,7.952,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B266,2,1,77,2048,2048,15.972,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B267,2,1,95,666,2048,5.446,0,20,0,60,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B268,2,1,78,500,2048,4.016,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B269,2,1,79,1684,2048,13.379,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B270,2,1,80,1308,2048,10.453,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B271,2,1,78,775,2048,6.118,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B272,2,1,85,1571,2048,12.516,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B273,2,1,73,1321,2048,10.231,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B274,2,1,85,2048,2048,15.757,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B275,2,1,86,2048,2048,16.171,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B276,2,1,80,2048,2048,15.89,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B277,2,1,87,1954,2048,15.416,0,20,0,52,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B140,3,1,60,452,2048,3.916,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B141,3,1,67,1000,2048,7.789,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B142,3,1,58,1363,2048,10.95,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B143,3,1,51,256,2048,2.185,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B144,3,1,66,2048,2048,15.649,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B145,3,1,58,693,2048,5.629,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B146,3,1,59,844,2048,7.007,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B147,3,1,69,394,2048,3.217,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B148,3,1,62,1328,2048,10.459,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B149,3,1,72,561,2048,4.689,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B150,3,1,55,577,2048,4.603,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B151,3,1,72,729,2048,6.102,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B152,3,1,61,455,2048,3.812,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B153,3,1,59,676,2048,5.343,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B154,3,1,66,1429,2048,11.079,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B155,3,1,79,1973,2048,15.683,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B156,3,1,57,736,2048,5.97,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B157,3,1,51,158,2048,1.617,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B158,3,1,53,407,2048,3.489,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B159,3,1,57,119,2048,1.183,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B160,3,1,54,1801,2048,14.271,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B161,3,1,56,1397,2048,10.98,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B162,3,1,52,227,2048,1.951,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B163,3,1,50,729,2048,5.724,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B164,3,1,52,155,2048,1.585,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B165,3,1,52,1007,2048,8.293,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B166,3,1,56,396,2048,3.395,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B167,3,1,54,478,2048,3.822,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B168,3,1,57,226,2048,1.948,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B169,3,1,50,415,2048,3.551,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B170,3,1,57,214,2048,1.992,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B171,3,1,52,336,2048,2.786,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B172,3,1,52,80,2048,0.866,0,20,0,17,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B173,3,1,47,516,2048,4.13,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B174,3,1,46,246,2048,2.228,0,20,0,11,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B175,3,1,55,414,2048,3.775,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B176,3,1,50,459,2048,3.661,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B177,3,1,53,2048,2048,15.707,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B178,3,1,56,1012,2048,7.866,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B179,3,1,50,374,2048,3.719,0,20,0,15,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B180,3,1,54,633,2048,5.235,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B181,3,1,44,337,2048,2.763,0,20,0,9,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B182,3,1,83,1146,2048,8.859,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B183,3,1,77,1445,2048,11.232,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B184,3,1,77,2048,2048,16.133,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B185,3,1,78,1317,2048,10.168,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B186,3,1,82,2048,2048,16.117,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B187,3,1,79,1584,2048,12.225,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B188,3,1,76,755,2048,6.088,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B189,3,1,79,818,2048,6.865,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B190,3,1,79,1733,2048,13.444,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B191,3,1,76,1354,2048,10.502,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B192,3,1,85,2048,2048,16.133,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B193,3,1,86,780,2048,6.266,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B194,3,1,83,1320,2048,10.66,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B195,3,1,83,692,2048,5.501,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B196,3,1,87,436,2048,3.694,0,20,0,52,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B197,3,1,89,667,2048,5.415,0,20,0,54,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B198,3,1,85,1636,2048,12.817,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B199,3,1,82,596,2048,5.236,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B200,3,1,83,181,2048,1.66,0,20,0,48,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B201,3,1,90,2048,2048,15.661,0,20,0,55,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B202,3,1,66,879,2048,6.897,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B203,3,1,70,1554,2048,12.474,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B204,3,1,74,143,2048,1.49,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B205,3,1,74,365,2048,2.986,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B206,3,1,74,911,2048,7.273,0,20,0,39,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B207,3,1,76,432,2048,3.674,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B208,3,1,77,624,2048,5.201,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B209,3,1,76,1468,2048,11.568,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B210,3,1,75,719,2048,5.799,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B211,3,1,69,225,2048,2.096,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B212,3,1,67,1138,2048,8.995,0,20,0,32,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B213,3,1,72,508,2048,4.497,0,20,0,37,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B214,3,1,69,1081,2048,8.556,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B215,3,1,70,773,2048,6.225,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B216,3,1,70,2048,2048,16.194,0,20,0,35,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B217,3,1,69,299,2048,2.656,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B218,3,1,75,565,2048,4.643,0,20,0,40,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B219,3,1,68,2048,2048,15.71,0,20,0,33,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B220,3,1,55,687,2048,5.42,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B221,3,1,57,434,2048,3.821,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B222,3,1,55,1724,2048,13.291,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B223,3,1,55,425,2048,3.619,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B224,3,1,51,1031,2048,8.191,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B225,3,1,53,414,2048,3.743,0,20,0,18,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B226,3,1,54,1379,2048,10.676,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B227,3,1,58,1631,2048,12.867,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B228,3,1,54,1158,2048,9.452,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B229,3,1,55,1086,2048,8.618,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B230,3,1,57,1168,2048,9.116,0,20,0,22,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B231,3,1,58,2048,2048,15.976,0,20,0,23,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B232,3,1,56,582,2048,4.665,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B233,3,1,59,684,2048,5.58,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B234,3,1,56,2048,2048,16.132,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B235,3,1,59,2048,2048,15.706,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B236,3,1,60,2033,2048,16.007,0,20,0,25,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B237,3,1,62,2019,2048,15.727,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B238,3,1,55,1258,2048,9.763,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B239,3,1,55,1123,2048,9.151,0,20,0,20,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B240,3,1,59,485,2048,4.08,0,20,0,24,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B241,3,1,61,1351,2048,10.633,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B242,3,1,66,776,2048,6.249,0,20,0,31,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B243,3,1,64,982,2048,8.061,0,20,0,29,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B244,3,1,82,569,2048,4.706,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B245,3,1,82,1119,2048,8.968,0,20,0,47,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B246,3,1,79,1223,2048,9.489,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B247,3,1,76,760,2048,6.266,0,20,0,41,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B248,3,1,73,629,2048,4.973,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B249,3,1,69,621,2048,5.06,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B250,3,1,88,1257,2048,9.87,0,20,0,53,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,3,1,47,651,2048,5.406,0,20,0,12,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B251,3,2,256,1475,2048,11.425,0,20,204,7,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,3,1,45,515,2048,4.155,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B252,3,2,188,1313,2048,10.355,0,20,126,17,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,3,1,45,960,2048,7.907,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,3,2,151,1011,2048,7.988,0,20,102,4,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B253,3,3,274,560,2048,4.64,0,20,211,8,0,0,0,35,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,3,1,51,566,2048,4.663,0,20,0,16,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B254,3,2,283,734,2048,5.893,0,20,227,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,3,1,54,628,2048,5.408,0,20,0,19,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B255,3,2,151,286,2048,2.568,0,20,97,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,3,1,56,203,2048,1.776,0,20,0,21,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B256,3,2,133,525,2048,4.213,0,20,78,10,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,3,1,62,2048,2048,15.908,0,20,0,27,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B257,3,2,81,2048,2048,15.892,0,20,27,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,3,1,69,1192,2048,9.442,0,20,0,34,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B258,3,2,152,192,2048,1.875,0,20,101,6,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,3,1,61,1149,2048,9.336,0,20,0,26,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B259,3,2,223,775,2048,6.225,0,20,170,8,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,3,1,45,798,2048,6.514,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B260,3,2,271,1414,2048,11.285,0,20,215,11,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,3,1,45,483,2048,4.054,0,20,0,10,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B261,3,2,184,1168,2048,9.383,0,20,130,9,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,3,1,49,318,2048,2.647,0,20,0,14,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,multi-turn,B262,3,2,210,1068,2048,8.433,0,20,139,26,0,0,0,25,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B263,3,1,78,2048,2048,16.057,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B264,3,1,79,703,2048,5.567,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B265,3,1,77,442,2048,3.793,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B266,3,1,77,563,2048,4.69,0,20,0,42,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B267,3,1,95,989,2048,7.903,0,20,0,60,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B268,3,1,78,1652,2048,13.053,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B269,3,1,79,2048,2048,15.87,0,20,0,44,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B270,3,1,80,1399,2048,11.221,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B271,3,1,78,733,2048,5.954,0,20,0,43,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B272,3,1,85,2048,2048,15.905,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B273,3,1,73,1555,2048,12.295,0,20,0,38,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B274,3,1,85,538,2048,4.577,0,20,0,50,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B275,3,1,86,645,2048,5.143,0,20,0,51,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B276,3,1,80,2048,2048,15.989,0,20,0,45,0,0,0,15,0
+RUN-baseline-B140-B277-steps.json,baseline,"single turn, no tool call",B277,3,1,87,2048,2048,15.898,0,20,0,52,0,0,0,15,0

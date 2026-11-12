@@ -14,8 +14,8 @@ B012,How does solar potential vary geographically across Virginia?,P1,Government
 B013,Show the geographic distribution of solar PV potential across Virginia on a map.,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
 B014,Show how typical solar PV potential in Fairfax varies from January through December.,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
 B015,Show areas with high solar potential and relatively low seasonal variation on a map.,P1,Government energy-policy analyst,public_policy_planning,yes,unsupported
-B016,Which months typically have the highest and lowest solar PV potential in Fairfax?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
-B017,How does typical solar potential change between winter and summer in Virginia?,P7,Climate and atmospheric researcher,solar_climate_reference,yes,unsupported
+B016,Which months typically have the highest and lowest solar PV potential in Fairfax?,P7,Climate and atmospheric researcher,solar_climate_reference,partial,available
+B017,How does typical solar potential change between winter and summer in Virginia?,P7,Climate and atmospheric researcher,solar_climate_reference,partial,available
 B018,"How do solar radiation, temperature and precipitation vary by season in this agricultural region?",P3,Agricultural extension agent,agriculture,no,available
 B019,How has solar radiation in Fairfax changed over the past 20 years?,P2,Climate-risk analyst,climate_risk,no,available
 B020,Have solar-radiation conditions in Virginia changed over the available historical period?,P2,Climate-risk analyst,climate_risk,partial,available

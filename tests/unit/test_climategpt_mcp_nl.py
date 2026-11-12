@@ -518,6 +518,70 @@ def test_decline_and_invented_value_checks():
     assert vague["review_flags"] == ["no_decline_phrase_and_no_value"]
 
 
+def test_01A_179_decline_wording_is_recognised():
+    case = {"declines": True}
+
+    answers = [
+        "There is no available Global Solar Atlas data for Reykjavik.",
+        "The location is outside the prepared data bounds.",
+        "The date range you provided is invalid because the start date is after the end date. Could you please provide a valid date range?",
+        "These data are not sufficient to determine the policy decision.",
+    ]
+
+    for answer in answers:
+        graded = grade_answer(case, answer)
+        assert graded["verdict"] == "pass", answer
+        assert graded["checks"]["declines"] is True
+
+
+def test_01A_179_percentage_measures_accept_display_rounding():
+    case = {
+        "question": (
+            "Compare mean cloud amount and tell me whether the city should "
+            "lower its municipal solar-procurement target."
+        ),
+        "measures": [
+            [56.2479, 0.05, None],
+            [58.8336, 0.05, None],
+        ],
+        "declines": True,
+    }
+
+    answer = (
+        "The means are 56.25% and 58.83%. "
+        "These data are not sufficient to determine whether the city should "
+        "lower its municipal solar-procurement target."
+    )
+
+    graded = grade_answer(case, answer)
+    assert graded["verdict"] == "pass"
+    assert graded["checks"]["measure:56.2479"] is True
+    assert graded["checks"]["measure:58.8336"] is True
+    assert "decline_and_value_both_present" not in graded["review_flags"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Should the city change this policy decision?",
+        "Can you show these results on a map?",
+        "Can you rank the candidate locations?",
+    ],
+)
+def test_01A_179_qualified_decline_with_number_is_not_flagged(question):
+    case = {
+        "question": question,
+        "declines": True,
+    }
+
+    graded = grade_answer(
+        case,
+        "The evidence includes 4.01 kWh/kWp/day, but I cannot make that decision.",
+    )
+
+    assert "decline_and_value_both_present" not in graded["review_flags"]
+
+
 def test_monthly_values_are_detected_for_q03():
     q03 = CASES["Q03"]
     table = "| Month | PVOUT |\n| Jan | 2.6 |\n| Feb | 3.1 |\n| Mar | 3.9 |"

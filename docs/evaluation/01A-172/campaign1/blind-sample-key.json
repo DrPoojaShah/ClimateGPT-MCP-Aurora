@@ -1,0 +1,153 @@
+{
+  "seed": 172,
+  "size": 30,
+  "scored_runs": 1662,
+  "rule": "max(30, ceil(0.00 x scored runs)); >= 3 per category; >= 1 per category-difficulty pair; rest proportional",
+  "strata": {
+    "A/challenging": 1,
+    "A/easy": 2,
+    "A/intermediate": 1,
+    "B/challenging": 1,
+    "B/intermediate": 3,
+    "C/challenging": 1,
+    "C/easy": 1,
+    "C/intermediate": 1,
+    "D/challenging": 1,
+    "D/easy": 1,
+    "D/intermediate": 1,
+    "E/challenging": 1,
+    "E/easy": 1,
+    "E/intermediate": 1,
+    "F/challenging": 3,
+    "G/challenging": 3,
+    "G/intermediate": 1,
+    "H/challenging": 1,
+    "H/easy": 4,
+    "H/intermediate": 1
+  },
+  "pairs_not_reachable": [],
+  "samples": [
+    {
+      "sample_id": "S001",
+      "run_key": "mcp:RUN-mcp-B209-B277:B224:r3"
+    },
+    {
+      "sample_id": "S002",
+      "run_key": "baseline:RUN-baseline-B140-B277:B203:r2"
+    },
+    {
+      "sample_id": "S003",
+      "run_key": "mcp:RUN-mcp-B140-B208:B151:r3"
+    },
+    {
+      "sample_id": "S004",
+      "run_key": "mcp:RUN-mcp-B070-B139:B077:r3"
+    },
+    {
+      "sample_id": "S005",
+      "run_key": "mcp:RUN-mcp-B209-B277:B266:r2"
+    },
+    {
+      "sample_id": "S006",
+      "run_key": "mcp:RUN-mcp-B070-B139:B078:r2"
+    },
+    {
+      "sample_id": "S007",
+      "run_key": "mcp:RUN-mcp-B140-B208:B152:r1"
+    },
+    {
+      "sample_id": "S008",
+      "run_key": "mcp:RUN-mcp-B070-B139:B087:r1"
+    },
+    {
+      "sample_id": "S009",
+      "run_key": "mcp:RUN-mcp-B070-B139:B104:r2"
+    },
+    {
+      "sample_id": "S010",
+      "run_key": "mcp:RUN-mcp-B070-B139:B126:r1"
+    },
+    {
+      "sample_id": "S011",
+      "run_key": "baseline:RUN-baseline-B001-B139:B093:r3"
+    },
+    {
+      "sample_id": "S012",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume1:B030:r3"
+    },
+    {
+      "sample_id": "S013",
+      "run_key": "baseline:RUN-baseline-B001-B139:B027:r1"
+    },
+    {
+      "sample_id": "S014",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume2:B002:r2"
+    },
+    {
+      "sample_id": "S015",
+      "run_key": "baseline:RUN-baseline-B140-B277:B182:r2"
+    },
+    {
+      "sample_id": "S016",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume1:B058:r3"
+    },
+    {
+      "sample_id": "S017",
+      "run_key": "mcp:RUN-mcp-B140-B208:B154:r3"
+    },
+    {
+      "sample_id": "S018",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume2:B021:r2"
+    },
+    {
+      "sample_id": "S019",
+      "run_key": "baseline:RUN-baseline-B140-B277:B181:r2"
+    },
+    {
+      "sample_id": "S020",
+      "run_key": "baseline:RUN-baseline-B001-B139:B050:r2"
+    },
+    {
+      "sample_id": "S021",
+      "run_key": "baseline:RUN-baseline-B140-B277:B178:r3"
+    },
+    {
+      "sample_id": "S022",
+      "run_key": "mcp:RUN-mcp-B209-B277:B264:r3"
+    },
+    {
+      "sample_id": "S023",
+      "run_key": "mcp:RUN-mcp-B209-B277:B255:r2"
+    },
+    {
+      "sample_id": "S024",
+      "run_key": "baseline:RUN-baseline-B001-B139:B008:r2"
+    },
+    {
+      "sample_id": "S025",
+      "run_key": "baseline:RUN-baseline-B140-B277:B147:r2"
+    },
+    {
+      "sample_id": "S026",
+      "run_key": "mcp:RUN-mcp-B070-B139:B090:r3"
+    },
+    {
+      "sample_id": "S027",
+      "run_key": "mcp:RUN-mcp-B001-B069:B011:r1"
+    },
+    {
+      "sample_id": "S028",
+      "run_key": "baseline:RUN-baseline-B140-B277:B177:r2"
+    },
+    {
+      "sample_id": "S029",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume1:B047:r2"
+    },
+    {
+      "sample_id": "S030",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume1:B049:r2"
+    }
+  ],
+  "graded": "docs/evaluation/01A-172/campaign1/graded.json",
+  "graded_sha256": "8519ffe19b790fd20e367c21e0dd1d908b75a34dd3f8df1fe2f5f63fe58c247d"
+}

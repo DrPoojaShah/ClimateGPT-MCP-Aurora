@@ -254,7 +254,28 @@ def bank_case(row, index_row=None):
         kind = _checks_for(case, part_spec, part_answer)
         if kind != "status" and not _unsupported(part_answer):
             available.append(kind)
+    # 01A-179: these questions ask for metadata/weighting, not the stored
+    # numeric value itself. Do not require an unasked value or unit.
+    if row["bank_id"] in {"B041", "B052"}:
+        case.pop("values", None)
+        case.pop("measures", None)
+
+    # Keep a qualitative automatic check for questions that intentionally do
+    # not ask for the stored numeric value.
+    if row["bank_id"] == "B041":
+        case["any_of"] = ["Global Solar Atlas", "GSA"]
+    elif row["bank_id"] == "B052":
+        case["any_of"] = ["unweighted", "not area-weighted", "not area weighted"]
+
     case["tools"], alternatives = _tools(row, available)
+
+    # 01A-179: a source/version/licence question may be answered through the
+    # sources-list tool rather than the point-value tool.
+    if row["bank_id"] == "B041" and TOOLS["1"] in case["tools"]:
+        alternatives.setdefault(TOOLS["1"], [])
+        if TOOLS["3"] not in alternatives[TOOLS["1"]]:
+            alternatives[TOOLS["1"]].append(TOOLS["3"])
+
     if alternatives:
         case["tool_alternatives"] = alternatives
     if any(k in NEEDS_REVIEW for k in available):
