@@ -174,6 +174,32 @@ convention (pull request 139, `TEAM_AURORA_PLACE_CODES=on`): measured the same
 way at `7799e5e`, the first request falls from 5,056 to 4,230 tokens (tool
 schemas 4,785 to 3,959). Its change-log row is added when it merges.
 
+**Short descriptions and place codes together (12 November 2026, Mac).**
+Neither branch is merged yet, so they were measured on a scratch merge of
+`main` (`838a821`), `draft-system-prompt-date-schema-optimisation`
+(`78a67c0`) and `draft-place-code-convention` (`7799e5e`). `src/mcp/server.py`
+merged without conflict. The runner file conflicted, but the count uses this
+branch's system prompt (41 tokens), so the conflict does not affect the
+numbers.
+
+| Server settings | First request | Tool schemas |
+|---|---:|---:|
+| none (as `main`) | 5,056 | 4,785 |
+| `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | 3,905 | 3,634 |
+| `TEAM_AURORA_PLACE_CODES=on` | 4,230 | 3,959 |
+| both | 3,184 | 2,913 |
+
+With both on, the first request is 1,872 tokens (37 %) smaller than `main`.
+The tool schemas, at 2,913 tokens, are still about 970 tokens above the
+card's target of about 1,940 for the descriptions. The partner's goal
+(input plus output allowance under 5,000 tokens) leaves about 1,800 tokens
+for the question, tool results and answer. Per-tool schema tokens with both
+settings on: NASA POWER daily 630, period comparison 599, seasonal cycle
+492, GSA point 468, GSA comparison 321, GSA area 209, list sources 194. On
+the first attempt with both settings, the list-tools request returned
+"Internal server error" once. Two reruns and a direct stdio call succeeded,
+so the error was not reproduced.
+
 The pinned `tokenizer_config.json` is at the model's revision
 `995ad96eacd98c81ed38be0c5b274b04031597b0`; the file on `main` changed on
 7 November 2026 and no longer matches the pin.
