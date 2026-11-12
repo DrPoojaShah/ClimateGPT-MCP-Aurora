@@ -162,11 +162,24 @@ def round_ends(msgs, n_rounds):
     ]
 
 
-def requests_of(record, tools_sent):
+def memory_of(run):
+    """01A-221: the request-view settings of a run, or None when the memory was off."""
+    setting = run.get("conversation_memory_01A_221") or {}
+    if setting.get("mode") != "ledger":
+        return None
+    from scripts.integration.conversation_memory import MemoryConfig
+
+    names = MemoryConfig.__dataclass_fields__
+    return MemoryConfig(**{k: v for k, v in setting.items() if k in names})
+
+
+def requests_of(record, tools_sent, memory=None):
     """Yield one dict per model request, with the input parts of that request.
 
     ``parts`` maps a component to a list of (tool name, text, message index, tool call
-    id) of the messages in that component.
+    id) of the messages in that component. With ``memory`` (a 01A-221 run) the request
+    is the bounded view built from the recorded audit log: the fact ledger is then part
+    of the system prompt, and the message index is the index in the audit log.
     """
     msgs = record["context"]["messages"]
     rounds = record["step_5_tool_selection"].get("rounds", [])
@@ -177,27 +190,35 @@ def requests_of(record, tools_sent):
             names[c["id"]] = c["function"]["name"]
     for j, rd in enumerate(rounds):
         end = ends[j]
-        last_user = max(i for i, m in enumerate(msgs[:end]) if m["role"] == "user")
+        sent, origin = msgs[:end], list(range(end))
+        if memory is not None:
+            from scripts.integration.conversation_memory import build_view
+
+            view = build_view(sent, memory)
+            sent = view.messages
+            origin = [-1 if x is None else x for x in view.source_index]
+        last_user = max(i for i, m in enumerate(sent) if m["role"] == "user")
         part = collections.defaultdict(list)
-        for i, m in enumerate(msgs[:end]):
+        for i, m in enumerate(sent):
             role = m["role"]
             text = m.get("content") or ""
             calls = jtext(m["tool_calls"]) if m.get("tool_calls") else ""
             cid = m.get("tool_call_id")
             name = names.get(cid, "?")
+            at = origin[i]
             if role == "system":
-                part["system prompt"].append(("", text, i, None))
+                part["system prompt"].append(("", text, at, None))
             elif i < last_user:
                 if role == "tool":
-                    part["earlier tool results"].append((name, text, i, cid))
+                    part["earlier tool results"].append((name, text, at, cid))
                 else:
-                    part["earlier turns"].append(("", text + calls, i, None))
+                    part["earlier turns"].append(("", text + calls, at, None))
             elif role == "user":
-                part["question"].append(("", text, i, None))
+                part["question"].append(("", text, at, None))
             elif role == "assistant":
-                part["tool calls"].append(("", text + calls, i, None))
+                part["tool calls"].append(("", text + calls, at, None))
             elif role == "tool":
-                part["tool results"].append((name, text, i, cid))
+                part["tool results"].append((name, text, at, cid))
         tk = rd.get("tokens") or {}
         yield {
             "round": rd["round"],
@@ -209,7 +230,7 @@ def requests_of(record, tools_sent):
             "http_status": rd.get("http_status"),
             "end": end,
             "prev_end": ends[j - 1] if j else 0,
-            "msgs": msgs[:end],
+            "msgs": sent,
         }
 
 
@@ -274,7 +295,7 @@ def main():
             try:
                 ctx = rec["context"]
                 assert ctx.get("recorded", True) and ctx.get("messages")
-                reqs = list(requests_of(rec, tools))
+                reqs = list(requests_of(rec, tools, memory_of(run)))
             except Exception:
                 skipped += 1
                 continue
