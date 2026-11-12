@@ -1,6 +1,6 @@
 """Offline replay of every stored tool call: current readers against SQLite.
 
-Draft card "Move All MCP Server Data into One Indexed SQLite Store". Takes
+01A-228 "Move All MCP Server Data into One Indexed SQLite Store". Takes
 every executed MCP tool call stored in the project's evaluation evidence, for
 every tool: the 01A-219 replay set (``scripts/evaluation/replay_nasa_tool_calls.py``)
 and every other evidence file under ``docs/evaluation`` that stores executed
@@ -306,7 +306,7 @@ def main(argv=None) -> int:
     families = sorted({r["family"] for r in rows})
     same = [r for r in rows if r["stored_same_version"]]
     report = {
-        "task": "draft card: all MCP server data in one indexed SQLite store",
+        "task": "01A-228: all MCP server data in one indexed SQLite store",
         "description": __doc__.split("Usage::")[0].strip(),
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "commit": _git("rev-parse", "HEAD"),

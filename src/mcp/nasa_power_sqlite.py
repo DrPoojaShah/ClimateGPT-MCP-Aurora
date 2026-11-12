@@ -1,4 +1,4 @@
-"""One SQLite store per published data version (draft card after 01A-219).
+"""One SQLite store per published data version (01A-228, after 01A-219).
 
 01A-219 keeps an index of the published CSV in the memory of every server
 process: about 5.5 s to build and about 50 MiB more peak memory per process,

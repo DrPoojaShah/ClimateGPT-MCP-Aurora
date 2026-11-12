@@ -1,6 +1,6 @@
 """Write a copy of the published store scaled to N times the places.
 
-Draft card "Move All MCP Server Data into One Indexed SQLite Store": the
+01A-228 "Move All MCP Server Data into One Indexed SQLite Store": the
 benchmark needs a store with at least 10 times the places to show how the
 current readers and the SQLite file behave as the data grows. This writes a
 new store folder whose

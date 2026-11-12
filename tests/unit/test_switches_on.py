@@ -1,4 +1,4 @@
-"""Every new switch of the SQLite draft card, turned ON inside the test.
+"""Every new switch of the SQLite store (01A-228), turned ON inside the test.
 
 ``tests/unit/test_default_path_same_as_main.py`` proves the default (nothing
 set). These tests set each switch themselves, so the normal ``pytest`` run

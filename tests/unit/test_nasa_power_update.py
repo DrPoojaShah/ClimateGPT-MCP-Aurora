@@ -756,7 +756,7 @@ def test_a_long_initial_load_can_be_staged_with_end(tmp_path, places, api):
 
 
 # --------------------------------------------------------------------------- #
-# Optional SQLite file of a published version (draft card after 01A-219)
+# Optional SQLite file of a published version (01A-228, after 01A-219)
 # --------------------------------------------------------------------------- #
 
 

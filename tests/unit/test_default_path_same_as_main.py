@@ -3,7 +3,7 @@
 ``tests/fixtures/mcp/default_path_outputs_main.json`` was written on ``main``
 by ``scripts/evaluation/default_path_outputs.py`` (its ``generated_from_commit``
 names the commit). These tests run the same calls on this checkout and require
-byte-identical results, so the SQLite store (draft card) cannot change any
+byte-identical results, so the SQLite store (01A-228) cannot change any
 result unless it is turned on.
 """
 

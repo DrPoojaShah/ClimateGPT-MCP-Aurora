@@ -1,8 +1,8 @@
-# Draft card: Move All MCP Server Data into One Indexed SQLite Store So the Server Scales
+# 01A-228: Move All MCP Server Data into One Indexed SQLite Store So the Server Scales
 
-Draft card (not yet on YouTrack, so it has no 01A id). Pull request:
+YouTrack: [01A-228](https://daencapstone.myjetbrains.com/youtrack/issue/01A-228). Pull request:
 [#137](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/137)
-(draft) · Owner: John Matthew Kope (`jkope`) · Verifier: Pranavi Potnuru
+· Owner: John Matthew Kope (`jkope`) · Verifier: Pranavi Potnuru
 (`ppotnuru`) · Related: 01A-219, 01A-205, 01A-202, 01A-77.
 
 **Campaign 1 (01A-171) is complete (12 Nov 2026); waiting on Pranavi's review, then merge.**
@@ -379,7 +379,7 @@ Linked from `docs/mcp/01A-213-docker.md` (section 3) and
 
 ## Exit criteria
 
-Copied from the draft card. A box is ticked only when the executed evidence
+Copied from YouTrack card 01A-228. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
 folder; the round count restarted with the new scope) agree. Round 4 (after
 the evidence trim and the switch-on tests, at `bf665ce`): criteria 1 to 5 met,

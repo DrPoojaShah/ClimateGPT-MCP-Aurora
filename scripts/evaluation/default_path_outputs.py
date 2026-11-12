@@ -1,6 +1,6 @@
 """Outputs of every MCP tool on the default path, for comparison with main.
 
-Draft card "Move All MCP Server Data into One Indexed SQLite Store". The new
+01A-228 "Move All MCP Server Data into One Indexed SQLite Store". The new
 SQLite store is off by default. To prove that the default path is unchanged,
 this script calls every tool of the team MCP server with a fixed set of
 arguments (valid calls, errors and unavailable values) against a small NASA

@@ -1,4 +1,4 @@
-"""All MCP tools: current readers against the SQLite store (draft card).
+"""All MCP tools: current readers against the SQLite store (01A-228).
 
 Same method as 01A-219 section 5 (``scripts/evaluation/nasa_index_benchmark.py``):
 offline, the team MCP server's tools are called against a published store, and
@@ -295,7 +295,7 @@ def main(argv=None) -> int:
 
     tables = manifest["tables"]
     report = {
-        "task": "draft card: all MCP server data in one indexed SQLite store",
+        "task": "01A-228: all MCP server data in one indexed SQLite store",
         "label": args.label,
         "description": __doc__.split("Usage::")[0].strip(),
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),

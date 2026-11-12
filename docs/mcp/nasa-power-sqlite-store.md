@@ -1,6 +1,7 @@
 # All MCP server data in one SQLite file: build it, add a place, memory and disk
 
-Partner guide for the optional SQLite store of the MCP server. Draft card
+Partner guide for the optional SQLite store of the MCP server. YouTrack card
+[01A-228](https://daencapstone.myjetbrains.com/youtrack/issue/01A-228):
 "Move All MCP Server Data into One Indexed SQLite Store So the Server Scales"
 (related: 01A-219, 01A-205, 01A-202, 01A-77). Evidence and measurements:
 [`docs/evaluation/draft-sqlite-nasa-index/`](../evaluation/draft-sqlite-nasa-index/README.md).

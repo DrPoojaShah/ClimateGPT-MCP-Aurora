@@ -1,4 +1,4 @@
-"""Tests for the read-only SQLite copy of the NASA POWER store (draft card)."""
+"""Tests for the read-only SQLite copy of the NASA POWER store (01A-228)."""
 
 import asyncio
 import csv

@@ -1,4 +1,4 @@
-"""Tests for the GSA, places and manifest tables of the SQLite store (draft card)."""
+"""Tests for the GSA, places and manifest tables of the SQLite store (01A-228)."""
 
 import asyncio
 import copy
