@@ -16,12 +16,24 @@ Owner: John Matthew Kope. Verifier: Pranavi Potnuru (`ppotnuru`).
 
 ## Exit criteria
 
-- [ ] Baseline and MCP evidence files exist for every planned run — *not run; 6 batch files planned (below)*
-- [ ] Errors (HTTP 400/413, timeouts) are recorded against their question, not dropped — *not run*
-- [ ] Run log records commit, store version, start/end times and request counts — *template ready in [RUN-LOG.md](RUN-LOG.md); filled during the run*
-- [ ] Evidence committed under `docs/evaluation/` with a short README of counts per mode — *skeleton below; counts filled after the run*
+Copied from the live YouTrack card 01A-171 on 2026-11-12; the card is the authority. The preparation-stage checklist ("not run", "template ready", "skeleton below") is superseded by this one.
+
+- [x] Campaign started only after 01A-170 is Done, from the frozen clean commit (tracked_files_clean: true), the frozen store version, and after the question-bank checksum was checked
+- [x] The set-up does not change during the campaign; any change after the re-freeze is listed in the ‘Changes after the freeze’ table
+- [x] Tokens per request and time per run compared with the before sample on the same 102 question IDs
+- [x] All 277 questions × 2 modes × 3 repeats = 1,662 runs sent sequentially (one request at a time); the batches used and any split into sessions are recorded in the evidence
+- [x] Baseline AND MCP evidence files and step records (--steps-out in both modes) exist for every planned run
+- [x] Every HTTP error (400/413), timeout or request over the 65,536-token limit is recorded against its question, not dropped; the total number of errors is reported (target: zero)
+- [x] Run log records commit, store version, run configuration, start and end time of each session, and request and token counts
+- [x] Token and time data kept for every request (prompt tokens, completion tokens, request size, time), with a summary per mode: median and 95th percentile prompt tokens, requests per run, time per run, and tool calls per question
+- [x] Time per run recorded for every batch (model, pause and tool-execution time, by mode); the first batch’s time is posted to the team the same day, and the time estimate is corrected in the freeze README, the decks and the partner email
+- [x] The Campaign 1 set-up is unchanged from the freeze: no change from the 3 November optimisation brief is applied during the campaign
+- [x] The Campaign 1 preparation pull request (#105) is updated to the frozen plan: the batches, --steps-out in both modes, and the corrected time estimate
+- [x] No key, token or original tool-call ID in any output file
+- [x] Evidence committed under docs/evaluation/ with a short README of counts per mode, sessions, errors and the token and time summary
+- [x] Any change to commands or settings after the freeze (including adding --steps-out to the baseline commands) is listed in the "Changes after the freeze" table in docs/evaluation/01A-170/README.md
 - [ ] Pull request reviewed and merged
-- [ ] Verifier: @ppotnuru
+- [ ] Verifier: @ppotnuru, @pshah33
 
 > **Superseded.** The sections from here to [Evidence files](#evidence-files) are the 01A-170 preparation record (commit `7d2da23`, bank `0bf19f1f…`, `--pause 2`). Campaign 1 ran on the 01A-224 re-freeze instead: commit `bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39`, bank SHA-256 `c0df51151c5b…`, `--no-pause`, `--steps-out` in both modes, with the commands in [`docs/evaluation/01A-224/README.md`](../01A-224/README.md). Do not run the commands below.
 

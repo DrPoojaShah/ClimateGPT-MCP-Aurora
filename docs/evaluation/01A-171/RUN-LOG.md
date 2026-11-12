@@ -49,11 +49,11 @@ Each HTTP 400/413, timeout, throttling or server error, against its question.
 
 ## Totals
 
-| Mode | Requests | Runs done / planned | Errors | Wall time |
+| Mode | Requests sent (incl. failed attempts) | Runs done / planned | Errors | Wall time |
 |---|---|---|---|---|
 | Baseline (batches 1–2) | 876 | 831 / 831 | 0 | 1 h 46 min |
 | MCP (batches 3–6) | 1,777 | 831 / 831 (+1 error row, B022 r1, in the stopped file) | 1 (`connection_error`) | 2 h 40 min incl. 48 min stop |
-| **Total** | 2,653 | 1,662 / 1,662 | 1 | 4 h 26 min |
+| **Total** | 2,653 (requests sent, including the failed B022 attempt) | 1,662 / 1,662 | 1 | 4 h 26 min |
 
 ## Token counts per batch
 
@@ -80,11 +80,13 @@ One session: 2026-11-11T20:17:35Z – 2026-11-12T00:43:42Z (tmux `c1`), with a s
 
 As frozen in `docs/evaluation/01A-224/README.md`: `--repeats 3 --no-pause --timeout 90 --continue-on-client-error`, `--steps-out` in both modes, `--max-requests` per batch as in the table above, retry cooldown 120 s, `MAX_ROUNDS = 4`, token gate disabled (no tokenizer files), `NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3`, venv `~/venv-full`.
 
+Request counts here are requests **sent** (`requests_sent` in each evidence file), so MCP 1,777 includes the B022 attempt that failed with a connection error and got no response. [token-time-summary.md](token-time-summary.md) counts requests **with a response** (1,776 MCP, 2,652 in total), so it excludes that attempt.
+
 ## Post-run checks
 
 - [x] Key searched for in every evidence file: 0 matches (2026-11-12, `grep -F` over `c1-run/`)
-- [ ] Offline regrade written for each evidence file
-- [ ] `SHA256SUMS` written
+- [x] Offline regrade written for each evidence file: `regrade-RUN-*.json`, 8 files, grader `01A-216.2`
+- [x] `SHA256SUMS` written: 25 entries (8 result files, 8 step files, 8 regrades, `campaign1.log`); `sha256sum -c SHA256SUMS` passes 25 of 25
 - [x] Store `dataset_version` re-read after the last batch: unchanged (`nasa-power-daily-20261027-r20261030T061501236256Z`; HEAD still `bc10701`, 0 tracked changes)
-- [ ] `tool_names_sent` lists the same 7 tools in every MCP batch
-- [ ] README tables filled from the evidence `summary`
+- [x] `tool_names_sent` lists the same 7 tools in every MCP batch: identical list in all six MCP evidence files; tool-schema SHA-256 `029072d476ad…` in all six step files
+- [x] README tables filled from the evidence `summary`: Evidence files, Counts per mode, Token and time summary, Errors

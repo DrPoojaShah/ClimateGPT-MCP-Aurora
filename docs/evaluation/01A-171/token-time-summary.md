@@ -1,6 +1,6 @@
 # Campaign 1 token and time summary
 
-Generated offline by `scripts/evaluation/campaign1_token_time_summary.py` from the result files in this folder (commit `bc10701`). Error rows are excluded from the distributions and listed separately. Time per run is wall time from `started_at` to `finished_at`; model time is the sum of request latencies; tool and overhead time is the difference. Pause time is 0 (`--no-pause`).
+Generated offline by `scripts/evaluation/campaign1_token_time_summary.py` from the result files in this folder (commit `bc10701`). Error rows are excluded from the distributions and listed separately. Time per run is wall time from `started_at` to `finished_at`; model time is the sum of request latencies; tool and overhead time is the difference. Pause time is 0 (`--no-pause`). Request counts here are requests **with a response**: the B022 attempt that failed with a connection error is excluded, so MCP shows 1,776 (2,652 in total), while RUN-LOG.md counts requests **sent** (MCP 1,777, 2,653 in total).
 
 ## Per mode
 
@@ -16,7 +16,7 @@ Generated offline by `scripts/evaluation/campaign1_token_time_summary.py` from t
 | Tool calls per run | 0.0 | 0.0 | 0 | 1.0 | 5.0 | 23 |
 | Tool calls per question (mean of 3 repeats) | 0.0 | 0.0 | 0.0 | 1.0 | 5.333 | 13.0 |
 
-| Mode | Requests | Share over 5,000 prompt tokens | Share over 10,000 | Requests over 65,536 tokens |
+| Mode | Requests with a response | Share over 5,000 prompt tokens | Share over 10,000 | Requests over 65,536 tokens |
 |---|---|---|---|---|
 | baseline | 876 | 0.0% | 0.0% | 0 |
 | mcp | 1776 | 100.0% | 4.2% | 0 |

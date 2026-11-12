@@ -142,7 +142,7 @@ def main():
          "Generated offline by `scripts/evaluation/campaign1_token_time_summary.py` from the result files in this folder "
          "(commit `bc10701`). Error rows are excluded from the distributions and listed separately. "
          "Time per run is wall time from `started_at` to `finished_at`; model time is the sum of request latencies; tool and overhead "
-         "time is the difference. Pause time is 0 (`--no-pause`).", "",
+         "time is the difference. Pause time is 0 (`--no-pause`). Request counts here are requests **with a response**: the B022 attempt that failed with a connection error is excluded, so MCP shows 1,776 (2,652 in total), while RUN-LOG.md counts requests **sent** (MCP 1,777, 2,653 in total).", "",
          "## Per mode", "",
          "| Measure | Baseline median | Baseline p95 | Baseline max | MCP median | MCP p95 | MCP max |",
          "|---|---|---|---|---|---|---|"]
@@ -156,7 +156,7 @@ def main():
         b, mc = summary.get("baseline", {}).get(k, {}), summary.get("mcp", {}).get(k, {})
         L.append(f"| {label} | {b.get('median','–')} | {b.get('p95','–')} | {b.get('max','–')} | "
                  f"{mc.get('median','–')} | {mc.get('p95','–')} | {mc.get('max','–')} |")
-    L += ["", "| Mode | Requests | Share over 5,000 prompt tokens | Share over 10,000 | Requests over 65,536 tokens |",
+    L += ["", "| Mode | Requests with a response | Share over 5,000 prompt tokens | Share over 10,000 | Requests over 65,536 tokens |",
           "|---|---|---|---|---|"]
     for mode in ("baseline", "mcp"):
         s = summary.get(mode, {})
