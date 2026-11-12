@@ -195,6 +195,27 @@ From `summary` in each evidence file, summed over the batches (runner grader `01
 
 Pass counts are the automatic grade only; grading (01A-172) and the token and time profile (01A-225) are separate.
 
+## Token and time summary
+
+Full tables: [token-time-summary.md](token-time-summary.md) (data: `token-time-summary.json`), generated offline by
+`python3 scripts/evaluation/campaign1_token_time_summary.py`. Error rows are excluded and listed separately.
+
+| Measure | Baseline median / p95 | MCP median / p95 |
+|---|---|---|
+| Prompt tokens per request | 58.5 / 95 | 5,599 / 9,470 (max 25,061) |
+| Requests per run | 1 / 1.5 | 2 / 4 |
+| Time per run, wall (s) | 6.5 / 16.2 | 6.5 / 18.3 |
+| Tool calls per question (mean of 3 repeats) | 0 / 0 | 1 / 5.3 |
+
+- No request exceeded the 65,536-token context limit. 4.2 % of MCP requests were over 10,000 prompt tokens; every
+  MCP request was over 5,000, since the seven tool schemas alone are about 4,800 tokens.
+- Time per run splits into model time and tool and overhead time (MCP mean about 0.1 s per run); pause time is 0
+  (`--no-pause`). Per-batch values are in the summary file.
+- Compared with the before sample (01A-223 on `7d2da23`, same 102 question ids, repeat 1): MCP first-request prompt
+  tokens are unchanged (median 5,067); MCP prompt tokens over all requests fall at the 95th percentile from 20,743 to
+  10,424 (compact tool results); MCP model time per run falls from a median 7.9 s to 7.0 s. Baseline is unchanged.
+- Whole campaign: 4 h 26 min wall time including a 48 min stop, against the 3-hour projection in the re-freeze card.
+
 ## Errors recorded against their questions
 
 | Mode | Batch | Question | Repeat | Error | Request index | Action |
