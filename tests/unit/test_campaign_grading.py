@@ -125,6 +125,107 @@ def test_rerun_batches_get_their_own_trial_numbers(tmp_path, campaign):
     ]
 
 
+def test_resumed_batch_is_renumbered_and_its_error_run_is_left_out(tmp_path):
+    """Campaign 1, MCP batch B001-B069: stopped on an error, resumed in two files.
+
+    The first file holds repeat 1 and the error row; resume 1 completes the
+    failed question with all repeats; resume 2 holds repeats 2 and 3 of the
+    questions before it, numbered 1 and 2 again.
+    """
+    good = "Fairfax: 4.01 kWh/kWp/day."
+    decline = "That is not available: the data has no monthly PVOUT values."
+    tools = [runner.AT_LOCATION]
+    first = evidence(
+        tmp_path,
+        "RUN-mcp.json",
+        runner.MODE_MCP,
+        [
+            stored("B001", good, 1, tools),
+            stored("B003", None, 1, error="connection_error"),
+        ],
+    )
+    resume1 = evidence(
+        tmp_path,
+        "RUN-mcp-resume1.json",
+        runner.MODE_MCP,
+        [stored("B003", decline, r) for r in (1, 2, 3)],
+    )
+    resume2 = evidence(
+        tmp_path,
+        "RUN-mcp-resume2.json",
+        runner.MODE_MCP,
+        [stored("B001", good, 1, tools), stored("B001", good, 2, tools)],
+    )
+    graded = cg.grade_evidence(
+        [first, resume1, resume2], repeat_offsets={"RUN-mcp-resume2": 1}
+    )
+    runs = [(r["id"], r["evidence"], r["repeat"], r["trial"]) for r in graded["runs"]]
+    assert runs == [
+        ("B001", "RUN-mcp", 1, 1),
+        ("B003", "RUN-mcp-resume1", 1, 1),
+        ("B003", "RUN-mcp-resume1", 2, 2),
+        ("B003", "RUN-mcp-resume1", 3, 3),
+        ("B001", "RUN-mcp-resume2", 2, 2),
+        ("B001", "RUN-mcp-resume2", 3, 3),
+    ]
+    assert graded["runs"][4]["run_key"] == "mcp:RUN-mcp-resume2:B001:r2"
+    assert graded["superseded_error_runs"] == [
+        {
+            "run_key": "mcp:RUN-mcp:B003:r1",
+            "mode": "mcp",
+            "id": "B003",
+            "repeat": 1,
+            "error": "connection_error",
+            "replaced_by": "mcp:RUN-mcp-resume1:B003:r1",
+        }
+    ]
+    offsets = {i["label"]: i.get("repeat_offset") for i in graded["inputs"]}
+    assert offsets == {"RUN-mcp": None, "RUN-mcp-resume1": None, "RUN-mcp-resume2": 1}
+    summary = cg.results(graded)["summary"][runner.MODE_MCP]
+    assert (summary["runs"], summary["errors_excluded"], summary["pass"]) == (6, 0, 6)
+    once = cg.check(graded)[-1]
+    assert once["criterion"].startswith("every question has each of its 3 repeats")
+    assert once["met"]
+    # without the offset, resume 2 would hide a missing repeat 3 of B001
+    plain = cg.grade_evidence([first, resume1, resume2])
+    once = cg.check(plain)[-1]
+    assert not once["met"] and once["detail"] == ["mcp B001: repeats [1, 1, 2]"]
+
+
+def test_error_run_stays_when_no_file_completed_it(campaign):
+    graded = cg.grade_evidence(campaign)
+    assert "superseded_error_runs" not in graded
+    assert [r["id"] for r in graded["runs"] if r["verdict"] == "error"] == ["B003"]
+    assert all("repeat_offset" not in i for i in graded["inputs"])
+    assert cg.check(graded)[-1]["met"]
+
+
+def test_repeat_offset_arguments_are_checked(tmp_path, campaign):
+    assert cg.parse_repeat_offsets(["RUN-a=1", "dir/RUN-b.json=2"]) == {
+        "RUN-a": 1,
+        "RUN-b": 2,
+    }
+    for bad in ("RUN-a", "RUN-a=x", "=1", "RUN-a=-1"):
+        with pytest.raises(ValueError, match="FILE=N"):
+            cg.parse_repeat_offsets([bad])
+    with pytest.raises(ValueError, match="not graded"):
+        cg.grade_evidence(campaign, repeat_offsets={"other-file": 1})
+    out = tmp_path / "graded.json"
+    with pytest.raises(SystemExit):
+        cg.main(
+            [
+                "grade",
+                "--evidence",
+                str(campaign[0]),
+                "--repeat-offset",
+                "nonsense",
+                "--out",
+                str(out),
+            ]
+        )
+    assert not out.exists()
+
+
 def test_regrade_matches_the_runner_on_the_live_dry_run():
     graded = cg.grade_evidence([DRY_RUN])
     stored_regrade = runner.regrade(json.loads(DRY_RUN.read_text(encoding="utf-8")))
