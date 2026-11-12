@@ -4,11 +4,15 @@ YouTrack: https://daencapstone.myjetbrains.com/youtrack/issue/01A-171
 
 Owner: John Matthew Kope. Verifier: Pranavi Potnuru (`ppotnuru`).
 
-> **Status: PREPARATION ONLY. The campaign has not been run.** The 01A-170
-> freeze is merged (pull request 110). This folder holds the exact commands
-> for the 01A-170 batch plan, the run-log template and this README skeleton.
-> No ClimateGPT requests were sent for this preparation. Every `<…>` value
-> below is filled from the run itself, never estimated.
+> **Status: RUN COMPLETE (2026-11-11 20:17:35 – 2026-11-12 00:43:42 UTC).**
+> Campaign 1 ran on the **01A-224 re-freeze**, not the 01A-170 inputs below:
+> commit `bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39`, question bank SHA-256
+> `c0df51151c5b8b50a3f87e1eadb8c8ae4e82cc49cad0a3022774b36ad1e98b59`, `--no-pause`,
+> `--steps-out` in both modes, token gate disabled, from worktree `~/c1-wt` in VM
+> tmux session `c1` with `~/venv-full`. The commands and caps are those of
+> `docs/evaluation/01A-224/README.md`. The 01A-170 sections below are kept as the
+> preparation record. Results are in [Evidence files](#evidence-files) and
+> [RUN-LOG.md](RUN-LOG.md).
 
 ## Exit criteria
 
@@ -158,32 +162,44 @@ sha256sum $D/*.json > $D/SHA256SUMS
 
 ## Evidence files
 
-*Filled after the run.*
+All files are in this folder. Commit `bc10701` for every batch. `regrade-<file>` is the offline regrade of each
+evidence file with the frozen grader; `SHA256SUMS` covers every file; `campaign1.log` is the launcher log.
 
-| # | Mode | Batch | Evidence | Commit | Time (UTC) | Runs | Requests | Errors |
-|---|---|---|---|---|---|---|---|---|
-| 1 | baseline | B001–B139 | `RUN-baseline-B001-B139.json` | `7d2da23` | | / 417 | | |
-| 2 | baseline | B140–B277 | `RUN-baseline-B140-B277.json` | `7d2da23` | | / 414 | | |
-| 3 | mcp | B001–B069 | `RUN-mcp-B001-B069.json` | `7d2da23` | | / 207 | | |
-| 4 | mcp | B070–B139 | `RUN-mcp-B070-B139.json` | `7d2da23` | | / 210 | | |
-| 5 | mcp | B140–B208 | `RUN-mcp-B140-B208.json` | `7d2da23` | | / 207 | | |
-| 6 | mcp | B209–B277 | `RUN-mcp-B209-B277.json` | `7d2da23` | | / 207 | | |
+| # | Mode | Batch | Evidence (+ `-steps.json`) | Time (UTC) | Runs | Requests | Endpoint errors |
+|---|---|---|---|---|---|---|---|
+| 1 | baseline | B001–B139 | `RUN-baseline-B001-B139.json` | 20:17:35–21:05:42 | 417 / 417 | 423 | 0 |
+| 2 | baseline | B140–B277 | `RUN-baseline-B140-B277.json` | 21:05:42–22:03:29 | 414 / 414 | 453 | 0 |
+| 3 | mcp | B001–B069 (stopped) | `RUN-mcp-B001-B069.json` | 22:03:29–22:06:53 | 21 + 1 error row | 49 | 1 |
+| 3a | mcp | B022–B069 (resume 1) | `RUN-mcp-B001-B069-resume1.json` | 22:55:23–23:13:44 | 144 / 144 | 314 | 0 |
+| 3b | mcp | B001–B021, `--repeats 2` (resume 2) | `RUN-mcp-B001-B069-resume2.json` | 23:13:45–23:19:45 | 42 / 42 | 89 | 0 |
+| 4 | mcp | B070–B139 | `RUN-mcp-B070-B139.json` | 23:19:45–23:46:13 | 210 / 210 | 429 | 0 |
+| 5 | mcp | B140–B208 | `RUN-mcp-B140-B208.json` | 23:46:13–00:09:58 | 207 / 207 | 362 | 0 |
+| 6 | mcp | B209–B277 | `RUN-mcp-B209-B277.json` | 00:09:58–00:43:42 | 207 / 207 | 534 | 0 |
+
+Batch 3 coverage: the runner runs repeat 1 of every question before repeat 2. The stopped file holds repeat 1 of
+B001–B021 and the error row for B022 repeat 1. Resume 1 holds B022–B069 × 3. Resume 2 holds repeats 2–3 of
+B001–B021 (labelled 1–2 in the file; the runner cannot select a single repeat). Every one of the 207 planned runs
+is recorded exactly once, plus the error row.
+
+Tool schemas sent (MCP): 7 tools in every steps file, SHA-256 `029072d476adaf43…`, equal to the 01A-224 recorded
+hash. Key search over every file: 0 matches. Store `dataset_version` and HEAD unchanged after the last batch.
 
 ## Counts per mode
 
-*Filled after the run, from `summary` in each evidence file, summed over the batches.*
+From `summary` in each evidence file, summed over the batches (runner grader `01A-216.2`).
 
-| Mode | Questions | Runs | Answer pass | Tool pass | Overall pass | HTTP 400/413 | Timeouts | Needs human review |
-|---|---|---|---|---|---|---|---|---|
-| Baseline | 277 | / 831 | | n/a | | | | |
-| MCP | 277 | / 831 | | | | | | |
+| Mode | Questions | Runs | Answer pass | Tool pass | Overall pass | Endpoint errors | Flagged for human review | Requests | Wall time |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 277 | 831 / 831 | 215 | n/a | 215 | 0 | 363 | 876 | 1 h 46 min |
+| MCP | 277 | 831 / 831 (+1 error row) | 726 | 806 | 720 | 1 | 306 | 1,777 | 1 h 52 min running (2 h 40 min incl. the 48 min stop) |
+
+Pass counts are the automatic grade only; grading (01A-172) and the token and time profile (01A-225) are separate.
 
 ## Errors recorded against their questions
 
-*Filled after the run. One row per error; nothing is dropped.*
-
 | Mode | Batch | Question | Repeat | Error | Request index | Action |
 |---|---|---|---|---|---|---|
+| mcp | B001–B069 | B022 | 1 | `connection_error` (no HTTP status) | 49 | runner aborted at 22:06:53 UTC; resumed with `--only` into resume 1 (B022–B069) and resume 2 (B001–B021, repeats 2–3) |
 
 ## Notes and limitations
 
