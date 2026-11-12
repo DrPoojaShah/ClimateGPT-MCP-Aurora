@@ -1,0 +1,11 @@
+ea1d325
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1325 passed, 1 warning in 150.24s (0:02:30)
+........................................................................ [ 72%]
+...........................                                              [100%]
+99 passed in 9.27s
+Evidence saved; mode=mcp runs=2 answer_pass=1 tool_pass=0 errors=1 requests=2 aborted=True
+1 failed, 6 passed in 3.57s
+0
+100 files would be left unchanged.
+VM-DONE

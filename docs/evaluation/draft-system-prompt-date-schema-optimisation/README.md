@@ -516,6 +516,7 @@ now added.
 | `astra-review-7.md` | `4880a68d67762a3caaf7cdd1ebc8ddce4de892a328da71ec32b6b2c5b4932020` |
 | `astra-review-8.md` | `05a5461a5d99c3caa292e1af5922d39f151267e2829b2719f96f95c224265063` |
 | `astra-review-9.md` | `5ccf768ec8b8fdd0a6bf671fdd17c1d8dfabb0dd14646722e0fe0e22ab93bf70` |
+| `vm/tests-6bbf06b.log` | `44d907bf6333c3659faafb28419fbe459ad65cff94ff4ea0c9f4e576d0a24792` |
 | `vm/tests-10109c5.log` | `6bf274336a8c1f7a98e05fd8c3a165563cfdd446d97718bdcb9da1ac1efe0389` |
 | `vm/tests-28efd18.log` | `878ada9175447561ec0aae1fc215c155c0c90367d8eb11fd4f00c4823192bc2b` |
 | `vm/tests-2b2d5d2.log` | `05e2e8c7011004ceb135b96af27161d61453794306a5fd0b9a112c3c7b3e2d10` |
@@ -542,21 +543,29 @@ now added.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for `6bbf06b`, the last commit that
-changes code or tests (`vm/tests-6bbf06b.log`); later commits change only evidence files and this
+No ClimateGPT or other model request was sent. The table is for `ea1d325`, the last commit that
+changes code or tests (`vm/tests-ea1d325.log`); later commits change only evidence files and this
 README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
-| `python -m pytest tests/unit tests/mcp -q` | 1314 passed | 1314 passed (`vm/tests-6bbf06b.log`; logs of earlier commits are archived) |
-| `tests/mcp/test_default_path_matches_main.py` (default path equals `main`) | 11 passed, none skipped | 11 passed, none skipped |
-| Tests with a setting on (`test_model_facing_variants.py`, `test_system_prompt_date.py`) | 39 and 12 passed | 39 and 12 passed |
+| `python -m pytest tests/unit tests/mcp -q` on this branch | 1325 passed | 1325 passed (`vm/tests-ea1d325.log`) |
+| The same on `main` + #141 + #143 + this branch (scratch merge, no conflict) | 1338 passed | 1338 passed (`vm/tests-ea1d325-merged.log`) |
+| `tests/mcp/test_default_path_matches_main.py` against the merge base `1bc98e7` | 7 passed, none skipped | 7 passed, none skipped |
+| The same on the merged tree against `main` (`0d0f011`) and against `main` + #141 + #143 | 7 passed each | 7 passed each |
+| Tests with a setting on (`test_model_facing_variants.py`, `test_system_prompt_date.py`) | 39 and 16 passed | 39 and 16 passed |
 | `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
 | `black --check src tests scripts/mcp_validation` | 100 files unchanged | 100 files unchanged |
-| Token replay, frozen equals server count on first requests | 102 of 102 | 102 of 102 |
+| Merge orders of `main`, #141, #143 and this branch | six orders, no conflict | one order, no conflict |
+| 01A-178 cannot-answer check on the short schemas | 40 of 40 kept | not run |
+| Token replay, frozen equals server count on first requests (at `4b61868`) | 102 of 102 | 102 of 102 |
 
-New tests: `tests/mcp/test_default_path_matches_main.py` (11), `tests/unit/test_system_prompt_date.py` (12), `tests/mcp/test_model_facing_variants.py` (39),
-`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (26).
+On the VM the unmerged branch was also compared with `main` `0d0f011` by mistake (1 failed): that
+difference is `main`'s own changes since `1bc98e7` (01A-179, 01A-224), not this branch's; the valid
+comparison is the merged tree, above.
+
+Tests: `tests/mcp/test_default_path_matches_main.py` (7), `tests/unit/test_system_prompt_date.py` (16), `tests/mcp/test_model_facing_variants.py` (39),
+`tests/unit/test_relative_dates.py` (12), `tests/unit/test_prompt_schema_variants.py` (37).
 
 Commands (from the repository root; the tokenizer files are the two pinned 01A-220 files, from
 revision `995ad96` of `Qwen/Qwen3.6-35B-A3B`, because the `main` branch of that repository changed
@@ -582,7 +591,7 @@ tests built a temporary NASA POWER store for every test (about 60 MB in all); `1
 The status of the latest commit is on the pull request.
 
 Independent review: ChatGPT Astra (low effort, read-only) reviews the pull request after each push;
-only its latest review is kept here (`astra-review-<round>.md`); the earlier ones are archived.
+only its latest review is kept here (`astra-review-<round>.md`); the earlier ones are archived. Round 10 is the latest; it was made before the 12 November changes (independence from 01A-178, the follow-up switch and comparison), which Astra has not reviewed.
 
 | Round | Reviewed commit | Astra's verdict | Action |
 |---|---|---|---|
