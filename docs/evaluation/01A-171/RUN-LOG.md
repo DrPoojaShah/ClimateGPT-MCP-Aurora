@@ -55,6 +55,31 @@ Each HTTP 400/413, timeout, throttling or server error, against its question.
 | MCP (batches 3–6) | 1,777 | 831 / 831 (+1 error row, B022 r1, in the stopped file) | 1 (`connection_error`) | 2 h 40 min incl. 48 min stop |
 | **Total** | 2,653 | 1,662 / 1,662 | 1 | 4 h 26 min |
 
+## Token counts per batch
+
+Summed from `usage` of every request in each evidence file (server-counted). Per-request distributions: [token-time-summary.md](token-time-summary.md).
+
+| Evidence file | Prompt tokens | Completion tokens |
+|---|---|---|
+| `RUN-baseline-B001-B139.json` | 24,736 | 351,135 |
+| `RUN-baseline-B140-B277.json` | 35,794 | 427,489 |
+| `RUN-mcp-B001-B069.json` | 318,531 | 18,433 |
+| `RUN-mcp-B001-B069-resume1.json` | 1,965,333 | 114,968 |
+| `RUN-mcp-B001-B069-resume2.json` | 552,202 | 37,556 |
+| `RUN-mcp-B070-B139.json` | 2,663,518 | 166,797 |
+| `RUN-mcp-B140-B208.json` | 2,111,482 | 156,761 |
+| `RUN-mcp-B209-B277.json` | 3,483,735 | 208,445 |
+| **Baseline total** | 60,530 | 778,624 |
+| **MCP total** | 11,094,801 | 702,960 |
+
+## Sessions
+
+One session: 2026-11-11T20:17:35Z – 2026-11-12T00:43:42Z (tmux `c1`), with a stop from 22:06:53Z to 22:55:23Z (connection error, resumed in the same session, window `resume1`).
+
+## Run configuration
+
+As frozen in `docs/evaluation/01A-224/README.md`: `--repeats 3 --no-pause --timeout 90 --continue-on-client-error`, `--steps-out` in both modes, `--max-requests` per batch as in the table above, retry cooldown 120 s, `MAX_ROUNDS = 4`, token gate disabled (no tokenizer files), `NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3`, venv `~/venv-full`.
+
 ## Post-run checks
 
 - [x] Key searched for in every evidence file: 0 matches (2026-11-12, `grep -F` over `c1-run/`)

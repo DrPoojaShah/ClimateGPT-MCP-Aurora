@@ -83,7 +83,7 @@ Expected answers were recalculated on 31 October 2026 on the Aurora VM for the f
 | Item | Value |
 |---|---|
 | Runs | 277 questions × 2 modes × 3 repeats = 1,662 runs |
-| Estimated time | about 16–17 hours at the pilot rate (about 148 s per question for both modes and 3 repeats at the 90th percentile, with 25 % reserve for reruns) |
+| Estimated time | about 16–17 hours at the pilot rate (about 148 s per question for both modes and 3 repeats at the 90th percentile, with 25 % reserve for reruns). **Corrected 12 November 2026:** the re-freeze projection was about 3 hours; Campaign 1 on the optimised version (01A-224) took **4 h 26 min** wall time for 1,662 runs (baseline 1 h 46 min; MCP 1 h 52 min of running plus a 48 min stop after a connection error), median 6.5 s per run in both modes ([01A-171 evidence](../01A-171/README.md)) |
 | Batches | The runner stops at 1,000 requests per invocation (default 100), so each mode runs in batches by bank id: baseline in 2 batches (B001–B139, B140–B277) and MCP in 4 batches (B001–B069, B070–B139, B140–B208, B209–B277). Each batch writes its own evidence file; the run log (01A-171) lists them. Batches may be spread over sessions of about 8 hours |
 | Start | Monday 2 November 2026, after this freeze is Done |
 
