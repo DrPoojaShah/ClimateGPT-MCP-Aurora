@@ -14,6 +14,8 @@
     "request_settings": {
       "max_tokens": 2048
     },
+    "token_gate_01A_220": null,
+    "conversation_memory_01A_221": null,
     "system_prompt": "You can call Team Aurora Global Solar Atlas tools. Use a tool when it can answer the question. Report values with their units. If the tools cannot answer, say so plainly and do not invent values.",
     "tools_sent": [
       {
@@ -210,6 +212,7 @@
               "completion_tokens": 5,
               "total_tokens": 15
             },
+            "token_budget": null,
             "timeout_retry": null
           },
           {
@@ -228,6 +231,7 @@
               "completion_tokens": 5,
               "total_tokens": 15
             },
+            "token_budget": null,
             "timeout_retry": null
           }
         ],

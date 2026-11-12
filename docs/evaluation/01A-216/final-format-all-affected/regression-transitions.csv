@@ -1,0 +1,7 @@
+question_id,final_answer,control_or_prior,notes
+B010,1/3,"2/3 and 0/3","Control also variable"
+B024,2/3,"3/3 initial control; 5/5 matched pre-compaction control; compact 5x = 3/5","Observed regression; explicit team/reviewer disposition required"
+B130,2/3,"0/3 pre-compaction; v1.1r1 6/6","Repeat 2 looped through 24 tool calls and hit the budget; improved versus pre-compaction control"
+B188,2/3,"failed in frozen run; panel 3/3","Fell from 3/3 panel result to 2/3, but was already a frozen-run failure"
+B195,2/3,2/3,"Matches control"
+B245,2/3,5/6,"Matches control within observed noise"

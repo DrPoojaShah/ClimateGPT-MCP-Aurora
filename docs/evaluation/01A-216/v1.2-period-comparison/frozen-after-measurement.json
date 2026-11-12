@@ -1,0 +1,249 @@
+{
+  "candidate": "01A-216-v1.2",
+  "tool": "compare_nasa_power_periods_at_location",
+  "measurement_basis": "Exact frozen calls from before/sample-calls-all.json replayed against the current retained MCP tool implementation. Bytes measure the actual returned TextContent.text UTF-8 payload, paired to before/result-bytes.csv.",
+  "calls": 10,
+  "before": {
+    "median_bytes": 6923.0,
+    "min_bytes": 6855,
+    "max_bytes": 6988,
+    "mean_bytes": 6919.6
+  },
+  "after": {
+    "median_bytes": 4860.5,
+    "min_bytes": 4790,
+    "max_bytes": 4908,
+    "mean_bytes": 4861.8
+  },
+  "reduction": {
+    "median_of_paired_call_reductions_pct": 29.763350124849914,
+    "reduction_from_before_after_medians_pct": 29.79199768886321
+  },
+  "token_measurement": {
+    "exact_after_qwen_tokens": null,
+    "status": "pending; exact project tokenizer JSON is not available locally",
+    "note": "Do not substitute chars/4 for the authoritative frozen-call token measurement."
+  },
+  "rows": [
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B066",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Santiago, Chile",
+        "parameter": "precipitation",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6988,
+      "after_bytes_utf8": 4908,
+      "before_characters": 6988,
+      "after_characters": 4908,
+      "byte_reduction": 2080,
+      "byte_reduction_pct": 29.765311963365768,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B068",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "New Delhi, India",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6905,
+      "after_bytes_utf8": 4850,
+      "before_characters": 6905,
+      "after_characters": 4850,
+      "byte_reduction": 2055,
+      "byte_reduction_pct": 29.761042722664737,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B068",
+      "repeat": 1,
+      "round": 3,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "place": "New Delhi, India",
+        "parameter": "air_temperature_daily_minimum",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6968,
+      "after_bytes_utf8": 4869,
+      "before_characters": 6968,
+      "after_characters": 4869,
+      "byte_reduction": 2099,
+      "byte_reduction_pct": 30.123421354764638,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B117",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Phoenix, US",
+        "parameter": "air_temperature_daily_maximum",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6915,
+      "after_bytes_utf8": 4857,
+      "before_characters": 6915,
+      "after_characters": 4857,
+      "byte_reduction": 2058,
+      "byte_reduction_pct": 29.761388286334057,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B195",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Virginia Beach, VA",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6931,
+      "after_bytes_utf8": 4856,
+      "before_characters": 6931,
+      "after_characters": 4856,
+      "byte_reduction": 2075,
+      "byte_reduction_pct": 29.937959890347713,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B196",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Roanoke, VA",
+        "parameter": "cloud_amount",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6858,
+      "after_bytes_utf8": 4874,
+      "before_characters": 6858,
+      "after_characters": 4874,
+      "byte_reduction": 1984,
+      "byte_reduction_pct": 28.929717118693496,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B199",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Blacksburg, VA",
+        "parameter": "precipitation",
+        "period_1_start_year": 2005,
+        "period_1_end_year": 2012,
+        "period_2_start_year": 2013,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6855,
+      "after_bytes_utf8": 4790,
+      "before_characters": 6855,
+      "after_characters": 4790,
+      "byte_reduction": 2065,
+      "byte_reduction_pct": 30.12399708242159,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B245",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Richmond, VA",
+        "parameter": "precipitation",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6950,
+      "after_bytes_utf8": 4902,
+      "before_characters": 6950,
+      "after_characters": 4902,
+      "byte_reduction": 2048,
+      "byte_reduction_pct": 29.467625899280577,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B258",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "place": "Riyadh, Saudi Arabia",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6957,
+      "after_bytes_utf8": 4864,
+      "before_characters": 6957,
+      "after_characters": 4864,
+      "byte_reduction": 2093,
+      "byte_reduction_pct": 30.084806669541468,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_nasa_power_periods_at_location",
+      "question_id": "B258",
+      "repeat": 1,
+      "round": 3,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "place": "Cairo, Egypt",
+        "parameter": "air_temperature_mean",
+        "period_1_start_year": 2001,
+        "period_1_end_year": 2010,
+        "period_2_start_year": 2011,
+        "period_2_end_year": 2020
+      },
+      "before_bytes_utf8": 6869,
+      "after_bytes_utf8": 4848,
+      "before_characters": 6869,
+      "after_characters": 4848,
+      "byte_reduction": 2021,
+      "byte_reduction_pct": 29.422041054010773,
+      "returned_is_error": false
+    }
+  ]
+}

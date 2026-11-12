@@ -128,9 +128,11 @@ def test_documented_examples_return_what_the_descriptions_say():
     assert dated["status"] == "unsupported"
     assert dated["reason"] == "temporal_not_available"
     assert area["status"] == "available" and round(area["value"], 2) == 3.93
-    madrid, nairobi, difference = compare["records"]
-    assert (round(madrid["value"], 2), round(nairobi["value"], 2)) == (4.53, 4.24)
-    assert round(difference["value"], 2) == 0.29
+    assert (
+        round(compare["values"]["A"], 2),
+        round(compare["values"]["B"], 2),
+    ) == (4.53, 4.24)
+    assert round(compare["comparison"]["difference"], 2) == 0.29
     assert results[5].is_error and short_name["reason"] == "invalid_parameter"
 
 

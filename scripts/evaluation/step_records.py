@@ -87,9 +87,13 @@ def _rounds(result, grouped):
                 "model_reasoning": request.get("reasoning"),
                 "latency_seconds": request.get("latency_seconds"),
                 "tokens": request.get("usage"),
+                "token_budget": request.get("token_budget"),
                 "timeout_retry": request.get("timeout_retry"),
             }
         )
+        if request.get("conversation_memory") is not None:
+            # 01A-221: what the request view of this request kept and left out.
+            rounds[-1]["conversation_memory"] = request["conversation_memory"]
     return rounds
 
 
@@ -158,6 +162,16 @@ def step_record(result, config, cases=None):
     requests = result.get("requests", [])
     last = requests[-1] if requests else {}
     reasoning_recorded = bool(config.get("reasoning_recorded"))
+    context = {
+        "recorded": "messages" in result,
+        "system_prompt_sha256": config.get("system_prompt_sha256"),
+        "tools_sent": "run.tools_sent" if config.get("tools_sent") else None,
+        "messages": result.get("messages"),
+    }
+    if result.get("conversation_memory") is not None:
+        # 01A-221: `messages` is then the audit log (the full conversation);
+        # each request carried the bounded view built from it, with these ledgers.
+        context["conversation_memory"] = result["conversation_memory"]
     return {
         "question_id": result["id"],
         "mode": mode,
@@ -167,12 +181,7 @@ def step_record(result, config, cases=None):
         "persona": (case or {}).get("persona"),
         "application_family": (case or {}).get("application_family"),
         "expected": _expected(case),
-        "context": {
-            "recorded": "messages" in result,
-            "system_prompt_sha256": config.get("system_prompt_sha256"),
-            "tools_sent": "run.tools_sent" if config.get("tools_sent") else None,
-            "messages": result.get("messages"),
-        },
+        "context": context,
         "step_1_user_query": {
             "text": result.get("question"),
             "earlier_turns": result.get("history", []),
@@ -221,7 +230,14 @@ def to_step_records(evidence, cases=None):
         "description": "End-to-end evaluation record (01A-210). One object per run "
         "in `records`. Steps 1, 3, 5, 7 and 10 come from the runner, and "
         "`context` holds every message as sent (system prompt and tool schemas are "
-        "in `run`); reviewers fill only `human_evaluation`.",
+        "in `run`); reviewers fill only `human_evaluation`."
+        + (
+            " This run used the 01A-221 conversation memory: `context.messages` is "
+            "the full audit log, and each request carried the bounded view "
+            "described in `context.conversation_memory` and in the rounds."
+            if (config.get("conversation_memory_01A_221") or {}).get("mode") == "ledger"
+            else ""
+        ),
         "run": {
             "task": config.get("task"),
             "mode": config.get("mode"),
@@ -234,6 +250,8 @@ def to_step_records(evidence, cases=None):
             "endpoint": "%s%s"
             % (config.get("endpoint_host", ""), config.get("endpoint_path", "")),
             "request_settings": config.get("request_settings"),
+            "token_gate_01A_220": config.get("token_gate_01A_220"),
+            "conversation_memory_01A_221": config.get("conversation_memory_01A_221"),
             "system_prompt": config.get("system_prompt"),
             "tools_sent": config.get("tools_sent"),
             "tool_choice": config.get("tool_choice"),

@@ -41,6 +41,20 @@ Optional machine-readable evidence (also written on failure, exit code 1):
 .venv/bin/python -m scripts.mcp_validation.probe --output logs/mcp-local.json
 ```
 
+## Show the team server answering tool calls
+
+To see the team's own server answer real tool calls, run the demonstration script in the
+MCP environment:
+
+```sh
+.venv/bin/python -m scripts.mcp_validation.demo
+```
+
+It starts the Aurora server (`src/mcp/server.py`) as a separate process, connects over stdio,
+lists the tools it offers and calls them with four inputs: a normal place, an area mean, a
+place with no data and a place that is not stored. It changes nothing and needs no key,
+network access or LLM.
+
 ## Validate the team server when ready
 
 Supply its actual executable and argument list after `--`, for example:

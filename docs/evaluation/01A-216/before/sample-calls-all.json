@@ -1,0 +1,946 @@
+[
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B010",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Harrisonburg, VA",
+        "Virginia Beach, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B010",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Harrisonburg, VA",
+        "Roanoke, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B010",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Blacksburg, VA",
+        "Virginia Beach, VA"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B016",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B017",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B024",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Calama, Chile (Atacama)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B024",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B024",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Riyadh, Saudi Arabia",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B024",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Cairo, Egypt",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B025",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B025",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "air_temperature_mean",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B025",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "precipitation",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B043",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Cairo, Egypt",
+        "Berlin, Germany"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B048",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "places": [
+        "Fairfax, VA (GMU)",
+        "Richmond, VA"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B057",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Berlin, Germany",
+      "parameter": "air_temperature_mean",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B059",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Seattle, US",
+      "parameter": "cloud_amount",
+      "start_year": 2001,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B066",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Santiago, Chile",
+      "parameter": "precipitation",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B068",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "New Delhi, India",
+      "parameter": "air_temperature_mean",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B068",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "New Delhi, India",
+      "parameter": "air_temperature_daily_minimum",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B070",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Riyadh, Saudi Arabia",
+      "parameter": "air_temperature_mean",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B073",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Phoenix, US",
+        "Seattle, US"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B073",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "place": "Seattle, US",
+      "parameter": "cloud_amount",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B073",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "cloud_amount",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B075",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Richmond, VA",
+        "Norfolk, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B075",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Richmond, VA",
+        "Arlington, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B075",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Norfolk, VA",
+        "Arlington, VA"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B077",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Nairobi, Kenya",
+      "parameter": "precipitation",
+      "start_year": 2001,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B077",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Nairobi, Kenya",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B105",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Berlin, Germany",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B105",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Madrid, Spain",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B115",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Berlin, Germany",
+      "parameter": "air_temperature_mean",
+      "start_year": 2014,
+      "end_year": 2023
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B115",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Reykjavik, Iceland",
+      "parameter": "air_temperature_mean",
+      "start_year": 2014,
+      "end_year": 2023
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B117",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "air_temperature_daily_maximum",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B124",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Calama, Chile (Atacama)",
+        "Cairo, Egypt"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B124",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Calama, Chile (Atacama)",
+      "parameter": "solar_irradiance_clear_sky",
+      "start_year": 2010,
+      "end_year": 2019
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B124",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Cairo, Egypt",
+      "parameter": "solar_irradiance_clear_sky",
+      "start_year": 2010,
+      "end_year": 2019
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B129",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "air_temperature_daily_maximum",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B129",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Reykjavik, Iceland",
+      "parameter": "air_temperature_daily_maximum",
+      "start_year": 2015,
+      "end_year": 2024
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B130",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Riyadh, Saudi Arabia",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2014,
+      "end_year": 2023
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B130",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Madrid, Spain",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2014,
+      "end_year": 2023
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B130",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Jakarta, Indonesia",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2014,
+      "end_year": 2023
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B148",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Bristol, VA",
+      "parameter": "precipitation",
+      "start_year": 2015,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B182",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B184",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Norfolk, VA",
+      "parameter": "air_temperature_mean",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B187",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Arlington, VA",
+      "parameter": "air_temperature_daily_maximum",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B188",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Charlottesville, VA",
+      "parameter": "precipitation",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B195",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Virginia Beach, VA",
+      "parameter": "air_temperature_mean",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B196",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Roanoke, VA",
+      "parameter": "cloud_amount",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B199",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Blacksburg, VA",
+      "parameter": "precipitation",
+      "period_1_start_year": 2005,
+      "period_1_end_year": 2012,
+      "period_2_start_year": 2013,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B221",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Charlottesville, VA",
+        "Blacksburg, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B221",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Charlottesville, VA",
+        "Roanoke, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B221",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Blacksburg, VA",
+        "Roanoke, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B223",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Charlottesville, VA",
+        "Blacksburg, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B225",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Arlington, VA",
+        "Fairfax, VA (GMU)"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B228",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Richmond, VA",
+        "Charlottesville, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B245",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Richmond, VA",
+      "parameter": "precipitation",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B246",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Norfolk, VA",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2001,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B251",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "places": [
+        "Norfolk, VA",
+        "Bristol, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B253",
+    "repeat": 1,
+    "round": 5,
+    "arguments": {
+      "places": [
+        "Madrid, Spain",
+        "Berlin, Germany"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B254",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Richmond, VA",
+        "Roanoke, VA"
+      ]
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B254",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "places": [
+        "Roanoke, VA",
+        "Blacksburg, VA"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B257",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B257",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Fairfax, VA (GMU)",
+      "parameter": "cloud_amount",
+      "start_year": 2011,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B258",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Riyadh, Saudi Arabia",
+      "parameter": "air_temperature_mean",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "compare_nasa_power_periods_at_location",
+    "question_id": "B258",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Cairo, Egypt",
+      "parameter": "air_temperature_mean",
+      "period_1_start_year": 2001,
+      "period_1_end_year": 2010,
+      "period_2_start_year": 2011,
+      "period_2_end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B259",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Nairobi, Kenya",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B259",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Jakarta, Indonesia",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2015,
+      "end_year": 2020
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B262",
+    "repeat": 1,
+    "round": 3,
+    "arguments": {
+      "place": "Calama, Chile (Atacama)",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B264",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Seattle, US",
+        "Phoenix, US"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B264",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "place": "Seattle, US",
+      "parameter": "cloud_amount",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B264",
+    "repeat": 1,
+    "round": 2,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "cloud_amount",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B269",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Sydney, Australia",
+        "Jakarta, Indonesia"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B269",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Sydney, Australia",
+      "parameter": "precipitation",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B269",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Jakarta, Indonesia",
+      "parameter": "precipitation",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+    "question_id": "B275",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "places": [
+        "Phoenix, US",
+        "Seattle, US"
+      ]
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B275",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Phoenix, US",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  },
+  {
+    "tool": "get_nasa_power_seasonal_cycle_at_location",
+    "question_id": "B275",
+    "repeat": 1,
+    "round": 1,
+    "arguments": {
+      "place": "Seattle, US",
+      "parameter": "solar_irradiance_all_sky",
+      "start_year": 2016,
+      "end_year": 2025
+    }
+  }
+]

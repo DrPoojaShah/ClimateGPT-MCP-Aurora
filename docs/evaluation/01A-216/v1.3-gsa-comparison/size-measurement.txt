@@ -1,0 +1,69 @@
+01A-216 GSA Location Comparison Compaction v1.3
+
+Sample request
+--------------
+Places:
+A: Fairfax, VA (GMU)
+B: Richmond, VA
+Direction: A minus B
+
+Dense JSON same-sample measurement
+----------------------------------
+Full bytes: 4216
+Compact bytes: 2631
+Byte reduction: 37.6%
+
+Approximate token estimate using chars/4
+----------------------------------------
+Compact tokens: ~658
+
+Important:
+- The approximate token value is not an exact tokenizer count.
+- The frozen 01A-223 before baseline remains the authoritative before-token baseline:
+  median 4497 bytes, 1570 exact Qwen3.6-35B-A3B tokens.
+- Exact after-token measurement is still pending recovery of the project tokenizer.
+
+Correctness
+-----------
+- Scientific values remain unrounded in JSON and calculations.
+- Both GSA operand values are preserved exactly.
+- Difference and relative difference are preserved exactly.
+- The project 5% comparison threshold and within-threshold flag are preserved.
+- Source, version, dataset, unit, temporal meaning, spatial coordinates,
+  limitations and provisional status remain available.
+- Unavailable/NoData operands preserve status and reason without numeric substitution.
+- Model-facing compact payload contains no JSON null values.
+- Full ADR-0002 result remains available through the opt-in local audit path.
+- Only the compact representation is returned by the MCP tool.
+
+Validation
+----------
+81 targeted GSA tests passed.
+118 broader relevant tests passed.
+git diff --check passed.
+Python compilation passed.
+
+Frozen same-request measurement
+-------------------------------
+Frozen calls: 23
+
+Before median bytes: 4497
+Before min/max bytes: 4468 / 4535
+
+After median bytes: 2782
+After min/max bytes: 2755 / 2820
+
+Median paired byte reduction: 38.1%
+Median-to-median byte reduction: 38.1%
+
+The frozen-call replay is the authoritative byte measurement for v1.3.
+The earlier Fairfax/Richmond example above remains a representative
+same-result example only.
+
+Exact after-Qwen token counts remain pending because the exact project
+tokenizer JSON is not available locally. No chars/4 estimate is used as an
+authoritative frozen-call token count.
+
+Detailed evidence:
+docs/evaluation/01A-216/v1.3-gsa-comparison/frozen-after-measurement.json
+docs/evaluation/01A-216/v1.3-gsa-comparison/frozen-after-measurement.txt

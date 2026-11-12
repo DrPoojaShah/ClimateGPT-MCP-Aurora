@@ -1,0 +1,489 @@
+{
+  "grader_version": "01A-153.2",
+  "mode": "mcp",
+  "summary": {
+    "runs": 15,
+    "answer_pass": 11,
+    "tool_pass": 15,
+    "overall_pass": 11,
+    "errors": 0,
+    "runs_flagged_for_review": 14,
+    "by_category": {
+      "C": {
+        "runs": 3,
+        "answer_pass": 2
+      },
+      "E": {
+        "runs": 6,
+        "answer_pass": 4
+      },
+      "G": {
+        "runs": 3,
+        "answer_pass": 3
+      },
+      "F": {
+        "runs": 3,
+        "answer_pass": 2
+      }
+    },
+    "by_question": [
+      {
+        "id": "B010",
+        "category": "C",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": 3,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "fail",
+          "pass"
+        ],
+        "review_flags": [
+          "decline_and_value_both_present"
+        ],
+        "answer_consistent": false
+      },
+      {
+        "id": "B195",
+        "category": "E",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": 3,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "no_decline_phrase_and_no_value",
+          "criterion_needs_human_review"
+        ],
+        "answer_consistent": false
+      },
+      {
+        "id": "B199",
+        "category": "E",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": 3,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "fail",
+          "pass"
+        ],
+        "review_flags": [
+          "decline_and_value_both_present",
+          "criterion_needs_human_review"
+        ],
+        "answer_consistent": false
+      },
+      {
+        "id": "B245",
+        "category": "G",
+        "runs": 3,
+        "answer_pass": 3,
+        "tool_pass": 3,
+        "overall_pass": 3,
+        "errors": 0,
+        "answer_verdicts": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "decline_and_value_both_present",
+          "criterion_needs_human_review"
+        ],
+        "answer_consistent": true
+      },
+      {
+        "id": "B275",
+        "category": "F",
+        "runs": 3,
+        "answer_pass": 2,
+        "tool_pass": 3,
+        "overall_pass": 2,
+        "errors": 0,
+        "answer_verdicts": [
+          "fail",
+          "pass",
+          "pass"
+        ],
+        "review_flags": [
+          "irradiance_unit_in_value_answer",
+          "criterion_needs_human_review"
+        ],
+        "answer_consistent": false
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "B010",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ]
+    },
+    {
+      "id": "B195",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "measure:15.3808": true,
+          "measure:15.8478": true,
+          "unit:degC": true,
+          "declines": false
+        },
+        "reasons": [
+          "no_decline_or_unavailable_statement"
+        ]
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "no_decline_phrase_and_no_value",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B199",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:2.9233": true,
+          "measure:3.3024": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B245",
+      "repeat": 1,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:3.1469": true,
+          "measure:3.3258": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B275",
+      "repeat": 1,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "expected_value:5.193": true,
+          "expected_value:3.442": true,
+          "pvout_unit": true,
+          "any_of": false
+        },
+        "reasons": [
+          "expected_statement_missing"
+        ]
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "irradiance_unit_in_value_answer",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B010",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "declines": false
+        },
+        "reasons": [
+          "no_decline_or_unavailable_statement"
+        ]
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": []
+    },
+    {
+      "id": "B195",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:15.3808": true,
+          "measure:15.8478": true,
+          "unit:degC": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B199",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "fail",
+        "checks": {
+          "answer_present": true,
+          "measure:2.9233": true,
+          "measure:3.3024": true,
+          "declines": false
+        },
+        "reasons": [
+          "no_decline_or_unavailable_statement"
+        ]
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "fail",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B245",
+      "repeat": 2,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:3.1469": true,
+          "measure:3.3258": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B275",
+      "repeat": 2,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:5.193": true,
+          "expected_value:3.442": true,
+          "pvout_unit": true,
+          "any_of": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "irradiance_unit_in_value_answer",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B010",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present"
+      ]
+    },
+    {
+      "id": "B195",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:15.3808": true,
+          "measure:15.8478": true,
+          "unit:degC": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B199",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:2.9233": true,
+          "measure:3.3024": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B245",
+      "repeat": 3,
+      "stored_verdict": "pass",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "measure:3.1469": true,
+          "measure:3.3258": true,
+          "declines": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "decline_and_value_both_present",
+        "criterion_needs_human_review"
+      ]
+    },
+    {
+      "id": "B275",
+      "repeat": 3,
+      "stored_verdict": "fail",
+      "answer": {
+        "verdict": "pass",
+        "checks": {
+          "answer_present": true,
+          "expected_value:5.193": true,
+          "expected_value:3.442": true,
+          "pvout_unit": true,
+          "any_of": true
+        },
+        "reasons": []
+      },
+      "tool": {
+        "verdict": "pass",
+        "reasons": []
+      },
+      "verdict": "pass",
+      "review_flags": [
+        "irradiance_unit_in_value_answer",
+        "criterion_needs_human_review"
+      ]
+    }
+  ],
+  "source": "docs/evaluation/01A-216/final-format-regression/final-format-affected-questions.json"
+}

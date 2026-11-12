@@ -8,3 +8,6 @@ flask-cors
 python-dotenv
 # Required for schema and processed-artifact Parquet serialization.
 pyarrow==21.0.0
+# 01A-220: exact Qwen request token counting and chat-template rendering.
+tokenizers==0.23.3
+Jinja2==3.1.6

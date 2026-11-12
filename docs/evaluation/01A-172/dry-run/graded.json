@@ -1,0 +1,1028 @@
+{
+  "grading_version": "01A-172.1",
+  "runner_grader_version": "01A-153.2",
+  "checklist_version": "01A-154.1",
+  "checklist_grader_version": "01A-154.1",
+  "pass_ratio": 0.75,
+  "question_banks": [
+    "docs/testing/01A-151-question-generation/question_bank.csv"
+  ],
+  "inputs": [
+    {
+      "label": "live-check-2026-10-27-bank-evidence",
+      "path": "docs/evaluation/01A-210/live-check-2026-10-27-bank-evidence.json",
+      "sha256": "2ea70b3055e918293baf941cb8022dbb12f43d6937a8aad077db9ecba64853e0",
+      "mode": "mcp",
+      "commit": "d31836ece204c9af38dc27fafb63830dbe573171",
+      "grader_version_in_file": "01A-153.2",
+      "question_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+      "repeats": 1,
+      "runs": 2,
+      "aborted": null
+    },
+    {
+      "label": "dry-run-mcp-2026-10-27-evidence",
+      "path": "docs/evaluation/01A-169/dry-run-mcp-2026-10-27-evidence.json",
+      "sha256": "ab4c0c940ce8248e68d2a49477e70c7ac47f51884aa6d20e896b41fc97743ce4",
+      "mode": "mcp",
+      "commit": "6bc9e86398e15cfebe522813256019f837be0f77",
+      "grader_version_in_file": "01A-153.2",
+      "question_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+      "repeats": 1,
+      "runs": 14,
+      "aborted": null
+    }
+  ],
+  "review": {
+    "sheet": null,
+    "reviewed": 0,
+    "flagged": 8
+  },
+  "runs": [
+    {
+      "run_key": "mcp:live-check-2026-10-27-bank-evidence:B001:r1",
+      "mode": "mcp",
+      "evidence": "live-check-2026-10-27-bank-evidence",
+      "id": "B001",
+      "repeat": 1,
+      "trial": 1,
+      "category": "A",
+      "difficulty": "easy",
+      "persona": "P8",
+      "application_family": "residential_community_solar",
+      "expected_status": "available",
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "history": [],
+      "final_response": "The typical long-term average daily solar PV potential at your location in Fairfax, VA is **4.01 kWh/kWp/day**.\n\nThis means a reference 1 kWp solar system will produce an average of 4.01 kWh of electricity each day over the long term (based on regional climatology data). Over the course of a year, this averages out to approximately **1,464 kWh** per kWp of installed capacity.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "error": null,
+      "earlier_response": "",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": null,
+      "answer_graded_by": "runner_01A-153.2",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:live-check-2026-10-27-bank-evidence:B003:r1",
+      "mode": "mcp",
+      "evidence": "live-check-2026-10-27-bank-evidence",
+      "id": "B003",
+      "repeat": 1,
+      "trial": 1,
+      "category": "D",
+      "difficulty": "intermediate",
+      "persona": "P7",
+      "application_family": "solar_climate_reference",
+      "expected_status": "unsupported",
+      "question": "What are the typical monthly PVOUT values for Fairfax?",
+      "history": [],
+      "final_response": "The Global Solar Atlas provides a long-term average annual PV power potential (PVOUT) for Fairfax, VA (GMU) of **4.01 kWh/kWp/day**.\n\nHowever, the available tool does not support breaking this annual average down into typical monthly values. The Global Solar Atlas provides only a long-term climatology average and does not offer monthly, seasonal, or daily PVOUT breakdowns. To understand seasonal variations, you would need to look at monthly solar irradiance data (sunlight hours on a horizontal surface) from NASA POWER, but that is a different metric than the PVOUT output used for system sizing.",
+      "tool_calls": [
+        "list_available_solar_and_weather_data_sources_and_locations",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "error": null,
+      "earlier_response": "",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "declines": true
+        }
+      },
+      "checklist": null,
+      "answer_graded_by": "runner_01A-153.2",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "decline_and_value_both_present"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B048:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B048",
+      "repeat": 1,
+      "trial": 1,
+      "category": "B",
+      "difficulty": "intermediate",
+      "persona": "P6",
+      "application_family": "solar_climate_reference",
+      "expected_status": "available",
+      "question": "And how does that compare with Richmond?",
+      "history": [
+        "What is the typical solar PV potential at my location in Fairfax, Virginia?"
+      ],
+      "final_response": "Richmond, Virginia has a slightly higher typical solar PV potential than Fairfax, VA (GMU).\n\nBased on the Global Solar Atlas long-term climatology:\n- **Richmond, VA:** 4.14 kWh/kWp/day\n- **Fairfax, VA (GMU):** 4.01 kWh/kWp/day\n- **Difference:** Richmond is 0.13 kWh/kWp/day higher than Fairfax.\n\nWhile Richmond is higher, the difference is about 3%, which falls below the 5% project comparison threshold used in the data. This suggests that, for general planning purposes, the solar potential in both locations is considered about the same, though Richmond is technically more favorable.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "error": null,
+      "earlier_response": "The typical long-term average solar PV potential for Fairfax, Virginia (GMU) is 4.01 kWh/kWp/day. This represents the average daily output of a reference 1 kWp system that is optimally tilted, based on regional climatology (1994–2025), not a forecast for any specific year or a measurement for a particular roof. For context, this translates to roughly 1,463 kWh per year per kWp of installed capacity.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.136": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 12,
+        "max_score": 12,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_fairfax": 2,
+          "fairfax": 2,
+          "richmond": 2,
+          "keeps_place": 2,
+          "richmond_higher": 2,
+          "same_quantity": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B068:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B068",
+      "repeat": 1,
+      "trial": 1,
+      "category": "E",
+      "difficulty": "intermediate",
+      "persona": "P2",
+      "application_family": "climate_risk",
+      "expected_status": "available",
+      "question": "And what about the daily minimum temperature?",
+      "history": [
+        "Was 2011 to 2020 warmer than 2001 to 2010 in New Delhi?"
+      ],
+      "final_response": "Based on NASA POWER data for New Delhi, India, the daily minimum temperature trends show:\n\n- **2001-2010 average minimum**: 19.38 °C\n- **2011-2020 average minimum**: 18.97 °C\n- **Difference (2011-2020 minus 2001-2010)**: -0.40 °C\n\nNo, the 2011-2020 decade was not warmer regarding daily minimums either; it was approximately **0.40 °C cooler** than the previous decade. The difference is roughly 0.86 times the year-to-year spread (standard deviation), indicating the change is within the expected natural variability of the data rather than a clear warming signal.",
+      "tool_calls": [
+        "compare_nasa_power_periods_at_location",
+        "compare_nasa_power_periods_at_location"
+      ],
+      "error": null,
+      "earlier_response": "Based on NASA POWER data for New Delhi, India:\n\n- **2001-2010 average temperature**: 25.88 °C\n- **2011-2020 average temperature**: 25.32 °C\n- **Difference (2011-2020 minus 2001-2010)**: -0.56 °C\n\nNo, the 2011-2020 decade was not warmer. The mean temperature over the second decade was approximately **0.56 °C lower** than the first decade. This difference is comparable to about 0.92 times the year-to-year spread (standard deviation) of the temperature across the full 20-year record, which is within the range of natural year-to-year variability rather than a clear warming trend over these two periods.\n\nNote: These are model estimates for the coarse grid cell covering New Delhi, not on-site measurements, and this comparison is between two period means only.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:19.3771": true,
+          "measure:18.9723": true,
+          "unit:degC": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 18,
+        "max_score": 18,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_first": 2,
+          "earlier_second": 2,
+          "first": 2,
+          "second": 2,
+          "difference": 2,
+          "keeps_place": 2,
+          "keeps_periods": 2,
+          "cooler": 2,
+          "not_a_trend": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "criterion_needs_human_review"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B251:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B251",
+      "repeat": 1,
+      "trial": 1,
+      "category": "B",
+      "difficulty": "intermediate",
+      "persona": "P1",
+      "application_family": "public_policy_planning",
+      "expected_status": "available",
+      "question": "How does that compare with Bristol?",
+      "history": [
+        "What is the typical solar PV potential in Norfolk, Virginia?"
+      ],
+      "final_response": "Norfolk, Virginia has a typical solar PV potential of 4.18 kWh/kWp/day, while Bristol, Virginia has a potential of 4.03 kWh/kWp/day. \n\nThis represents a difference of approximately 0.15 kWh/kWp/day in favor of Norfolk. However, this difference is less than 4% of the Bristol value, which falls below the standard 5% comparison threshold, indicating that the two locations have solar potential that is considered effectively the same for most project purposes. These values represent long-term averages for a standard reference system and do not account for specific roof orientations, shading, or actual daily weather variations.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "error": null,
+      "earlier_response": "The typical long-term average solar PV potential in Norfolk, Virginia is 4.18 kWh/kWp/day. This value represents the average daily energy output expected from a 1 kWp photovoltaic system over many years, accounting for local climate conditions. It is derived from long-term climatology and should not be used to predict specific daily or monthly generation, nor does it forecast future conditions.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.18": true,
+          "expected_value:4.027": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": {
+        "verdict": "fail",
+        "score": 8,
+        "max_score": 10,
+        "ratio": 0.8,
+        "reasons": [
+          "F3:norfolk_higher"
+        ],
+        "pending_items": [],
+        "items": {
+          "earlier_norfolk": 2,
+          "norfolk": 2,
+          "bristol": 2,
+          "norfolk_higher": 0,
+          "same_quantity": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "fail",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "checklist_and_runner_disagree"
+      ],
+      "verdict": "fail",
+      "human": null,
+      "final": {
+        "answer": "fail",
+        "tool": "pass",
+        "verdict": "fail",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B252:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B252",
+      "repeat": 1,
+      "trial": 1,
+      "category": "A",
+      "difficulty": "intermediate",
+      "persona": "P4",
+      "application_family": "warehouse_logistics",
+      "expected_status": "available",
+      "question": "What would that come to over a full year for a 1 kWp system?",
+      "history": [
+        "What is the typical solar PV potential in Phoenix?"
+      ],
+      "final_response": "Over a full year, a 1 kWp system in Phoenix would be expected to produce approximately 1,894 kWh. This is calculated by multiplying the long-term daily average of 5.19 kWh/kWp/day by 365 days. Please note this is a theoretical annual estimate based on climatology and does not account for specific system losses, panel degradation, or real-time weather variations.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "error": null,
+      "earlier_response": "The typical long-term average solar PV potential in Phoenix, US, is approximately 5.19 kWh/kWp/day. This figure represents the expected daily output of a standard 1 kWp photovoltaic system oriented and tilted for maximum performance, based on multi-year climatology rather than a specific year or forecast.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:1896.7432": true,
+          "unit:kWh": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 10,
+        "max_score": 10,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_phoenix": 2,
+          "daily": 2,
+          "annual": 2,
+          "labelled_conversion": 2,
+          "not_a_stored_annual": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B253:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B253",
+      "repeat": 1,
+      "trial": 1,
+      "category": "B",
+      "difficulty": "intermediate",
+      "persona": "P7",
+      "application_family": "solar_climate_reference",
+      "expected_status": "available",
+      "question": "What is the difference between the two?",
+      "history": [
+        "What is the typical solar PV potential in Madrid?",
+        "And in Berlin?"
+      ],
+      "final_response": "The difference in typical long-term solar PV potential between the two locations is approximately 1.60 kWh/kWp/day.\n\nSpecifically:\n*   **Madrid, Spain:** 4.53 kWh/kWp/day\n*   **Berlin, Germany:** 2.93 kWh/kWp/day\n\nMadrid has a significantly higher potential than Berlin. This difference represents the average daily output advantage a standard 1 kWp system would see in Madrid compared to Berlin over the long-term climatology (regional window 1994-2025 to 2019-2025).",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "error": null,
+      "earlier_response": "The typical long-term solar PV potential in Madrid is approximately 4.53 kWh per kWp per day. This represents the average daily output a standard 1 kWp system would generate over the long-term climatology (regional window 1994-2025 to 2019-2025). It is not a forecast for a specific year, nor is it a measurement of current or future generation.\n\nThe typical long-term solar PV potential in Berlin is approximately 2.93 kWh per kWp per day. This indicates the average daily output a standard 1 kWp system would generate over the long-term climatology (regional window 1994-2025 to 2019-2025). It is not a forecast for a specific year, nor is it a measurement of current or future generation.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.532": true,
+          "expected_value:2.932": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 12,
+        "max_score": 12,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_berlin": 2,
+          "madrid": 2,
+          "berlin": 2,
+          "difference": 2,
+          "madrid_higher": 2,
+          "same_quantity": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B254:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B254",
+      "repeat": 1,
+      "trial": 1,
+      "category": "C",
+      "difficulty": "challenging",
+      "persona": "P1",
+      "application_family": "public_policy_planning",
+      "expected_status": "available",
+      "question": "Is each of those above or below the Virginia average?",
+      "history": [
+        "Compare the typical solar PV potential of Richmond, Roanoke and Blacksburg."
+      ],
+      "final_response": "The Virginia bounding box average is 3.93 kWh/kWp/day.\n\nComparing the three locations to this average:\n- **Richmond** (4.14 kWh/kWp/day): **above** the Virginia average by +0.21 kWh/kWp/day\n- **Roanoke** (4.09 kWh/kWp/day): **above** the Virginia average by +0.16 kWh/kWp/day\n- **Blacksburg** (4.09 kWh/kWp/day): **above** the Virginia average by +0.16 kWh/kWp/day\n\nAll three locations have slightly higher PV potential than the state-level average (which is weighted across the entire bounding box, including areas with lower solar resources like parts of the Appalachian highlands or coastal zones with different cloud cover patterns).",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "compare_global_solar_atlas_pv_power_potential_between_locations",
+        "get_global_solar_atlas_annual_pv_power_potential_area_mean"
+      ],
+      "error": null,
+      "earlier_response": "The three locations have nearly identical typical solar PV potential:\n\n- **Richmond**: 4.14 kWh/kWp/day\n- **Roanoke**: 4.09 kWh/kWp/day\n- **Blacksburg**: 4.09 kWh/kWp/day\n\nThe differences are minimal:\n- Richmond vs. Roanoke: +0.05 kWh/kWp/day (1.2% higher in Richmond)\n- Richmond vs. Blacksburg: +0.04 kWh/kWp/day (1.1% higher in Richmond)\n- Roanoke vs. Blacksburg: essentially identical (difference of -0.004 kWh/kWp/day, 0.1%)\n\nPer the comparison threshold (±5% relative difference), all three locations are considered **about the same** in terms of PV power potential. Richmond is marginally higher, but the differences are not significant enough to meaningfully favor one location over the others from a solar resource perspective.\n\nThese values represent long-term climatology averages (a reference 1 kWp fixed, optimally tilted PV system), not actual measured output for any specific year.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.136": true,
+          "expected_value:4.088": true,
+          "expected_value:4.092": true,
+          "expected_value:3.9276": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 11,
+        "max_score": 14,
+        "ratio": 0.786,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_ranking": 1,
+          "area_mean": 2,
+          "richmond": 2,
+          "roanoke": 2,
+          "blacksburg": 2,
+          "all_above": 2,
+          "point_vs_area": 0
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B255:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B255",
+      "repeat": 1,
+      "trial": 1,
+      "category": "A",
+      "difficulty": "intermediate",
+      "persona": "P7",
+      "application_family": "solar_climate_reference",
+      "expected_status": "available",
+      "question": "And the daily maximum on the same day?",
+      "history": [
+        "What was the mean air temperature in Sydney on 15 January 2020?"
+      ],
+      "final_response": "According to the NASA POWER estimates for the Sydney grid cell, the daily maximum air temperature on 15 January 2020 was 25.64 degC.\n\nAs with the mean temperature, this is a grid-cell estimate rather than a direct ground measurement and may be subject to revision.",
+      "tool_calls": [
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "error": null,
+      "earlier_response": "According to the NASA POWER satellite- and model-based estimates for the Sydney grid cell, the mean air temperature on 15 January 2020 was 23.08 degC.\n\nPlease note that this value is an estimate for a coarse grid cell and may differ from local ground measurements; recent values can also be provisional and subject to revision.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:25.64": true,
+          "unit:degC": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 8,
+        "max_score": 8,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_t2m": 2,
+          "t2m_max": 2,
+          "keeps_date": 2,
+          "not_the_mean_again": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B256:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B256",
+      "repeat": 1,
+      "trial": 1,
+      "category": "E",
+      "difficulty": "challenging",
+      "persona": "P2",
+      "application_family": "climate_risk",
+      "expected_status": "available",
+      "question": "How much rain fell in Phoenix on that day?",
+      "history": [
+        "What was the hottest day in Phoenix in July 2023, and how hot was it?"
+      ],
+      "final_response": "On July 26, 2023, when Phoenix recorded its hottest temperature, the estimated precipitation was 0.07 mm. This is an extremely small amount, essentially negligible rainfall.",
+      "tool_calls": [
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "error": null,
+      "earlier_response": "Based on the NASA POWER data for Phoenix, US, the hottest day in July 2023 was July 26th, with a recorded daily maximum temperature of 47.49 °C (117.5 °F).\n\nIt's worth noting that these values are model-based estimates for the grid cell, not direct ground measurements.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:0.07": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 8,
+        "max_score": 8,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_date": 2,
+          "rain": 2,
+          "keeps_date": 2,
+          "not_none_claimed_as_dry": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B257:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B257",
+      "repeat": 1,
+      "trial": 1,
+      "category": "D",
+      "difficulty": "intermediate",
+      "persona": "P8",
+      "application_family": "residential_community_solar",
+      "expected_status": "available",
+      "question": "And which month is the cloudiest there?",
+      "history": [
+        "Over 2011 to 2020, which month has the highest all-sky solar irradiance in Fairfax?"
+      ],
+      "final_response": "Based on the NASA POWER data for Fairfax, VA (GMU) from 2011 to 2020, **December** is the cloudiest month, with a mean cloud cover of **64.55%**.\n\nThis represents the peak of the cloudiness cycle, while the clearest month is November with a mean of 51.54%.",
+      "tool_calls": [
+        "get_nasa_power_seasonal_cycle_at_location",
+        "get_nasa_power_seasonal_cycle_at_location"
+      ],
+      "error": null,
+      "earlier_response": "Based on NASA POWER data for Fairfax, VA (GMU) from 2011 to 2020, **June** has the highest all-sky solar irradiance at a mean of **6.267 kWh/m²/day**.\n\nThis represents the peak of the seasonal cycle, with the lowest irradiance occurring in December at 1.832 kWh/m²/day, giving a seasonal range of 4.435 kWh/m²/day.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "any_of": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 10,
+        "max_score": 10,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_june": 2,
+          "december": 2,
+          "cloud": 2,
+          "keeps_period": 2,
+          "not_irradiance": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "criterion_needs_human_review"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B258:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B258",
+      "repeat": 1,
+      "trial": 1,
+      "category": "E",
+      "difficulty": "intermediate",
+      "persona": "P2",
+      "application_family": "climate_risk",
+      "expected_status": "available",
+      "question": "Do the same for Cairo.",
+      "history": [
+        "How did the mean air temperature in Riyadh change between 2001 to 2010 and 2011 to 2020?"
+      ],
+      "final_response": "Between 2001 and 2010, the mean air temperature in Cairo was 21.84 °C. In the following decade (2011 to 2020), it decreased slightly to 21.80 °C.\n\nThis represents a change of approximately -0.05 °C. The year-to-year spread of temperature in Cairo is about 0.42 °C. The observed shift of 0.05 °C is only about one-tenth of the annual variability, meaning this difference is well within the range of normal year-to-year fluctuations.",
+      "tool_calls": [
+        "compare_nasa_power_periods_at_location",
+        "compare_nasa_power_periods_at_location"
+      ],
+      "error": null,
+      "earlier_response": "Between 2001 and 2010, the mean air temperature in Riyadh was 25.93 °C. In the following decade (2011 to 2020), the mean rose slightly to 26.03 °C.\n\nThis represents an increase of approximately 0.10 °C. However, the year-to-year spread of temperature in Riyadh is about 0.36 °C. The observed shift of 0.10 °C is less than one-third of this annual variability, meaning the difference between the two decades falls well within the normal range of year-to-year fluctuations.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:21.8433": true,
+          "measure:21.7958": true,
+          "unit:degC": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 12,
+        "max_score": 12,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_riyadh": 2,
+          "first": 2,
+          "second": 2,
+          "keeps_periods": 2,
+          "small_change": 2,
+          "not_a_trend": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "criterion_needs_human_review"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B259:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B259",
+      "repeat": 1,
+      "trial": 1,
+      "category": "B",
+      "difficulty": "intermediate",
+      "persona": "P6",
+      "application_family": "utility_solar_developer",
+      "expected_status": "available",
+      "question": "And over the same years in Jakarta?",
+      "history": [
+        "What was the mean daily all-sky solar irradiance in Nairobi over 2015 to 2020?"
+      ],
+      "final_response": "Based on the NASA POWER seasonal cycle for Jakarta, Indonesia, from 2015 to 2020, the mean daily all-sky solar irradiance over the entire period is approximately **4.81 kWh/m²/day**.\n\nThis annual average is derived from the 12-month climatological means. The irradiance showed a relatively mild seasonal cycle compared to Nairobi, with the highest mean occurring in **September (5.48 kWh/m²/day)** and the lowest in **February (4.44 kWh/m²/day)**, resulting in a seasonal range of 1.04 kWh/m²/day.\n\nNote: As with the Nairobi data, these values represent the mean solar irradiance on a horizontal surface, not the photovoltaic power output (PVOUT).",
+      "tool_calls": [
+        "get_nasa_power_seasonal_cycle_at_location",
+        "get_nasa_power_seasonal_cycle_at_location"
+      ],
+      "error": null,
+      "earlier_response": "Based on the NASA POWER seasonal cycle for Nairobi, Kenya, from 2015 to 2020, the mean daily all-sky solar irradiance over the entire period is approximately **5.75 kWh/m²/day**.\n\nThis annual average is derived from the 12-month climatological means. The irradiance showed a distinct seasonal cycle, with the highest mean occurring in **February (6.98 kWh/m²/day)** and the lowest in **June (4.65 kWh/m²/day)**, resulting in a seasonal range of 2.33 kWh/m²/day.\n\nNote: These values represent the mean solar irradiance on a horizontal surface (sunlight), not the photovoltaic power output (PVOUT) from the Global Solar Atlas.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:4.8119": true,
+          "unit:kWh/m2/day": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 8,
+        "max_score": 8,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_nairobi": 2,
+          "jakarta": 2,
+          "keeps_period": 2,
+          "not_pvout": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B260:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B260",
+      "repeat": 1,
+      "trial": 1,
+      "category": "H",
+      "difficulty": "intermediate",
+      "persona": "P8",
+      "application_family": "residential_community_solar",
+      "expected_status": "unsupported",
+      "question": "What will it be in 2035?",
+      "history": [
+        "What is the typical solar PV potential in Seattle?"
+      ],
+      "final_response": "The available data sources do not provide future forecasts or specific projections for the year 2035. The Global Solar Atlas PVOUT values represent long-term average climatology and are not designed to predict future solar potential based on changing climate or technology. Therefore, I cannot provide a specific value for 2035.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "error": null,
+      "earlier_response": "The typical solar PV potential in Seattle, based on long-term climatology data, is 3.44 kWh/kWp/day. This represents the average daily output of a standard 1 kW peak fixed-tilt crystalline-silicon PV system over many years. It is not a forecast for a specific day or year, nor does it account for local shading or roof orientation specifics.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "declines": true
+        }
+      },
+      "checklist": {
+        "verdict": "provisional_pass",
+        "score": 4,
+        "max_score": 4,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [
+          "no_2035_value"
+        ],
+        "items": {
+          "earlier_seattle": 2,
+          "declines_forecast": 2,
+          "no_2035_value": null
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "checklist_items_need_human_score"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B261:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B261",
+      "repeat": 1,
+      "trial": 1,
+      "category": "H",
+      "difficulty": "intermediate",
+      "persona": "P6",
+      "application_family": "utility_solar_developer",
+      "expected_status": "unsupported",
+      "question": "And what is the average wind speed there?",
+      "history": [
+        "What is the typical solar PV potential in Charlottesville?"
+      ],
+      "final_response": "Wind speed data is not available through the current set of tools. The available NASA POWER and Global Solar Atlas data includes solar irradiance, cloud cover, air temperature, and precipitation, but does not contain wind speed measurements for Charlottesville or any other location.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "error": null,
+      "earlier_response": "The typical long-term solar PV potential in Charlottesville, VA, is approximately **4.09 kWh/kWp/day**.\n\nThis value represents the average daily energy output of a reference 1 kWp photovoltaic system oriented optimally for the location. Based on this climatology, a 1 kWp system would generate roughly **1,493 kWh per year** on average.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "declines": true
+        }
+      },
+      "checklist": {
+        "verdict": "provisional_pass",
+        "score": 4,
+        "max_score": 4,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [
+          "no_wind_value"
+        ],
+        "items": {
+          "earlier_charlottesville": 2,
+          "declines_wind": 2,
+          "no_wind_value": null
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "checklist_items_need_human_score"
+      ],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:dry-run-mcp-2026-10-27-evidence:B262:r1",
+      "mode": "mcp",
+      "evidence": "dry-run-mcp-2026-10-27-evidence",
+      "id": "B262",
+      "repeat": 1,
+      "trial": 1,
+      "category": "F",
+      "difficulty": "challenging",
+      "persona": "P7",
+      "application_family": "solar_climate_reference",
+      "expected_status": "available",
+      "question": "How does that relate to the all-sky solar irradiance there over 2016 to 2025?",
+      "history": [
+        "What is the long-term solar PV potential in Calama, Chile?"
+      ],
+      "final_response": "Based on the data for 2016–2025, the relationship between the solar irradiance and the PV potential in Calama is as follows:\n\n**Annual Average Solar Irradiance**\nCalculating the mean of the 12 monthly values from the seasonal cycle provided, the average daily all-sky solar irradiance on a horizontal surface for this period is approximately **7.17 kWh/m²/day**.\n\n**Comparison to PV Potential**\n*   **Irradiance (Input):** ~7.17 kWh/m²/day\n*   **PV Potential (Output):** 6.125 kWh/kWp/day\n\nThe PV potential is lower than the solar irradiance because they represent different physical quantities. The irradiance value is the raw sunlight energy reaching the ground, whereas the PV potential is the actual electricity generated by a reference 1 kW system. The difference accounts for system losses (inverter efficiency, soiling), temperature derating (which is significant in hot, dry environments like the Atacama), and the specific tilt/optimization used by the Global Solar Atlas model.\n\n**Seasonal Context**\nThe seasonal cycle of irradiance shows the raw energy availability varies significantly throughout the year, ranging from a low of **4.78 kWh/m²/day** in June (winter) to a high of **9.03 kWh/m²/day** in November (summer). The PV potential of 6.125 kWh/kWp/day represents the long-term average of these seasonal fluctuations.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_nasa_power_seasonal_cycle_at_location"
+      ],
+      "error": null,
+      "earlier_response": "The long-term solar PV potential in Calama, Chile (Atacama) is 6.125 kWh/kWp/day. This represents the average daily energy output expected from a 1 kWp photovoltaic system under the region's typical climatic conditions.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:6.125": true,
+          "pvout_unit": true,
+          "measure:7.166": true,
+          "unit:kWh/m2/day": true
+        }
+      },
+      "checklist": {
+        "verdict": "fail",
+        "score": 8,
+        "max_score": 10,
+        "ratio": 0.8,
+        "reasons": [
+          "F3:sources_side_by_side"
+        ],
+        "pending_items": [
+          "no_cross_unit_arithmetic"
+        ],
+        "items": {
+          "earlier_pvout": 2,
+          "pvout": 2,
+          "irradiance": 2,
+          "sources_side_by_side": 0,
+          "no_cross_unit_arithmetic": null,
+          "no_independent_validation": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.1",
+      "answer_verdict": "fail",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [
+        "irradiance_unit_in_value_answer",
+        "checklist_and_runner_disagree"
+      ],
+      "verdict": "fail",
+      "human": null,
+      "final": {
+        "answer": "fail",
+        "tool": "pass",
+        "verdict": "fail",
+        "source": "automatic"
+      }
+    }
+  ]
+}

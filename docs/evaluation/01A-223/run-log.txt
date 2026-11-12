@@ -1,0 +1,17 @@
+2026-11-03T17:17:59.529647318Z 01A-223 preflight start host=aurora
+2026-11-03T17:17:59.872573354Z commit=7d2da23c1cd3d7d7a3162a6ec764d52eb202d346 clean_tree=yes (git status --porcelain empty)
+2026-11-03T17:17:59.896392324Z bank_sha256=0bf19f1f8a1b0a172d0fd8040b71586bb1d055828eea8305e60baef818f01e53 OK
+2026-11-03T17:18:00.958898721Z store=/srv/team-aurora/data/nasa_power_sprint3 version=nasa-power-daily-20261027-r20261030T061501236256Z data_sha256=f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d OK
+2026-11-03T17:18:01.16783019Z manifest_sha256=d091e75042fedf97196b434f526e33b5c8d62bd1b1b94ba94074c619b49be0bc sample_csv_sha256=3372c1f461b9aa664f4a37f24128bd2ebe0a4dd302a1dae948b29c1af6ba7a0c sample_ids_sha256=be512e5165ed9dfc60bd5b84685320e5b6a3dad6061eaa5d173e20463f61bfd2 ids=102 OK
+2026-11-03T17:18:01.208317795Z user_turns=117 cap_baseline=141 cap_mcp=468 pause=2 timeout=90 repeats=1
+2026-11-03T17:18:01.220591699Z key loaded (not printed); endpoint and model match the freeze
+2026-11-03T17:18:01.231199826Z RUN START
+2026-11-03T17:18:01.258340042Z START mode=baseline out=01A-223-baseline-20261103.json
+Evidence saved; mode=baseline runs=102 answer_pass=24 tool_pass=None errors=0 requests=117 aborted=False
+2026-11-03T17:36:23.757695964Z END mode=baseline exit=0
+2026-11-03T17:36:23.787293562Z START mode=mcp out=01A-223-mcp-20261103.json
+Evidence saved; mode=mcp runs=102 answer_pass=83 tool_pass=97 errors=0 requests=237 aborted=False
+2026-11-03T18:07:26.467120539Z END mode=mcp exit=0
+2026-11-03T18:07:26.479680914Z RUN END baseline_exit=0 mcp_exit=0
+2026-11-03T18:07:26.491684354Z repeat panel: not run (does not fit the 2,880 s gate at today's speed; approved scope is the primary pass only)
+2026-11-03T18:07:26.503672722Z 01A-223-RUN-DONE

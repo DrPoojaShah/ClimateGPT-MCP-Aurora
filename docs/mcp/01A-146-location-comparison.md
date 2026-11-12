@@ -15,13 +15,25 @@ and lists containing anything other than two locations.
 
 ## Response
 
-The response contains the unchanged source records A and B, followed by
-one comparison record. All three must pass validate_record.
+`compare_records()` constructs the unchanged source records A and B followed by
+one comparison record, and all three must pass `validate_record`.
 
-The comparison has record_kind=comparison, data_basis=derived,
-statistic=difference, aggregation_method=null and ordered operand IDs.
-Its value is A.value minus B.value, in kWh/kWp/day.
-The envelope explicitly states direction="A minus B".
+From 01A-216 v1.3r1, those full ADR records remain the calculation and audit
+source of truth but are not repeated directly in the model-facing payload.
+The MCP boundary sends one compact representation with shared provenance and
+temporal metadata stated once, compact operand rows, exact unrounded source
+values, and a compact comparison object.
+
+The comparison semantics are unchanged: `record_kind=comparison`,
+`data_basis=derived`, `statistic=difference`, `aggregation_method=null`,
+ordered operand IDs, and value `A.value - B.value` in `kWh/kWp/day`.
+The compact summary states direction `A minus B`.
+
+Null-only ADR fields are represented structurally instead of serialized as
+JSON null values. Unavailable operands omit the numeric value and preserve the
+original reason in the exception map. The untouched full result may be written
+to the opt-in local audit path configured by
+`TEAM_AURORA_FULL_RESULT_AUDIT`.
 
 Operands must be compatible GSA PVOUT point records with matching release,
 units, data basis, resolution and temporal metadata.
@@ -56,10 +68,11 @@ Missing or malformed source data return error / data_access_failure,
 without exposing file paths or tracebacks.
 Invalid arguments return error / invalid_parameter.
 
-The response includes an explanation and limitations.
-source_details_tool is null because the consolidated source-details tool
-is not implemented in this checkout. The documentation reference is
-docs/mcp/01A-82-gsa-tool-description.md.
+The compact response preserves the limitations, comparison explanation and
+the documentation reference `docs/mcp/01A-82-gsa-tool-description.md`.
+The explanation remains model-facing because it carries the reason when a
+relative difference or threshold result is unavailable, including the
+zero-denominator case.
 
 ## Real MCP evidence
 

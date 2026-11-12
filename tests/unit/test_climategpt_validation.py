@@ -1,5 +1,6 @@
 """Offline regressions for secret-safe diagnostics and untrusted function calls."""
 
+import http.client
 import json
 from unittest.mock import patch
 import urllib.error
@@ -53,6 +54,10 @@ def test_reject_untrusted_calls(invalid):
     [
         (TimeoutError("secret-value"), "timeout"),
         (urllib.error.URLError("secret-value"), "connection_error"),
+        # 01A-219 pilot rerun 1: reset after the connection was made
+        (ConnectionResetError(104, "secret-value"), "connection_error"),
+        (http.client.RemoteDisconnected("secret-value"), "connection_error"),
+        (http.client.IncompleteRead(b"secret-value"), "connection_error"),
         (
             urllib.error.HTTPError(
                 "https://example.test", 401, "secret-value", {}, None

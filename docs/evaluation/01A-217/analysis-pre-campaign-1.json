@@ -1,0 +1,2183 @@
+[
+  {
+    "file": "docs/evaluation/01A-223/01A-223-mcp-20261103.json",
+    "mode": "mcp",
+    "runs": 102,
+    "questions": 102,
+    "multi_turn_runs": 14,
+    "network_retries": 0,
+    "max_model_requests": 6,
+    "runs_over_3_requests": 14,
+    "questions_over_3_requests": [
+      "B024",
+      "B048",
+      "B068",
+      "B070",
+      "B221",
+      "B251",
+      "B253",
+      "B254",
+      "B255",
+      "B256",
+      "B257",
+      "B258",
+      "B259",
+      "B262"
+    ],
+    "runs_over_5_requests": 1,
+    "questions_over_5_requests": [
+      "B253"
+    ],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "B253",
+        "repeat": 1,
+        "user_turns": 3,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      },
+      {
+        "question": "B254",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 6,
+        "max_calls_in_one_response": 3,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location",
+          "compare+compare",
+          "answer",
+          "area_mean",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B024",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 13,
+        "max_calls_in_one_response": 8,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "B024",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 13,
+        "max_calls_in_one_response": 8,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "B110",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "B130",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 6,
+        "max_calls_in_one_response": 6,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "B253",
+        "repeat": 1,
+        "user_turns": 3,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "B045",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 8,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 4,
+        "most_repeated_call": [
+          "at_location",
+          2
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location",
+          "at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B070",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 2,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "at_location",
+          2
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "at_location+get_nasa_power_seasonal_cycle_at_location",
+          "at_location",
+          "at_location",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B120",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 2,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "nasa_daily",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B209",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 2,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "nasa_daily",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B221",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 9,
+        "max_calls_in_one_response": 3,
+        "identical_repeats": 3,
+        "most_repeated_call": [
+          "at_location",
+          2
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "compare"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location",
+          "compare+compare+compare",
+          "at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-223/01A-223-baseline-20261103.json",
+    "mode": "baseline",
+    "runs": 102,
+    "questions": 102,
+    "multi_turn_runs": 14,
+    "network_retries": 0,
+    "max_model_requests": 3,
+    "runs_over_3_requests": 0,
+    "questions_over_3_requests": [],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "B253",
+        "repeat": 1,
+        "user_turns": 3,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      },
+      {
+        "question": "B048",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      },
+      {
+        "question": "B068",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [],
+    "repeated_calls": []
+  },
+  {
+    "file": "docs/evaluation/01A-169/dry-run-mcp-2026-10-27-evidence.json",
+    "mode": "mcp",
+    "runs": 14,
+    "questions": 14,
+    "multi_turn_runs": 14,
+    "network_retries": 0,
+    "max_model_requests": 6,
+    "runs_over_3_requests": 12,
+    "questions_over_3_requests": [
+      "B048",
+      "B068",
+      "B251",
+      "B253",
+      "B254",
+      "B255",
+      "B256",
+      "B257",
+      "B258",
+      "B259",
+      "B261",
+      "B262"
+    ],
+    "runs_over_5_requests": 2,
+    "questions_over_5_requests": [
+      "B253",
+      "B256"
+    ],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "B256",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "answer",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2",
+          "global_requests>5 (rejected option)"
+        ]
+      },
+      {
+        "question": "B253",
+        "repeat": 1,
+        "user_turns": 3,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      },
+      {
+        "question": "B254",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 7,
+        "max_calls_in_one_response": 3,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "compare"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location",
+          "compare+compare+compare",
+          "answer",
+          "area_mean",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "B253",
+        "repeat": 1,
+        "user_turns": 3,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      },
+      {
+        "question": "B256",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "answer",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2",
+          "global_requests>5 (rejected option)"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "B256",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "answer",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2",
+          "global_requests>5 (rejected option)"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-153/pilot-mcp-2026-10-15-full.json",
+    "mode": "mcp",
+    "runs": 90,
+    "questions": 30,
+    "multi_turn_runs": 6,
+    "network_retries": 0,
+    "max_model_requests": 4,
+    "runs_over_3_requests": 6,
+    "questions_over_3_requests": [
+      "P-B056",
+      "P-B071",
+      "P-B110",
+      "P-T01"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "P-B056",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 13,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "nasa_daily",
+          1
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "P-B110",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 9,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "compare"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean",
+          "compare",
+          "compare",
+          "compare",
+          "compare",
+          "at_location",
+          "at_location",
+          "at_location",
+          "at_location"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "P-B071",
+        "repeat": 3,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "nasa_daily",
+          "at_location"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [],
+    "repeated_calls": [
+      {
+        "question": "P-B158",
+        "repeat": 3,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 2,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "at_location",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "at_location",
+          "at_location"
+        ],
+        "would_stop": []
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-153/pilot-mcp-2026-10-15.json",
+    "mode": "mcp",
+    "runs": 43,
+    "questions": 30,
+    "multi_turn_runs": 2,
+    "network_retries": 0,
+    "max_model_requests": 6,
+    "runs_over_3_requests": 3,
+    "questions_over_3_requests": [
+      "P-B016",
+      "P-B082",
+      "P-T01"
+    ],
+    "runs_over_5_requests": 1,
+    "questions_over_5_requests": [
+      "P-T01"
+    ],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "P-T01",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "area_mean",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "at_location",
+          "area_mean",
+          "area_mean"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      },
+      {
+        "question": "P-B016",
+        "repeat": 2,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 14,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "nasa_daily",
+          1
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": "http_error",
+        "verdict": "error",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "P-B082",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "nasa_daily",
+          1
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "P-T01",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "area_mean",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "at_location",
+          "area_mean",
+          "area_mean"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "P-T01",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 6,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "area_mean",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "at_location",
+          "area_mean",
+          "area_mean"
+        ],
+        "would_stop": [
+          "global_requests>5 (rejected option)"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-153/pilot-baseline-2026-10-15.json",
+    "mode": "baseline",
+    "runs": 90,
+    "questions": 30,
+    "multi_turn_runs": 6,
+    "network_retries": 0,
+    "max_model_requests": 2,
+    "runs_over_3_requests": 0,
+    "questions_over_3_requests": [],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "P-B047-B048",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      },
+      {
+        "question": "P-T01",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 0,
+        "max_calls_in_one_response": null,
+        "identical_repeats": 0,
+        "most_repeated_call": null,
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "fail",
+        "pattern": [],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [],
+    "repeated_calls": []
+  },
+  {
+    "file": "docs/evaluation/01A-211/pilot-mcp-2026-10-29-vm-c317a30.json",
+    "mode": "mcp",
+    "runs": 90,
+    "questions": 30,
+    "multi_turn_runs": 6,
+    "network_retries": 0,
+    "max_model_requests": 5,
+    "runs_over_3_requests": 5,
+    "questions_over_3_requests": [
+      "P-B047-B048",
+      "P-T01"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "P-T01",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "area_mean",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "area_mean",
+          "area_mean",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 2,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "compare+compare",
+          "answer",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "P-B110",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B110",
+        "repeat": 2,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B110",
+        "repeat": 3,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 3,
+        "user_turns": 2,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 10,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "P-T01",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "area_mean",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "area_mean",
+          "area_mean",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-211/pilot-mcp-2026-10-28-local-run3-c317a30.json",
+    "mode": "mcp",
+    "runs": 90,
+    "questions": 30,
+    "multi_turn_runs": 6,
+    "network_retries": 0,
+    "max_model_requests": 5,
+    "runs_over_3_requests": 5,
+    "questions_over_3_requests": [
+      "P-B047-B048",
+      "P-T01"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "P-B047-B048",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 16,
+        "max_calls_in_one_response": 6,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "compare",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "compare"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "compare+compare+compare+compare+compare",
+          "compare+compare+compare+compare+compare+compare",
+          "at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 3,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-T01",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 2,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location",
+          "answer",
+          "area_mean",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "P-B110",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 1,
+        "user_turns": 2,
+        "model_requests": 5,
+        "network_retries": 0,
+        "tool_calls": 16,
+        "max_calls_in_one_response": 6,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "compare",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location",
+          "compare"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "compare+compare+compare+compare+compare",
+          "compare+compare+compare+compare+compare+compare",
+          "at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B110",
+        "repeat": 2,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+area_mean",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 2,
+        "user_turns": 2,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 10,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B110",
+        "repeat": 3,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 5,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "area_mean",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "area_mean+at_location+at_location+at_location+at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "P-B047-B048",
+        "repeat": 3,
+        "user_turns": 2,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 10,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "at_location",
+          1
+        ],
+        "same_tool_many_args": [
+          "at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location+at_location",
+          "answer",
+          "compare",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      }
+    ],
+    "repeated_calls": []
+  },
+  {
+    "file": "docs/evaluation/01A-180/climategpt-mcp-2026-10-30.json",
+    "mode": "mcp",
+    "runs": 84,
+    "questions": 28,
+    "multi_turn_runs": 0,
+    "network_retries": 0,
+    "max_model_requests": 4,
+    "runs_over_3_requests": 3,
+    "questions_over_3_requests": [
+      "R11",
+      "R15",
+      "R26"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "R15",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 2,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          2
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily+nasa_daily",
+          "nasa_daily",
+          "nasa_daily+nasa_daily",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "R26",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2"
+        ]
+      },
+      {
+        "question": "R11",
+        "repeat": 2,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "get_nasa_power_seasonal_cycle_at_location",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "get_nasa_power_seasonal_cycle_at_location",
+          "get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "R26",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "R15",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 5,
+        "max_calls_in_one_response": 2,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          2
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily+nasa_daily",
+          "nasa_daily",
+          "nasa_daily+nasa_daily",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "R26",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 2,
+        "most_repeated_call": [
+          "nasa_daily",
+          3
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily",
+          "answer"
+        ],
+        "would_stop": [
+          "duplicate_call>2"
+        ]
+      },
+      {
+        "question": "R11",
+        "repeat": 2,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 3,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 1,
+        "most_repeated_call": [
+          "get_nasa_power_seasonal_cycle_at_location",
+          2
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "get_nasa_power_seasonal_cycle_at_location",
+          "get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-204/pending-14-evidence-part1.json",
+    "mode": "mcp",
+    "runs": 7,
+    "questions": 7,
+    "multi_turn_runs": 0,
+    "network_retries": 0,
+    "max_model_requests": 4,
+    "runs_over_3_requests": 1,
+    "questions_over_3_requests": [
+      "B024"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "B024",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 3,
+        "most_repeated_call": [
+          "compare",
+          2
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "compare+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "compare+compare+compare",
+          "compare+compare+compare"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      },
+      {
+        "question": "B018",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 1,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "answer"
+        ],
+        "would_stop": []
+      },
+      {
+        "question": "B020",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 2,
+        "network_retries": 0,
+        "tool_calls": 1,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "compare_nasa_power_periods_at_location",
+          1
+        ],
+        "same_tool_many_args": [],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "compare_nasa_power_periods_at_location",
+          "answer"
+        ],
+        "would_stop": []
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "B024",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 3,
+        "most_repeated_call": [
+          "compare",
+          2
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "compare+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "compare+compare+compare",
+          "compare+compare+compare"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      }
+    ],
+    "repeated_calls": [
+      {
+        "question": "B024",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 11,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 3,
+        "most_repeated_call": [
+          "compare",
+          2
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "compare+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "compare+compare+compare",
+          "compare+compare+compare"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "docs/evaluation/01A-204/pending-14-evidence-part2.json",
+    "mode": "mcp",
+    "runs": 7,
+    "questions": 7,
+    "multi_turn_runs": 0,
+    "network_retries": 0,
+    "max_model_requests": 4,
+    "runs_over_3_requests": 2,
+    "questions_over_3_requests": [
+      "B033",
+      "B067"
+    ],
+    "runs_over_5_requests": 0,
+    "questions_over_5_requests": [],
+    "runs_over_8_requests": 0,
+    "questions_over_8_requests": [],
+    "runs_over_5_user_turns": 0,
+    "questions_over_5_user_turns": [],
+    "longest": [
+      {
+        "question": "B033",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 8,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "compare+compare+compare+compare",
+          "get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      },
+      {
+        "question": "B067",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      },
+      {
+        "question": "B032",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 9,
+        "max_calls_in_one_response": 8,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "compare+compare+compare+compare+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      }
+    ],
+    "would_stop": [
+      {
+        "question": "B032",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 3,
+        "network_retries": 0,
+        "tool_calls": 9,
+        "max_calls_in_one_response": 8,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": null,
+        "error": null,
+        "verdict": "pass",
+        "pattern": [
+          "list_sources",
+          "compare+compare+compare+compare+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "answer"
+        ],
+        "would_stop": [
+          "tool_calls_per_response>4"
+        ]
+      },
+      {
+        "question": "B033",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 8,
+        "max_calls_in_one_response": 4,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "compare",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "compare+compare+compare+compare",
+          "get_nasa_power_seasonal_cycle_at_location+get_nasa_power_seasonal_cycle_at_location",
+          "get_nasa_power_seasonal_cycle_at_location"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      },
+      {
+        "question": "B067",
+        "repeat": 1,
+        "user_turns": 1,
+        "model_requests": 4,
+        "network_retries": 0,
+        "tool_calls": 4,
+        "max_calls_in_one_response": 1,
+        "identical_repeats": 0,
+        "most_repeated_call": [
+          "list_sources",
+          1
+        ],
+        "same_tool_many_args": [
+          "nasa_daily"
+        ],
+        "failure": "max_tool_rounds_exceeded",
+        "error": null,
+        "verdict": "fail",
+        "pattern": [
+          "list_sources",
+          "nasa_daily",
+          "nasa_daily",
+          "nasa_daily"
+        ],
+        "would_stop": [
+          "per_turn_cap_4 (already enforced)"
+        ]
+      }
+    ],
+    "repeated_calls": []
+  }
+]

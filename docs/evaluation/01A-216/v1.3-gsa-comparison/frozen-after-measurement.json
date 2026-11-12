@@ -1,0 +1,489 @@
+{
+  "candidate": "01A-216-v1.3",
+  "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+  "measurement_basis": "Exact frozen calls from before/sample-calls-all.json replayed against the current retained MCP tool implementation. Bytes measure the actual returned TextContent.text UTF-8 payload, paired to before/result-bytes.csv.",
+  "calls": 23,
+  "before": {
+    "median_bytes": 4497,
+    "min_bytes": 4468,
+    "max_bytes": 4535,
+    "mean_bytes": 4498.130434782609
+  },
+  "after": {
+    "median_bytes": 2782,
+    "min_bytes": 2755,
+    "max_bytes": 2820,
+    "mean_bytes": 2784.782608695652
+  },
+  "reduction": {
+    "median_of_paired_call_reductions_pct": 38.13333333333333,
+    "reduction_from_before_after_medians_pct": 38.13653546808984
+  },
+  "token_measurement": {
+    "exact_after_qwen_tokens": null,
+    "status": "pending; exact project tokenizer JSON is not available locally",
+    "note": "Do not substitute chars/4 for the authoritative frozen-call token measurement."
+  },
+  "rows": [
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B010",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "places": [
+          "Harrisonburg, VA",
+          "Virginia Beach, VA"
+        ]
+      },
+      "before_bytes_utf8": 4531,
+      "after_bytes_utf8": 2817,
+      "before_characters": 4531,
+      "after_characters": 2817,
+      "byte_reduction": 1714,
+      "byte_reduction_pct": 37.828293974839994,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B010",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_3",
+      "arguments": {
+        "places": [
+          "Harrisonburg, VA",
+          "Roanoke, VA"
+        ]
+      },
+      "before_bytes_utf8": 4500,
+      "after_bytes_utf8": 2787,
+      "before_characters": 4500,
+      "after_characters": 2787,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.06666666666667,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B010",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_4",
+      "arguments": {
+        "places": [
+          "Blacksburg, VA",
+          "Virginia Beach, VA"
+        ]
+      },
+      "before_bytes_utf8": 4515,
+      "after_bytes_utf8": 2801,
+      "before_characters": 4515,
+      "after_characters": 2801,
+      "byte_reduction": 1714,
+      "byte_reduction_pct": 37.96234772978959,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B043",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Cairo, Egypt",
+          "Berlin, Germany"
+        ]
+      },
+      "before_bytes_utf8": 4506,
+      "after_bytes_utf8": 2791,
+      "before_characters": 4506,
+      "after_characters": 2791,
+      "byte_reduction": 1715,
+      "byte_reduction_pct": 38.06036395916556,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B048",
+      "repeat": 1,
+      "round": 3,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "places": [
+          "Fairfax, VA (GMU)",
+          "Richmond, VA"
+        ]
+      },
+      "before_bytes_utf8": 4492,
+      "after_bytes_utf8": 2782,
+      "before_characters": 4492,
+      "after_characters": 2782,
+      "byte_reduction": 1710,
+      "byte_reduction_pct": 38.06767586821015,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B073",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Phoenix, US",
+          "Seattle, US"
+        ]
+      },
+      "before_bytes_utf8": 4497,
+      "after_bytes_utf8": 2782,
+      "before_characters": 4497,
+      "after_characters": 2782,
+      "byte_reduction": 1715,
+      "byte_reduction_pct": 38.13653546808984,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B075",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Richmond, VA",
+          "Norfolk, VA"
+        ]
+      },
+      "before_bytes_utf8": 4479,
+      "after_bytes_utf8": 2765,
+      "before_characters": 4479,
+      "after_characters": 2765,
+      "byte_reduction": 1714,
+      "byte_reduction_pct": 38.26747041750391,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B075",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "places": [
+          "Richmond, VA",
+          "Arlington, VA"
+        ]
+      },
+      "before_bytes_utf8": 4472,
+      "after_bytes_utf8": 2759,
+      "before_characters": 4472,
+      "after_characters": 2759,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.30500894454383,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B075",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_3",
+      "arguments": {
+        "places": [
+          "Norfolk, VA",
+          "Arlington, VA"
+        ]
+      },
+      "before_bytes_utf8": 4488,
+      "after_bytes_utf8": 2775,
+      "before_characters": 4488,
+      "after_characters": 2775,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.168449197860966,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B124",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Calama, Chile (Atacama)",
+          "Cairo, Egypt"
+        ]
+      },
+      "before_bytes_utf8": 4517,
+      "after_bytes_utf8": 2806,
+      "before_characters": 4517,
+      "after_characters": 2806,
+      "byte_reduction": 1711,
+      "byte_reduction_pct": 37.8791233119327,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B221",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_4",
+      "arguments": {
+        "places": [
+          "Charlottesville, VA",
+          "Blacksburg, VA"
+        ]
+      },
+      "before_bytes_utf8": 4487,
+      "after_bytes_utf8": 2774,
+      "before_characters": 4487,
+      "after_characters": 2774,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.17695564965456,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B221",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_5",
+      "arguments": {
+        "places": [
+          "Charlottesville, VA",
+          "Roanoke, VA"
+        ]
+      },
+      "before_bytes_utf8": 4511,
+      "after_bytes_utf8": 2798,
+      "before_characters": 4511,
+      "after_characters": 2798,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 37.97384172023941,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B221",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_6",
+      "arguments": {
+        "places": [
+          "Blacksburg, VA",
+          "Roanoke, VA"
+        ]
+      },
+      "before_bytes_utf8": 4486,
+      "after_bytes_utf8": 2773,
+      "before_characters": 4486,
+      "after_characters": 2773,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.18546589389211,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B223",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Charlottesville, VA",
+          "Blacksburg, VA"
+        ]
+      },
+      "before_bytes_utf8": 4487,
+      "after_bytes_utf8": 2774,
+      "before_characters": 4487,
+      "after_characters": 2774,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.17695564965456,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B225",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Arlington, VA",
+          "Fairfax, VA (GMU)"
+        ]
+      },
+      "before_bytes_utf8": 4504,
+      "after_bytes_utf8": 2795,
+      "before_characters": 4504,
+      "after_characters": 2795,
+      "byte_reduction": 1709,
+      "byte_reduction_pct": 37.94404973357016,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B228",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Richmond, VA",
+          "Charlottesville, VA"
+        ]
+      },
+      "before_bytes_utf8": 4502,
+      "after_bytes_utf8": 2789,
+      "before_characters": 4502,
+      "after_characters": 2789,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.04975566414927,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B251",
+      "repeat": 1,
+      "round": 3,
+      "tool_call_id": "call_2",
+      "arguments": {
+        "places": [
+          "Norfolk, VA",
+          "Bristol, VA"
+        ]
+      },
+      "before_bytes_utf8": 4484,
+      "after_bytes_utf8": 2771,
+      "before_characters": 4484,
+      "after_characters": 2771,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.20249776984835,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B253",
+      "repeat": 1,
+      "round": 5,
+      "tool_call_id": "call_3",
+      "arguments": {
+        "places": [
+          "Madrid, Spain",
+          "Berlin, Germany"
+        ]
+      },
+      "before_bytes_utf8": 4510,
+      "after_bytes_utf8": 2795,
+      "before_characters": 4510,
+      "after_characters": 2795,
+      "byte_reduction": 1715,
+      "byte_reduction_pct": 38.02660753880266,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B254",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_4",
+      "arguments": {
+        "places": [
+          "Richmond, VA",
+          "Roanoke, VA"
+        ]
+      },
+      "before_bytes_utf8": 4468,
+      "after_bytes_utf8": 2755,
+      "before_characters": 4468,
+      "after_characters": 2755,
+      "byte_reduction": 1713,
+      "byte_reduction_pct": 38.339301700984784,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B254",
+      "repeat": 1,
+      "round": 2,
+      "tool_call_id": "call_5",
+      "arguments": {
+        "places": [
+          "Roanoke, VA",
+          "Blacksburg, VA"
+        ]
+      },
+      "before_bytes_utf8": 4489,
+      "after_bytes_utf8": 2775,
+      "before_characters": 4489,
+      "after_characters": 2775,
+      "byte_reduction": 1714,
+      "byte_reduction_pct": 38.182223212296726,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B264",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Seattle, US",
+          "Phoenix, US"
+        ]
+      },
+      "before_bytes_utf8": 4500,
+      "after_bytes_utf8": 2784,
+      "before_characters": 4500,
+      "after_characters": 2784,
+      "byte_reduction": 1716,
+      "byte_reduction_pct": 38.13333333333333,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B269",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Sydney, Australia",
+          "Jakarta, Indonesia"
+        ]
+      },
+      "before_bytes_utf8": 4535,
+      "after_bytes_utf8": 2820,
+      "before_characters": 4535,
+      "after_characters": 2820,
+      "byte_reduction": 1715,
+      "byte_reduction_pct": 37.81697905181918,
+      "returned_is_error": false
+    },
+    {
+      "tool": "compare_global_solar_atlas_pv_power_potential_between_locations",
+      "question_id": "B275",
+      "repeat": 1,
+      "round": 1,
+      "tool_call_id": "call_1",
+      "arguments": {
+        "places": [
+          "Phoenix, US",
+          "Seattle, US"
+        ]
+      },
+      "before_bytes_utf8": 4497,
+      "after_bytes_utf8": 2782,
+      "before_characters": 4497,
+      "after_characters": 2782,
+      "byte_reduction": 1715,
+      "byte_reduction_pct": 38.13653546808984,
+      "returned_is_error": false
+    }
+  ]
+}

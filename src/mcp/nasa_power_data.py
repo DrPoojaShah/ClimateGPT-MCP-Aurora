@@ -8,8 +8,9 @@ import os
 import re
 from datetime import date
 from pathlib import Path
-from typing import Sequence
+from typing import Iterable, Iterator, Sequence
 
+from src.mcp import nasa_power_index as _index
 from src.preprocessing.nasa_power_update import to_output_record
 from src.schema.output_record import FIELDS, validate_record
 
@@ -206,6 +207,66 @@ def _read_store_places(data_path: Path) -> tuple[str, ...]:
     return tuple(sorted(places))
 
 
+def store_rows(
+    data_path: Path,
+    dataset_version: str,
+    place: str,
+    codes: Iterable[str],
+    first: str,
+    last: str,
+) -> Iterator[dict[str, str]]:
+    """Stored rows of one place and these parameter codes, dated first..last.
+
+    Rows come in file order as ``csv.DictReader`` string dictionaries. By
+    default they are served from the in-memory index of this data file version
+    (01A-219), built on first use; ``NASA_POWER_INDEX=off``, or a file layout
+    the index cannot reproduce exactly, scans the file as before. Read errors
+    are raised as OSError, csv.Error or ValueError in both cases.
+    """
+
+    codes = set(codes)
+    if _index.index_enabled():
+        index = _index.get_index(data_path, dataset_version)
+        if index is not None:
+            return iter(index.matching_rows(place, codes, first, last))
+    return scan_store_rows(data_path, place, codes, first, last)
+
+
+def scan_store_rows(
+    data_path: Path,
+    place: str,
+    codes: Iterable[str],
+    first: str,
+    last: str,
+) -> Iterator[dict[str, str]]:
+    """The reader used before 01A-219: scan the whole data file for the rows."""
+
+    codes = set(codes)
+    with data_path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if (
+                row.get("place") == place
+                and row.get("parameter") in codes
+                and first <= row.get("date", "") <= last
+            ):
+                yield row
+
+
+def store_identity(store: Path | None = None) -> tuple:
+    """Identity of the current published data file (result-cache key part)."""
+
+    store = store or resolve_store()
+    pointer = load_pointer(store)
+    try:
+        return _index.data_file_identity(
+            store / pointer["data_path"], pointer["dataset_version"]
+        )
+    except OSError as exc:
+        raise NasaPowerDataError(
+            "The published NASA POWER data file could not be read."
+        ) from exc
+
+
 def _parse_date(value: str, field: str) -> date:
     """Parse only the documented YYYY-MM-DD calendar-date format."""
     if not isinstance(value, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is None:
@@ -311,19 +372,20 @@ def get_daily_records(
     matched = []
 
     try:
-        with data_path.open(newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader(handle):
-                if (
-                    row.get("place") == place
-                    and row.get("parameter") in codes
-                    and start_date <= row.get("date", "") <= end_date
-                ):
-                    matched.append(
-                        to_output_record(
-                            _typed_row(row),
-                            pointer["dataset_version"],
-                        )
-                    )
+        for row in store_rows(
+            data_path,
+            pointer["dataset_version"],
+            place,
+            codes,
+            start_date,
+            end_date,
+        ):
+            matched.append(
+                to_output_record(
+                    _typed_row(row),
+                    pointer["dataset_version"],
+                )
+            )
     except NasaPowerDataError:
         raise
     except (OSError, csv.Error, KeyError, TypeError, ValueError) as exc:

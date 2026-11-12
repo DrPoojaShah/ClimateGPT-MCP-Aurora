@@ -29,6 +29,13 @@ from src.mcp.gsa_pilot_data import (
     list_pilot_places,
 )
 from src.mcp.nasa_power_analysis import period_comparison, seasonal_cycle
+from src.mcp.nasa_power_index import RESULT_CACHE
+from src.mcp.tool_result_compaction import (
+    append_full_result_audit,
+    compact_gsa_comparison,
+    compact_period_comparison,
+    compact_seasonal_cycle,
+)
 from src.mcp.nasa_power_data import (
     NasaPowerDataError,
     NasaPowerRequestError,
@@ -39,6 +46,7 @@ from src.mcp.nasa_power_data import (
     list_places as list_nasa_power_places,
     load_pointer as load_nasa_power_pointer,
     resolve_store as resolve_nasa_power_store,
+    store_identity as nasa_power_store_identity,
 )
 
 _P = describe.PARAMETERS
@@ -85,7 +93,7 @@ def _success_response(
         content=[
             TextContent(
                 type="text",
-                text=json.dumps(payload),
+                text=json.dumps(payload, separators=(",", ":")),
             )
         ],
         structuredContent=payload,
@@ -182,9 +190,27 @@ class TeamAuroraServer(MCPServer):
         return await super().call_tool(name, arguments, *args, **kwargs)
 
 
+SERVER_VERSION = "0.4.0"
+# Part of the optional NASA POWER result-cache key (01A-219): change it when a
+# NASA POWER tool's output changes for the same data and arguments.
+NASA_TOOL_VERSION = f"{SERVER_VERSION}+01A-219+01A-216-v1.1r2+01A-216-v1.2r1"
+
+
+def _nasa_cached(tool: str, arguments: dict[str, Any], compute):
+    """compute(), memoised when NASA_POWER_RESULT_CACHE is set (off by default).
+
+    Keyed by tool, tool version, the current data file identity and the
+    normalised arguments. Only successful results are stored: every exception
+    propagates and is mapped exactly as before.
+    """
+    return RESULT_CACHE.get_or_compute(
+        tool, NASA_TOOL_VERSION, arguments, nasa_power_store_identity, compute
+    )
+
+
 server = TeamAuroraServer(
     "Team Aurora Solar and Weather MCP Server",
-    version="0.4.0",
+    version=SERVER_VERSION,
     instructions=(
         "Provides long-term Global Solar Atlas PV power potential and stored "
         "daily NASA POWER solar and weather data for prepared locations, with "
@@ -473,11 +499,16 @@ def get_nasa_power_daily_solar_and_weather_at_location(
         )
 
     try:
-        series = get_daily_records(
-            place=place,
-            parameters=parameters,
-            start_date=start_date,
-            end_date=end_date,
+        arguments = {
+            "place": place,
+            "parameters": parameters,
+            "start_date": start_date,
+            "end_date": end_date,
+        }
+        series = _nasa_cached(
+            "get_nasa_power_daily_solar_and_weather_at_location",
+            arguments,
+            lambda: get_daily_records(**arguments),
         )
         return _success_response(
             {
@@ -543,9 +574,13 @@ def compare_global_solar_atlas_pv_power_potential_between_locations(
             "Provide exactly two distinct prepared pilot place names.",
         )
     try:
+        tool = "compare_global_solar_atlas_pv_power_potential_between_locations"
+        arguments = {"places": places}
         record_a = get_pilot_pvout_record(places[0])
         record_b = get_pilot_pvout_record(places[1])
-        return _success_response(compare_records(record_a, record_b))
+        full_result = compare_records(record_a, record_b)
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_gsa_comparison(full_result, places))
     except (PilotLocationError, ComparisonInputError) as exc:
         return _error_response("invalid_parameter", str(exc))
     except (*_DATA_ERRORS, csv.Error):
@@ -590,7 +625,20 @@ def get_nasa_power_seasonal_cycle_at_location(
     the stated years, not observations of one year, not a forecast.
     """
     try:
-        return _success_response(seasonal_cycle(place, parameter, start_year, end_year))
+        tool = "get_nasa_power_seasonal_cycle_at_location"
+        arguments = {
+            "place": place,
+            "parameter": parameter,
+            "start_year": start_year,
+            "end_year": end_year,
+        }
+        full_result = _nasa_cached(
+            tool,
+            arguments,
+            lambda: seasonal_cycle(place, parameter, start_year, end_year),
+        )
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_seasonal_cycle(full_result))
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,
@@ -621,14 +669,25 @@ def compare_nasa_power_periods_at_location(
     not a projection, not a significance test.
     """
     try:
-        return _success_response(
-            period_comparison(
+        tool = "compare_nasa_power_periods_at_location"
+        arguments = {
+            "place": place,
+            "parameter": parameter,
+            "period_1": [period_1_start_year, period_1_end_year],
+            "period_2": [period_2_start_year, period_2_end_year],
+        }
+        full_result = _nasa_cached(
+            tool,
+            arguments,
+            lambda: period_comparison(
                 place,
                 parameter,
                 (period_1_start_year, period_1_end_year),
                 (period_2_start_year, period_2_end_year),
-            )
+            ),
         )
+        append_full_result_audit(tool, arguments, full_result)
+        return _success_response(compact_period_comparison(full_result))
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,
@@ -637,5 +696,50 @@ def compare_nasa_power_periods_at_location(
         return _analysis_limits_response(exc)
 
 
+TRANSPORT_ENV = "MCP_TRANSPORT"
+
+
+def main(argv=None) -> int:
+    """Start the server over stdio (default) or Streamable HTTP (01A-214).
+
+    ``--transport`` wins over the MCP_TRANSPORT environment variable. Without
+    either, the server runs over stdio exactly as before.
+    """
+    import argparse
+    import os
+    import sys
+
+    parser = argparse.ArgumentParser(
+        prog="python -m src.mcp.server",
+        description="Run the Team Aurora MCP server.",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "http"),
+        help=f"stdio (default) or http; overrides {TRANSPORT_ENV}",
+    )
+    args = parser.parse_args(argv)
+    transport = (
+        args.transport or os.environ.get(TRANSPORT_ENV, "").strip().lower() or "stdio"
+    )
+
+    if transport == "stdio":
+        server.run(transport="stdio")
+        return 0
+    if transport != "http":
+        print(f"error: {TRANSPORT_ENV} must be stdio or http", file=sys.stderr)
+        return 2
+
+    from src.mcp.http_transport import http_settings, run_http
+
+    try:
+        settings = http_settings()
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    run_http(server, settings)
+    return 0
+
+
 if __name__ == "__main__":
-    server.run(transport="stdio")
+    raise SystemExit(main())

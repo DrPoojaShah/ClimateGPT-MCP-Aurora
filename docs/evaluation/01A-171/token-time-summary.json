@@ -1,0 +1,416 @@
+{
+  "source": "01A-171 Campaign 1 evidence, commit bc10701",
+  "context_limit_tokens": 65536,
+  "errors": [
+    {
+      "file": "RUN-mcp-B001-B069.json",
+      "mode": "mcp",
+      "question": "B022",
+      "repeat": 1,
+      "error": "connection_error"
+    }
+  ],
+  "requests_over_context_limit": [],
+  "per_mode": {
+    "baseline": {
+      "prompt_tokens": {
+        "n": 876,
+        "median": 58.5,
+        "p95": 95.0,
+        "max": 638,
+        "mean": 69.098
+      },
+      "completion_tokens": {
+        "n": 876,
+        "median": 772.0,
+        "p95": 2048.0,
+        "max": 2048,
+        "mean": 888.84
+      },
+      "request_bytes": {
+        "n": 876,
+        "median": 330.5,
+        "p95": 458.0,
+        "max": 2938,
+        "mean": 374.563
+      },
+      "request_seconds": {
+        "n": 876,
+        "median": 6.3,
+        "p95": 16.044,
+        "max": 17.219,
+        "mean": 7.251
+      },
+      "requests_per_run": {
+        "n": 831,
+        "median": 1.0,
+        "p95": 1.5,
+        "max": 3,
+        "mean": 1.054
+      },
+      "run_seconds": {
+        "n": 831,
+        "median": 6.515,
+        "p95": 16.241,
+        "max": 31.801,
+        "mean": 7.644
+      },
+      "model_seconds_per_run": {
+        "n": 831,
+        "median": 6.515,
+        "p95": 16.241,
+        "max": 31.8,
+        "mean": 7.643
+      },
+      "tool_and_overhead_seconds_per_run": {
+        "n": 831,
+        "median": 0.0,
+        "p95": 0.001,
+        "max": 0.001,
+        "mean": 0.0
+      },
+      "tool_calls_per_run": {
+        "n": 831,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0,
+        "mean": 0.0
+      },
+      "tool_calls_per_question_mean_over_repeats": {
+        "n": 277,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "prompt_tokens_over_5000_share": 0.0,
+      "prompt_tokens_over_10000_share": 0.0,
+      "pause_seconds": 0
+    },
+    "mcp": {
+      "prompt_tokens": {
+        "n": 1776,
+        "median": 5599.0,
+        "p95": 9470.25,
+        "max": 25061,
+        "mean": 6247.073
+      },
+      "completion_tokens": {
+        "n": 1776,
+        "median": 316.5,
+        "p95": 950.25,
+        "max": 2048,
+        "mean": 395.811
+      },
+      "request_bytes": {
+        "n": 1776,
+        "median": 20674.0,
+        "p95": 33356.75,
+        "max": 86317,
+        "mean": 22604.566
+      },
+      "request_seconds": {
+        "n": 1776,
+        "median": 3.079,
+        "p95": 8.174,
+        "max": 19.764,
+        "mean": 3.69
+      },
+      "requests_per_run": {
+        "n": 831,
+        "median": 2.0,
+        "p95": 4.0,
+        "max": 6,
+        "mean": 2.137
+      },
+      "run_seconds": {
+        "n": 831,
+        "median": 6.496,
+        "p95": 18.272,
+        "max": 36.832,
+        "mean": 8.007
+      },
+      "model_seconds_per_run": {
+        "n": 831,
+        "median": 6.394,
+        "p95": 17.806,
+        "max": 36.051,
+        "mean": 7.886
+      },
+      "tool_and_overhead_seconds_per_run": {
+        "n": 831,
+        "median": 0.048,
+        "p95": 0.289,
+        "max": 6.024,
+        "mean": 0.12
+      },
+      "tool_calls_per_run": {
+        "n": 831,
+        "median": 1.0,
+        "p95": 5.0,
+        "max": 23,
+        "mean": 1.759
+      },
+      "tool_calls_per_question_mean_over_repeats": {
+        "n": 277,
+        "median": 1.0,
+        "p95": 5.333,
+        "max": 13.0,
+        "mean": 1.759
+      },
+      "prompt_tokens_over_5000_share": 1.0,
+      "prompt_tokens_over_10000_share": 0.042,
+      "pause_seconds": 0
+    }
+  },
+  "before_sample_comparison": {
+    "baseline": {
+      "questions": 102,
+      "first_request_prompt_tokens": {
+        "before": {
+          "n": 102,
+          "median": 57.0,
+          "p95": 82.0,
+          "max": 89,
+          "mean": 60.118
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 57.0,
+          "p95": 82.0,
+          "max": 89,
+          "mean": 60.118
+        }
+      },
+      "all_requests_prompt_tokens": {
+        "before": {
+          "n": 117,
+          "median": 60.0,
+          "p95": 208.8,
+          "max": 870,
+          "mean": 84.103
+        },
+        "campaign1": {
+          "n": 117,
+          "median": 60.0,
+          "p95": 201.0,
+          "max": 638,
+          "mean": 79.795
+        }
+      },
+      "requests_per_run": {
+        "before": {
+          "n": 102,
+          "median": 1.0,
+          "p95": 2.0,
+          "max": 3,
+          "mean": 1.147
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 1.0,
+          "p95": 2.0,
+          "max": 3,
+          "mean": 1.147
+        }
+      },
+      "model_seconds_per_run": {
+        "before": {
+          "n": 102,
+          "median": 7.063,
+          "p95": 16.234,
+          "max": 31.516,
+          "mean": 8.528
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 7.236,
+          "p95": 16.148,
+          "max": 25.067,
+          "mean": 8.276
+        }
+      }
+    },
+    "mcp": {
+      "questions": 102,
+      "first_request_prompt_tokens": {
+        "before": {
+          "n": 102,
+          "median": 5067.0,
+          "p95": 5092.0,
+          "max": 5099,
+          "mean": 5070.118
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 5067.0,
+          "p95": 5092.0,
+          "max": 5099,
+          "mean": 5070.118
+        }
+      },
+      "all_requests_prompt_tokens": {
+        "before": {
+          "n": 237,
+          "median": 5678.0,
+          "p95": 20743.2,
+          "max": 43836,
+          "mean": 7649.295
+        },
+        "campaign1": {
+          "n": 244,
+          "median": 5633.5,
+          "p95": 10424.2,
+          "max": 16349,
+          "mean": 6429.73
+        }
+      },
+      "requests_per_run": {
+        "before": {
+          "n": 102,
+          "median": 2.0,
+          "p95": 4.0,
+          "max": 6,
+          "mean": 2.324
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 2.0,
+          "p95": 4.0,
+          "max": 6,
+          "mean": 2.392
+        }
+      },
+      "model_seconds_per_run": {
+        "before": {
+          "n": 102,
+          "median": 7.882,
+          "p95": 21.743,
+          "max": 28.006,
+          "mean": 9.51
+        },
+        "campaign1": {
+          "n": 102,
+          "median": 6.993,
+          "p95": 19.857,
+          "max": 30.205000000000002,
+          "mean": 8.483
+        }
+      }
+    }
+  },
+  "per_batch": {
+    "RUN-baseline-B001-B139.json": {
+      "mode": "baseline",
+      "runs": 417,
+      "run_seconds": {
+        "n": 417,
+        "median": 6.073,
+        "p95": 15.949,
+        "max": 31.226,
+        "mean": 6.92
+      },
+      "model_seconds_mean": 6.92,
+      "tool_and_overhead_seconds_mean": 0.0,
+      "pause_seconds": 0
+    },
+    "RUN-baseline-B140-B277.json": {
+      "mode": "baseline",
+      "runs": 414,
+      "run_seconds": {
+        "n": 414,
+        "median": 7.26,
+        "p95": 16.507,
+        "max": 31.801,
+        "mean": 8.373
+      },
+      "model_seconds_mean": 8.373,
+      "tool_and_overhead_seconds_mean": 0.0,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B001-B069-resume1.json": {
+      "mode": "mcp",
+      "runs": 144,
+      "run_seconds": {
+        "n": 144,
+        "median": 5.473,
+        "p95": 18.484,
+        "max": 36.832,
+        "mean": 7.592
+      },
+      "model_seconds_mean": 7.47,
+      "tool_and_overhead_seconds_mean": 0.122,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B001-B069-resume2.json": {
+      "mode": "mcp",
+      "runs": 42,
+      "run_seconds": {
+        "n": 42,
+        "median": 6.376,
+        "p95": 22.269,
+        "max": 27.23,
+        "mean": 8.403
+      },
+      "model_seconds_mean": 8.186,
+      "tool_and_overhead_seconds_mean": 0.217,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B001-B069.json": {
+      "mode": "mcp",
+      "runs": 21,
+      "run_seconds": {
+        "n": 21,
+        "median": 6.664,
+        "p95": 22.274,
+        "max": 24.635,
+        "mean": 9.333
+      },
+      "model_seconds_mean": 8.951,
+      "tool_and_overhead_seconds_mean": 0.383,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B070-B139.json": {
+      "mode": "mcp",
+      "runs": 210,
+      "run_seconds": {
+        "n": 210,
+        "median": 5.782,
+        "p95": 16.675,
+        "max": 30.581,
+        "mean": 7.52
+      },
+      "model_seconds_mean": 7.417,
+      "tool_and_overhead_seconds_mean": 0.103,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B140-B208.json": {
+      "mode": "mcp",
+      "runs": 207,
+      "run_seconds": {
+        "n": 207,
+        "median": 6.273,
+        "p95": 12.877,
+        "max": 27.945,
+        "mean": 6.847
+      },
+      "model_seconds_mean": 6.766,
+      "tool_and_overhead_seconds_mean": 0.081,
+      "pause_seconds": 0
+    },
+    "RUN-mcp-B209-B277.json": {
+      "mode": "mcp",
+      "runs": 207,
+      "run_seconds": {
+        "n": 207,
+        "median": 8.308,
+        "p95": 20.42,
+        "max": 25.286,
+        "mean": 9.733
+      },
+      "model_seconds_mean": 9.604,
+      "tool_and_overhead_seconds_mean": 0.13,
+      "pause_seconds": 0
+    }
+  }
+}

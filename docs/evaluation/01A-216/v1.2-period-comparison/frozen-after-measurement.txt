@@ -1,0 +1,45 @@
+01A-216 NASA POWER Period Comparison Frozen Same-Request Measurement
+========================================================================
+
+Candidate: 01A-216-v1.2
+Tool: compare_nasa_power_periods_at_location
+Frozen calls: 10
+
+Authoritative model-facing UTF-8 byte measurement
+------------------------------------------------
+Before median bytes: 6923.0
+Before min bytes: 6855
+Before max bytes: 6988
+After median bytes: 4860.5
+After min bytes: 4790
+After max bytes: 4908
+
+Median of paired per-call byte reductions: 29.8%
+Reduction from before/after median bytes: 29.8%
+
+Method
+------
+- Replayed the exact frozen requests from sample-calls-all.json.
+- Paired each request with its authoritative row in result-bytes.csv.
+- Measured the actual MCP CallToolResult TextContent.text UTF-8 bytes.
+- Full-result audit writes were disabled only for this measurement replay.
+- Scientific calculations and compact MCP return paths were unchanged.
+
+Token status
+------------
+- Exact after Qwen tokenizer counts remain pending.
+- The exact project tokenizer JSON is not available locally.
+- No chars/4 estimate is used as an authoritative frozen-call token count.
+
+Per-call measurements
+---------------------
+B066 repeat=1 round=1 call_1: 6988 -> 4908 bytes (29.8% reduction)
+B068 repeat=1 round=1 call_1: 6905 -> 4850 bytes (29.8% reduction)
+B068 repeat=1 round=3 call_2: 6968 -> 4869 bytes (30.1% reduction)
+B117 repeat=1 round=1 call_1: 6915 -> 4857 bytes (29.8% reduction)
+B195 repeat=1 round=1 call_1: 6931 -> 4856 bytes (29.9% reduction)
+B196 repeat=1 round=1 call_1: 6858 -> 4874 bytes (28.9% reduction)
+B199 repeat=1 round=1 call_1: 6855 -> 4790 bytes (30.1% reduction)
+B245 repeat=1 round=1 call_1: 6950 -> 4902 bytes (29.5% reduction)
+B258 repeat=1 round=1 call_1: 6957 -> 4864 bytes (30.1% reduction)
+B258 repeat=1 round=3 call_2: 6869 -> 4848 bytes (29.4% reduction)

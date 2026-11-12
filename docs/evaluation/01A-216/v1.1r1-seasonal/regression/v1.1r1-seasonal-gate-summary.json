@@ -1,0 +1,206 @@
+{
+  "candidate": "01A-216-v1.1r1",
+  "purpose": "Seasonal-cycle compact-result regression gate after adding benchmark-compatible mean_daily_over_period.",
+  "targeted_diagnosis_panel": {
+    "runs": 12,
+    "answer_pass": 11,
+    "tool_pass": 12,
+    "errors": 0,
+    "B130": {
+      "passes": 3,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "B187": {
+      "passes": 2,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "fail"
+      ]
+    },
+    "B259": {
+      "passes": 3,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "B262": {
+      "passes": 3,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "numeric_regressions_fixed_3_of_3": true
+  },
+  "frozen_previously_passing_seasonal_panel": {
+    "runs": 42,
+    "answer_pass": 40,
+    "tool_pass": 41,
+    "errors": 0,
+    "transient_not_3_of_3": {
+      "B024": {
+        "passes": 2,
+        "runs": 3,
+        "verdicts": [
+          "pass",
+          "fail",
+          "pass"
+        ]
+      },
+      "B148": {
+        "passes": 2,
+        "runs": 3,
+        "verdicts": [
+          "pass",
+          "pass",
+          "fail"
+        ]
+      }
+    },
+    "diagnosis": {
+      "B024": "failed run ended max_tool_rounds_exceeded after repeated tool selection; no incorrect seasonal value identified",
+      "B148": "failed run used the correct seasonal tool with valid data but produced no final response"
+    }
+  },
+  "confirmation_rerun": {
+    "scope": [
+      "B024",
+      "B148"
+    ],
+    "runs": 6,
+    "answer_pass": 6,
+    "tool_pass": 6,
+    "errors": 0,
+    "B024": {
+      "passes": 3,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "B148": {
+      "passes": 3,
+      "runs": 3,
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "all_confirmed_3_of_3": true
+  },
+  "frozen_failed_panel": {
+    "runs": 60,
+    "answer_pass": 32,
+    "tool_pass": 46,
+    "errors": 0,
+    "stable_3_of_3": [
+      "B027",
+      "B070",
+      "B086",
+      "B124",
+      "B129",
+      "B157",
+      "B188",
+      "B269"
+    ],
+    "stable_0_of_3": [
+      "B016",
+      "B017",
+      "B073",
+      "B182",
+      "B196",
+      "B246",
+      "B264"
+    ]
+  },
+  "core30": {
+    "runs": 90,
+    "answer_pass": 78,
+    "tool_pass": 88,
+    "errors": 0,
+    "weaker_cases_checked_for_attribution": {
+      "P-B065": {
+        "seasonal_tool_used": false,
+        "note": "period-comparison tool only"
+      },
+      "P-B078": {
+        "seasonal_tool_used": false,
+        "note": "failed repeat made no tool call"
+      },
+      "P-B082": {
+        "seasonal_tool_used": false,
+        "note": "daily/list tools only"
+      }
+    }
+  },
+  "gate_assessment": {
+    "raw_frozen_panel_pass_to_variable_observed": [
+      "B024",
+      "B148"
+    ],
+    "confirmation_result": "both returned to 3/3",
+    "attributable_seasonal_information_regression_found": false,
+    "core_weaker_cases_used_seasonal_tool": false,
+    "recommended_disposition": "retain v1.1r1",
+    "rationale": "All three diagnosed numeric regressions recovered to 3/3. The two frozen-pass slips were no-final-response/tool-loop events and immediately reproduced as 3/3 with the seasonal tool. Core weaker cases did not invoke the seasonal tool. Keep the original failing evidence and the confirmation evidence together; do not report the raw panel as 42/42."
+  },
+  "all_retained_run_accounting": {
+    "B275": {
+      "before_v1_1": "3/3",
+      "after_v1_1r1": "2/3",
+      "observation": "The final-format rerun again produced 2/3 answer passes for B275, with 3/3 successful tool grading and zero runtime errors. The answer-level decline from the earlier 3/3 panel therefore remains visible, but no seasonal tool-execution failure was observed.",
+      "final_format": "2/3 answer; 3/3 tool"
+    }
+  },
+  "verifier_followup": {
+    "status": "rerun_required",
+    "reason": "The previous summary did not include every retained run/transition. The final model-facing seasonal format also changed during verifier follow-up to preserve explanation/failing-month information and to hide non-reportable monthly values.",
+    "claim": "Do not claim the seasonal change is regression-free until the affected questions are rerun against the final format."
+  },
+  "final_format_followup": {
+    "evidence": "final-format-regression/final-format-affected-questions.json",
+    "regrade_evidence": "final-format-regression/final-format-regraded.json",
+    "runs": 15,
+    "answer_pass": 11,
+    "tool_pass": 15,
+    "errors": 0,
+    "by_question": {
+      "B010": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B195": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B199": {
+        "answer": "2/3",
+        "tool": "3/3"
+      },
+      "B245": {
+        "answer": "3/3",
+        "tool": "3/3"
+      },
+      "B275": {
+        "answer": "2/3",
+        "tool": "3/3"
+      }
+    },
+    "interpretation": "All 15 final-format runs completed without endpoint or MCP errors and all required tool routes pass after correcting the B275 grader route configuration. Remaining misses are answer-level wording/review outcomes. This supports no attributable MCP/tool-execution regression, but does not establish a literal no-pass-to-fail answer criterion."
+  }
+}
