@@ -1,0 +1,65 @@
+{
+  "task": "01A-156",
+  "checks": [
+    {
+      "check": "at least 6 job-specific personas incl. policy and climate-risk",
+      "result": "PASS",
+      "detail": "8 personas; policy ['P1']; climate-risk ['P2']"
+    },
+    {
+      "check": "every persona has role, decisions, questions, tools, limits, categories",
+      "result": "PASS",
+      "detail": "all fields filled"
+    },
+    {
+      "check": "risk framing on historical or long-term data for every persona",
+      "result": "PASS",
+      "detail": "8 of 8"
+    },
+    {
+      "check": "bank grown toward about 250, unique ids, no repeated wording",
+      "result": "PASS",
+      "detail": "277 questions, 277 ids, 0 repeated wordings"
+    },
+    {
+      "check": "new questions reviewed and given calculated expected answers",
+      "result": "PASS",
+      "detail": "116 new; problems: none"
+    },
+    {
+      "check": "about 10-20 % of the bank deliberately unsupported (impossible)",
+      "result": "PASS",
+      "detail": "48/277 = 17.3% unsupported; 60 not available in all"
+    },
+    {
+      "check": "future-risk questions are expected declines",
+      "result": "PASS",
+      "detail": "all declined or partial"
+    },
+    {
+      "check": "index covers exactly the bank",
+      "result": "PASS",
+      "detail": "277 index rows, 277 bank rows"
+    },
+    {
+      "check": "every question tagged with a persona and an application family",
+      "result": "PASS",
+      "detail": "all bank rows tagged"
+    },
+    {
+      "check": "original 161 rows keep the 01A-165 mapping",
+      "result": "PASS",
+      "detail": "unchanged"
+    },
+    {
+      "check": "index expected_status equals the bank",
+      "result": "PASS",
+      "detail": "equal"
+    },
+    {
+      "check": "expected_decline follows the bank's expected_status",
+      "result": "PASS",
+      "detail": "yes/partial/no = 60/30/187"
+    }
+  ]
+}

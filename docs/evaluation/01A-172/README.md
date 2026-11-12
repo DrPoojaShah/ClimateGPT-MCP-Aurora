@@ -2,8 +2,12 @@
 
 YouTrack: [01A-172](https://daencapstone.myjetbrains.com/youtrack/issue/01A-172) · Owner: Bhuvan Sri Sai Damarla · Verifier: Pooja Jitendra Shah
 
-> **Status: before sample graded automatically (5 November 2026); human review
-> in progress. Campaign 1 not graded yet.** Grading runs in two passes
+> **Status (12 November 2026): Campaign 1 graded automatically, 1,662 runs;
+> human review not started (0 of 740 flagged runs reviewed, blind sample not
+> scored). Before sample graded automatically (5 November 2026), blind sample
+> scored, flagged-run verdicts not applied yet.** See
+> [Campaign 1 results so far](#campaign-1-results-so-far-12-november-2026).
+> Grading runs in two passes
 > on the frozen version (01A-170, commit `7d2da23`): first the 102-question
 > before sample (01A-223, see [Before sample](#before-sample-01a-223)), then
 > the full-bank Campaign 1 (01A-171: 277 questions × 2 modes × 3 repeats =
@@ -11,7 +15,8 @@ YouTrack: [01A-172](https://daencapstone.myjetbrains.com/youtrack/issue/01A-172)
 > pull request. This folder holds the grading pipeline, its tests and a dry run
 > on evidence that already exists. The dry-run numbers below are **not**
 > campaign results. No human verdict has been entered yet. The automatic
-> grading of the before sample is in [`before-sample/`](before-sample/).
+> grading of the before sample is in [`before-sample/`](before-sample/) and
+> that of Campaign 1 in [`campaign1/`](campaign1/).
 
 ## What this task does
 
@@ -24,17 +29,17 @@ test plan (01A-137 sections 8.1 and 8.4; the second is 01A-173).
 
 | Step | Command | Output |
 |---|---|---|
-| 1. Grade every run | `grade` | `campaign1-graded.json` |
-| 2. Sheet of every flagged run | `review-sheet`, then `apply-review` | `campaign1-flagged-review.csv` |
-| 3. Blind random sample | `sample`, then `agreement` | `campaign1-blind-sample.csv`, `…-key.json`, `campaign1-agreement.json` |
-| 4. Results table | `table` | `campaign1-results.md`, `campaign1-results.csv` |
+| 1. Grade every run | `grade` | `campaign1/graded.json` |
+| 2. Sheet of every flagged run | `review-sheet`, then `apply-review` | `campaign1/flagged-review.csv` |
+| 3. Blind random sample | `sample`, then `agreement` | `campaign1/blind-sample.csv`, `…-key.json`, `campaign1/agreement.json` |
+| 4. Results table | `table` | `campaign1/results.md`, `campaign1/results.csv` |
 | 5. Exit-criteria check | `check` | printed |
 
 ### How a run is graded
 
 | Verdict | Rule |
 |---|---|
-| Answer | The key-facts checklist (01A-154.1, each item 0/1/2, pass ratio 0.75, failing rules F1–F4) for every question that has one: 82 of the 277 frozen questions (all of categories F and G, and every 01A-168 and multi-turn question; 84 checklists in 01A-154.1). Every other question: the runner grader 01A-153.2 (reference values with tolerance, expected status and decline). A `provisional_pass` (manual items not yet scored) counts as a pass and is flagged. |
+| Answer | The key-facts checklist (01A-154.1, each item 0/1/2, pass ratio 0.75, failing rules F1–F4) for every question that has one: 82 of the 277 frozen questions (all of categories F and G, and every 01A-168 and multi-turn question; 84 checklists in 01A-154.1). Every other question: the runner grader (01A-216.2 for Campaign 1, 01A-153.2 when the before sample was graded; the graded file records the version) (reference values with tolerance, expected status and decline). A `provisional_pass` (manual items not yet scored) counts as a pass and is flagged. |
 | Tool | The runner's tool check: expected tool called and succeeded, no tool for an out-of-scope question. MCP mode only; `n/a` in baseline. |
 | Overall | Pass when the answer passes and, in MCP mode, the tool check passes. |
 | Error | HTTP 400/413, timeouts and other endpoint errors keep the verdict `error`. They stay in the files against their question, are listed in the table and are left out of every pass rate; they are never counted as model failures. |
@@ -73,7 +78,7 @@ not wrong content.
 The sheet's `output_limit_reached` column says `final answer` when the graded
 answer was cut at the output-token limit and `earlier turn` when only an
 earlier response was. The reviewer fills four columns of
-`campaign1-flagged-review.csv`:
+`campaign1/flagged-review.csv`:
 
 | Column | Value |
 |---|---|
@@ -278,41 +283,115 @@ python -m scripts.evaluation.campaign_grading table --graded $D/graded.json \
 
 ## Commands for campaign 1
 
-Run from the repository root after the 01A-171 evidence is on `main`. List
-every evidence file, including resumed `--only` batches. Two runs with the same
-question and repeat in one file are refused; runs of the same question from
-different batches are numbered as separate trials, so a resumed batch is never
-merged silently.
+Run from the repository root. List every evidence file, including resumed
+batches.
+
+**Resumed batches.** MCP batch B001–B069 stopped on a connection error at B022
+repeat 1 and was resumed in two files (01A-171 run log, runs 3, 3a and 3b). So
+that each of the 831 MCP runs is counted exactly once:
+
+* `--repeat-offset FILE=N` adds N to the repeat numbers of one evidence file.
+  Resume 2 ran B001–B021 with `--repeats 2`, so its file numbers the repeats 1
+  and 2, but they are repeats 2 and 3 of those questions: its offset is 1. The
+  graded file records the offset in `inputs`.
+* An error run is left out when another file holds a completed run of the same
+  question and repeat (here B022 repeat 1, completed in resume 1). It is listed
+  in the graded file under `superseded_error_runs` and printed by `grade`.
+  An error run that was never completed stays, with the verdict `error`.
+* Two runs with the same question and repeat in one file are refused. Two
+  completed runs of the same repeat in different files are both kept, as
+  separate trials, and `check` then fails on its last line ("every question
+  has each of its N repeats exactly once per mode"), so a rerun is never merged
+  silently.
 
 ```bash
-D=docs/evaluation/01A-172
-E=docs/evaluation/01A-171     # folder and file names as listed in the 01A-171 run log
+D=docs/evaluation/01A-172/campaign1
+E=docs/evaluation/01A-171
 python -m scripts.evaluation.campaign_grading grade \
     --evidence $E/RUN-baseline-B001-B139.json $E/RUN-baseline-B140-B277.json \
-               $E/RUN-mcp-B001-B069.json $E/RUN-mcp-B070-B139.json \
+               $E/RUN-mcp-B001-B069.json $E/RUN-mcp-B001-B069-resume1.json \
+               $E/RUN-mcp-B001-B069-resume2.json $E/RUN-mcp-B070-B139.json \
                $E/RUN-mcp-B140-B208.json $E/RUN-mcp-B209-B277.json \
-               <any resumed --only batch files> \
-    --out $D/campaign1-graded.json
+    --repeat-offset RUN-mcp-B001-B069-resume2=1 \
+    --out $D/graded.json
 python -m scripts.evaluation.campaign_grading review-sheet \
-    --graded $D/campaign1-graded.json --out $D/campaign1-flagged-review.csv
-python -m scripts.evaluation.campaign_grading sample --graded $D/campaign1-graded.json \
-    --seed 172 --out $D/campaign1-blind-sample.csv --key $D/campaign1-blind-sample-key.json
-
-# reviewers fill both sheets, then:
+    --graded $D/graded.json --out $D/flagged-review.csv
+python -m scripts.evaluation.campaign_grading sample --graded $D/graded.json \
+    --seed 172 --out $D/blind-sample.csv --key $D/blind-sample-key.json
+# reviewers fill the sheets, then (apply-review once per returned sheet; a
+# sheet may hold a part of the rows, and blank rows stay "not reviewed"):
 python -m scripts.evaluation.campaign_grading apply-review \
-    --graded $D/campaign1-graded.json --sheet $D/campaign1-flagged-review.csv
-python -m scripts.evaluation.campaign_grading agreement --graded $D/campaign1-graded.json \
-    --sheet $D/campaign1-blind-sample.csv --key $D/campaign1-blind-sample-key.json \
-    --out $D/campaign1-agreement.json
-python -m scripts.evaluation.campaign_grading table --graded $D/campaign1-graded.json \
-    --agreement $D/campaign1-agreement.json --title "Campaign 1 results" \
-    --out $D/campaign1-results
+    --graded $D/graded.json --sheet $D/flagged-review.csv
+python -m scripts.evaluation.campaign_grading agreement --graded $D/graded.json \
+    --sheet $D/blind-sample.csv --key $D/blind-sample-key.json \
+    --out $D/agreement.json
+python -m scripts.evaluation.campaign_grading table --graded $D/graded.json \
+    --agreement $D/agreement.json --title "Campaign 1 results" \
+    --out $D/results
 python -m scripts.evaluation.campaign_grading check \
-    --graded $D/campaign1-graded.json --agreement $D/campaign1-agreement.json
+    --graded $D/graded.json --agreement $D/agreement.json
 ```
 
 `check` exits with 0 only when every exit criterion that can be read from the
 files is met.
+
+## Campaign 1 results so far (12 November 2026)
+
+**Automatic grading only. No human verdict has been entered, so no rate below
+is a Campaign 1 result yet.**
+
+Graded from the repository root on the eight 01A-171 evidence files on `main`
+(runner grader 01A-216.2, commit `bc10701`, checksums checked against
+`SHA256SUMS`), with the command above. The files are in
+[`campaign1/`](campaign1/):
+
+| File | What it is | State |
+|---|---|---|
+| `graded.json` | Every run with its three automatic verdicts, flags, cut marks, and the fields `human` (empty until reviewed) and `final` | Automatic grading done; 0 runs reviewed |
+| `flagged-review.csv` | The 740 flagged runs for the human review, the three repeats of a question together | Waiting for the reviewers |
+| `blind-sample.csv` | 30 blind answers (seed 172), no mode, tools or verdicts; all 20 category-difficulty pairs covered | Waiting for the blind reviewer |
+| `blind-sample-key.json` | Which run each blind answer is | For `agreement` and the 01A-173 second review only |
+| `results-automatic.md`, `.csv` | The results table from the automatic verdicts | Replaced by `results.md` once the human verdicts are applied |
+
+Every run is counted once: 277 questions × 3 repeats = 831 runs in each mode.
+Resume 2 is read with a repeat offset of 1, and the failed B022 repeat 1 of the
+stopped file is left out because resume 1 completed it; `check` confirms that
+every question has each of its 3 repeats exactly once per mode.
+
+| Mode | Runs | Answer pass | Tool pass | Pass (answer and tool) | Errors | Flagged runs (questions) | Response cut at the limit | Final answer cut |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 831 | 187 | n/a | 187 | 0 | 369 (157) | 65 | 63 |
+| MCP | 831 | 694 | 806 | 688 | 0 | 371 (138) | 5 | 5 |
+
+These counts differ from the automatic grade in the 01A-171 README (baseline
+215 pass and 363 flagged, MCP 720 pass and 306 flagged). That grade is the
+runner grader alone. Here the 82 questions with a key-facts checklist are
+graded by the checklist, which is stricter, and a run is also flagged when
+checklist items wait for a person or when the checklist and the runner
+disagree.
+
+Flagged runs by category (the review workload):
+
+| Mode | A | B | C | D | E | F | G | H | All |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 22 | 35 | 17 | 84 | 66 | 38 | 81 | 26 | 369 |
+| MCP | 1 | 4 | 10 | 92 | 72 | 71 | 99 | 22 | 371 |
+| Both | 23 | 39 | 27 | 176 | 138 | 109 | 180 | 48 | 740 |
+
+Of the flagged runs, 333 pass and 407 fail automatically, so the review can
+move the rates in both directions.
+
+**Truncation.** 70 runs have a response cut at the 2,048-token limit (65
+baseline, 5 MCP); in 68 the final answer itself was cut (63 baseline, 5 MCP).
+A failure there shows truncation, not wrong content. Only 13 of the 68 are
+flagged, so the reviewers do not see the others in the flagged sheet.
+`results-automatic.md` lists the questions and gives the pass rate without
+these runs.
+
+Reviewers for Campaign 1 are named by the verifier (the flagged sheet split by
+category across two or three people, nobody reviewing a question they wrote;
+the blind reviewer is not a flagged-sheet reviewer and not the 01A-173 second
+reviewer).
 
 ## Dry run on existing evidence (29 October 2026)
 
@@ -357,21 +436,25 @@ verdict before a rate is reported.
 
 ## Exit criteria
 
-* [ ] Every campaign 1 run has an answer, a tool and an overall verdict. *The pipeline does this for every run (dry run: 16 of 16). Waiting for the 01A-171 evidence.*
-* [ ] Every flagged run has a human verdict and a note. *The sheet and the validation are ready. Waiting for the evidence.*
-* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *The sampler and the agreement report are ready. Waiting for the evidence.*
-* [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *The table is generated (dry-run version in `dry-run/results.md`). The campaign version follows the run.*
-* [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Before sample graded automatically on 5 November (files in `before-sample/`). Still open: human verdicts on the 82 flagged runs, the first blind scores, and the before-sample table. Campaign 1 follows the 01A-171 evidence.*
+* [x] Every campaign 1 run has an answer, a tool and an overall verdict. *1,662 of 1,662 runs (12 November, `campaign1/graded.json`), each counted once.*
+* [ ] Every flagged run has a human verdict and a note. *Campaign 1: 0 of 740 reviewed. Before sample: the 82 verdicts are not applied yet.*
+* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: the 30 answers are drawn, not scored yet.*
+* [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *Automatic tables only so far (`before-sample/results-automatic.md`, `campaign1/results-automatic.md`). The tables with the human verdicts follow the review.*
+* [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Both graded automatically (5 and 12 November). Still open in both: the human verdicts on the flagged runs and the final table.*
 * [ ] Pull request reviewed and merged. Verifier: Pooja Jitendra Shah. *This PR holds the pipeline; the graded results come in a separate PR.*
 
 ## Tests
 
-`tests/unit/test_campaign_grading.py` (16 tests, no network) checks:
+`tests/unit/test_campaign_grading.py` (19 tests, no network) checks:
 
 * three verdicts per run;
 * errors kept and excluded from the rates;
 * the majority change from baseline to MCP;
 * refusal of duplicate runs, and trial numbers across resumed batches;
+* a batch resumed with fewer repeats is renumbered by its repeat offset, an
+  error run completed in another file is left out and listed, an error run
+  never completed stays, and `check` fails when a repeat is missing or
+  counted twice;
 * that the regrade matches the runner on the 27 October dry run;
 * that disagreement and pending flags are raised;
 * that review-sheet validation works;

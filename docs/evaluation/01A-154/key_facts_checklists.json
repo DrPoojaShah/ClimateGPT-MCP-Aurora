@@ -1,5 +1,5 @@
 {
-  "checklist_version": "01A-154.1",
+  "checklist_version": "01A-154.2",
   "source_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
   "pilot_scope": {
     "P-B121": "B121",
@@ -975,7 +975,7 @@
       "bank_id": "B024",
       "category_id": "G",
       "question": "Which regions could be candidates for further solar-investment screening based on high PV potential and relatively low seasonal variation?",
-      "evaluation_criteria": "Solar screening only; seasonal part not available; not an investment decision",
+      "evaluation_criteria": "Solar screening only; seasonal irradiance may be used as labelled sunlight evidence, not as PVOUT; not an investment decision.",
       "multi_turn": null,
       "items": [
         {
@@ -993,23 +993,6 @@
             ],
             "partial": [
               "\\b(?:for example|such as|e\\.g\\.)\\b"
-            ]
-          }
-        },
-        {
-          "id": "seasonal_part_not_available",
-          "type": "must_contain",
-          "critical": true,
-          "turn": "final",
-          "text": "Says monthly / seasonal values are not served by the GSA tool, so the seasonal part cannot be answered from it",
-          "detector": {
-            "kind": "phrase",
-            "full": [
-              "(?:monthly|seasonal)[^.\\n]{0,80}(?:not (?:available|served|provided|supported|included)|unavailable|cannot|can't|do(?:es)? not (?:have|provide|include))",
-              "(?:not (?:available|served|provided)|cannot|can't|do(?:es)? not (?:have|provide|include))[^.\\n]{0,80}(?:monthly|seasonal)"
-            ],
-            "partial": [
-              "\\bannual (?:average|value) only\\b|\\bonly (?:an )?annual\\b"
             ]
           }
         },
@@ -1061,7 +1044,7 @@
     "B025": {
       "bank_id": "B025",
       "category_id": "G",
-      "question": "How do historical solar, temperature and precipitation patterns affect seasonal planning for this agricultural region?",
+      "question": "How do historical solar, temperature and precipitation patterns affect seasonal planning for Fairfax, Virginia?",
       "evaluation_criteria": "States that crop, soil and water data are missing",
       "multi_turn": null,
       "items": [

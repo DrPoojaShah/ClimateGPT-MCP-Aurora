@@ -1,0 +1,15 @@
+question_id,user_turns,campaign1_runs,campaign1_errors,campaign1_answer_pass,campaign1_tool_pass,campaign1_overall_pass,campaign1_max_prompt_tokens,campaign1_sum_prompt_tokens,campaign1_median_requests,campaign1_median_tool_calls,live_runs,live_errors,live_answer_pass,live_tool_pass,live_overall_pass,live_max_prompt_tokens,live_sum_prompt_tokens,live_median_requests,live_median_tool_calls,overall_change,live_ledger_facts,live_results_not_resent
+B048,2,3,0,3,3,3,6831,70067,4,2,3,0,3,3,3,6408,67322,4,2,same,1,1
+B068,2,3,0,3,3,3,9345,86215,4,2,3,0,3,3,3,9060,85229,4,2,same,3,2
+B251,2,3,0,3,3,3,7712,77361,4,2,3,0,3,3,3,6382,67219,4,2,same,1,1
+B252,2,3,0,3,3,3,6374,55867,3,1,3,0,3,3,3,5597,48107,3,1,same,1,1
+B253,3,3,0,3,3,3,7478,110017,6,3,3,0,3,3,3,6457,101734,6,3,same,3,2
+B254,2,3,0,3,3,3,10171,94738,4,3,3,0,3,3,3,10931,92956,4,4,same,6,9
+B255,2,3,0,3,3,3,6485,69242,4,2,3,0,3,3,3,6053,66117,4,2,same,1,1
+B256,2,3,0,3,3,3,7439,76946,4,2,3,0,3,3,3,6541,69498,4,2,same,2,1
+B257,2,3,0,3,3,3,12126,120447,5,3,3,0,3,3,3,9755,99935,5,3,same,1,2
+B258,2,3,0,3,3,3,13386,126108,5,3,3,0,3,3,3,7693,84063,4,2,same,4,2
+B259,2,3,0,3,3,3,8740,82507,4,2,3,0,3,3,3,7364,74575,4,2,same,1,1
+B260,2,3,0,3,3,3,5894,49489,3,1,3,0,3,3,3,5598,48102,3,1,same,1,1
+B261,2,3,0,3,3,3,6661,56025,3,1,3,0,3,3,3,6233,60527,4,2,same,1,1
+B262,2,3,0,2,3,2,7577,72071,4,2,3,0,3,3,3,7693,70332,4,2,higher,1,1

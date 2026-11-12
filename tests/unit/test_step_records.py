@@ -237,6 +237,31 @@ def test_bank_comparison_accepts_tool_1_per_place():
     assert runner.grade_tools(case, called) == ("pass", [])
 
 
+def test_01A_179_non_numeric_questions_and_tool_alternatives():
+    cases = {c["id"]: c for c in runner.load_bank(BANK)}
+
+    b041 = cases["B041"]
+    assert "values" not in b041
+    assert "measures" not in b041
+    assert b041["any_of"] == ["Global Solar Atlas", "GSA"]
+    assert bank_cases.TOOLS["3"] in b041["tool_alternatives"][AT_LOCATION]
+
+    b052 = cases["B052"]
+    assert "values" not in b052
+    assert "measures" not in b052
+    assert b052["any_of"] == [
+        "unweighted",
+        "not area-weighted",
+        "not area weighted",
+    ]
+
+    compare = bank_cases.TOOLS["5"]
+    for bank_id in ("B264", "B269", "B275"):
+        case = cases[bank_id]
+        assert AT_LOCATION in case["tools"]
+        assert compare in case["tool_alternatives"][AT_LOCATION]
+
+
 def test_bank_gsa_compare_accepts_comparison_tool_when_bank_lists_tool_1():
     case = {c["id"]: c for c in runner.load_bank(BANK)}["B275"]
     compare = bank_cases.TOOLS["5"]

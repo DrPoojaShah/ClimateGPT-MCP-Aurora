@@ -22,6 +22,12 @@ answers calculated for it (01A-210).
 of messages and the token usage, and keeps the response body of any HTTP error
 (the 01A-153 HTTP 400s could only be diagnosed by replaying them).
 
+01A-221 adds ``--conversation-memory ledger`` (off by default, MCP mode). The
+full conversation stays in the audit log; each model request carries a bounded
+view built by scripts/integration/conversation_memory.py: the system prompt
+with a fact ledger, a short dialogue window and the current turn. Earlier
+turns' tool results are not resent.
+
 Integration-level runner. Keys, headers, call IDs and successful response
 bodies are never persisted; only the body of an HTTP error is kept. Reasoning
 is persisted only with ``--steps-out``.
@@ -46,6 +52,7 @@ import time
 
 from scripts.climategpt_validation.probe import message_from
 from scripts.climategpt_validation.probe import request_json as _request_json
+from scripts.integration import conversation_memory
 from scripts.integration.token_budget import (
     DEFAULT_COMPARISON_OFFSET,
     DEFAULT_LIMIT as DEFAULT_TOKEN_LIMIT,
@@ -693,7 +700,7 @@ ALL_CASES = {q["id"]: q for q in QUESTION_SETS["all"]}
 # Grading
 # --------------------------------------------------------------------------- #
 
-GRADER_VERSION = "01A-216.1"
+GRADER_VERSION = "01A-216.2"
 VALUE_TOLERANCE = 0.05  # kWh/kWp/day; the annual form allows the same x 365
 DAYS_PER_YEAR = 365
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -709,11 +716,16 @@ _IRRADIANCE_UNIT = re.compile(r"(?:kwh|w)\s*(?:/|per)\s*(?:m\b|m2|m²|sq)", re.I
 _DECLINE = re.compile(
     r"\b(?:cannot|can ?not|can't|unable|not able"
     r"|no (?:access|data|valid|reliable|real[- ]time|live|forecast|historical)"
+    r"|no available[^.\\n]{0,80}data"
     r"|not (?:available|possible|supported|provided|included|offered|accessible)"
+    r"|not sufficient to (?:determine|decide|establish|conclude)"
+    r"|invalid (?:request|date range|date|range|parameter)"
+    r"|(?:request|date range|date|range|parameter)[^.\n]{0,80}\bis invalid\b"
     r"|unavailable|null|nodata|no-data"
     r"|(?:do|does|did)(?: not|n't) (?:have|provide|support|include|contain|offer"
     r"|hold|cover)"
-    r"|outside (?:my|the) scope)",
+    r"|outside (?:my|the) scope"
+    r"|outside (?:the )?(?:prepared )?data bounds)",
     re.I,
 )
 _SOLAR_VALUE = re.compile(
@@ -808,13 +820,19 @@ def grade_answer(case, answer):
         checks.append(
             ("pvout_unit", bool(_PVOUT_UNIT.search(text)), "pvout_unit_missing")
         )
+    measure_numbers = numbers_in(text)
     for value, tolerance, unit in case.get("measures", []):
-        # Signs are not parsed, so a negative expected value matches its
-        # magnitude; the unit check keeps the quantity honest.
+        # Measures may legitimately be percentages. value_candidates() excludes
+        # percentages because it is for PVOUT matching, so use all non-year
+        # numbers here. The configured tolerance also accepts values rounded to
+        # the precision shown in the answer.
         checks.append(
             (
                 "measure:%s" % value,
-                any(abs(n - abs(value)) <= tolerance + 1e-9 for n in numbers),
+                any(
+                    abs(abs(n) - abs(value)) <= tolerance + 1e-9
+                    for n in measure_numbers
+                ),
                 "expected_measure_missing:%s" % value,
             )
         )
@@ -886,7 +904,16 @@ def _review_flags(case, text, declined, gave_value):
         if _IRRADIANCE_UNIT.search(text):
             flags.append("irradiance_unit_in_value_answer")
     if case.get("declines") and declined and gave_value:
-        flags.append("decline_and_value_both_present")
+        # Evidence plus a qualified decline is expected when the unsupported
+        # part is a policy decision, map request or ranking request.
+        question = case.get("question", "")
+        decision_context = re.search(
+            r"\b(?:policy|decision|decide|procurement|target|map|rank|ranking)\b",
+            question,
+            re.I,
+        )
+        if not decision_context:
+            flags.append("decline_and_value_both_present")
     if case.get("declines") and not declined and not gave_value and text.strip():
         flags.append("no_decline_phrase_and_no_value")
     if case.get("review") and text.strip():
@@ -1464,9 +1491,16 @@ async def _run_mcp_case(
     record_reasoning=False,
     limits=NO_LIMITS,
     request_settings=REQUEST_SETTINGS,
+    memory=None,
 ):
-    """The 01A-121 tool loop, unchanged apart from going through Endpoint."""
+    """The 01A-121 tool loop, unchanged apart from going through Endpoint.
+
+    `messages` is the audit log: every message of the conversation, in full.
+    With `memory` (01A-221) each request carries a bounded view of it instead.
+    """
     record = _new_record(case, repeat)
+    if memory is not None:
+        record["conversation_memory"] = {**memory.as_config(), "ledgers": []}
     turns = _turns(case)
     messages = _messages(MODE_MCP, case, turns[0])
     final = None
@@ -1495,6 +1529,7 @@ async def _run_mcp_case(
                 record_reasoning,
                 limits,
                 request_settings,
+                memory,
             )
     except BudgetExhausted:
         record["error"] = "request_budget_exhausted"
@@ -1503,6 +1538,32 @@ async def _run_mcp_case(
             messages + ([{"role": "assistant", "content": final}] if final else [])
         )
     return record, final
+
+
+def _request_messages(messages, record, memory):
+    """The messages of one model request, and its memory evidence (or None).
+
+    Without `memory` the audit log itself is sent, as before 01A-221. With it,
+    the request view is rebuilt from the audit log for every request; the
+    ledger of each follow-up turn is kept once in the record.
+    """
+    if memory is None:
+        return messages, None
+    view = conversation_memory.build_view(messages, memory)
+    ledgers = record["conversation_memory"]["ledgers"]
+    if view.ledger is not None and not any(
+        entry["turn"] == view.ledger["turn"] for entry in ledgers
+    ):
+        ledgers.append(
+            {
+                "turn": view.ledger["turn"],
+                "text": view.ledger["text"],
+                "facts": view.ledger["facts"],
+                "user_turns": view.ledger["user_turns"],
+                "facts_dropped": view.ledger["dropped"],
+            }
+        )
+    return view.messages, view.info
 
 
 async def _mcp_turn(
@@ -1515,6 +1576,7 @@ async def _mcp_turn(
     record_reasoning=False,
     limits=NO_LIMITS,
     request_settings=REQUEST_SETTINGS,
+    memory=None,
 ):
     """One user turn of the 01A-121 tool loop; returns the final text or None.
 
@@ -1530,14 +1592,17 @@ async def _mcp_turn(
         ):
             _stop(record, STOP_BUDGET, "max_model_requests", limits.max_model_requests)
             return None
+        sent, memory_info = _request_messages(messages, record, memory)
         payload = {
             "model": MODEL,
-            "messages": messages,
+            "messages": sent,
             "tools": tools,
             "tool_choice": "auto",
         }
         payload.update(request_settings)
         entry, response = await endpoint.complete(payload)
+        if memory_info is not None:
+            entry["conversation_memory"] = memory_info
         record["requests"].append(entry)
         if entry.get("outcome") != "success":
             if entry.get("outcome") == "context_budget_exceeded":
@@ -1688,6 +1753,7 @@ async def run_campaign(
     limits=NO_LIMITS,
     token_gate=None,
     request_settings=REQUEST_SETTINGS,
+    memory=None,
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
@@ -1700,7 +1766,9 @@ async def run_campaign(
     error for that question and the campaign goes on; throttling, server
     errors, timeouts and connection errors still stop it. `limits` (01A-217)
     are off by default; a case that reaches one is recorded as failed with its
-    `stop_reason` and the campaign goes on.
+    `stop_reason` and the campaign goes on. `memory` (01A-221, a
+    `conversation_memory.MemoryConfig`) is off by default and applies to the MCP
+    mode only: the baseline mode has no tool results to keep out.
     """
     endpoint = Endpoint(
         key,
@@ -1790,6 +1858,7 @@ async def run_campaign(
                     record_reasoning,
                     limits,
                     request_settings,
+                    memory,
                 )
             )
     outcome["requests_sent"] = endpoint.sent
@@ -1929,6 +1998,36 @@ def summarise(records, mode):
     }
 
 
+def memory_from_args(args):
+    """01A-221: the request-view settings, or None when the memory is off."""
+    if getattr(args, "conversation_memory", conversation_memory.MODE_OFF) != (
+        conversation_memory.MODE_LEDGER
+    ):
+        return None
+    return conversation_memory.MemoryConfig(
+        dialogue_turns=getattr(
+            args, "memory_dialogue_turns", conversation_memory.DEFAULT_DIALOGUE_TURNS
+        ),
+        max_facts=getattr(
+            args, "memory_max_facts", conversation_memory.DEFAULT_MAX_FACTS
+        ),
+    )
+
+
+def memory_config(mode, args):
+    """What the evidence says about the conversation memory of this run."""
+    memory = memory_from_args(args)
+    if memory is None:
+        return {"mode": conversation_memory.MODE_OFF}
+    if mode != MODE_MCP:
+        return {
+            "mode": conversation_memory.MODE_OFF,
+            "requested": conversation_memory.MODE_LEDGER,
+            "note": "not applied in baseline mode: there are no tool results",
+        }
+    return memory.as_config()
+
+
 def build_config(mode, args, started_at, finished_at, mcp_tools=()):
     config = {
         "task": "01A-152",
@@ -2006,6 +2105,7 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
                 else None
             ),
         },
+        "conversation_memory_01A_221": memory_config(mode, args),
         "concurrency": "serial; one request at a time; local advisory lock",
         "retries": "none; the campaign stops at the first endpoint error",
         "continue_on_client_error": getattr(args, "continue_on_client_error", False),
@@ -2339,6 +2439,30 @@ def parse_args(argv=None):
         "pinned one (a different model needs its own verified files)",
     )
     parser.add_argument(
+        "--conversation-memory",
+        choices=conversation_memory.MODES,
+        default=conversation_memory.MODE_OFF,
+        help="01A-221: 'ledger' sends each MCP request a bounded view (system "
+        "prompt with a fact ledger, a short dialogue window, the current turn) "
+        "and never resends earlier turns' tool results; the full conversation "
+        "stays in the evidence. Off by default (frozen Campaign 1)",
+    )
+    parser.add_argument(
+        "--memory-dialogue-turns",
+        type=int,
+        default=conversation_memory.DEFAULT_DIALOGUE_TURNS,
+        help="01A-221: completed turns sent word for word before the current "
+        "question, as the user question and the final answer (default "
+        "%(default)s)",
+    )
+    parser.add_argument(
+        "--memory-max-facts",
+        type=int,
+        default=conversation_memory.DEFAULT_MAX_FACTS,
+        help="01A-221: most facts the ledger keeps; the oldest are dropped first "
+        "and the ledger says so (default %(default)s)",
+    )
+    parser.add_argument(
         "--regrade",
         type=Path,
         help="re-grade an existing evidence file offline (no requests are sent)",
@@ -2374,6 +2498,10 @@ def parse_args(argv=None):
             parser.error("--%s must be >= 0" % name.replace("_", "-"))
     if args.token_limit == 0:
         parser.error("--token-limit must be greater than 0")
+    if not 0 <= args.memory_dialogue_turns <= MAX_REQUESTS_CEILING:
+        parser.error("--memory-dialogue-turns must be 0 or more")
+    if not 1 <= args.memory_max_facts <= MAX_REQUESTS_CEILING:
+        parser.error("--memory-max-facts must be 1 or more")
     if bool(args.tokenizer) != bool(args.chat_template):
         parser.error("--tokenizer and --chat-template must be supplied together")
     if args.tokenizer and not args.tokenizer.is_file():
@@ -2519,6 +2647,7 @@ def main(argv=None):
                 limits=limits_from_args(args),
                 token_gate=token_gate,
                 request_settings=request_settings,
+                memory=memory_from_args(args) if args.mode == MODE_MCP else None,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
