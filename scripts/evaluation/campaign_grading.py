@@ -6,7 +6,8 @@ per batch) is graded again without sending any request:
 * ``grade``: every run gets an answer, a tool and an overall verdict. The
   answer verdict comes from the key-facts checklist (01A-154, scored 0/1/2
   per item) where the question has one, and from the runner's grader
-  (01A-153.2) otherwise. The tool verdict is the runner's (MCP mode only).
+  (its version is recorded in the graded file) otherwise. The tool verdict
+  is the runner's (MCP mode only).
   Endpoint errors keep the verdict ``error``: they are recorded against their
   question and left out of pass rates, never counted as model failures. A run
   is flagged for a person when the runner flags it, when checklist items are
@@ -71,7 +72,7 @@ from scripts.evaluation import acceptable_answer, bank_cases, hand_check  # noqa
 from scripts.evaluation import key_facts  # noqa: E402
 from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
 
-GRADING_VERSION = "01A-172.3"
+GRADING_VERSION = "01A-172.4"
 MIN_SAMPLE = 30
 MIN_PER_CATEGORY = 3
 SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
@@ -211,7 +212,7 @@ def grade_run(stored, case, mode, checklist=None):
             "checks": graded["answer"].get("checks", {}),
         },
         "checklist": None,
-        "answer_graded_by": "runner_01A-153.2",
+        "answer_graded_by": "runner_%s" % runner.GRADER_VERSION,
         "answer_verdict": graded["answer"]["verdict"],
         "tool_verdict": graded["tool"]["verdict"],
         "tool_reasons": graded["tool"].get("reasons", []),
@@ -290,11 +291,63 @@ def _label(path, used):
     return label
 
 
-def grade_evidence(paths, checklists=None, cases=None):
-    """Grade every run of every evidence file (one file per mode and batch)."""
+def parse_repeat_offsets(items):
+    """``FILE=N`` pairs -> {file stem: N}. ``FILE`` is the evidence file name."""
+    offsets = {}
+    for item in items or ():
+        name, sep, value = str(item).rpartition("=")
+        if not sep or not name or not value.lstrip("-").isdigit() or int(value) < 0:
+            raise ValueError("--repeat-offset needs FILE=N with N >= 0: %s" % item)
+        offsets[Path(name).stem] = int(value)
+    return offsets
+
+
+def _without_resumed_errors(runs):
+    """Take out an error run whose repeat was completed in another file.
+
+    A batch that stopped on an endpoint error is resumed into a new evidence
+    file, so the same run can be stored twice: once with the error and once
+    completed. The error run is taken out and listed. Completed runs are never
+    taken out: a rerun of a repeat that has no error keeps its own trial number.
+    """
+    completed = {}
+    for run in runs:
+        if not run["error"]:
+            completed.setdefault((run["mode"], run["id"], run["repeat"]), run)
+    kept, superseded = [], []
+    for run in runs:
+        done = completed.get((run["mode"], run["id"], run["repeat"]))
+        if run["error"] and done is not None:
+            superseded.append(
+                {
+                    "run_key": run["run_key"],
+                    "mode": run["mode"],
+                    "id": run["id"],
+                    "repeat": run["repeat"],
+                    "error": run["error"],
+                    "replaced_by": done["run_key"],
+                }
+            )
+        else:
+            kept.append(run)
+    return kept, superseded
+
+
+def grade_evidence(paths, checklists=None, cases=None, repeat_offsets=None):
+    """Grade every run of every evidence file (one file per mode and batch).
+
+    ``repeat_offsets`` maps an evidence file (its name without ``.json``) to
+    the number added to its repeat numbers. It is for a batch resumed with
+    fewer repeats, whose file numbers its repeats from 1 again: resumed with
+    ``--repeats 2`` after repeat 1 was complete, its repeats 1 and 2 are really
+    repeats 2 and 3, so its offset is 1.
+    """
     checklists = checklists or key_facts.build()["checklists"]
+    repeat_offsets = dict(repeat_offsets or {})
+    unknown = set(repeat_offsets) - {Path(p).stem for p in paths}
+    if unknown:
+        raise ValueError("repeat offset for a file that is not graded: %s" % unknown)
     inputs, runs, used = [], [], set()
-    trials = collections.Counter()
     bank_paths = set()
     for path in paths:
         evidence = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -304,9 +357,10 @@ def grade_evidence(paths, checklists=None, cases=None):
         bank_paths.add(bank)
         file_cases = cases if cases is not None else load_cases(bank)
         label = _label(path, used)
+        offset = repeat_offsets.get(Path(path).stem, 0)
         seen = set()
         for stored in evidence["results"]:
-            key = (stored["id"], stored.get("repeat", 1))
+            key = (stored["id"], stored.get("repeat", 1) + offset)
             if key in seen:
                 raise ValueError("%s: %s repeat %d appears twice" % ((path,) + key))
             seen.add(key)
@@ -314,7 +368,6 @@ def grade_evidence(paths, checklists=None, cases=None):
             graded = grade_run(
                 stored, case, mode, checklist_for(stored["id"], checklists)
             )
-            trials[(mode, stored["id"])] += 1
             runs.append(
                 {
                     "run_key": "%s:%s:%s:r%d" % ((mode, label) + key),
@@ -322,7 +375,7 @@ def grade_evidence(paths, checklists=None, cases=None):
                     "evidence": label,
                     "id": stored["id"],
                     "repeat": key[1],
-                    "trial": trials[(mode, stored["id"])],
+                    "trial": None,
                     "category": case.get("category") or stored.get("category"),
                     "difficulty": case.get("difficulty"),
                     "persona": case.get("persona"),
@@ -350,9 +403,14 @@ def grade_evidence(paths, checklists=None, cases=None):
                 "repeats": config.get("repeats"),
                 "runs": len(evidence["results"]),
                 "aborted": evidence.get("execution", {}).get("aborted"),
+                **({"repeat_offset": offset} if offset else {}),
             }
         )
+    runs, superseded = _without_resumed_errors(runs)
+    trials = collections.Counter()
     for run in runs:
+        trials[(run["mode"], run["id"])] += 1
+        run["trial"] = trials[(run["mode"], run["id"])]
         run["final"] = _final(run)
     return {
         "grading_version": GRADING_VERSION,
@@ -362,6 +420,7 @@ def grade_evidence(paths, checklists=None, cases=None):
         "pass_ratio": acceptable_answer.PASS_RATIO,
         "question_banks": sorted(b for b in bank_paths if b),
         "inputs": inputs,
+        **({"superseded_error_runs": superseded} if superseded else {}),
         "review": {"sheet": None, "reviewed": 0, "flagged": _flagged_count(runs)},
         "output_limit": {
             "finish_reason": "length",
@@ -1194,6 +1253,15 @@ def check(graded, agreement_report=None):
         )
     ]
     blind = (agreement_report or {}).get("scored", 0)
+    repeats = collections.defaultdict(list)
+    for r in runs:
+        repeats[(r["mode"], r["id"])].append(r["repeat"])
+    most = max((len(v) for v in repeats.values()), default=0)
+    uneven = sorted(
+        "%s %s: repeats %s" % (mode, question, sorted(v))
+        for (mode, question), v in repeats.items()
+        if sorted(v) != list(range(1, most + 1))
+    )
     items = [
         ("every run has answer, tool and overall verdicts", not missing, missing),
         (
@@ -1210,6 +1278,11 @@ def check(graded, agreement_report=None):
             "reviewer-grader agreement >= %d %%" % (100 * AGREEMENT_TARGET),
             bool((agreement_report or {}).get("meets_target")),
             (agreement_report or {}).get("overall"),
+        ),
+        (
+            "every question has each of its %d repeats exactly once per mode" % most,
+            not uneven,
+            uneven,
         ),
     ]
     return [
@@ -1238,6 +1311,14 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("grade")
     p.add_argument("--evidence", nargs="+", required=True)
+    p.add_argument(
+        "--repeat-offset",
+        action="append",
+        default=[],
+        metavar="FILE=N",
+        help="add N to the repeat numbers of one evidence file: a batch resumed "
+        "with fewer repeats numbers them from 1 again (repeatable)",
+    )
     p.add_argument("--out", required=True)
     p = sub.add_parser("review-sheet")
     p.add_argument("--graded", required=True)
@@ -1274,8 +1355,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.cmd == "grade":
-        graded = grade_evidence(args.evidence)
+        try:
+            offsets = parse_repeat_offsets(args.repeat_offset)
+        except ValueError as error:
+            parser.error(str(error))
+        graded = grade_evidence(args.evidence, repeat_offsets=offsets)
         _write_json(graded, args.out)
+        for old in graded.get("superseded_error_runs", []):
+            print(
+                "left out: %s (%s), completed as %s"
+                % (old["run_key"], old["error"], old["replaced_by"])
+            )
         for mode, c in results(graded)["summary"].items():
             print(
                 "%s: %d runs, %d pass, %d errors, %d flagged"
