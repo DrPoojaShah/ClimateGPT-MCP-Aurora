@@ -95,6 +95,56 @@ field, the tool-output format or the system prompt.
 
 The final version is recorded here for Campaign 2 (01A-174).
 
+## Final version for Campaign 2 (12 November 2026)
+
+**Version.** Campaign 2 uses the default model-facing text on `main`: metadata
+v1 (above) and the 01A-216 output formats `v1.1r2`, `v1.2r1` and `v1.3r1`
+(below). Since Campaign 1 (`bc10701`) the only runner change is the
+conversation memory of 01A-221, which is off by default. The tool
+descriptions, tool results and system prompt are therefore the ones Campaign
+1 ran. The first request is 5,056 tokens (tool schemas 4,785, system prompt
+41), against 4,902 before metadata v1.
+
+**Scope.** John confirmed on 12 November 2026 that the SQLite store (#137)
+and place codes (#139) are off by default and do not change what Campaign 2
+sends. The short descriptions (#138) are a follow-up test after Campaign 2.
+The two exit criteria that depend on them move to that follow-up: shortened
+descriptions near the ~1,940-token target (measured so far: 3,184-token first
+request with both on, see "Token columns") and the place list given once,
+with aliases and the valid labels named in the error. The cannot-answer
+check (`scripts/evaluation/cannot_answer_check.py`) is ready for it.
+
+**Regression on the final version.** Campaign 1 ran every bank question
+three times, one request at a time, at this version. It therefore contains
+the regression set (the core questions and every failed question, three
+repeats). No separate rerun was made. The core questions are compared with
+the last full MCP pilot before metadata v1 (01A-153, 15 October 2026,
+`85c79ca`). Both sides use the same automatic grader (01A-172.4):
+
+```sh
+python -m scripts.evaluation.final_version_compare \
+  --out docs/mcp/01A-178-metadata-iterations/final-version/core-before-after.json
+```
+
+| | Before v1 (pilot) | Final version (Campaign 1) |
+|---|---:|---:|
+| Core questions passing (2 of 3 runs) | 26 / 29 | 29 / 29 |
+| Runs passing | 74 / 87 | 83 / 87 |
+
+- Fail to pass: **3**. Pass to fail: **0**. No question that passed all three
+  runs before failed a run after.
+- `P-T01` is a pilot-only question that is not in the bank, so it is left
+  out (29 of the 30 core questions are compared).
+- Between the two runs, more changed than metadata v1. 01A-115 descriptions,
+  01A-128 seasonal and period tools, 01A-176 and 01A-216 output formats and
+  the 01A-179 bank corrections all landed in that window. The counts are for
+  the final version as a whole, not for v1 alone. One of the 29 questions
+  was reworded in the bank between the runs.
+- These are automatic grades. Human review of the flagged Campaign 1 runs
+  (01A-172, 01A-173) is still open and may change them.
+- The 01A-170 "Changes after the freeze" table needs no new row: metadata v1
+  was merged before the freeze, and the 01A-216 formats are already listed.
+
 
 ## 01A-216 tool-output-format iterations
 
