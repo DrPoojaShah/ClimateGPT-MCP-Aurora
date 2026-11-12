@@ -1,6 +1,6 @@
 # 01A-171 Campaign 1 — run log
 
-> **In progress (started 2026-11-11 20:17:35 UTC).** Filled during the
+> **Complete (2026-11-11 20:17:35 – 2026-11-12 00:43:42 UTC).** Filled during the
 > campaign. Times in UTC (ISO 8601). Request counts come from `requests_sent`
 > in each evidence file, cross-checked against the runner's final line.
 
@@ -31,11 +31,11 @@ Batch plan from 01A-170. Runs done and requests sent come from `summary` and
 | 1 | baseline | B001–B139 | 139 | `RUN-baseline-B001-B139.json` | 2026-11-11T20:17:35Z | 2026-11-11T21:05:42Z | 417 / 417 | 423 | 501 | no (0 errors) |
 | 2 | baseline | B140–B277 | 138 | `RUN-baseline-B140-B277.json` | 2026-11-11T21:05:42Z | 2026-11-11T22:03:29Z | 414 / 414 | 453 | 497 | no (0 errors) |
 | 3 | mcp | B001–B069 | 69 | `RUN-mcp-B001-B069.json` | 2026-11-11T22:03:29Z | 2026-11-11T22:06:53Z | 22 / 207 | 49 | 828 | yes: `connection_error` at B022 repeat 1; file kept as is |
-| 3a | mcp | B022–B069 (resume 1) | 48 | `RUN-mcp-B001-B069-resume1.json` | 2026-11-11T22:55:23Z | | / 144 | | 576 | |
-| 3b | mcp | B001–B021, `--repeats 2` (resume 2) | 21 | `RUN-mcp-B001-B069-resume2.json` | | | / 42 | | 168 | |
-| 4 | mcp | B070–B139 | 70 | `RUN-mcp-B070-B139.json` | | | / 210 | | 840 | |
-| 5 | mcp | B140–B208 | 69 | `RUN-mcp-B140-B208.json` | | | / 207 | | 828 | |
-| 6 | mcp | B209–B277 | 69 | `RUN-mcp-B209-B277.json` | | | / 207 | | 828 | |
+| 3a | mcp | B022–B069 (resume 1) | 48 | `RUN-mcp-B001-B069-resume1.json` | 2026-11-11T22:55:23Z | 2026-11-11T23:13:44Z | 144 / 144 | 314 | 576 | no (0 errors) |
+| 3b | mcp | B001–B021, `--repeats 2` (resume 2) | 21 | `RUN-mcp-B001-B069-resume2.json` | 2026-11-11T23:13:45Z | 2026-11-11T23:19:45Z | 42 / 42 | 89 | 168 | no (0 errors) |
+| 4 | mcp | B070–B139 | 70 | `RUN-mcp-B070-B139.json` | 2026-11-11T23:19:45Z | 2026-11-11T23:46:13Z | 210 / 210 | 429 | 840 | no (0 errors) |
+| 5 | mcp | B140–B208 | 69 | `RUN-mcp-B140-B208.json` | 2026-11-11T23:46:13Z | 2026-11-12T00:09:58Z | 207 / 207 | 362 | 828 | no (0 errors) |
+| 6 | mcp | B209–B277 | 69 | `RUN-mcp-B209-B277.json` | 2026-11-12T00:09:58Z | 2026-11-12T00:43:42Z | 207 / 207 | 534 | 828 | no (0 errors) |
 
 Resume note: the runner runs repeat 1 of every question before repeat 2, so the stopped file holds repeat 1 of B001–B021 plus the B022 error row. Resume 1 runs B022–B069 × 3. Resume 2 runs B001–B021 with `--repeats 2`; its repeats are labelled 1–2 but are repeats 2–3 of those questions. The runner has no option to select a single repeat.
 
@@ -51,15 +51,15 @@ Each HTTP 400/413, timeout, throttling or server error, against its question.
 
 | Mode | Requests | Runs done / planned | Errors | Wall time |
 |---|---|---|---|---|
-| Baseline (batches 1–2) | | / 831 | | |
-| MCP (batches 3–6) | | / 831 | | |
-| **Total** | | / 1,662 | | |
+| Baseline (batches 1–2) | 876 | 831 / 831 | 0 | 1 h 46 min |
+| MCP (batches 3–6) | 1,777 | 831 / 831 (+1 error row, B022 r1, in the stopped file) | 1 (`connection_error`) | 2 h 40 min incl. 48 min stop |
+| **Total** | 2,653 | 1,662 / 1,662 | 1 | 4 h 26 min |
 
 ## Post-run checks
 
-- [ ] Key searched for in every evidence file: 0 matches
+- [x] Key searched for in every evidence file: 0 matches (2026-11-12, `grep -F` over `c1-run/`)
 - [ ] Offline regrade written for each evidence file
 - [ ] `SHA256SUMS` written
-- [ ] Store `dataset_version` re-read after the last batch: unchanged
+- [x] Store `dataset_version` re-read after the last batch: unchanged (`nasa-power-daily-20261027-r20261030T061501236256Z`; HEAD still `bc10701`, 0 tracked changes)
 - [ ] `tool_names_sent` lists the same 7 tools in every MCP batch
 - [ ] README tables filled from the evidence `summary`
