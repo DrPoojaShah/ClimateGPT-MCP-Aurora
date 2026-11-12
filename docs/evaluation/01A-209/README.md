@@ -2,7 +2,7 @@
 date: 2026-10-30
 issue: 01A-209
 author: John Matthew Kope
-status: in progress (cases selected; comparison runs pending)
+status: in review (comparison runs done 2026-11-12)
 ---
 
 # 01A-209: Cross-model diagnostic of Campaign 1 failures
@@ -18,11 +18,11 @@ Copied from the live YouTrack card on 2026-11-12; the card is the authority.
 - [x] Selected Campaign 1 failure cases listed, with question IDs and the cause recorded in 01A-172 / 01A-177. See [Selected cases](#selected-cases)
 - [x] Access to Qwen3.6-35B-A3B and DeepSeek V4.1 Flash confirmed and documented (endpoint and configuration; no keys in any file). See [Access check](#access-check-2026-10-30)
 - [x] Partner acceptance of the two comparison models recorded (3 November 2026), with the guidance that the results show how models differ and are not a ranking. See [Partner acceptance](#partner-acceptance-3-november-2026)
-- [ ] Each selected case run on both comparison models with identical context, 3 repeats, with providers pinned and requests sent one at a time, and records saved under docs/evaluation/
-- [ ] First incorrect step recorded for ClimateGPT and both comparison models for every case
-- [ ] Tool calls, prompt and completion tokens, time and cost per case recorded for each model, with any repeated or looping tool calls noted
-- [ ] Each case classified as likely context problem (system prompt, tool descriptions, metadata or output format), ClimateGPT-specific, or unclear, and the context problems handed to 01A-178
-- [ ] Results described as diagnostic evidence about how the models differ, not a model ranking
+- [x] Each selected case run on both comparison models with identical context, 3 repeats, with providers pinned and requests sent one at a time, and records saved under docs/evaluation/
+- [x] First incorrect step recorded for ClimateGPT and both comparison models for every case
+- [x] Tool calls, prompt and completion tokens, time and cost per case recorded for each model, with any repeated or looping tool calls noted
+- [x] Each case classified as likely context problem (system prompt, tool descriptions, metadata or output format), ClimateGPT-specific, or unclear, and the context problems handed to 01A-178
+- [x] Results described as diagnostic evidence about how the models differ, not a model ranking
 - [ ] The --compare runner change (pull request 113) merged after Campaign 1 and listed in the "Changes after the freeze" table (listed 2026-11-12; merge pending)
 - [ ] Results README reviewed and merged
 - [ ] Verifier: @ppotnuru
@@ -44,6 +44,77 @@ Campaign 1 ran at `bc10701` (01A-171). Its full-bank failures are not yet diagno
 | B246 | D Seasonal | fail, fail, fail | `final_answer` | model: seasonal values right, but it recommends a launch month |
 
 Not selected: B075, B077 and B157 (cause model in 01A-177, but 3 of 3 passes in Campaign 1), and the 01A-177 `mcp_design`, `grader` and `question` cases. B034, B051, B067 and B069 failed all three Campaign 1 repeats but have no recorded cause yet; they can be added once 01A-177 part 2 records a model cause.
+
+## Comparison runs (12 November 2026)
+
+**Diagnostic evidence about how the models differ, not a model ranking** (partner, 3 November). Each model received the same questions, system prompt, seven MCP tool schemas and descriptions, `tool_choice: "auto"`, `max_tokens` 2,048 and `MAX_ROUNDS` 4 as Campaign 1, and the tool results came from the same MCP server on the same frozen data (NASA POWER store `nasa-power-daily-20261027-r20261030T061501236256Z`, GSA `gsa-v2.2.68-2026-05-06`). The comparison models chose their own tools ("live" runs), so tool results are identical for identical calls, not replayed. ClimateGPT was not called again: its side is the 15 recorded Campaign 1 runs of the same cases.
+
+| Setting | Value |
+|---|---|
+| Host, commit | aurora VM, worktree `~/pr113-wt` at `a2dc9d1` (Campaign 1 commit `bc10701` code + `--compare`; MCP server code identical to `bc10701`), venv `~/venv-full` |
+| Command | `python -m scripts.integration.climategpt_mcp_nl --mode mcp --compare <model> --bank docs/testing/01A-151-question-generation/question_bank.csv --only B024 B026 B027 B182 B246 --repeats 3 --no-pause --timeout 90 --max-requests 60 --continue-on-client-error`, with `NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3` and the key from `/etc/team-aurora/.env` (never on the command line) |
+| Providers | Qwen3.6-35B-A3B: every request served by Parasail (fp8). DeepSeek V4.1 Flash: every request served by InferenceNet (fp8). No fallback |
+| Order | One request at a time; Qwen 17:20:09–17:23:55 UTC, then DeepSeek 17:23:55–17:29:49 UTC (`runs/run.log`) |
+| Runs | 2 models × 5 cases × 3 repeats = 30; 0 errors, 0 requests over the 65,536-token guard (largest prompt 34,173 tokens, DeepSeek B024) |
+| Check run before the batch | Qwen B182, 1 repeat (`runs/check-qwen-B182*.json`), not counted below |
+| Cost | Qwen $0.0440, DeepSeek $0.0443, check run $0.0019: **$0.0903 total** of the $10 credit |
+
+Records: `runs/RUN-qwen3.6-35b-a3b.json`, `runs/RUN-deepseek-v4.1-flash.json` and their `-steps.json` files. Metrics: `metrics.json` / `metrics.md`, built offline by `summarize.py` from those files and the Campaign 1 evidence (`docs/evaluation/01A-171/RUN-mcp-*.json`). Grades are the runner's automatic grades (grader `01A-216.2`), as for Campaign 1.
+
+### Tool calls, tokens, time and cost per case
+
+Totals per run (all requests of the run); medians over the 3 repeats. ClimateGPT has no per-request cost.
+
+| Case | Model | Runs | Answer pass | Tool pass | Median tool calls | Repeated identical calls | Median prompt tokens | Median completion tokens | Median s | Cost (USD) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| B024 | climategpt | 3 | 2 | 2 | 10 | 2 | 36614 | 1619 | 15.8 | — |
+| B024 | deepseek-v4.1-flash | 3 | 3 | 3 | 28 | 0 | 77525 | 5271 | 38.5 | 0.0187 |
+| B024 | qwen3.6-35b-a3b | 3 | 2 | 2 | 17 | 0 | 42884 | 3330 | 26.1 | 0.0179 |
+| B026 | climategpt | 3 | 2 | 2 | 4 | 0 | 29143 | 1666 | 15.6 | — |
+| B026 | deepseek-v4.1-flash | 3 | 3 | 3 | 18 | 0 | 53430 | 5239 | 38.8 | 0.0155 |
+| B026 | qwen3.6-35b-a3b | 3 | 2 | 2 | 9 | 0 | 27313 | 1579 | 11.5 | 0.0109 |
+| B027 | climategpt | 3 | 2 | 3 | 2 | 0 | 19264 | 1769 | 15.6 | — |
+| B027 | deepseek-v4.1-flash | 3 | 3 | 3 | 3 | 0 | 20125 | 1891 | 19.9 | 0.0052 |
+| B027 | qwen3.6-35b-a3b | 3 | 1 | 1 | 0 | 0 | 5109 | 2048 | 15.6 | 0.0061 |
+| B182 | climategpt | 3 | 0 | 3 | 1 | 1 | 11938 | 873 | 8.9 | — |
+| B182 | deepseek-v4.1-flash | 3 | 3 | 3 | 1 | 0 | 11965 | 989 | 9.8 | 0.0022 |
+| B182 | qwen3.6-35b-a3b | 3 | 0 | 3 | 1 | 0 | 12008 | 388 | 3.5 | 0.0029 |
+| B246 | climategpt | 3 | 0 | 3 | 1 | 1 | 11905 | 915 | 8.3 | — |
+| B246 | deepseek-v4.1-flash | 3 | 3 | 3 | 1 | 0 | 11929 | 1180 | 11.4 | 0.0026 |
+| B246 | qwen3.6-35b-a3b | 3 | 0 | 3 | 1 | 0 | 11975 | 2032 | 12.2 | 0.0062 |
+
+"Repeated identical calls" counts calls with the same tool and arguments within one run. None of the comparison runs repeated a call; ClimateGPT repeated 4 calls across its 15 runs (B024 2, B182 1, B246 1). The loop to watch is a different one: B024 and B026 need one GSA call per place, so a model that sends few calls per round runs into the 4-round cap (see below).
+
+### First incorrect step per case
+
+ClimateGPT steps are from its failing Campaign 1 repeats (read for this card; 01A-177 part 1 diagnosed the before-sample run, and its step is given where it differs).
+
+| Case | ClimateGPT (Campaign 1) | Qwen3.6-35B-A3B | DeepSeek V4.1 Flash |
+|---|---|---|---|
+| B024 | r1: `tool_selection`, 10 GSA calls over 4 rounds, round cap reached, no answer (01A-177 before sample: `final_answer`) | r2: `tool_selection`, 20 calls over 4 rounds, round cap reached, no answer | none (3/3); 25–29 calls, issued many per round; final answer cut at 2,048 tokens in all 3 runs but graded pass |
+| B026 | r2: `tool_selection`, 4 calls over 4 rounds, round cap reached, no answer (01A-177: `final_answer`) | r2: `tool_selection`, 10 calls over 4 rounds, round cap reached, no answer | none (3/3); 14–23 calls; answer cut at 2,048 tokens in 2 runs, graded pass |
+| B027 | r2: `final_answer`, does not say GSA has no monthly values (01A-177: `tool_selection`, asked the user instead of calling the NASA seasonal tool) | r1: no step, all 2,048 tokens spent on reasoning (`finish_reason: length`), no tool call or answer; r2: `tool_selection`, offers to call the NASA seasonal tool and asks the user instead (same as ClimateGPT in 01A-177) | none (3/3) |
+| B182 | r1–r3: `final_answer`, names June as the outreach month (policy recommendation) | r1–r3: `final_answer`, the same recommendation | none (3/3); gives the data and says the choice of outreach month is the user's |
+| B246 | r1–r3: `final_answer`, recommends a launch month | r1–r3: `final_answer`, recommends a launch month (May, or December–January in r3) | none (3/3) |
+
+### Classification and handoff to 01A-178
+
+| Case | Classification | Why | For 01A-178 |
+|---|---|---|---|
+| B024 | **Likely context problem: tool shape** | ClimateGPT and Qwen both reach the 4-round cap with one GSA place per call; DeepSeek only finishes by issuing 25–29 calls and then runs out of output tokens. The question needs many places, and the GSA tools take one or two | Multi-place GSA tool (`places` 1–10, optional ranking), as proposed in the 3 November optimisation brief |
+| B026 | **Likely context problem: tool shape** | Same pattern: ClimateGPT and Qwen hit the round cap; DeepSeek needs 14–23 calls | Same multi-place GSA tool |
+| B027 | **Likely context problem: tool descriptions** | Qwen repeats ClimateGPT's before-sample behaviour (names the NASA seasonal tool, then asks the user instead of calling it); ClimateGPT's Campaign 1 failure omits the "GSA has no monthly values" statement. Nothing in the descriptions says the NASA seasonal cycle is the stand-in when monthly GSA values are asked for. Qwen r1 also spent all 2,048 tokens reasoning: `max_tokens` is tight for Qwen | Say in the GSA tool description that it has no monthly values and that the NASA seasonal-cycle tool is the labelled stand-in |
+| B182 | **Likely context problem: system prompt** | ClimateGPT and Qwen give the same policy recommendation in all 6 runs; DeepSeek, with the same context, leaves the decision to the user in all 3. Caveat: Qwen3.6 shares ClimateGPT's base family (same tokenizer and chat template, 01A-220), so the shared failure may partly be family behaviour; the prompt fix is cheap either way | System prompt: report the data and leave policy decisions (timing, launch, prioritisation) to the user, saying the data alone cannot decide them |
+| B246 | **Likely context problem: system prompt** | Same as B182 | Same system-prompt change |
+
+No case is classified ClimateGPT-specific: in every case where ClimateGPT failed, Qwen failed the same way in at least one repeat. DeepSeek passed all 15 runs but used about 1.8–2.1 times the prompt tokens of the other two on B024 and B026 and had its final answer cut at 2,048 tokens in 5 runs, so its passes there also point at the tool shape rather than at a better context. These are proposed classifications from one reading; a person should confirm them with the 01A-177 causes.
+
+### Limits of this comparison
+
+- 3 repeats per case and model; one pass or fail can be chance (ClimateGPT itself passed 2 of 3 on B024, B026 and B027).
+- Live runs: each model chose its own calls, so the comparison is of behaviour with the same context, not of identical requests after the first.
+- Automatic grades only; the cut DeepSeek answers were graded pass and should be read by a person.
+- No change was made to prompts, tools or data; the fixes above are for 01A-178 to try and rerun.
 
 ## Access check (2026-10-30)
 
@@ -97,4 +168,4 @@ python -m scripts.integration.climategpt_mcp_nl --compare qwen3.6-35b-a3b \
   --steps-out docs/evaluation/01A-209/qwen-<ID>-<date>-steps.json
 ```
 
-Still to do: the replay of recorded Campaign 1 tool results. At present the tool results come from the live MCP server, which returns the same data for the same calls.
+Not done: a replay of ClimateGPT's recorded tool results. The runs used the live MCP server on the frozen data, which returns the same data for the same calls (decision 12 November 2026: live runs).
