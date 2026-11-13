@@ -2,11 +2,16 @@
 
 YouTrack: [01A-172](https://daencapstone.myjetbrains.com/youtrack/issue/01A-172) · Owner: Bhuvan Sri Sai Damarla · Verifier: Pooja Jitendra Shah
 
-> **Status (12 November 2026): Campaign 1 graded automatically, 1,662 runs;
-> human review started on 12 November with the reviewers named below (0 of 740
-> flagged runs reviewed, blind sample not scored). Before sample graded automatically (5 November 2026), blind sample
-> scored, flagged-run verdicts not applied yet.** See
-> [Campaign 1 results so far](#campaign-1-results-so-far-12-november-2026).
+> **Status (13 November 2026): Campaign 1 graded automatically, 1,662 runs.
+> The answers of the 740 flagged runs were also graded by two AI graders.
+> Sampling plan of the verifier (12 November): where the two AI graders agree
+> (683 runs), that verdict is the answer verdict; the 57 runs on which they
+> disagree are decided by the part reviewers, who also check 45 agreed runs at
+> random. Human verdicts entered so far: 0. Before sample graded automatically
+> (5 November 2026), blind sample scored, flagged-run verdicts not applied
+> yet.** See
+> [Campaign 1 results so far](#campaign-1-results-so-far-12-november-2026)
+> and [Sampling plan](#sampling-plan-with-two-ai-graders-13-november-2026).
 > Grading runs in two passes
 > on the frozen version (01A-170, commit `7d2da23`): first the 102-question
 > before sample (01A-223, see [Before sample](#before-sample-01a-223)), then
@@ -34,6 +39,10 @@ test plan (01A-137 sections 8.1 and 8.4; the second is 01A-173).
 | 3. Blind random sample | `sample`, then `agreement` | `campaign1/blind-sample.csv`, `…-key.json`, `campaign1/agreement.json` |
 | 4. Results table | `table` | `campaign1/results.md`, `campaign1/results.csv` |
 | 5. Exit-criteria check | `check` | printed |
+
+For Campaign 1 the review of the flagged runs follows a sampling plan with two
+AI graders (`ai-table`, `apply-ai`, `spot-check`, `spot-agreement`); see
+[Sampling plan](#sampling-plan-with-two-ai-graders-13-november-2026).
 
 ### How a run is graded
 
@@ -390,34 +399,152 @@ flagged, so the reviewers do not see the others in the flagged sheet.
 `results-automatic.md` lists the questions and gives the pass rate without
 these runs.
 
+### Sampling plan with two AI graders (13 November 2026)
+
+Decided by the verifier on 12 November 2026, because 740 flagged runs could
+not all be reviewed by people before the report.
+
+**Method.** Two AI graders from two providers graded the answer of each of the
+740 flagged runs (`campaign1/ai-graders/`, with the frozen prompt, the model
+names and the raw results). They saw only the question, the evaluation
+criteria, the expected answer and the answer, under an opaque run id: no mode,
+no tool calls, no automatic verdict. The final answer verdict of a flagged run
+is then:
+
+1. the **human verdict**, where a person reviewed the run;
+2. otherwise the **AI-agreed verdict**, where both AI graders give the same
+   verdict (683 of the 740 runs);
+3. a run on which the AI graders disagree (57 runs: 53 MCP, 4 baseline) has no
+   final answer verdict until its part reviewer decides it.
+
+The AI verdict replaces **only the answer verdict**. The tool verdict stays the
+automatic one, and a run passes when its answer passes and, in MCP mode, its
+tool check passes. Runs that were not flagged keep their automatic verdicts.
+The graded file records for every run where its final verdict comes from
+(`final.source`: `human`, `ai_agreed` or `automatic`), so the table and the
+report can say how many verdicts are human and how many are AI-agreed.
+
+**Check of the AI-agreed verdicts.** People remain the standard:
+
+* each part reviewer scores 15 runs drawn at random from the agreed runs of
+  the part (45 in total), on a sheet with the columns of the normal review
+  sheet and no AI verdict, so the check is blind to the AI graders;
+* the blind sample of 30 answers is scored by a person, and a second reviewer
+  scores it again (01A-173);
+* if the human verdicts agree with the AI-agreed verdicts in less than 90 % of
+  these runs, AI-agreed verdicts do not replace human review.
+
+Two AI graders agreeing does not make a verdict right: both can share a
+misreading. The spot-check measures how often that happens; it does not
+remove it.
+
+| File | What it is |
+|---|---|
+| `campaign1/ai-graders/ai-verdicts.csv` | One row per flagged run: `run_key` and the verdict of each AI grader (joined from the id map and the two result files by `ai-table`) |
+| `campaign1/review-parts.csv` | The part and reviewer of each of the 740 flagged runs |
+| `campaign1/ai-graders/spot-check-list.csv` | The 45 spot-check runs: run key, part, mode, the AI-agreed verdict and the seed |
+
+AI graders against each other: 683 of 740 runs agree (92.3 %; 229 both pass,
+454 both fail), 57 disagree. Disagreements by part: 28, 23 and 6.
+
+**Spot-check draw.** Seed 172. In each part 15 runs are drawn from the agreed
+runs without replacement, spread over mode and agreed verdict: every
+combination that has runs gets at least one, the rest in proportion to its
+size. A part holds no question of its reviewer's own sets, so no drawn run has
+to be replaced.
+
+| Part | Agreed runs | Baseline fail | Baseline pass | MCP fail | MCP pass | Drawn |
+|---|---|---|---|---|---|---|
+| 1 | 264 | 7 | 1 | 3 | 4 | 15 |
+| 2 | 232 | 6 | 1 | 4 | 4 | 15 |
+| 3 | 187 | 6 | 1 | 2 | 6 | 15 |
+
+Each reviewer gets one sheet with the disagreements and the spot-check runs of
+the part together, in question order and without a mark of which is which: 43,
+38 and 21 runs. A run that a reviewer scored on the first sheet keeps that
+verdict.
+
+```bash
+D=docs/evaluation/01A-172/campaign1
+python -m scripts.evaluation.campaign_grading ai-table \
+    --map $D/ai-graders/input-map.csv \
+    --results fable=$D/ai-graders/results/fable.csv \
+              astra=$D/ai-graders/results/astra.csv \
+    --out $D/ai-graders/ai-verdicts.csv
+# on a working copy of the graded file until the review is merged:
+python -m scripts.evaluation.campaign_grading apply-ai \
+    --graded graded-with-ai.json --verdicts $D/ai-graders/ai-verdicts.csv
+python -m scripts.evaluation.campaign_grading spot-check \
+    --graded graded-with-ai.json --parts $D/review-parts.csv \
+    --seed 172 --per-part 15 --out $D/ai-graders/spot-check-list.csv
+# after the reviewers return their sheets (apply-review once per sheet):
+python -m scripts.evaluation.campaign_grading spot-agreement \
+    --graded graded-with-ai.json --list $D/ai-graders/spot-check-list.csv \
+    --out $D/ai-graders/spot-check-agreement.json
+python -m scripts.evaluation.campaign_grading check --graded graded-with-ai.json \
+    --agreement $D/agreement.json \
+    --spot-agreement $D/ai-graders/spot-check-agreement.json
+```
+
+`ai-table` needs the id map and the result files of the AI graders, which are
+in the pull request of the AI grading. `apply-ai` refuses the whole table if
+one row is wrong (unknown run, run not flagged, a value that is not pass or
+fail), and can be run again. The committed `graded.json` does not hold AI
+verdicts yet: they are merged into it together with the human verdicts when
+the review is complete.
+
 ### Campaign 1 reviewers
 
 Named by the verifier on 12 November 2026.
 
-| Sheet | Runs | Reviewer |
-|---|---|---|
-| Flagged runs, part 1: categories A and B, and the questions B162–B250 and B263–B277 of categories D, E and F | 230 | bdamarla |
-| Flagged runs, part 2: categories C, G and H | 255 | pranavipotnuru |
-| Flagged runs, part 3: categories D, E and F without the questions B162–B250 and B263–B277 | 255 | santhu1001 |
-| Blind sample, first scoring | 30 answers | Matt2434 |
-| Second independent review of the blind sample (01A-173) | 30 answers | wabdelma |
+| Sheet | Flagged runs in the part | Second sheet (disagreements + spot-checks) | Reviewer |
+|---|---|---|---|
+| Part 1: categories A and B, and the questions B001–B034, B162–B250 and B263–B277 of categories D, E and F | 292 | 28 + 15 | bdamarla |
+| Part 2: categories C, G and H | 255 | 23 + 15 | pranavipotnuru |
+| Part 3: categories D, E and F without the questions B001–B034, B162–B250 and B263–B277 | 193 | 6 + 15 | santhu1001 |
+| Blind sample, human scoring, split by authorship | 15 + 15 answers | | DrPoojaShah, pranavipotnuru |
+| Second independent review of the blind sample (01A-173) | 30 answers | | wabdelma |
 
 * **Nobody reviews a question they wrote.** The bank does not record authors,
   so the check uses the `origin` column and the owner of the task that added
-  each set. B162–B250 and B263–B277 (origins `01A-166` and `01A-168`) were
-  added by the tasks of the reviewer of part 3, so the 168 flagged runs of
-  these questions in categories D, E and F are in part 1, and part 3 takes
-  the other 120 runs of category D in exchange. Part 2 is the plain category
-  split. No flagged reviewer has a question of their own set.
-* One blind answer, S023 (B255), is a multi-turn follow-up (origin `01A-169`),
-  a set added by the blind reviewer's own task. He leaves it blank, and the
-  verifier names who scores that one answer.
-* For any other question a reviewer wrote, the reviewer leaves the row blank
-  and reports it.
+  each set:
+
+  | Questions | `origin` | Task that added the set | Owner |
+  |---|---|---|---|
+  | B001–B034 | `catalogue` | 01A-73 | santhu1001 |
+  | B035–B161 | `claude`, `chatgpt`, `gemini` | 01A-151 | DrPoojaShah |
+  | B162–B250 | `01A-166` | 01A-166 | santhu1001 |
+  | B251–B262 | `01A-169` | 01A-169 | Matt2434 |
+  | B263–B277 | `01A-168` | 01A-168 | santhu1001 |
+
+  For the sets of 01A-151 the questions were written by LLMs; the task owner
+  reviewed and reworded them and wrote their evaluation criteria.
+* **Flagged sheets: no reviewer has a question of a set of their own task.**
+  The runs of categories D, E and F that belong to the three sets of the
+  reviewer of part 3 are in part 1. Parts 1 and 2 are reviewed by people who
+  own no set.
+* **Correction (13 November).** The first sheets, sent on 12 November, left the
+  catalogue set in part 3: 62 runs of 11 questions (B003, B016, B017, B018,
+  B019, B020, B021, B023, B026, B027 and B034). Verdicts entered on those rows
+  of the first part 3 sheet are not used. The second sheets follow the table
+  above.
+* **Blind sample.** The first blind scoring (Matt2434) was AI-assisted, so it
+  does not count as the human blind check; it is kept, labelled as it is. The
+  human blind review is split by authorship (verifier, 13 November). The
+  verifier wrote the criteria of the 15 sampled questions of the 01A-151 sets
+  (S003, S004, S006, S007, S008, S009, S010, S011, S016, S017, S020, S025,
+  S026, S029 and S030), so she scores the other 15 (S001, S002, S005, S012,
+  S013, S014, S015, S018, S019, S021, S022, S023, S024, S027 and S028), and
+  the 15 of the 01A-151 sets are scored by pranavipotnuru, who wrote none of
+  them. Each of the two scores a sheet with only their rows, answers only.
+* Open point for those 15: five of them are the same runs as in the first
+  part 2 sheet, which shows the automatic verdict (S004, S010, S017, S020 and
+  S026), and S006 is the same question there. The verifier decides who scores
+  these six; it is recorded here when it is decided.
 * 20 of the 30 blind questions are also in the flagged sheet, so the blind
   reviewer and the second reviewer review no flagged run and do not open
-  `graded.json`, `blind-sample-key.json`, `flagged-review.csv` or the results
-  tables before their scores are in.
+  `graded.json`, `blind-sample-key.json`, `flagged-review.csv`, the AI
+  graders' results or the results tables before their scores are in.
 * Each row of a returned sheet records its own reviewer. `apply-review` is run
   once per returned sheet; a part-finished sheet can be merged, and blank rows
   stay "not reviewed".
@@ -466,15 +593,15 @@ verdict before a rate is reported.
 ## Exit criteria
 
 * [x] Every campaign 1 run has an answer, a tool and an overall verdict. *1,662 of 1,662 runs (12 November, `campaign1/graded.json`), each counted once.*
-* [ ] Every flagged run has a human verdict and a note. *Campaign 1: 0 of 740 reviewed, reviewers named on 12 November. Before sample: the 82 verdicts are not applied yet.*
-* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: the 30 answers are drawn, not scored yet.*
+* [ ] Every flagged run has a final answer verdict that is human or AI-agreed: a human verdict with a note, or the verdict on which both AI graders agree; every run on which the AI graders disagree has a human verdict; and the reviewers' spot-check of 45 agreed runs agrees with the AI-agreed verdict in at least 90 % (sampling plan of 12 November; the AI verdict replaces only the answer verdict, the tool verdict stays automatic). *Campaign 1: 683 of 740 AI-agreed, 57 wait for a person, 0 human verdicts and 0 of 45 spot-checks so far. Before sample (all flagged runs reviewed by a person): the 82 verdicts are not applied yet.*
+* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: the 30 answers are drawn; the human scoring is with the verifier.*
 * [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *Automatic tables only so far (`before-sample/results-automatic.md`, `campaign1/results-automatic.md`). The tables with the human verdicts follow the review.*
 * [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Both graded automatically (5 and 12 November). Still open in both: the human verdicts on the flagged runs and the final table.*
 * [ ] Pull request reviewed and merged. Verifier: Pooja Jitendra Shah. *This PR holds the pipeline; the graded results come in a separate PR.*
 
 ## Tests
 
-`tests/unit/test_campaign_grading.py` (19 tests, no network) checks:
+`tests/unit/test_campaign_grading.py` (24 tests, no network) checks:
 
 * three verdicts per run;
 * errors kept and excluded from the rates;
@@ -496,7 +623,12 @@ verdict before a rate is reported.
   cut final answer is told apart from a cut earlier turn, and that the table
   gives the pass rate without the cut final answers, without changing a
   verdict;
-* the agreement figures and the exit-criteria check.
+* the agreement figures and the exit-criteria check;
+* the sampling plan: the AI graders' result files are joined on the opaque run
+  id; an AI-agreed verdict replaces only the answer verdict and never a human
+  one; a wrong verdict table is refused as a whole; the spot-check draw is
+  seeded and covers every mode and verdict; and the spot-check agreement and
+  the exit criteria follow the reviewers' verdicts.
 
 ```bash
 python -m pytest tests/unit/test_campaign_grading.py -q
