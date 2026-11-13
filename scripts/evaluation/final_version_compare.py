@@ -1,6 +1,6 @@
 """01A-178: compare the core questions before metadata v1 with the final version.
 
-The 01A-178 version used in Campaign 2 is the default model-facing text on
+The 01A-178 version selected for Campaign 2 is the default model-facing text on
 ``main``, which Campaign 1 (01A-171) ran three times on every bank question.
 This compares the core pilot questions in the last full MCP pilot before
 metadata v1 (01A-153, 15 October 2026) with the same questions in Campaign 1.

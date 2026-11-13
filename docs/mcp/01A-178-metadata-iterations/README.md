@@ -93,11 +93,11 @@ field, the tool-output format or the system prompt.
    revert.
 5. Add a row to [`CHANGELOG.csv`](CHANGELOG.csv).
 
-The final version is recorded here for Campaign 2 (01A-174).
+The final version selected for Campaign 2 (01A-174) is recorded here; this evidence does not show that Campaign 2 has run.
 
-## Final version for Campaign 2 (12 November 2026)
+## Final version selected for Campaign 2 (12 November 2026)
 
-**Version.** Campaign 2 uses the default model-facing text on `main`: metadata
+**Version.** The version selected for Campaign 2 is the default model-facing text on `main`: metadata
 v1 (above) and the 01A-216 output formats `v1.1r2`, `v1.2r1` and `v1.3r1`
 (below). Since Campaign 1 (`bc10701`) the only runner change is the
 conversation memory of 01A-221, which is off by default. The tool
