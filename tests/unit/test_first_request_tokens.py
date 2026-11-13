@@ -137,3 +137,39 @@ def test_env_entry_without_equals_is_not_echoed(monkeypatch, tmp_path, capsys):
         raise AssertionError("an --env entry without = must be rejected")
     captured = capsys.readouterr()
     assert SECRET not in captured.out + captured.err
+
+
+def test_allowlisted_setting_with_unknown_value_is_not_reported():
+    reported = frt.reported_settings(
+        {
+            "TEAM_AURORA_TOOL_DESCRIPTIONS": "sk-review-test-secret",
+            "TEAM_AURORA_RESULT_FORMAT": "compact-v1",
+        }
+    )
+    assert reported == {
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": frt.NOT_AN_OPTION,
+        "TEAM_AURORA_RESULT_FORMAT": "compact-v1",
+    }
+
+
+def test_secret_value_of_allowlisted_setting_reaches_neither_stdout_nor_report(
+    monkeypatch, tmp_path, capsys
+):
+    _offline(monkeypatch)
+    out = tmp_path / "report.json"
+    code = frt.main(
+        [
+            "--tokenizer",
+            str(tmp_path / "tokenizer.json"),
+            "--chat-template",
+            str(tmp_path / "tokenizer_config.json"),
+            "--env",
+            f"TEAM_AURORA_TOOL_DESCRIPTIONS={SECRET}",
+            "--out",
+            str(out),
+        ]
+    )
+    captured = capsys.readouterr()
+    assert code == 0
+    assert SECRET not in captured.out + captured.err
+    assert SECRET not in out.read_text(encoding="utf-8")

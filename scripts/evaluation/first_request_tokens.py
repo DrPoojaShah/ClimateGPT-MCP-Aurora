@@ -84,31 +84,38 @@ def measure(tools: list[dict], count, render) -> dict:
     }
 
 
-# Server settings whose values are recorded. Only these known, non-secret
-# switches are shown; every other name (including other TEAM_AURORA_* names,
-# which could hold a key) is listed without its value.
-RECORDED_SETTINGS = frozenset(
-    {
-        "TEAM_AURORA_TOOL_DESCRIPTIONS",
-        "TEAM_AURORA_RESULT_QUALIFICATIONS",
-        "TEAM_AURORA_RESULT_FORMAT",
-        "TEAM_AURORA_PLACE_CODES",
-    }
-)
+# Server settings whose values are recorded, each with its documented safe
+# options. A value is shown only when it is one of these options; any other
+# value (which could be a key pasted by mistake) and any other name, including
+# other TEAM_AURORA_* names, are listed without the value.
+RECORDED_SETTINGS = {
+    "TEAM_AURORA_TOOL_DESCRIPTIONS": frozenset({"", "frozen", "short-v1"}),
+    "TEAM_AURORA_RESULT_QUALIFICATIONS": frozenset({"", "in-result", "in-description"}),
+    "TEAM_AURORA_RESULT_FORMAT": frozenset({"", "frozen", "compact-v1"}),
+    "TEAM_AURORA_PLACE_CODES": frozenset({"", "on", "off"}),
+}
 NOT_RECORDED = "(value not recorded)"
+NOT_AN_OPTION = "(value not recorded: not a documented option)"
 
 
 def reported_settings(env: dict[str, str]) -> dict[str, str]:
     """The --env settings as the report shows them.
 
-    Values are recorded only for the known model-facing switches in
-    ``RECORDED_SETTINGS``. Any other name is listed without its value, so a
-    secret passed through ``--env`` never reaches the report or the output.
+    A value is recorded only for a name in ``RECORDED_SETTINGS`` and only when
+    it is one of that setting's documented options. Anything else is listed
+    without its value, so a secret passed through ``--env`` never reaches the
+    report or the output.
     """
-    return {
-        name: value if name in RECORDED_SETTINGS else NOT_RECORDED
-        for name, value in env.items()
-    }
+    reported = {}
+    for name, value in env.items():
+        options = RECORDED_SETTINGS.get(name)
+        if options is None:
+            reported[name] = NOT_RECORDED
+        elif value in options:
+            reported[name] = value
+        else:
+            reported[name] = NOT_AN_OPTION
+    return reported
 
 
 def checkout_commit(checkout: Path) -> str | None:
