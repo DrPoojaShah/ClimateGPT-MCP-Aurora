@@ -307,14 +307,15 @@ at commit `91c4931`, 12 November 2026, the final source).
 ## 6. Evidence that results are identical
 
 The offline replay calls every tool call stored in the project's evaluation
-evidence, for every tool (3,708 calls, 526 distinct: 345 NASA POWER, 177
-Global Solar Atlas, 4 source lists), once with the default readers and once
+evidence, for every tool (5,310 calls, 731 distinct: 526 NASA POWER, 201
+Global Solar Atlas, 4 source lists, at `b2e4d6d`), once with the default readers and once
 with SQLite, and compares the full results and the advertised tool list.
 
 | Host and store version | Identical |
 |---|---|
-| Aurora VM, frozen store version `nasa-power-daily-20261027-r20261030T061501236256Z` | 526 of 526 |
-| Mac, `nasa-power-daily-20261021-r20261024T061501681212Z` | 526 of 526 |
+| Aurora VM, frozen store version `nasa-power-daily-20261027-r20261030T061501236256Z`, at `b2e4d6d` | 731 of 731 |
+| Aurora VM, same store, at `a0658ba` (fewer evidence files then) | 526 of 526 |
+| Mac, `nasa-power-daily-20261021-r20261024T061501681212Z`, at `a2b25713` | 526 of 526 |
 
 To repeat it on your own store:
 

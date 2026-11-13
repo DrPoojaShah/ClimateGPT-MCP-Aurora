@@ -168,9 +168,11 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 [`scripts/evaluation/replay_nasa_sqlite.py`](../../../scripts/evaluation/replay_nasa_sqlite.py)
 collects every executed tool call stored under `docs/evaluation`: the 19
-files of the 01A-219 replay set and 33 more evidence files that store executed
-calls (which add the Global Solar Atlas and discovery calls). **3,708 stored
-calls in 52 files, 526 distinct.**
+files of the 01A-219 replay set and 42 more evidence files that store executed
+calls (which add the Global Solar Atlas and discovery calls). **5,310 stored
+calls in 61 files, 731 distinct** at the current head (the merge with `main`
+added evidence files; the earlier run at `a0658ba` found 3,708 calls in 52
+files, 526 distinct, all identical).
 
 1. Pass 1 replays every distinct call through `server.call_tool` with the
    current readers (SQLite off).
@@ -186,33 +188,41 @@ or if a GSA file reader ran in pass 2.
 
 Aurora VM, frozen store version
 `nasa-power-daily-20261027-r20261030T061501236256Z`, GSA source: the validated
-snapshot (the one the server serves there), commit `a0658ba`, the last code commit, with the SQLite file rebuilt at that commit (and the same result at `b6f7ff6` and `6bdbba4`), clean tree:
+snapshot (the one the server serves there), commit `b2e4d6d` (13 November
+2026, 02:48 UTC; `src/` unchanged since `a0658ba`, SQLite file built at
+`91c4931`), clean tree:
 
 | Tool family | Stored calls | Distinct | Identical | Errors or statuses among them |
 |---|---:|---:|---:|---:|
-| NASA POWER (3 tools) | 1,574 | 345 | **345** | 75 |
-| of which the 01A-219 replay set | 453 | 170 | **170** | |
-| Global Solar Atlas (3 tools) | 1,982 | 177 | **177** | 49 |
-| Discovery (source list) | 152 | 4 | **4** | 1 |
-| **All** | **3,708** | **526** | **526** | |
+| NASA POWER (3 tools) | 2,358 | 526 | **526** | 101 |
+| of which the 01A-219 replay set | | 170 | **170** | |
+| Global Solar Atlas (3 tools) | 2,739 | 201 | **201** | 51 |
+| Discovery (source list) | 213 | 4 | **4** | 1 |
+| **All** | **5,310** | **731** | **731** | |
 | Advertised tool list | | | identical | |
 
-* **Pass 2 was answered by SQLite only:** 3,649 SQLite lookups (1,793 GSA,
-  1,583 place lists, 273 NASA POWER row reads), 0 fallbacks, 0 index builds,
-  0 GSA file reads. Pass 1 read the GSA records file 1,793 times.
+* **Pass 2 was answered by SQLite only:** 5,084 SQLite lookups (2,451 GSA,
+  2,198 place lists, 435 NASA POWER row reads), 0 fallbacks, 0 index builds,
+  0 GSA file reads. Pass 1 read the GSA records file 2,451 times.
 * 32 stored calls are to two tools the server no longer offers
   (`get_solar_forecast`, `list_global_solar_atlas_available_pv_power_potential_geographies`);
   they are counted and not replayed.
-* The comparison with the results stored in the old evidence (65 of 192
-  byte-identical at this store version) is reported but is not the criterion.
+* The comparison with the results stored in the old evidence (237 of 364
+  identical at this store version) is reported but is not the criterion.
   The differences are the same with both readers; the likely cause is output
   changes merged after those runs, which was not checked.
-* Mac (store version `…20261021-r20261024…`): 526 of 526 identical, 0
-  fallbacks ([replay-mac-summary.json](replay-mac-summary.json)).
+* Same result in the verifier's own replay at `b2e4d6d` (731 of 731, review
+  of 13 November). The earlier VM run at `a0658ba` (526 of 526) is archived,
+  section 8.
+* Mac (store version `…20261021-r20261024…`, at `a2b25713`, before the merge
+  with `main`): 526 of 526 identical, 0 fallbacks
+  ([replay-mac-summary.json](replay-mac-summary.json)). Not rerun: the Mac's
+  SQLite file is no longer present.
 
 Evidence: [replay-vm-summary.json](replay-vm-summary.json) (settings, store,
-checksums, counters and totals; the 526 per-call comparisons are in the
-archived full file, section 8), [verify-vm.json](verify-vm.json).
+checksums, counters and totals; the 731 per-call comparisons are in the
+archived full file `rerun-b2e4d6d/replay-vm-b2e4d6d.json`, section 8),
+[verify-vm.json](verify-vm.json).
 
 ## 4. Benchmark on the Aurora VM (method of 01A-219 section 5)
 
@@ -388,15 +398,14 @@ Linked from `docs/mcp/01A-213-docker.md` (section 3) and
 
 Copied from YouTrack card 01A-228. A box is ticked only when the executed evidence
 and the independent review (ChatGPT Astra, `astra-review-<round>.md` in this
-folder; the round count restarted with the new scope) agree. Round 5, the
-last (12 November, at `685b05c`, after the verifier's two points were fixed):
-criteria 1 to 5 met, no bug, both review points resolved, "ALL MET EXCEPT
-VERIFIER AND MERGE". Its one note, the stale test table in section 2, is
-fixed. Rounds 1 to 4 are archived.
+folder; the round count restarted with the new scope) agree. Round 4 (after
+the evidence trim and the switch-on tests, at `bf665ce`): criteria 1 to 5 met,
+no bug; it ended "NOT DONE" only because CI had not yet run with the nine new
+tests, which is now recorded in section 2. Rounds 1 to 3 are archived.
 
 * [x] SQLite store builder added: one `.sqlite` file per published data version holding every dataset the MCP server reads (NASA POWER store, GSA PVOUT values and records, place list, provenance manifests), with indexes on (place, parameter, date) and a shared places table, built from the existing files, with row counts and a checksum per table recorded (sections 1 and 2; [manifest-vm.json](manifest-vm.json), [verify-vm.json](verify-vm.json); Astra rounds 1 to 3: met)
 * [x] All MCP tools (NASA POWER and Global Solar Atlas) read from SQLite (read-only) behind one setting, with the current file readers kept as a fallback; a new data version is picked up without a restart (sections 1 and 2; Astra rounds 1 to 3: met)
-* [x] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers (section 3: 526 of 526 on the VM and on the Mac; Astra rounds 1 to 3: met)
+* [x] Replay shows identical results: every stored tool call for every tool (01A-219 replay set plus the GSA tool calls) returns the same `isError` and structured content from SQLite as from the current readers (section 3: 731 of 731 on the VM at `b2e4d6d`, 526 of 526 earlier on the VM and on the Mac; Astra rounds 1 to 3: met)
 * [x] Benchmark on the Aurora VM, same method as 01A-219 §5: cold start, warm call time and peak memory for each tool family, plus the same numbers on a store scaled to at least 10× the places, reported against the current readers (section 4; Astra rounds 1 to 3: met)
 * [x] Partner documentation updated: how to build the SQLite file, how to add a place and its data, and the memory and disk needed (section 5; Astra rounds 1 to 3: met)
 * [ ] Unit tests added and passing in CI; pull request reviewed and merged after Campaign 1. Tests done (103 added, local-ci passed on 8f74fdd and 9eff38f). Campaign 1 is complete; waiting on Pranavi's review, then merge.
@@ -489,6 +498,8 @@ also still in the branch history (last present at `36da1ee`).
 | `nasa-power-only-stage/verify-vm.json` | `68361a0e57b7d6d6c4ccccedb87fcc3424857dec840e2a4c151a8b6e9fce83e4` |
 | `replay-mac.json` | `d1186b833d1b25cab43cb68bcca265895c64f1520c8888b1b103f7c3655d0608` |
 | `replay-vm.json` | `3d1c6006be93d20dbfcaf40213055395594b8b0f8bc6f1efbdeb4aec2468c612` |
+| `replay-vm-summary-a0658ba.json` (the 526-call summary) | `01a6d4c2376aa0f919545b0df049bac89087a67a9e19eae30a9f25221bc0b088` |
+| `rerun-b2e4d6d/replay-vm-b2e4d6d.json` (the 731-call run) | `87e11f88fb3e6efc751328d67686a5e64a852506bdb886d553907cced3f526f1` |
 | `run-vm-6bdbba4.txt` | `571497c08a4a4a3d1bf3fe385989cce55e3c65963828737501200560d92e8a84` |
 | `run-vm-87c4b28.txt` | `5656c88a264e0fcdc0ba96e3ea01d78be4dbc1b8fd34c47e3ccbc4a59f559304` |
 | `run-vm-a0658ba.txt` | `133ddf2e57a16e84d4567d6b42e1cec282ba43f7c0c624316f8eb3eaf43a2ab6` |
@@ -507,4 +518,3 @@ also still in the branch history (last present at `36da1ee`).
 | `superseded-b6f7ff6-benchmarks/build-time-vm.txt` | `ed366e875dbb1990e16d6990367817726bd70e1883a9773c21875b510ef494d6` |
 | `superseded-b6f7ff6-benchmarks/build-time-vm-x10.txt` | `ec7013c4cfd2f8c02db3bcd0aeccfe3bfcbc42ab03c3d86cda97c151ac4b4d9b` |
 | `run-vm-8f74fdd.txt` | `4a7cedd740d9dbe647c66bfe40f9c88f96aeea3dd36696cb24ba4ee02aa06fcd` |
-| `astra-review-4.md` | `91f356ab59d179846402f083602ad99d516c391d724dbb5df71852073a44f8dc` |
