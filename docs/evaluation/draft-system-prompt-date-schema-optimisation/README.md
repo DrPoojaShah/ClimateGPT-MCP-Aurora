@@ -566,6 +566,19 @@ now added.
 
 No ClimateGPT or other model request was sent.
 
+**Campaign 2 plan of 13 November, tested commit `013f519`** (on `main` `de5701c`; local commits, not
+pushed yet): the follow-up script and the comparison now target Campaign 1, the run refuses with
+`TEAM_AURORA_PLACE_CODES` set and records the commit.
+
+| Check at `013f519` | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14, worktree `~/pr138-wt`) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1495 passed | 1495 passed (`~/pr138-full-013f519.log` on the VM) |
+| `tests/mcp/test_default_path_matches_main.py` against `main` `de5701c` | 7 passed | 7 passed |
+| `tests/unit/test_prompt_schema_variants.py` (gate, place codes, Campaign 1 target) | 38 passed | 38 passed |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 109 files unchanged | 109 files unchanged |
+| Comparison dry run on the real Campaign 1 files (no request) | full 831/831 paired, sample 306/306 | full case as unit test, passed |
+
 **After the rebase on `main` `de5701c` (13 November 2026), tested commit `92fa032`.** The rebase
 resolved the conflicts in `scripts/integration/climategpt_mcp_nl.py` by keeping both `main`'s
 conversation memory (01A-221, `memory=`) and this branch's opt-in prompts (`prompts=`). The
