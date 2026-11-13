@@ -609,6 +609,17 @@ now added.
 
 No ClimateGPT or other model request was sent.
 
+**`--campaign 2` (Matt, 13 November), tested commit `fb798c2`** (on `main` `d836418`): one runner
+flag for Campaign 2, recorded in the evidence, refusing place codes and conflicting settings.
+
+| Check at `fb798c2` | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14, worktree `~/pr138-wt`) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1534 passed | 1534 passed (`~/pr138-full-fb798c2.log` on the VM) |
+| `tests/mcp/test_default_path_matches_main.py` against `main` `d836418` | 7 passed | 7 passed |
+| `tests/unit/test_campaign_flag.py` (settings, recording, refusals, default unchanged) | 13 passed | 13 passed |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 113 files unchanged | 113 files unchanged |
+
 **Campaign 2 with the 01A-221 memory (Matt, 13 November), tested commit `4dc188c`** (on `main`
 `d836418`): the run script adds `--conversation-memory ledger` at its defaults; the comparison
 checks that it is recorded and splits single-turn from multi-turn questions.
