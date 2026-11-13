@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Iterable, Iterator, Sequence
 
 from src.mcp import nasa_power_index as _index
+from src.mcp import nasa_power_sqlite as _sqlite
 from src.preprocessing.nasa_power_update import to_output_record
 from src.schema.output_record import FIELDS, validate_record
 
@@ -130,6 +131,14 @@ def list_places(store: Path | None = None) -> list[str]:
 
     if store is None and "NASA_POWER_STORE" not in os.environ:
         places_path = Path(os.environ.get("NASA_POWER_PLACES", DEFAULT_PLACES))
+        if _index.index_enabled() and _sqlite.sqlite_enabled():
+            # Opt-in SQLite store: the roster from its shared places table,
+            # if that table was built from this very roster file.
+            from src.mcp import store_tables
+
+            names = store_tables.nasa_roster_places(places_path)
+            if names is not None:
+                return names
         try:
             with places_path.open(newline="", encoding="utf-8") as handle:
                 names = [
@@ -150,7 +159,14 @@ def list_places(store: Path | None = None) -> list[str]:
 
     store = store or resolve_store()
     pointer = load_pointer(store)
-    return list(_store_places(store / pointer["data_path"]))
+    data_path = store / pointer["data_path"]
+    if _index.index_enabled() and _sqlite.sqlite_enabled():
+        # Opt-in SQLite file of this version: the place list without reading
+        # the CSV. None (no usable file) falls through to the CSV as before.
+        names = _sqlite.places(data_path, pointer["dataset_version"])
+        if names is not None:
+            return list(names)
+    return list(_store_places(data_path))
 
 
 # Place lists already read from a published data file, keyed by the file's
@@ -222,10 +238,21 @@ def store_rows(
     (01A-219), built on first use; ``NASA_POWER_INDEX=off``, or a file layout
     the index cannot reproduce exactly, scans the file as before. Read errors
     are raised as OSError, csv.Error or ValueError in both cases.
+
+    With ``NASA_POWER_SQLITE=on`` (off by default) the rows are read from the
+    read-only SQLite file built for this version, if there is a usable one;
+    otherwise the in-memory index answers as above. ``NASA_POWER_INDEX=off``
+    takes precedence and always scans.
     """
 
     codes = set(codes)
     if _index.index_enabled():
+        if _sqlite.sqlite_enabled():
+            rows = _sqlite.matching_rows(
+                data_path, dataset_version, place, codes, first, last
+            )
+            if rows is not None:
+                return iter(rows)
         index = _index.get_index(data_path, dataset_version)
         if index is not None:
             return iter(index.matching_rows(place, codes, first, last))

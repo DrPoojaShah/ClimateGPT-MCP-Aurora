@@ -56,6 +56,12 @@ there is no authentication at the MCP layer (partner decision, 3 November 2026).
 Optional settings (see `docs/mcp/01A-214-http-transport.md`):
 `MCP_HTTP_ALLOWED_HOSTS`, and `MCP_PUBLISH_PORT` to publish another host port.
 
+Optional: `NASA_POWER_SQLITE=on` makes every tool read its data (NASA POWER,
+Global Solar Atlas, place lists) from the SQLite file built for the current
+version, which keeps start-up time and memory flat as places are added. It is off by default. See
+`docs/mcp/nasa-power-sqlite-store.md` (build the file, add a place, memory and
+disk).
+
 The container runs as a non-root user (uid 10001). It can read the store only
 if the store's group is added to it: set `MCP_DATA_GID` to the group id of the
 store folder (`stat -c %g <folder>`). On the Aurora VM the store belongs to

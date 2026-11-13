@@ -1077,11 +1077,13 @@ def _mcp_payload(result):
 # ClimateGPT key never reaches the server process.
 # NASA_POWER_INDEX and NASA_POWER_RESULT_CACHE (01A-219) select the store
 # index (on unless set to off) and the optional result cache (off unless set).
+# NASA_POWER_SQLITE (off unless set to on) selects the read-only SQLite store.
 SERVER_ENV_PASSTHROUGH = (
     "NASA_POWER_STORE",
     "NASA_POWER_PLACES",
     "NASA_POWER_INDEX",
     "NASA_POWER_RESULT_CACHE",
+    "NASA_POWER_SQLITE",
     "TEAM_AURORA_FULL_RESULT_AUDIT",
 )
 
@@ -2291,6 +2293,12 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
                 "NASA_POWER_RESULT_CACHE", "0 (default, off)"
             ),
         }
+        if "NASA_POWER_SQLITE" in os.environ:
+            # Recorded only when set, so evidence written with the default
+            # (unset, off) is the same as before this setting existed.
+            config["mcp_server_settings"]["NASA_POWER_SQLITE"] = os.environ[
+                "NASA_POWER_SQLITE"
+            ]
         try:
             from importlib.metadata import version
 

@@ -1,0 +1,136 @@
+{
+  "schema_version": "2",
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "source_csv": "nasa_power_daily.csv",
+  "source_csv_bytes": 281523486,
+  "source_csv_mtime_ns": 1793340964795059533,
+  "source_csv_sha256": "f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d",
+  "rows": 1713972,
+  "places": 26,
+  "parameters": 7,
+  "columns": [
+    "place",
+    "query_lat",
+    "query_lon",
+    "grid_lat",
+    "grid_lon",
+    "parameter",
+    "date",
+    "value",
+    "status",
+    "reason",
+    "unit",
+    "source_unit",
+    "community",
+    "api_version",
+    "sources",
+    "time_standard",
+    "provisional",
+    "retrieved_at"
+  ],
+  "index": {
+    "name": "nasa_power_daily_place_parameter_date",
+    "columns": [
+      "place",
+      "parameter",
+      "date"
+    ]
+  },
+  "tables": {
+    "nasa_power_daily": {
+      "rows": 1713972,
+      "sha256": "ab60ca2cda6309a89593490e3724a93f79823d93d7ec0ad3d6861eb7c3262d8c"
+    },
+    "places": {
+      "rows": 26,
+      "sha256": "ff64ba9d75a8dcb18524784758bfd71001ba4fd8ce3b0e9f9f9fe4db3a0e03e5"
+    },
+    "gsa_records": {
+      "rows": 27,
+      "sha256": "e8c5732620eb3087190bc4496df7f381f58d582a4e101b76b79fbeb3064c63bb"
+    },
+    "gsa_pilot_values": {
+      "rows": 26,
+      "sha256": "235f22295e51f6281dcb6ce793c264ed14240b930eee909bdd2eb2a06e6195a4"
+    },
+    "provenance_manifests": {
+      "rows": 2,
+      "sha256": "72cea4443f239344b7f6c72ead75e614dcf5fb2c54e1f2e311e97a06904afd58"
+    }
+  },
+  "sources": {
+    "gsa_records": {
+      "file": "gsa_pvout_records_snapshot.json",
+      "bytes": 41655,
+      "sha256": "6c5c2593fdce552da69cca278063da73bce906f64a093a40ff156a673976f03b",
+      "stored": true,
+      "reason": null
+    },
+    "gsa_places": {
+      "file": "pilot-places.csv",
+      "bytes": 1341,
+      "sha256": "5ab21ee516c10919d11ea303414b66d9c0b2abb9867cf8ba511fe54adc4d412f",
+      "stored": true,
+      "reason": null
+    },
+    "gsa_pilot_values": {
+      "file": "pilot_pvout_values.csv",
+      "bytes": 9004,
+      "sha256": "c7c34e767b0134f7063fa9616b6e16ae28be20efa33332eb677f9fa85deffc7d",
+      "stored": true,
+      "reason": null,
+      "columns": [
+        "place",
+        "preset",
+        "query_lat",
+        "query_lon",
+        "unit",
+        "row",
+        "col",
+        "cell_lat",
+        "cell_lon",
+        "pvout_annual",
+        "pvout_m01",
+        "pvout_m02",
+        "pvout_m03",
+        "pvout_m04",
+        "pvout_m05",
+        "pvout_m06",
+        "pvout_m07",
+        "pvout_m08",
+        "pvout_m09",
+        "pvout_m10",
+        "pvout_m11",
+        "pvout_m12",
+        "status"
+      ]
+    },
+    "gsa_manifest": {
+      "file": "gsa_manifest.json",
+      "bytes": 9059,
+      "sha256": "78199be91777c8df3902be63252f877a547448b4a799bc77bf86266f18e8a1e6",
+      "stored": true,
+      "reason": null
+    },
+    "processed_manifest": {
+      "file": "processed_manifest.json",
+      "bytes": 1734,
+      "sha256": "d4a407dd9f46a867c21c7babb351433b9eb4bdf3dde0907b24d88379faba0ec0",
+      "stored": true,
+      "reason": null
+    },
+    "nasa_places": {
+      "file": "pilot_locations.csv",
+      "bytes": 1341,
+      "sha256": "5ab21ee516c10919d11ea303414b66d9c0b2abb9867cf8ba511fe54adc4d412f",
+      "stored": true,
+      "reason": null
+    }
+  },
+  "built_at": "2026-11-12T22:34:14Z",
+  "sqlite_library_version": "3.46.1",
+  "sqlite_file": "nasa_power_daily.sqlite",
+  "sqlite_bytes": 381464576,
+  "sqlite_sha256": "8e56bd669bc13836b2241d1d55207c2ec050eeb328dc34a1823e66fd24483e78",
+  "build_seconds": 25.06
+}

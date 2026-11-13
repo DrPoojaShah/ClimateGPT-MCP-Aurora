@@ -26,6 +26,10 @@ services:
     environment:
       # Optional: comma-separated Host headers the endpoint accepts.
       - MCP_HTTP_ALLOWED_HOSTS=${MCP_HTTP_ALLOWED_HOSTS:-}
+      # Optional: "on" makes every tool read the SQLite file built for the
+      # current version (docs/mcp/nasa-power-sqlite-store.md). Off (the
+      # default readers) when unset.
+      - NASA_POWER_SQLITE=${NASA_POWER_SQLITE:-}
     volumes:
       - ${NASA_POWER_STORE_DIR:?Set NASA_POWER_STORE_DIR to the NASA POWER store folder}:/app/data/processed/nasa_power_sprint3:ro
     group_add:

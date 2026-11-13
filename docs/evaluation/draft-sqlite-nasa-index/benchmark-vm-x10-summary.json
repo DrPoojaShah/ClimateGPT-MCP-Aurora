@@ -1,0 +1,224 @@
+{
+ "task": "01A-228: all MCP server data in one indexed SQLite store",
+ "label": "Aurora VM, store scaled to 10x the places",
+ "description": "All MCP tools: current readers against the SQLite store (01A-228).\n\nSame method as 01A-219 section 5 (``scripts/evaluation/nasa_index_benchmark.py``):\noffline, the team MCP server's tools are called against a published store, and\nno model request is sent. Two readers are compared:\n\n* ``current``: the default. NASA POWER tools use the in-memory index (01A-219),\n  built by the first NASA POWER call; Global Solar Atlas and discovery tools\n  read their files on every call.\n* ``sqlite``: ``NASA_POWER_SQLITE=on``. Every tool reads the read-only SQLite\n  store of the current version.\n\nEach reader is measured once per tool family, each time in a fresh Python\nprocess, so that a family's cold start and peak memory are its own:\n\n* ``nasa_power``: the five 01A-219 benchmark calls;\n* ``global_solar_atlas``: a point value, an area mean and a comparison;\n* ``discovery``: the list of sources and locations, and the advertised tool\n  list (``list_tools``), which carries the place lists.\n\nThe three numbers reported for each reader and family are:\n\n* **cold start**: seconds from a new process to its first answer of that\n  family (importing the server plus the first call);\n* **warm call time**: the median of 20 repeated calls, for each call;\n* **peak memory**: the process high-water mark (``VmHWM`` on Linux,\n  ``ru_maxrss`` elsewhere) after all calls of that family.\n\nTwo more modes: ``load`` (the cold load on its own, three times:\n``StoreIndex.build`` and ``SqliteStore.open``) and ``stdio`` (the server\nstarted over stdio exactly as the runner starts it, for both readers: the time\nto start and list the tools, then every call of every family, first and warm).\n\nRun it once against the published store and once against a store scaled to at\nleast 10 times the places (``scripts/evaluation/scale_nasa_store.py``); the\nSQLite file must already be built for both. For a scaled store the scaled GSA\nfiles in its ``gsa`` folder are served (``GSA_RECORDS_PATH``,\n``GSA_PLACES_PATH``).",
+ "created_at": "2026-11-12T22:52:18.326085+00:00",
+ "commit": "91c4931914d628a9247fc9d0c21d7cb7864b26b7",
+ "tracked_files_clean": true,
+ "host": {
+  "os": "Linux",
+  "release": "7.0.0-31-generic",
+  "machine": "x86_64",
+  "node": "aurora",
+  "python": "3.14.4",
+  "cpus": 8,
+  "load_average_at_start": [
+   1.06103515625,
+   1.3408203125,
+   1.1708984375
+  ],
+  "load_average_at_end": [
+   1.06494140625,
+   1.1455078125,
+   1.14404296875
+  ]
+ },
+ "store": {
+  "path": "/home/jkope/sqlite-bench/store-x10",
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
+  "rows": 17139720,
+  "places": 260,
+  "tables": {
+   "nasa_power_daily": {
+    "rows": 17139720,
+    "sha256": "ae3d92613c80977679f59bc3213c088e863dad717aa4eb2963885c94d4289bdb"
+   },
+   "places": {
+    "rows": 260,
+    "sha256": "f0ecb36682a28248e1c8a22fe2927581d79a63f4525c8fef6945d52d83d276b3"
+   },
+   "gsa_records": {
+    "rows": 270,
+    "sha256": "5b45bbd3696e73c44e280dcee0c8ed516d2a6562dd7a2c281915cf3c541a8d14"
+   },
+   "gsa_pilot_values": {
+    "rows": 26,
+    "sha256": "235f22295e51f6281dcb6ce793c264ed14240b930eee909bdd2eb2a06e6195a4"
+   },
+   "provenance_manifests": {
+    "rows": 2,
+    "sha256": "72cea4443f239344b7f6c72ead75e614dcf5fb2c54e1f2e311e97a06904afd58"
+   }
+  },
+  "gsa_source_files": {
+   "gsa_records": "gsa_pvout_records.json",
+   "gsa_places": "pilot-places.csv"
+  },
+  "scaled_gsa_files_served": true,
+  "csv_bytes": 2954065107,
+  "sqlite_bytes": 4123570176,
+  "sqlite_build_seconds_once_per_version": 247.76
+ },
+ "warm_calls_per_benchmark_call": 20,
+ "summary": {
+  "rows": 17139720,
+  "places": 260,
+  "gsa_records": 270,
+  "csv_mib": 2817.2,
+  "sqlite_mib": 3932.5,
+  "sqlite_build_seconds_once_per_version": 247.76,
+  "sqlite_mode_served_by_sqlite_only": true,
+  "cold_load_seconds_median": {
+   "index_build": 54.8306,
+   "sqlite_open": 0.0004
+  },
+  "index_memory_estimate_mib": 220.6,
+  "stdio_start_and_list_tools_seconds": {
+   "current": null,
+   "sqlite": 1.468
+  },
+  "stdio_failed": {
+   "current": true,
+   "sqlite": false
+  },
+  "by_family": {
+   "nasa_power": {
+    "cold_start_seconds_in_process": {
+     "current": 115.349,
+     "sqlite": 0.712
+    },
+    "cold_start_seconds_stdio": {
+     "current": null,
+     "sqlite": 1.483
+    },
+    "peak_memory_mib": {
+     "current": 514.8,
+     "sqlite": 98.6
+    },
+    "per_call_seconds": {
+     "daily_31_days_1_parameter": {
+      "current_first_call": 114.6661,
+      "sqlite_first_call": 0.0215,
+      "current_warm_median": 0.0259,
+      "sqlite_warm_median": 0.0095,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0114
+     },
+     "daily_7_days_3_parameters": {
+      "current_first_call": 0.0294,
+      "sqlite_first_call": 0.0093,
+      "current_warm_median": 0.0298,
+      "sqlite_warm_median": 0.0086,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0107
+     },
+     "seasonal_cycle_10_years": {
+      "current_first_call": 0.0738,
+      "sqlite_first_call": 0.0809,
+      "current_warm_median": 0.1059,
+      "sqlite_warm_median": 0.0702,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0516
+     },
+     "seasonal_cycle_24_years": {
+      "current_first_call": 0.1399,
+      "sqlite_first_call": 0.084,
+      "current_warm_median": 0.1408,
+      "sqlite_warm_median": 0.0887,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0829
+     },
+     "period_comparison_2x10_years": {
+      "current_first_call": 0.1441,
+      "sqlite_first_call": 0.0843,
+      "current_warm_median": 0.1411,
+      "sqlite_warm_median": 0.0955,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.085
+     }
+    }
+   },
+   "global_solar_atlas": {
+    "cold_start_seconds_in_process": {
+     "current": 59.197,
+     "sqlite": 0.692
+    },
+    "cold_start_seconds_stdio": {
+     "current": null,
+     "sqlite": 1.488
+    },
+    "peak_memory_mib": {
+     "current": 82.7,
+     "sqlite": 81.9
+    },
+    "per_call_seconds": {
+     "gsa_point_value": {
+      "current_first_call": 58.5129,
+      "sqlite_first_call": 0.0169,
+      "current_warm_median": 0.0479,
+      "sqlite_warm_median": 0.006,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0165
+     },
+     "gsa_area_mean": {
+      "current_first_call": 0.0495,
+      "sqlite_first_call": 0.0052,
+      "current_warm_median": 0.0489,
+      "sqlite_warm_median": 0.0049,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0095
+     },
+     "gsa_comparison": {
+      "current_first_call": 0.0679,
+      "sqlite_first_call": 0.0069,
+      "current_warm_median": 0.0903,
+      "sqlite_warm_median": 0.0062,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0105
+     }
+    }
+   },
+   "discovery": {
+    "cold_start_seconds_in_process": {
+     "current": 59.079,
+     "sqlite": 0.701
+    },
+    "cold_start_seconds_stdio": {
+     "current": null,
+     "sqlite": 1.483
+    },
+    "peak_memory_mib": {
+     "current": 82.6,
+     "sqlite": 81.7
+    },
+    "per_call_seconds": {
+     "list_sources_and_locations": {
+      "current_first_call": 58.4016,
+      "sqlite_first_call": 0.021,
+      "current_warm_median": 0.1227,
+      "sqlite_warm_median": 0.0098,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0154
+     },
+     "list_tools": {
+      "current_first_call": 0.0524,
+      "sqlite_first_call": 0.002,
+      "current_warm_median": 0.017,
+      "sqlite_warm_median": 0.0018,
+      "stdio_current_warm_median": null,
+      "stdio_sqlite_warm_median": 0.0087
+     }
+    }
+   }
+  }
+ },
+ "summary_of": {
+  "file": "rerun-91c4931/benchmark-vm-x10.json",
+  "sha256": "7af2a70ad93bbcff730f0d8c9121db230e59e7a9850e0bb63dc234108d5e7240",
+  "bytes": 27722,
+  "left_out": [
+   "modes"
+  ],
+  "note": "Summary of the full output, which is archived outside the repository (README, \"Archived evidence\"). Every other field is copied unchanged."
+ }
+}
