@@ -333,6 +333,73 @@ def apply_prompt_schema_variant(args, environ=None):
     return None
 
 
+# --campaign N: one flag for the settings of a named campaign (Matt, 13
+# November 2026). Campaign 2 = the short tool schemas and today's date
+# (--prompt-schema-variant short-schemas-date) plus the 01A-221 conversation
+# memory at its defaults, MCP mode, #139 place codes off. Without the flag
+# nothing changes.
+CAMPAIGN_PRESETS = {
+    2: {
+        "prompt_schema_variant": "short-schemas-date",
+        "conversation_memory": conversation_memory.MODE_LEDGER,
+        "memory_dialogue_turns": conversation_memory.DEFAULT_DIALOGUE_TURNS,
+        "memory_max_facts": conversation_memory.DEFAULT_MAX_FACTS,
+    },
+}
+CAMPAIGN_UNSET = {
+    "prompt_schema_variant": PROMPT_SCHEMA_VARIANT_OFF,
+    "conversation_memory": conversation_memory.MODE_OFF,
+    "memory_dialogue_turns": conversation_memory.DEFAULT_DIALOGUE_TURNS,
+    "memory_max_facts": conversation_memory.DEFAULT_MAX_FACTS,
+}
+CAMPAIGN_REFUSED_SETTINGS = ("TEAM_AURORA_PLACE_CODES",)
+
+
+def apply_campaign(args, environ=None):
+    """Turn on the settings of --campaign N; None if all is well.
+
+    Returns an error text, and changes nothing, when the run is not MCP mode,
+    a refused server setting (#139 place codes) is set at all, or an explicit
+    option conflicts with the campaign's value. An option given with the
+    campaign's own value is accepted. Runs before --prompt-schema-variant is
+    applied, so the variant's own conflict checks still hold.
+    """
+    environ = os.environ if environ is None else environ
+    number = getattr(args, "campaign", None)
+    if number is None:
+        return None
+    preset = CAMPAIGN_PRESETS[number]
+    if getattr(args, "mode", MODE_MCP) != MODE_MCP:
+        return "--campaign %d is MCP mode only" % number
+    for name in CAMPAIGN_REFUSED_SETTINGS:
+        if name in environ:
+            return "--campaign %d keeps %s off; unset it" % (number, name)
+    for name, wanted in preset.items():
+        value = getattr(args, name, CAMPAIGN_UNSET[name])
+        if value not in (CAMPAIGN_UNSET[name], wanted):
+            return "--campaign %d sets --%s to %s, but it is %s" % (
+                number,
+                name.replace("_", "-"),
+                wanted,
+                value,
+            )
+    for name, wanted in preset.items():
+        setattr(args, name, wanted)
+    return None
+
+
+def campaign_config(args):
+    """What the evidence says about --campaign; None without the flag."""
+    number = getattr(args, "campaign", None)
+    if number is None:
+        return None
+    return {
+        "campaign": number,
+        "settings": {name: getattr(args, name) for name in CAMPAIGN_PRESETS[number]},
+        "refused_server_settings": list(CAMPAIGN_REFUSED_SETTINGS),
+    }
+
+
 def variant_settings_recorded(args):
     """Whether the evidence gets the keys added for the opt-in variants.
 
@@ -2451,6 +2518,11 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
             "tool_checks": "MCP mode only; reported as the tool verdict",
         },
     }
+    campaign = campaign_config(args)
+    if campaign is not None:
+        # Only with --campaign, so other evidence keeps its keys.
+        config["campaign"] = campaign["campaign"]
+        config["campaign_settings"] = campaign
     if variant_settings_recorded(args):
         # Written only for a run that uses or records the opt-in variants, so
         # the evidence of a default run has the same keys as before them.
@@ -2832,6 +2904,16 @@ def parse_args(argv=None):
         "and the ledger says so (default %(default)s)",
     )
     parser.add_argument(
+        "--campaign",
+        type=int,
+        choices=sorted(CAMPAIGN_PRESETS),
+        help="one flag for a campaign's settings: 2 turns on "
+        "--prompt-schema-variant short-schemas-date and --conversation-memory "
+        "ledger (01A-221 defaults), MCP mode, and refuses to run with "
+        "TEAM_AURORA_PLACE_CODES set; recorded in the evidence settings "
+        "(default: none, nothing changes)",
+    )
+    parser.add_argument(
         "--prompt-schema-variant",
         choices=[PROMPT_SCHEMA_VARIANT_OFF] + sorted(PROMPT_SCHEMA_VARIANTS),
         default=PROMPT_SCHEMA_VARIANT_OFF,
@@ -2998,7 +3080,7 @@ def _main(argv, clock):
         parser.error("Output file already exists; choose a new path")
     if args.steps_out and args.steps_out.exists():
         parser.error("Steps output file already exists; choose a new path")
-    problem = apply_prompt_schema_variant(args)
+    problem = apply_campaign(args) or apply_prompt_schema_variant(args)
     if problem:
         parser.error(problem + "; no request was sent")
     cases = cases_for(args)

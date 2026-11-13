@@ -1128,6 +1128,8 @@ def test_follow_up_script_turns_the_memory_on_and_the_runner_records_it():
         "MEMORY_ARGS=(--conversation-memory ledger --memory-dialogue-turns %d "
         "--memory-max-facts %d)" % (cm.DEFAULT_DIALOGUE_TURNS, cm.DEFAULT_MAX_FACTS)
     ) in text
+    # Campaign 2 is the one runner flag; the all-on run keeps the switches.
+    assert "RUN_ARGS=(--campaign 2)" in text and '"${RUN_ARGS[@]}"' in text
     assert '--prompt-schema-variant "$SWITCH" "${MEMORY_ARGS[@]}"' in text
     # The runner parses the flags and records the memory in the evidence.
     args = runner.argparse.Namespace(

@@ -131,15 +131,38 @@ A tool the short set does not know keeps its default description.
 
 ## Campaign 2 run (the follow-up; not run)
 
-Campaign 2 = short schemas + date (`--prompt-schema-variant
-short-schemas-date`) + 01A-221 conversation memory (`--conversation-memory
-ledger --memory-dialogue-turns 1 --memory-max-facts 40`, its README's
-defaults), #139 place codes off. The runner already records the memory in
-the evidence settings as `conversation_memory_01A_221` (mode, dialogue turns,
-most facts); the comparison refuses a decision if the follow-up does not
-record `ledger`, or if Campaign 1 recorded any memory.
+**One command: `--campaign 2`** (Matt, 13 November 2026). The runner flag
+turns on short schemas + date (`--prompt-schema-variant short-schemas-date`)
+and the 01A-221 conversation memory (`--conversation-memory ledger`, at its
+README's defaults: one dialogue turn, 40 facts), MCP mode, with #139 place
+codes off. It records `campaign: 2` and `campaign_settings` (each resolved
+setting, and the refused server setting) in the evidence settings, beside
+`prompt_schema_variant` and `conversation_memory_01A_221`. It refuses to run,
+before any request, when `TEAM_AURORA_PLACE_CODES` is set at all (any value,
+even empty), when the mode is not MCP, or when an explicit
+`--prompt-schema-variant`, `--conversation-memory`, `--memory-dialogue-turns`
+or `--memory-max-facts` has a different value (the same value is accepted).
+Without the flag nothing changes: no setting and no evidence key (the
+default-path test still passes against `main`). The comparison refuses a
+decision if the follow-up does not record `ledger`, or if Campaign 1
+recorded any memory.
 
-One switch on the runner turns this card on for one command:
+What Campaign 2 has on and off:
+
+| Feature | Campaign 2 (`--campaign 2`) |
+|---|---|
+| Short tool descriptions and schemas | on |
+| Today's date in the system prompt | on |
+| 01A-221 conversation memory (ledger) | on |
+| Compact results | off |
+| Qualifications in the descriptions | off |
+| Both-families prompt wording | off |
+| #139 place codes | off (the run refuses if set) |
+
+The optional all-on run (every opt-in change, `SWITCH=all-five`, on the
+102-question sample) is separate from Campaign 2 and not the plan.
+
+Below `--campaign 2`, the variant switch turns this card on for one command:
 `--prompt-schema-variant short-schemas-date` (short tool schemas and today's
 date in the system prompt; the plan) or `--prompt-schema-variant all-five`
 (also the both-families wording, qualifications in the descriptions and
@@ -171,18 +194,19 @@ FROZEN_COMMIT=<merged main commit> SIZE=sample \
   bash scripts/evaluation/run_prompt_schema_followup.sh
 
 #     or chosen questions, one ID per line: add IDS_FILE=ids.txt
-# All five changes instead of the default pair (not the plan): add SWITCH=all-five
+# Optional all-on run, separate from Campaign 2 (not the plan):
+#     SWITCH=all-five SIZE=sample (the 102 questions; separate switches + memory)
 ```
 
-Each batch is this runner command. The request settings are Campaign 1's
+Each Campaign 2 batch is this runner command (`--campaign 2` is the whole
+Campaign 2 setting). The request settings are Campaign 1's
 (`docs/evaluation/01A-224/README.md`): `--no-pause`, `--timeout 90`, no turn
 limit, `--continue-on-client-error`, a request cap of questions x 3 x 4.
 `PAUSE_ARGS` and `LIMIT_ARGS` override them; the token gate only logs.
 
 ```sh
 python -m scripts.integration.climategpt_mcp_nl --mode mcp \
-  --prompt-schema-variant short-schemas-date \
-  --conversation-memory ledger --memory-dialogue-turns 1 --memory-max-facts 40 \
+  --campaign 2 \
   --bank docs/testing/01A-151-question-generation/question_bank.csv \
   --repeats 3 --no-pause --timeout 90 --max-requests <N x 3 x 4> \
   --continue-on-client-error --only <IDs of the batch> \
@@ -243,7 +267,8 @@ system prompts, every request and the evidence settings are byte-identical to
 | Qualifications in the tool descriptions, not in each result | in each result | server `TEAM_AURORA_RESULT_QUALIFICATIONS=in-description` |
 | Short tool descriptions and schemas | default descriptions and schemas (01A-178) | server `TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` |
 | Compact results | default results | server `TEAM_AURORA_RESULT_FORMAT=compact-v1` |
-| One switch for the follow-up run | off | runner `--prompt-schema-variant short-schemas-date` or `all-five` |
+| Campaign 2 preset (short schemas + date + 01A-221 memory, place codes refused) | off | runner `--campaign 2` |
+| One switch for several of the settings above | off | runner `--prompt-schema-variant short-schemas-date` or `all-five` |
 | Extra evidence keys (variant settings, run date, hash of the tools sent) | not written | written when a prompt option above is used, when one of the three server variables is set to any non-empty value (also its default, such as `frozen`), with `--expect-run-date`, or with `--record-variant-settings` |
 | Stop if the run date is not the expected one | no check | runner `--expect-run-date YYYY-MM-DD` |
 

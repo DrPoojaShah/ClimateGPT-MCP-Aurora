@@ -1,9 +1,10 @@
 #!/bin/bash
 # 01A-229 follow-up run = Campaign 2 (plan of 13 November 2026, Matt): main
 # after 01A-178 (#143, #154) and #138 are merged, in MCP mode with
-# --prompt-schema-variant short-schemas-date ON and the 01A-221 conversation
-# memory ON (--conversation-memory ledger, 01A-221 defaults: one dialogue turn,
-# 40 facts; recorded in the evidence as conversation_memory_01A_221), compared
+# --campaign 2: --prompt-schema-variant short-schemas-date ON and the 01A-221
+# conversation memory ON (--conversation-memory ledger, 01A-221 defaults: one
+# dialogue turn, 40 facts), recorded in the evidence as campaign: 2 with each
+# resolved setting and conversation_memory_01A_221, compared
 # with Campaign 1
 # (01A-171, commit bc10701, docs/evaluation/01A-171/) on question id and repeat.
 # #139 place codes stay OFF: the script refuses to start if
@@ -52,8 +53,15 @@ SWITCH=${SWITCH:-short-schemas-date}
 IDS_FILE=${IDS_FILE:-}
 FROZEN_COMMIT=${FROZEN_COMMIT:-}
 REPEATS=3
-# 13 November plan: Campaign 2 runs with the 01A-221 memory at its defaults.
+# 13 November plan: Campaign 2 is one runner flag, --campaign 2 (short schemas
+# + date + the 01A-221 memory at its defaults; refuses with place codes set).
+# The optional all-on run (SWITCH=all-five) keeps the separate switches.
 MEMORY_ARGS=(--conversation-memory ledger --memory-dialogue-turns 1 --memory-max-facts 40)
+if [ "$SWITCH" = "short-schemas-date" ]; then
+  RUN_ARGS=(--campaign 2)
+else
+  RUN_ARGS=(--prompt-schema-variant "$SWITCH" "${MEMORY_ARGS[@]}")
+fi
 PAUSE_ARGS=${PAUSE_ARGS:---no-pause}
 TIMEOUT=${TIMEOUT:-90}
 # shellcheck disable=SC2206
@@ -108,7 +116,7 @@ for index in "${!STARTS[@]}"; do
   base=$OUT/01A-229-followup-$SWITCH-$SIZE-$stamp-batch$((index + 1))
   # shellcheck disable=SC2086
   "$PY" -m scripts.integration.climategpt_mcp_nl --mode mcp \
-    --prompt-schema-variant "$SWITCH" "${MEMORY_ARGS[@]}" \
+    "${RUN_ARGS[@]}" \
     --bank "$BANK" --repeats "$REPEATS" $PAUSE_ARGS --timeout "$TIMEOUT" \
     --max-requests "$(( ${COUNTS[$index]} * REPEATS * 4 ))" --continue-on-client-error \
     --only "${only[@]}" \
