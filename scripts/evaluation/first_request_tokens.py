@@ -128,7 +128,10 @@ def main(argv: list[str] | None = None) -> int:
     for pair in args.env:
         name, sep, value = pair.partition("=")
         if not sep or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
-            parser.error(f"--env takes NAME=VALUE, not {pair!r}")
+            # Show only the name: the value may be a secret.
+            parser.error(
+                f"--env takes NAME=VALUE with an upper-case NAME, not {name!r}"
+            )
         env[name] = value
 
     tokenizer = args.tokenizer.expanduser()
