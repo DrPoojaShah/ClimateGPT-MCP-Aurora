@@ -1,4 +1,4 @@
-Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. Per Matt's plan of 13 November 2026, Campaign 2 is this card's follow-up run: `main` after 01A-178 (#143, #154) and #138 merge, with `--prompt-schema-variant short-schemas-date` on and #139 place codes off, compared with Campaign 1. This branch is rebased on `main` `de5701c`; #141, #143 and #154 are not merged yet, and Campaign 2 has no date.
+Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. Per Matt's plan of 13 November 2026, Campaign 2 is this card's follow-up run: `main` after 01A-178 and #138 merge, with `--prompt-schema-variant short-schemas-date` on and #139 place codes off, compared with Campaign 1. 01A-178's pull requests are merged (#154 `f9ee644`, which includes #143, and #141 `d836418`, 13 November); this branch is rebased on `main` `d836418` and its change-log rows are appended. Campaign 2 has no date yet.
 
 # Prompt and schema variants: what was built and what was measured
 
@@ -19,14 +19,14 @@ No model request was sent for this work.
 The old Campaign 2 (an unchanged rerun with every switch off, then a follow-up
 compared with it) is replaced. **Campaign 2 is this card's follow-up run.**
 
-Where things stand: Campaign 1 is complete. 01A-178's pull requests #141, #143
-and #154 are open, not merged. Campaign 2 has no date yet.
+Where things stand: Campaign 1 is complete. 01A-178's pull requests are
+merged (13 November: #154 `f9ee644`, which includes #143, and #141
+`d836418`). Campaign 2 has no date yet.
 
-1. 01A-178's open pull requests (#143, #154; #141 as she decides) merge
-   first, in her order.
-2. This branch is rebased again on that `main` (it is on `de5701c` now), its
-   change-log rows are appended to the 01A-178 change log (command below),
-   and it is merged, with everything off by default.
+1. Done: 01A-178's pull requests merged.
+2. Done: this branch rebased on that `main` (`d836418`) and its change-log
+   rows appended to the 01A-178 change log (command below). Next: review
+   and merge, with everything off by default.
 3. Campaign 2 = one run on that merged `main`, MCP mode, three repeats,
    `--prompt-schema-variant short-schemas-date` on (short tool schemas and
    today's date in the system prompt). `all-five` stays available but is not
@@ -43,29 +43,27 @@ and #154 are open, not merged. Campaign 2 has no date yet.
 01A-178 owns the default tool descriptions; its final version is what
 Campaign 2 uses. This card only adds optional alternatives behind switches.
 
-**Files.** This branch changes no file of 01A-178: nothing under
-`docs/mcp/01A-178-metadata-iterations/`, and none of its scripts or data. It
-therefore cannot conflict with #141 or #143, which both edit that folder
-(#143 rewrites every line of `CHANGELOG.csv` to add token columns, so any row
-appended there now would conflict with it).
+**Files.** The only 01A-178 file this branch touches is
+`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv`, and only by appending
+its seven rows at the end, after 01A-178 merged; none of 01A-178's other
+files, scripts or data. The rebase on `d836418` kept 01A-178's files exactly
+as merged.
 
 **Change-log rows (criterion 5).** The rows are ready in
 [`variant-changelog.csv`](variant-changelog.csv): one block, every id with
 the `01A-229-` prefix, in the 15 columns of #143's header, including the row
 "Date in system prompt: tested in 01A-229, on in Campaign 2 together with
-the short schemas". They are appended to the end of
-`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` when this branch is
-rebased after #154 (and #143) are merged (her pull requests first, then
-these rows last; both branches keep the same 15-column header and end the
-file with a newline, so the append is clean):
+the short schemas". They were appended to the end of
+`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` after the rebase on
+`d836418` (her rows first, these last; same 15-column header; every row of
+the file has 15 fields, 16 rows with the header) with:
 
 ```sh
 tail -n +2 docs/evaluation/draft-system-prompt-date-schema-optimisation/variant-changelog.csv \
   >> docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv
 ```
 
-Until then the 01A-178 change log does not have them, and criterion 5 stays
-open for that reason as well as for the live comparison.
+Criterion 5 stays open for the live comparison.
 
 **Git (checked 12 November).** In a scratch worktree, `main` (`0d0f011`),
 #141 (`bec039f`), #143 (`73c08b9`) and this branch were merged in five
@@ -499,7 +497,7 @@ is about 2.7 times that.
 
 | PR | Overlap |
 |---|---|
-| #141, #143 (01A-178) | No shared file. Merged with this branch in five orders without conflict ("Independent of 01A-178"). |
+| #141, #143, #154 (01A-178) | Merged 13 November; this branch is rebased on them and appends its rows to their `CHANGELOG.csv`. |
 | `main` since `1bc98e7` (01A-179, 01A-224) | Also edits `scripts/integration/climategpt_mcp_nl.py` and its tests; merges without conflict, and the suites pass on the merged tree. |
 | #145 (01A-221), #113 (01A-209) | Also edit the runner; different functions; not merged here. |
 | #137, #139 | Other draft cards from the same meeting; no shared files. |
@@ -565,6 +563,25 @@ now added.
 ## Verification
 
 No ClimateGPT or other model request was sent.
+
+**After 01A-178 merged: rebased on `main` `d836418` (13 November 2026), tested commit `6160326`**
+(change-log rows appended). Conflicts only in 01A-178's own files (its `CHANGELOG.csv` and
+`README.md`, edited by early commits of this branch and restored later), resolved by keeping
+`main`'s files as merged.
+
+| Check at `6160326` | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14, worktree `~/pr138-wt`) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1517 passed | 1517 passed (`~/pr138-full-6160326.log` on the VM) |
+| `tests/mcp/test_default_path_matches_main.py` against `main` `d836418` | 7 passed | 7 passed |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 112 files unchanged | 112 files unchanged |
+| `short-drift` (short texts against #154's default wording) | all current | not run |
+| 01A-178 `cannot_answer_check.py --env TEAM_AURORA_TOOL_DESCRIPTIONS=short-v1` | 40 of 40 kept | not run |
+| 01A-178 `first_request_tokens.py`: default / short-v1 / short-schemas-date | 5,056 / 3,905 / 3,923 tokens (tool schemas 4,785 / 3,634 / 3,634; system prompt 41 / 41 / 59) | not run |
+
+The short-schemas-date count uses the dated system prompt (run date 2026-11-13) in place of the
+frozen one; `first_request_tokens.py` itself only takes server settings. #154 changed no file under
+`src/mcp/`, so these equal the counts measured before the merge.
 
 **Campaign 2 plan of 13 November, tested commit `013f519`** (on `main` `de5701c`; local commits, not
 pushed yet): the follow-up script and the comparison now target Campaign 1, the run refuses with
