@@ -27,6 +27,13 @@ per batch) is graded again without sending any request:
 * ``table``: pass rates by mode, category, difficulty, persona and
   application family, with the change from baseline to MCP, as Markdown and
   CSV (01A-137 section 10).
+* ``apply-ai`` / ``spot-check`` / ``spot-agreement``: the answers of the
+  flagged runs can also be graded by two AI graders that see only the review
+  sheet. Where both agree, that verdict becomes the answer verdict of a run
+  no person reviewed; a run on which they disagree needs a person. The tool
+  verdict is never taken from an AI grader. ``spot-check`` draws a seeded
+  sample of the agreed runs for each reviewer, and ``spot-agreement``
+  compares the reviewers' verdicts on that sample with the agreed AI verdict.
 * ``check``: the 01A-172 exit criteria that can be checked from the files.
 
 Nothing in this module invents a human verdict.
@@ -72,7 +79,7 @@ from scripts.evaluation import acceptable_answer, bank_cases, hand_check  # noqa
 from scripts.evaluation import key_facts  # noqa: E402
 from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
 
-GRADING_VERSION = "01A-172.4"
+GRADING_VERSION = "01A-172.5"
 MIN_SAMPLE = 30
 MIN_PER_CATEGORY = 3
 SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
@@ -445,7 +452,15 @@ def _final(run):
             "source": "automatic",
         }
     human = run.get("human") or {}
-    answer = human.get("answer_verdict") or run["answer_verdict"]
+    ai = run.get("ai") or {}
+    source = "automatic"
+    answer = run["answer_verdict"]
+    if human:
+        answer, source = human.get("answer_verdict") or answer, "human"
+    elif ai.get("agreed"):
+        # Two AI graders agree and no person reviewed the run: their verdict
+        # replaces the automatic answer verdict. It never touches the tool.
+        answer, source = ai["answer_verdict"], "ai_agreed"
     tool = run["tool_verdict"]
     if tool != "n/a" and human.get("tool_verdict"):
         tool = human["tool_verdict"]
@@ -454,7 +469,7 @@ def _final(run):
         "answer": answer,
         "tool": tool,
         "verdict": "pass" if passed else "fail",
-        "source": "human" if human else "automatic",
+        "source": source,
     }
 
 
@@ -583,12 +598,19 @@ def apply_review(graded, sheet_rows, sheet_path=None):
             "note": note,
             "reviewer": reviewer,
         }
+    _refresh_review(graded, _rel(sheet_path) if sheet_path else None)
+    return graded, problems
+
+
+def _refresh_review(graded, sheet=None):
+    """Recompute the final verdicts and the review counts of a graded file."""
     for run in graded["runs"]:
         run["final"] = _final(run)
     flagged = [r for r in graded["runs"] if r["flags"]]
     reviewed = [r for r in flagged if r.get("human")]
+    old = graded.get("review") or {}
     graded["review"] = {
-        "sheet": _rel(sheet_path) if sheet_path else None,
+        "sheet": sheet if sheet is not None else old.get("sheet"),
         "flagged": len(flagged),
         "reviewed": len(reviewed),
         "not_reviewed": [r["run_key"] for r in flagged if not r.get("human")],
@@ -597,7 +619,216 @@ def apply_review(graded, sheet_rows, sheet_path=None):
         ],
         "reviewers": sorted({r["human"]["reviewer"] for r in reviewed}),
     }
-    return graded, problems
+    if graded.get("ai_review"):
+        graded["review"]["ai_agreed"] = sum(
+            r["final"]["source"] == "ai_agreed" for r in flagged
+        )
+        graded["review"]["open"] = [
+            r["run_key"] for r in flagged if r["final"]["source"] == "automatic"
+        ]
+    return graded
+
+
+# --------------------------------------------------------------------------- #
+# AI graders: agreed verdicts, spot-check of the agreed runs
+# --------------------------------------------------------------------------- #
+
+AI_KEY_COLUMN = "run_key"
+SPOT_COLUMNS = [
+    "run_key",
+    "part",
+    "mode",
+    "question_id",
+    "repeat",
+    "ai_answer_verdict",
+    "seed",
+]
+
+
+def ai_table(map_rows, results):
+    """Join the AI graders' result files into one row per run.
+
+    ``map_rows`` has ``run_id`` and ``run_key`` (the graders saw only the
+    opaque ``run_id``). ``results`` is a list of (grader name, rows) with
+    ``run_id`` and ``ai_verdict``. Every run of the map needs one verdict from
+    every grader. Rows are ordered by run_key.
+    """
+    key_of = {r["run_id"]: r["run_key"] for r in map_rows}
+    if len(set(key_of.values())) != len(map_rows):
+        raise ValueError("the id map repeats a run_id or a run_key")
+    table = {key: {AI_KEY_COLUMN: key} for key in key_of.values()}
+    for name, rows in results:
+        ids = [r["run_id"] for r in rows]
+        if sorted(ids) != sorted(key_of):
+            raise ValueError("%s: its run ids are not those of the id map" % name)
+        for row in rows:
+            table[key_of[row["run_id"]]][name] = _clean(row.get("ai_verdict"))
+    return [table[key] for key in sorted(table)]
+
+
+def apply_ai(graded, rows, source=None):
+    """Record the answer verdicts of two or more AI graders.
+
+    ``rows`` has a ``run_key`` column and one column per grader holding
+    ``pass`` or ``fail``. Only flagged runs can carry AI verdicts. The whole
+    table is checked first: with a problem nothing is recorded.
+    Returns (graded, problems).
+    """
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    graders = [c for c in (rows[0].keys() if rows else []) if c != AI_KEY_COLUMN]
+    problems, parsed, seen = [], {}, set()
+    if len(graders) < 2:
+        problems.append("at least two grader columns are needed besides run_key")
+    for row in rows:
+        key = row.get(AI_KEY_COLUMN)
+        run = by_key.get(key)
+        if run is None:
+            problems.append("%s: not in the graded file" % key)
+        elif key in seen:
+            problems.append("%s: listed twice" % key)
+        elif not run["flags"]:
+            problems.append("%s: not a flagged run" % key)
+        elif run["verdict"] == "error":
+            problems.append("%s: an endpoint error has no answer to grade" % key)
+        else:
+            verdicts = {g: _clean(row.get(g)) for g in graders}
+            bad = sorted(g for g, v in verdicts.items() if v not in VERDICTS)
+            if bad:
+                problems.append("%s: %s must be pass or fail" % (key, ", ".join(bad)))
+            else:
+                parsed[key] = verdicts
+        seen.add(key)
+    if problems:
+        return graded, problems
+    for run in graded["runs"]:
+        run.pop("ai", None)
+    for key, verdicts in parsed.items():
+        agreed = len(set(verdicts.values())) == 1
+        by_key[key]["ai"] = {
+            "verdicts": verdicts,
+            "agreed": agreed,
+            "answer_verdict": next(iter(verdicts.values())) if agreed else None,
+        }
+    flagged = [r for r in graded["runs"] if r["flags"]]
+    graded["ai_review"] = {
+        "source": _rel(source) if source else None,
+        "applied_with": GRADING_VERSION,
+        "graders": graders,
+        "graded": len(parsed),
+        "agreed": sum(r["ai"]["agreed"] for r in flagged if r.get("ai")),
+        "disagreed": [
+            r["run_key"] for r in flagged if r.get("ai") and not r["ai"]["agreed"]
+        ],
+        "flagged_without_ai_verdict": [
+            r["run_key"] for r in flagged if not r.get("ai")
+        ],
+    }
+    _refresh_review(graded)
+    return graded, []
+
+
+def spot_check(graded, parts, seed, per_part):
+    """A seeded sample of the AI-agreed runs for each part of the review.
+
+    ``parts`` maps run_key to the part whose reviewer may review the run (a
+    reviewer's part holds no question they wrote, so no replacement is needed).
+    Each part's sample is spread over mode and agreed verdict: every stratum
+    that has runs gets at least one, the rest in proportion to its size.
+    """
+    rng = random.Random(seed)
+    strata = collections.defaultdict(list)
+    for run in graded["runs"]:
+        ai = run.get("ai") or {}
+        part = parts.get(run["run_key"])
+        if ai.get("agreed") and part not in (None, ""):
+            strata[(str(part), run["mode"], ai["answer_verdict"])].append(run)
+    rows = []
+    for part in sorted({k[0] for k in strata}):
+        mine = {k: v for k, v in strata.items() if k[0] == part}
+        sizes = {k: len(v) for k, v in mine.items()}
+        total = min(per_part, sum(sizes.values()))
+        take = {k: 1 for k in sizes} if total >= len(sizes) else {}
+        left = total - sum(take.values())
+        room = {k: sizes[k] - take.get(k, 0) for k in sizes}
+        share = {
+            k: left * room[k] / float(sum(room.values()) or 1) for k in sorted(room)
+        }
+        for k in sorted(room):
+            take[k] = take.get(k, 0) + min(room[k], int(share[k]))
+        # largest remainders, ties in a fixed order
+        order = sorted(room, key=lambda k: (-(share[k] - int(share[k])), k))
+        while sum(take.values()) < total:
+            for k in order:
+                if sum(take.values()) < total and take[k] < sizes[k]:
+                    take[k] += 1
+        for k in sorted(mine):
+            pool = sorted(mine[k], key=lambda r: r["run_key"])
+            for run in rng.sample(pool, take[k]):
+                rows.append(
+                    {
+                        "run_key": run["run_key"],
+                        "part": part,
+                        "mode": run["mode"],
+                        "question_id": run["id"],
+                        "repeat": run["repeat"],
+                        "ai_answer_verdict": run["ai"]["answer_verdict"],
+                        "seed": seed,
+                    }
+                )
+    order = {m: n for n, m in enumerate(MODE_ORDER)}
+    rows.sort(
+        key=lambda r: (
+            r["part"],
+            r["question_id"],
+            order.get(r["mode"], 9),
+            r["repeat"],
+        )
+    )
+    return rows
+
+
+def spot_agreement(graded, spot_rows):
+    """Reviewers' answer verdicts on the spot-check runs against the AI-agreed one."""
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    pairs, disagreements, unscored = [], [], []
+    by_part = collections.defaultdict(list)
+    for row in spot_rows:
+        run = by_key[row["run_key"]]
+        human = (run.get("human") or {}).get("answer_verdict")
+        ai = (run.get("ai") or {}).get("answer_verdict")
+        if human not in VERDICTS or ai not in VERDICTS:
+            unscored.append(row["run_key"])
+            continue
+        pairs.append((human, ai))
+        by_part[str(row["part"])].append((human, ai))
+        if human != ai:
+            disagreements.append(
+                {
+                    "run_key": row["run_key"],
+                    "part": str(row["part"]),
+                    "human": human,
+                    "ai_agreed": ai,
+                    "reviewer": run["human"].get("reviewer"),
+                    "note": run["human"].get("note"),
+                }
+            )
+    overall = hand_check._agreement(pairs, list(VERDICTS), "none")
+    return {
+        "listed": len(spot_rows),
+        "scored": len(pairs),
+        "unscored": unscored,
+        "overall": overall,
+        "by_part": {
+            p: hand_check._agreement(v, list(VERDICTS), "none")
+            for p, v in sorted(by_part.items())
+        },
+        "target": AGREEMENT_TARGET,
+        "meets_target": (
+            overall["exact_agreement"] is not None
+            and overall["exact_agreement"] >= AGREEMENT_TARGET
+        ),
+        "disagreements": disagreements,
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -730,6 +961,7 @@ def agreement(graded, sheet_rows, key):
     by_key = {r["run_key"]: r for r in graded["runs"]}
     run_of = {s["sample_id"]: s["run_key"] for s in key["samples"]}
     pairs, disagreements, unscored = [], [], []
+    ai_pairs, ai_disagreements = [], []
     by_cat = collections.defaultdict(list)
     for row in sheet_rows:
         human = _clean(row.get("human_verdict"))
@@ -738,6 +970,13 @@ def agreement(graded, sheet_rows, key):
             unscored.append(row["sample_id"])
             continue
         auto = run["answer_verdict"]
+        ai = (run.get("ai") or {}).get("answer_verdict")
+        if ai in VERDICTS:
+            ai_pairs.append((human, ai))
+            if human != ai:
+                ai_disagreements.append(
+                    {"sample_id": row["sample_id"], "run_key": run["run_key"]}
+                )
         pairs.append((human, auto))
         by_cat[run["category"]].append((human, auto))
         if human != auto:
@@ -753,7 +992,17 @@ def agreement(graded, sheet_rows, key):
             )
     overall = hand_check._agreement(pairs, list(VERDICTS), "none")
     reviewers = sorted({(r.get("reviewer") or "").strip() for r in sheet_rows} - {""})
+    against_ai = {}
+    if graded.get("ai_review"):
+        # the sampled runs that carry a verdict both AI graders agree on
+        against_ai = {
+            "against_ai_agreed": dict(
+                hand_check._agreement(ai_pairs, list(VERDICTS), "none"),
+                disagreements=ai_disagreements,
+            )
+        }
     return {
+        **against_ai,
         "seed": key["seed"],
         "sample_size": len(key["samples"]),
         "scored": len(pairs),
@@ -853,6 +1102,14 @@ def results(graded):
                 "consistent_questions": sum(consistent),
                 "flagged": sum(bool(r["flags"]) for r in mode_runs),
                 "human_reviewed": sum(bool(r.get("human")) for r in mode_runs),
+                "final_source": dict(
+                    collections.Counter(r["final"]["source"] for r in mode_runs)
+                ),
+                "flagged_final_source": dict(
+                    collections.Counter(
+                        r["final"]["source"] for r in mode_runs if r["flags"]
+                    )
+                ),
                 "changed_by_review": sum(
                     r["final"]["verdict"] != r["verdict"] for r in mode_runs
                 ),
@@ -1036,6 +1293,23 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
             ),
         ),
     ]
+    ai_review = graded.get("ai_review")
+    if ai_review:
+        lines.append(
+            "AI graders (%s) on the answers of %d flagged runs: they agree on %d "
+            "and disagree on %d. An agreed AI verdict replaces the automatic "
+            "answer verdict of a flagged run that no person reviewed (%d runs); "
+            "the tool verdict stays automatic. Flagged runs with neither a human "
+            "nor an agreed AI verdict: %d."
+            % (
+                ", ".join(ai_review["graders"]),
+                ai_review["graded"],
+                ai_review["agreed"],
+                len(ai_review["disagreed"]),
+                review.get("ai_agreed", 0),
+                len(review.get("open", [])),
+            )
+        )
     if agreement_report:
         o = agreement_report["overall"]
         lines.append(
@@ -1135,6 +1409,18 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
             for m in modes
         ],
     )
+    if graded.get("ai_review"):
+        row(
+            "Final verdict from: human / AI-agreed / automatic",
+            [
+                "%d / %d / %d"
+                % tuple(
+                    s[m]["final_source"].get(k, 0)
+                    for k in ("human", "ai_agreed", "automatic")
+                )
+                for m in modes
+            ],
+        )
     for field, name in DIMENSIONS:
         lines += ["", "## Pass rate by %s" % name.lower(), ""]
         lines.append(
@@ -1237,7 +1523,7 @@ def _flat(c):
 # --------------------------------------------------------------------------- #
 
 
-def check(graded, agreement_report=None):
+def check(graded, agreement_report=None, spot_report=None):
     runs = graded["runs"]
     missing = [
         r["run_key"]
@@ -1264,11 +1550,52 @@ def check(graded, agreement_report=None):
     )
     items = [
         ("every run has answer, tool and overall verdicts", not missing, missing),
-        (
-            "every flagged run has a human verdict and a note",
-            not unreviewed,
-            unreviewed,
-        ),
+    ]
+    if graded.get("ai_review"):
+        # sampling plan: people decide where the AI graders disagree and
+        # spot-check where they agree
+        undecided = [
+            r["run_key"] for r in flagged if r["final"]["source"] == "automatic"
+        ]
+        split = [
+            r["run_key"]
+            for r in flagged
+            if r.get("ai") and not r["ai"]["agreed"] and not r.get("human")
+        ]
+        spot = spot_report or {}
+        items += [
+            (
+                "every flagged run has a human verdict or a verdict both AI "
+                "graders agree on",
+                not undecided,
+                undecided,
+            ),
+            (
+                "every run the AI graders disagree on has a human verdict",
+                not split,
+                split,
+            ),
+            (
+                "every spot-check run has a human verdict",
+                bool(spot) and not spot.get("unscored"),
+                spot.get("unscored", "no spot-check report"),
+            ),
+            (
+                "spot-check: human and agreed AI verdict agree in >= %d %%"
+                % (100 * AGREEMENT_TARGET),
+                bool(spot.get("meets_target")),
+                spot.get("overall"),
+            ),
+        ]
+    else:
+        items.append(
+            (
+                "every flagged run has a human verdict and a note",
+                not unreviewed,
+                unreviewed,
+            )
+        )
+    items += [
         (
             "at least %d blind-scored sample answers" % MIN_SAMPLE,
             blind >= MIN_SAMPLE,
@@ -1326,6 +1653,33 @@ def main(argv=None):
     p = sub.add_parser("apply-review")
     p.add_argument("--graded", required=True)
     p.add_argument("--sheet", required=True)
+    p = sub.add_parser("ai-table")
+    p.add_argument("--map", required=True, help="CSV with run_id and run_key")
+    p.add_argument(
+        "--results",
+        nargs="+",
+        required=True,
+        metavar="NAME=FILE",
+        help="one CSV per AI grader with run_id and ai_verdict",
+    )
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("apply-ai")
+    p.add_argument("--graded", required=True)
+    p.add_argument(
+        "--verdicts",
+        required=True,
+        help="CSV with run_key and one pass/fail column per AI grader",
+    )
+    p = sub.add_parser("spot-check")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--parts", required=True, help="CSV with run_key and part")
+    p.add_argument("--seed", type=int, default=172)
+    p.add_argument("--per-part", type=int, default=15)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("spot-agreement")
+    p.add_argument("--graded", required=True)
+    p.add_argument("--list", required=True, help="the spot-check list")
+    p.add_argument("--out", required=True)
     p = sub.add_parser("sample")
     p.add_argument("--graded", required=True)
     p.add_argument("--seed", type=int, default=172)
@@ -1352,6 +1706,7 @@ def main(argv=None):
     p = sub.add_parser("check")
     p.add_argument("--graded", required=True)
     p.add_argument("--agreement")
+    p.add_argument("--spot-agreement")
     args = parser.parse_args(argv)
 
     if args.cmd == "grade":
@@ -1394,6 +1749,63 @@ def main(argv=None):
         r = graded["review"]
         print("%d of %d flagged runs reviewed" % (r["reviewed"], r["flagged"]))
         return 1 if problems else 0
+    elif args.cmd == "ai-table":
+        named = [item.partition("=") for item in args.results]
+        if any(not name or not path for name, _, path in named):
+            parser.error("--results needs NAME=FILE")
+        try:
+            rows = ai_table(
+                read_csv(args.map), [(n, read_csv(path)) for n, _, path in named]
+            )
+        except ValueError as error:
+            parser.error(str(error))
+        names = [n for n, _, _ in named]
+        write_csv(rows, args.out, [AI_KEY_COLUMN] + names)
+        same = sum(len({r[n] for n in names}) == 1 for r in rows)
+        print(
+            "%d runs: %s; all graders agree on %d -> %s"
+            % (
+                len(rows),
+                ", ".join(
+                    "%s %d pass" % (n, sum(r[n] == "pass" for r in rows)) for n in names
+                ),
+                same,
+                args.out,
+            )
+        )
+    elif args.cmd == "apply-ai":
+        graded, problems = apply_ai(
+            _read_json(args.graded), read_csv(args.verdicts), args.verdicts
+        )
+        for problem in problems:
+            print("problem: " + problem)
+        if problems:
+            return 1
+        _write_json(graded, args.graded)
+        a, r = graded["ai_review"], graded["review"]
+        print(
+            "%d flagged runs with AI verdicts (%s): %d agreed, %d disagreed"
+            % (a["graded"], ", ".join(a["graders"]), a["agreed"], len(a["disagreed"]))
+        )
+        print(
+            "final answer verdict of flagged runs: %d human, %d AI-agreed, %d open"
+            % (r["reviewed"], r["ai_agreed"], len(r["open"]))
+        )
+    elif args.cmd == "spot-check":
+        graded = _read_json(args.graded)
+        parts = {r["run_key"]: r["part"] for r in read_csv(args.parts)}
+        rows = spot_check(graded, parts, args.seed, args.per_part)
+        write_csv(rows, args.out, SPOT_COLUMNS)
+        count = collections.Counter(
+            (r["part"], r["mode"], r["ai_answer_verdict"]) for r in rows
+        )
+        for (part, mode, verdict), n in sorted(count.items()):
+            print("part %s: %s %s %d" % (part, mode, verdict, n))
+        print("%d runs (seed %d) -> %s" % (len(rows), args.seed, args.out))
+    elif args.cmd == "spot-agreement":
+        report = spot_agreement(_read_json(args.graded), read_csv(args.list))
+        _write_json(report, args.out)
+        print(json.dumps({k: report[k] for k in ("scored", "overall", "meets_target")}))
     elif args.cmd == "sample":
         graded = _read_json(args.graded)
         key = blind_sample(
@@ -1425,7 +1837,8 @@ def main(argv=None):
         print("-> %s.md, %s.csv" % (out, out))
     else:
         report = _read_json(args.agreement) if args.agreement else None
-        items = check(_read_json(args.graded), report)
+        spot = _read_json(args.spot_agreement) if args.spot_agreement else None
+        items = check(_read_json(args.graded), report, spot)
         for item in items:
             print("[%s] %s" % ("x" if item["met"] else " ", item["criterion"]))
         return 0 if all(i["met"] for i in items) else 1
