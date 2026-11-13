@@ -84,6 +84,38 @@ def measure(tools: list[dict], count, render) -> dict:
     }
 
 
+SETTING_PREFIX = "TEAM_AURORA_"
+NOT_RECORDED = "(value not recorded)"
+
+
+def reported_settings(env: dict[str, str]) -> dict[str, str]:
+    """The --env settings as the report shows them.
+
+    Values are recorded only for the server's model-facing switches
+    (``TEAM_AURORA_*``). Any other name is listed without its value, so a
+    secret passed through ``--env`` never reaches the report or the output.
+    """
+    return {
+        name: value if name.startswith(SETTING_PREFIX) else NOT_RECORDED
+        for name, value in env.items()
+    }
+
+
+def checkout_commit(checkout: Path) -> str | None:
+    """The commit of the measured checkout (not its local path)."""
+    import subprocess
+
+    try:
+        return subprocess.run(
+            ["git", "-C", str(checkout), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tokenizer", type=Path, required=True)
@@ -105,8 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     verify_sha256(template, PINNED_CHAT_TEMPLATE_SHA256)
     checkout = args.checkout.expanduser().resolve()
     report = {
-        "checkout": str(checkout),
-        "settings": env,
+        "checkout_commit": checkout_commit(checkout),
+        "settings": reported_settings(env),
         "question": QUESTION,
         **measure(
             list_tools(checkout, env),
