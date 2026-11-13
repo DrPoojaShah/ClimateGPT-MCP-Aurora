@@ -1,0 +1,287 @@
+{
+  "before": {
+    "evidence": "docs/evaluation/01A-153/pilot-mcp-2026-10-15-full.json",
+    "commit": "85c79ca832b60704f5e8dc993648c2613434ead9",
+    "grading_version": "01A-172.4"
+  },
+  "after": {
+    "evidence": "docs/evaluation/01A-172/campaign1/graded.json",
+    "commit": "bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39",
+    "grading_version": "01A-172.4"
+  },
+  "questions_compared": 28,
+  "left_out": [
+    {
+      "pilot_id": "P-B047-B048",
+      "bank_id": "B047",
+      "reason": "different conversation (earlier turns or question)"
+    },
+    {
+      "pilot_id": "P-T01",
+      "reason": "not in the bank"
+    }
+  ],
+  "fail_to_pass": 3,
+  "pass_to_fail": 0,
+  "pass_to_pass": 25,
+  "fail_to_fail": 0,
+  "passed_every_run_before_failed_one_after": 0,
+  "runs_passed_before": 72,
+  "runs_passed_after": 81,
+  "runs_scored_before": 84,
+  "runs_scored_after": 84,
+  "questions": [
+    {
+      "pilot_id": "P-B016",
+      "bank_id": "B016",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B035",
+      "bank_id": "B035",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B038",
+      "bank_id": "B038",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B040",
+      "bank_id": "B040",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B043",
+      "bank_id": "B043",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B045",
+      "bank_id": "B045",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B046",
+      "bank_id": "B046",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B049",
+      "bank_id": "B049",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B050",
+      "bank_id": "B050",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B053",
+      "bank_id": "B053",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B056",
+      "bank_id": "B056",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B062",
+      "bank_id": "B062",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B063",
+      "bank_id": "B063",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B065",
+      "bank_id": "B065",
+      "before_runs_passed": "2/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B071",
+      "bank_id": "B071",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B075",
+      "bank_id": "B075",
+      "before_runs_passed": "0/3",
+      "after_runs_passed": "3/3",
+      "before": "fail",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B078",
+      "bank_id": "B078",
+      "before_runs_passed": "2/3",
+      "after_runs_passed": "2/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B079",
+      "bank_id": "B079",
+      "before_runs_passed": "2/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B081",
+      "bank_id": "B081",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B082",
+      "bank_id": "B082",
+      "before_runs_passed": "1/3",
+      "after_runs_passed": "2/3",
+      "before": "fail",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B083",
+      "bank_id": "B083",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B084",
+      "bank_id": "B084",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B091",
+      "bank_id": "B091",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B094",
+      "bank_id": "B094",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B110",
+      "bank_id": "B110",
+      "before_runs_passed": "2/3",
+      "after_runs_passed": "2/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B121",
+      "bank_id": "B121",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B150",
+      "bank_id": "B150",
+      "before_runs_passed": "3/3",
+      "after_runs_passed": "3/3",
+      "before": "pass",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    },
+    {
+      "pilot_id": "P-B158",
+      "bank_id": "B158",
+      "before_runs_passed": "0/3",
+      "after_runs_passed": "3/3",
+      "before": "fail",
+      "after": "pass",
+      "passed_every_run_before_failed_one_after": false
+    }
+  ]
+}
