@@ -1252,6 +1252,8 @@ CAMPAIGN_1_MCP = (
     "RUN-mcp-B209-B277.json",
 )
 CAMPAIGN_1_REPEAT_OFFSETS = {"RUN-mcp-B001-B069-resume2.json": 1}
+# Campaign 2 (13 November plan) runs with the 01A-221 conversation memory on.
+FOLLOWUP_MEMORY_MODE = "ledger"
 
 
 def _load_evidence(paths):
@@ -1311,14 +1313,18 @@ def compare_followup(campaign1, followup, offsets=None):
     """The follow-up MCP run (this card switched on) against Campaign 1.
 
     Per Matt's plan of 13 November 2026 the follow-up is Campaign 2: main
-    after 01A-178 and #138, with the switch on, compared with Campaign 1
+    after 01A-178 and #138, with the switch on and the 01A-221 conversation
+    memory (ledger) on, compared with Campaign 1
     (01A-171, commit bc10701). Runs are matched on question id and repeat, so
     the follow-up can be any part of the bank: the paired sample, a list of
     questions, or the full bank. Only matched runs are compared. The two
     commits differ by design and are reported; each side must be one commit.
+    The counts are also split into single-turn questions (#138 alone) and
+    multi-turn questions (#138 with the memory).
     No decision is given when a follow-up run has no Campaign 1 partner, a
     run is recorded twice, a run is not MCP mode, a side mixes commits, or
-    Campaign 1 was not run with every switch off.
+    Campaign 1 was not run with every switch off, or the follow-up does not
+    record the ledger memory.
     """
     problems = []
     for name, evidences in (("Campaign 1", campaign1), ("follow-up", followup)):
@@ -1359,10 +1365,27 @@ def compare_followup(campaign1, followup, offsets=None):
             for name, value in (config.get("mcp_server_settings") or {}).items()
             if name in runner.VARIANT_SERVER_DEFAULTS and "(default)" not in str(value)
         ]
+        if (config.get("conversation_memory_01A_221") or {}).get("mode") not in (
+            None,
+            "off",
+        ):
+            on.append("conversation_memory_01A_221")
         if on:
             problems.append("Campaign 1 was run with a switch on: " + ", ".join(on))
     if switched in (["None"], ["off"]):
         problems.append("the follow-up records no --prompt-schema-variant")
+    # 13 November plan: Campaign 2 also runs with the 01A-221 memory on.
+    memory = sorted(
+        {
+            str((e["config"].get("conversation_memory_01A_221") or {}).get("mode"))
+            for e in followup
+        }
+    )
+    if memory != [FOLLOWUP_MEMORY_MODE]:
+        problems.append(
+            "the follow-up does not record --conversation-memory %s: %s"
+            % (FOLLOWUP_MEMORY_MODE, ", ".join(memory))
+        )
 
     pairs = sorted(set(before) & set(after), key=str)
     graded = [
@@ -1395,8 +1418,42 @@ def compare_followup(campaign1, followup, offsets=None):
             1,
         )
 
+    def multi_turn(key):
+        return bool(before[key].get("history") or after[key].get("history"))
+
+    def split(keys):
+        """The main counts for one part of the compared runs."""
+        return {
+            "questions": len({question for question, _ in keys}),
+            "compared_runs": len(keys),
+            "pass_campaign_1": sum(_passed(before[k]) for k in keys),
+            "pass_follow_up": sum(_passed(after[k]) for k in keys),
+            "answer_pass_campaign_1": sum(
+                before[k]["answer"]["verdict"] == "pass" for k in keys
+            ),
+            "answer_pass_follow_up": sum(
+                after[k]["answer"]["verdict"] == "pass" for k in keys
+            ),
+            "tool_pass_campaign_1": sum(
+                before[k]["tool"]["verdict"] == "pass" for k in keys
+            ),
+            "tool_pass_follow_up": sum(
+                after[k]["tool"]["verdict"] == "pass" for k in keys
+            ),
+            "fail_to_pass_runs": sum(k in fail_to_pass for k in keys),
+            "pass_to_fail_runs": sum(k in pass_to_fail for k in keys),
+        }
+
+    by_turns = {
+        # One user turn: the memory changes nothing, so this is #138 alone.
+        "single_turn": split([k for k in graded if not multi_turn(k)]),
+        # Earlier turns: #138 together with the 01A-221 memory.
+        "multi_turn": split([k for k in graded if multi_turn(k)]),
+    }
+
     return {
         "switches": switched,
+        "conversation_memory": memory,
         "commits": commits,
         "campaign_1_runs": len(before),
         "follow_up_runs": len(after),
@@ -1423,6 +1480,7 @@ def compare_followup(campaign1, followup, offsets=None):
         "pass_to_fail_by_question": per_question(pass_to_fail),
         "first_request_prompt_tokens_median_campaign_1": median(tokens_before),
         "first_request_prompt_tokens_median_follow_up": median(tokens_after),
+        "by_turns": by_turns,
         "problems": problems,
         "decision": (
             "no decision: " + "; ".join(problems)
@@ -1441,9 +1499,33 @@ def followup_markdown(result):
         "|---|---|",
     ]
     for key, value in result.items():
-        if key in ("problems", "fail_to_pass_by_question", "pass_to_fail_by_question"):
+        if key in (
+            "problems",
+            "fail_to_pass_by_question",
+            "pass_to_fail_by_question",
+            "by_turns",
+        ):
             continue
         lines.append("| %s | %s |" % (key.replace("_", " "), value))
+    parts = result.get("by_turns") or {}
+    if parts:
+        names = list(next(iter(parts.values())))
+        lines += [
+            "",
+            "Single-turn questions show #138 alone; multi-turn questions show #138 "
+            "with the 01A-221 conversation memory.",
+            "",
+            "| Measure | " + " | ".join(n.replace("_", "-") for n in parts) + " |",
+            "|---|" + "---|" * len(parts),
+        ]
+        for name in names:
+            lines.append(
+                "| %s | %s |"
+                % (
+                    name.replace("_", " "),
+                    " | ".join(str(part[name]) for part in parts.values()),
+                )
+            )
     for key in ("fail_to_pass_by_question", "pass_to_fail_by_question"):
         lines += ["", "%s: %s" % (key.replace("_", " "), result[key] or "none")]
     return "\n".join(lines) + "\n"

@@ -1,4 +1,4 @@
-Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. Per Matt's plan of 13 November 2026, Campaign 2 is this card's follow-up run: `main` after 01A-178 and #138 merge, with `--prompt-schema-variant short-schemas-date` on and #139 place codes off, compared with Campaign 1. 01A-178's pull requests are merged (#154 `f9ee644`, which includes #143, and #141 `d836418`, 13 November); this branch is rebased on `main` `d836418` and its change-log rows are appended. Campaign 2 has no date yet.
+Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. Per Matt's plan of 13 November 2026, Campaign 2 is this card's follow-up run: `main` after 01A-178 and #138 merge, with `--prompt-schema-variant short-schemas-date` (short schemas + date) and the 01A-221 conversation memory (`--conversation-memory ledger`) on, #139 place codes off, compared with Campaign 1, split into single-turn and multi-turn questions. 01A-178's pull requests are merged (#154 `f9ee644`, which includes #143, and #141 `d836418`, 13 November); this branch is rebased on `main` `d836418` and its change-log rows are appended. Campaign 2 has no date yet.
 
 # Prompt and schema variants: what was built and what was measured
 
@@ -29,14 +29,19 @@ merged (13 November: #154 `f9ee644`, which includes #143, and #141
    and merge, with everything off by default.
 3. Campaign 2 = one run on that merged `main`, MCP mode, three repeats,
    `--prompt-schema-variant short-schemas-date` on (short tool schemas and
-   today's date in the system prompt). `all-five` stays available but is not
+   today's date in the system prompt) **plus the 01A-221 conversation memory**
+   (`--conversation-memory ledger`, at its defaults: one dialogue turn, 40
+   facts; Matt, 13 November). `all-five` stays available but is not
    the plan. #139 place codes stay off, even after #139 merges: the run
    script refuses to start if `TEAM_AURORA_PLACE_CODES` is set.
 4. Size reference = Campaign 1's MCP batches: `SIZE=full` is 277 questions x
    3 repeats = 831 runs; `SIZE=sample` is the 102-question paired sample
    (306 runs).
 5. Campaign 2 is compared with **Campaign 1** (01A-171, commit `bc10701`,
-   `docs/evaluation/01A-171/`) on question id and repeat ("Campaign 2 run").
+   `docs/evaluation/01A-171/`) on question id and repeat ("Campaign 2 run"),
+   in total and split into single-turn questions (263 of the bank: #138
+   alone, since the memory changes nothing with one turn) and the 14
+   multi-turn questions (B048, B068, B251-B262: #138 with the memory).
 
 ## Independent of 01A-178
 
@@ -126,6 +131,14 @@ A tool the short set does not know keeps its default description.
 
 ## Campaign 2 run (the follow-up; not run)
 
+Campaign 2 = short schemas + date (`--prompt-schema-variant
+short-schemas-date`) + 01A-221 conversation memory (`--conversation-memory
+ledger --memory-dialogue-turns 1 --memory-max-facts 40`, its README's
+defaults), #139 place codes off. The runner already records the memory in
+the evidence settings as `conversation_memory_01A_221` (mode, dialogue turns,
+most facts); the comparison refuses a decision if the follow-up does not
+record `ledger`, or if Campaign 1 recorded any memory.
+
 One switch on the runner turns this card on for one command:
 `--prompt-schema-variant short-schemas-date` (short tool schemas and today's
 date in the system prompt; the plan) or `--prompt-schema-variant all-five`
@@ -169,6 +182,7 @@ limit, `--continue-on-client-error`, a request cap of questions x 3 x 4.
 ```sh
 python -m scripts.integration.climategpt_mcp_nl --mode mcp \
   --prompt-schema-variant short-schemas-date \
+  --conversation-memory ledger --memory-dialogue-turns 1 --memory-max-facts 40 \
   --bank docs/testing/01A-151-question-generation/question_bank.csv \
   --repeats 3 --no-pause --timeout 90 --max-requests <N x 3 x 4> \
   --continue-on-client-error --only <IDs of the batch> \
@@ -193,8 +207,10 @@ RUN-mcp-B001-B069-resume2.json=1` (in resume 2, repeat 1 is repeat 2). It
 matches runs on question id and repeat and compares only matched runs:
 passes, answer pass, tool pass, fail to pass and pass to fail (per
 question), first-request prompt tokens, model time and endpoint errors, for
-Campaign 1 and Campaign 2. The two commits differ by design and are both
-reported. It gives no decision when a Campaign 2 run has no Campaign 1
+Campaign 1 and Campaign 2, in total and in a `by_turns` split: single-turn
+questions (no earlier turn: #138 alone) and multi-turn questions (a record
+with earlier turns, `history`, on either side: #138 with the memory). The
+two commits differ by design and are both reported. It gives no decision when a Campaign 2 run has no Campaign 1
 partner, a run is graded twice, a run is not MCP mode, either side mixes
 commits, Campaign 1 was run with a switch on, or Campaign 2 records no switch.
 
@@ -204,7 +220,11 @@ commit and the switch recorded: full, 831 of 831 runs paired (277 questions
 x 3 repeats), no problem, Campaign 1 counts 726 answer pass, 806 tool pass,
 720 pass, as published in the 01A-171 README; sample, 306 of 306 paired
 (102 questions). The full case is a unit test
-(`test_follow_up_defaults_to_the_committed_campaign_1_files`).
+(`test_follow_up_defaults_to_the_committed_campaign_1_files`). With the
+memory recorded, the split on the real files: full, 263 single-turn
+questions (789 runs; Campaign 1 679 pass, 685 answer, 764 tool) and 14
+multi-turn (42 runs; 41 pass, 41 answer, 42 tool); sample, 88 single-turn
+(264 runs) and the same 14 multi-turn.
 
 ## No effect on results
 

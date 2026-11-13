@@ -846,8 +846,15 @@ def campaign1(records):
     return {"config": {"mode": "mcp", "commit": "bc10701"}, "results": records}
 
 
-def follow_up(records, switch="short-schemas-date", commit="abcdef1234567"):
-    config = {"mode": "mcp", "commit": commit, "prompt_schema_variant": switch}
+def follow_up(
+    records, switch="short-schemas-date", commit="abcdef1234567", memory="ledger"
+):
+    config = {
+        "mode": "mcp",
+        "commit": commit,
+        "prompt_schema_variant": switch,
+        "conversation_memory_01A_221": {"mode": memory},
+    }
     return {"config": config, "results": records}
 
 
@@ -929,6 +936,16 @@ def test_follow_up_full_bank_in_batches_gives_the_same_counts_per_run(tmp_path):
             [follow_up(FULL)],
             [follow_up(FULL[:1])],
             "Campaign 1 was run with a switch on",
+        ),
+        (
+            [campaign1(FULL)],
+            [follow_up(FULL[:1], memory="off")],
+            "does not record --conversation-memory ledger",
+        ),
+        (
+            [follow_up(FULL, switch="off")],
+            [follow_up(FULL[:1])],
+            "conversation_memory_01A_221",
         ),
         (
             [
@@ -1074,6 +1091,62 @@ def test_follow_up_defaults_to_the_committed_campaign_1_files(tmp_path):
     assert result["commits"]["campaign_1"] == [
         "bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39"
     ]
+    # The 14 multi-turn questions of 01A-221 (#138 with the memory); the rest
+    # are single-turn (#138 alone). The two parts add up to the whole.
+    single, multi = result["by_turns"]["single_turn"], result["by_turns"]["multi_turn"]
+    assert multi["questions"] == 14 and multi["compared_runs"] == 42
+    assert single["questions"] == 263 and single["compared_runs"] == 789
+    for name in ("pass_campaign_1", "answer_pass_campaign_1", "tool_pass_campaign_1"):
+        assert single[name] + multi[name] == result[name]
+    assert "multi-turn" in (out / "followup-comparison.md").read_text()
+
+
+def test_follow_up_splits_single_turn_from_multi_turn_questions():
+    """Multi-turn = the record has earlier turns (history) on either side."""
+    before = [dict(r) for r in FULL]
+    for record in before:
+        if record["id"] == "B002":
+            record["history"] = ["an earlier question"]
+    after = [run_record(r["id"], r["repeat"], True, 3900) for r in FULL]
+    result = psv.compare_followup([campaign1(before)], [follow_up(after)])
+    assert result["problems"] == []
+    assert result["conversation_memory"] == ["ledger"]
+    multi = result["by_turns"]["multi_turn"]
+    single = result["by_turns"]["single_turn"]
+    assert multi["questions"] == 1 and multi["compared_runs"] == 3
+    assert multi["pass_campaign_1"] == 0 and multi["pass_follow_up"] == 3
+    assert multi["fail_to_pass_runs"] == 3
+    assert single["questions"] == 2 and single["compared_runs"] == 6
+    assert single["pass_campaign_1"] == 5 and single["fail_to_pass_runs"] == 1
+
+
+def test_follow_up_script_turns_the_memory_on_and_the_runner_records_it():
+    from scripts.integration import conversation_memory as cm
+
+    text = FOLLOWUP.read_text()
+    assert (
+        "MEMORY_ARGS=(--conversation-memory ledger --memory-dialogue-turns %d "
+        "--memory-max-facts %d)" % (cm.DEFAULT_DIALOGUE_TURNS, cm.DEFAULT_MAX_FACTS)
+    ) in text
+    assert '--prompt-schema-variant "$SWITCH" "${MEMORY_ARGS[@]}"' in text
+    # The runner parses the flags and records the memory in the evidence.
+    args = runner.argparse.Namespace(
+        conversation_memory=cm.MODE_LEDGER,
+        memory_dialogue_turns=cm.DEFAULT_DIALOGUE_TURNS,
+        memory_max_facts=cm.DEFAULT_MAX_FACTS,
+    )
+    recorded = runner.memory_config(runner.MODE_MCP, args)
+    assert recorded["mode"] == cm.MODE_LEDGER == psv.FOLLOWUP_MEMORY_MODE
+    assert (
+        recorded
+        == cm.MemoryConfig(
+            dialogue_turns=cm.DEFAULT_DIALOGUE_TURNS, max_facts=cm.DEFAULT_MAX_FACTS
+        ).as_config()
+    )
+    assert (
+        '"conversation_memory_01A_221": memory_config(mode, args)'
+        in (runner.ROOT / "scripts/integration/climategpt_mcp_nl.py").read_text()
+    )
 
 
 def test_short_drift_names_the_short_texts_to_review(monkeypatch, capsys):

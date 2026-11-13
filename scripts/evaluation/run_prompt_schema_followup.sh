@@ -1,7 +1,10 @@
 #!/bin/bash
 # 01A-229 follow-up run = Campaign 2 (plan of 13 November 2026, Matt): main
 # after 01A-178 (#143, #154) and #138 are merged, in MCP mode with
-# --prompt-schema-variant short-schemas-date ON, compared with Campaign 1
+# --prompt-schema-variant short-schemas-date ON and the 01A-221 conversation
+# memory ON (--conversation-memory ledger, 01A-221 defaults: one dialogue turn,
+# 40 facts; recorded in the evidence as conversation_memory_01A_221), compared
+# with Campaign 1
 # (01A-171, commit bc10701, docs/evaluation/01A-171/) on question id and repeat.
 # #139 place codes stay OFF: the script refuses to start if
 # TEAM_AURORA_PLACE_CODES is set at all.
@@ -28,6 +31,8 @@
 # (docs/evaluation/01A-224/README.md): --no-pause, --timeout 90, no turn limit,
 # --continue-on-client-error. The commit is checked (FROZEN_COMMIT, clean
 # tracked tree) and written to $OUT/<run>-commit.txt.
+# The comparison also splits single-turn questions (#138 alone) from the 14
+# multi-turn questions (#138 with the memory).
 # Compare afterwards, offline, matched on question id and repeat (the Campaign 1
 # files and the resume-2 repeat offset are the defaults):
 #   python -m scripts.evaluation.prompt_schema_variants followup \
@@ -47,6 +52,8 @@ SWITCH=${SWITCH:-short-schemas-date}
 IDS_FILE=${IDS_FILE:-}
 FROZEN_COMMIT=${FROZEN_COMMIT:-}
 REPEATS=3
+# 13 November plan: Campaign 2 runs with the 01A-221 memory at its defaults.
+MEMORY_ARGS=(--conversation-memory ledger --memory-dialogue-turns 1 --memory-max-facts 40)
 PAUSE_ARGS=${PAUSE_ARGS:---no-pause}
 TIMEOUT=${TIMEOUT:-90}
 # shellcheck disable=SC2206
@@ -101,7 +108,7 @@ for index in "${!STARTS[@]}"; do
   base=$OUT/01A-229-followup-$SWITCH-$SIZE-$stamp-batch$((index + 1))
   # shellcheck disable=SC2086
   "$PY" -m scripts.integration.climategpt_mcp_nl --mode mcp \
-    --prompt-schema-variant "$SWITCH" \
+    --prompt-schema-variant "$SWITCH" "${MEMORY_ARGS[@]}" \
     --bank "$BANK" --repeats "$REPEATS" $PAUSE_ARGS --timeout "$TIMEOUT" \
     --max-requests "$(( ${COUNTS[$index]} * REPEATS * 4 ))" --continue-on-client-error \
     --only "${only[@]}" \
