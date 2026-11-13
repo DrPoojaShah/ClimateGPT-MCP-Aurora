@@ -584,6 +584,19 @@ now added.
 
 No ClimateGPT or other model request was sent.
 
+**Campaign 2 with the 01A-221 memory (Matt, 13 November), tested commit `4dc188c`** (on `main`
+`d836418`): the run script adds `--conversation-memory ledger` at its defaults; the comparison
+checks that it is recorded and splits single-turn from multi-turn questions.
+
+| Check at `4dc188c` | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14, worktree `~/pr138-wt`) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1521 passed | 1521 passed (`~/pr138-full-4dc188c.log` on the VM) |
+| `tests/mcp/test_default_path_matches_main.py` against `main` `d836418` | 7 passed | 7 passed |
+| `tests/unit/test_prompt_schema_variants.py` (memory flag and recording, single/multi-turn split) | 42 passed | 42 passed |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 112 files unchanged | 112 files unchanged |
+| Comparison dry run on the real Campaign 1 files, memory recorded (no request) | full: 263 single-turn / 14 multi-turn questions; sample: 88 / 14 | full case as unit test, passed |
+
 **After 01A-178 merged: rebased on `main` `d836418` (13 November 2026), tested commit `6160326`**
 (change-log rows appended). Conflicts only in 01A-178's own files (its `CHANGELOG.csv` and
 `README.md`, edited by early commits of this branch and restored later), resolved by keeping
