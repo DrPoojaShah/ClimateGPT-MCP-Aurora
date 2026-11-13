@@ -55,6 +55,53 @@ def test_every_place_resolves_by_id_label_and_names(row):
         assert REAL.resolve(query).place_id == row["place_id"], query
 
 
+def _other_country(row):
+    return next(
+        a for a in REAL.areas if a.kind == "country" and a.code != row["country_iso3"]
+    )
+
+
+@pytest.mark.parametrize("row", ROWS, ids=[row["place"] for row in ROWS])
+def test_every_place_in_the_wrong_country_is_unknown_and_lists_it(row):
+    """Each prepared city named with a country it is not in is refused."""
+
+    city = row["place"].split(",")[0]
+    for country in (_other_country(row).name, "Atlantis"):
+        error = _refused(REAL, f"{city}, {country}")
+        assert error.kind == "unknown", (city, country)
+        if country != "Atlantis":
+            assert row["place"] in [m.get("place") for m in error.matches]
+
+
+@pytest.mark.parametrize("row", ROWS, ids=[row["place"] for row in ROWS])
+def test_every_place_is_ambiguous_once_a_same_named_city_exists(row):
+    """Add an invented city with the same name in another country: the bare
+    name is refused listing both, and the label and ID still resolve."""
+
+    city = row["place"].split(",")[0]
+    other = _other_country(row)
+    twin = dict(row)
+    twin.update(
+        place=f"{city}, {other.code}",
+        place_id="geonames:999999999",
+        country_iso2=other.country_iso2,
+        country_iso3=other.code,
+        subdivision_iso="",
+    )
+    resolver = pr.Resolver(
+        ROWS + [twin],
+        pr._read_csv(pr.DEFAULT_AREAS),
+        [(a["place_id"], a["alias"]) for a in pr._read_csv(pr.DEFAULT_ALIASES)],
+    )
+    error = _refused(resolver, city)
+    assert error.kind == "ambiguous", city
+    listed = [m.get("place") for m in error.matches]
+    assert row["place"] in listed and twin["place"] in listed
+    assert resolver.resolve(row["place"]).place_id == row["place_id"]
+    assert resolver.resolve(row["place_id"]).label == row["place"]
+    assert resolver.resolve(f"{city}, {other.name}").place_id == twin["place_id"]
+
+
 def test_city_name_alone_resolves_unless_it_is_also_another_area():
     for row in ROWS:
         city = row["place"].split(",")[0]
