@@ -280,6 +280,20 @@ def _list_tools(env: Mapping[str, str]) -> list[dict]:
     return asyncio.run(run())
 
 
+SETTING_PREFIX = "TEAM_AURORA_"
+NOT_RECORDED = "(value not recorded)"
+
+
+def reported_settings(env: Mapping[str, str]) -> dict[str, str]:
+    """The --env settings as the report shows them: values only for the
+    server's model-facing switches (``TEAM_AURORA_*``), so a secret passed
+    through ``--env`` never reaches the report."""
+    return {
+        name: value if name.startswith(SETTING_PREFIX) else NOT_RECORDED
+        for name, value in env.items()
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -300,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = check(tool_texts(_list_tools(env)))
     lost = [row for row in rows if not row["kept"]]
     report = {
-        "settings": env,
+        "settings": reported_settings(env),
         "statements": len(rows),
         "kept": len(rows) - len(lost),
         "missing": lost,

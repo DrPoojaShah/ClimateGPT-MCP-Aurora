@@ -98,3 +98,13 @@ def test_each_part_of_a_multi_part_statement_is_checked():
         shortened[tool] = V1[tool].replace(old, new)
         rows = {row["id"]: row for row in cac.check(shortened)}
         assert rows[item_id]["kept"] is False, item_id
+
+
+def test_only_server_setting_values_are_reported():
+    reported = cac.reported_settings(
+        {"TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1", "SOME_API_KEY": "secret"}
+    )
+    assert reported == {
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1",
+        "SOME_API_KEY": cac.NOT_RECORDED,
+    }
