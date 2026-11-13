@@ -18,6 +18,12 @@ per-step record (scripts/evaluation/step_records.py) next to the evidence.
 ``--bank`` runs the 01A-151 question bank and grades it with the expected
 answers calculated for it (01A-210).
 
+01A-209 adds ``--compare``. The same questions, system prompt, tool schemas
+and request settings go to one of the comparison models on OpenRouter with a
+pinned provider (no fallbacks). Requests are kept within ClimateGPT's 65,536
+token context, so a comparison model never answers from more context than
+ClimateGPT could take. Without ``--compare`` only ClimateGPT is allowed.
+
 01A-211 logs, for every model request, the request size in bytes, the number
 of messages and the token usage, and keeps the response body of any HTTP error
 (the 01A-153 HTTP 400s could only be diagnosed by replaying them).
@@ -109,6 +115,40 @@ MODES = (MODE_MCP, MODE_BASELINE)
 # and similar settings are left to the server defaults in both modes.
 REQUEST_SETTINGS = {"max_tokens": 2048}
 NOT_SENT = ["temperature", "top_p", "seed", "stop", "stream"]
+
+# 01A-209: comparison models, provider pinned (access check 2026-10-30,
+# docs/evaluation/01A-209/README.md). Same request settings as ClimateGPT.
+CLIMATEGPT_CONTEXT = 65536
+OPENROUTER = "https://openrouter.ai/api/v1"
+TARGETS = {
+    "climategpt": {
+        "base_url": ENDPOINT,
+        "model": MODEL,
+        "provider": None,
+        "key_env": "CLIMATEGPT_TEAM_A_KEY",
+    },
+    "qwen3.6-35b-a3b": {
+        "base_url": OPENROUTER,
+        "model": "qwen/qwen3.6-35b-a3b",
+        "provider": "parasail/fp8",
+        "key_env": "OPENROUTER_API_KEY",
+    },
+    "deepseek-v4.1-flash": {
+        "base_url": OPENROUTER,
+        "model": "deepseek/deepseek-v4.1-flash",
+        "provider": "inference-net/fp8",
+        "key_env": "OPENROUTER_API_KEY",
+    },
+}
+COMPARE_TARGETS = sorted(t for t in TARGETS if t != "climategpt")
+# Pre-send context check for --compare (01A-209). With the pinned tokenizer
+# and chat template (--tokenizer, --chat-template; 01A-220) the prompt is
+# counted exactly as ClimateGPT counts it. Without them an upper bound is used:
+# a byte-level BPE token is at least one UTF-8 byte, so the request's bytes
+# plus a template allowance can only overcount. Either way a request whose
+# prompt plus max_tokens exceeds 65,536 is refused before it is sent.
+TEMPLATE_ALLOWANCE_TOKENS = 8192
+TOKENS_PER_MESSAGE_ALLOWANCE = 8
 
 # The routine wait before every model request after the first. The default is
 # unchanged for the frozen Campaign 1; --no-pause (or --pause 0) removes it
@@ -1174,9 +1214,19 @@ class Endpoint:
         retry_cooldown=RETRY_COOLDOWN_SECONDS,
         max_network_retries=None,
         token_gate=None,
+        target="climategpt",
     ):
         self._key = key
-        self.url = ENDPOINT + "/chat/completions"
+        self.target = target
+        config = TARGETS[target]
+        self.url = config["base_url"] + "/chat/completions"
+        self.model = config["model"]
+        self.extra = {}
+        if config["provider"]:
+            self.extra = {
+                "provider": {"order": [config["provider"]], "allow_fallbacks": False},
+                "usage": {"include": True},
+            }
         self.timeout = timeout
         self.pause = pause
         self.max_requests = max_requests
@@ -1234,6 +1284,18 @@ class Endpoint:
     async def _send(self, payload, pause=True):
         if not self.can_send():
             raise BudgetExhausted
+        payload = {**payload, **self.extra}
+        context_check = (
+            context_check_before_send(payload, self.token_gate) if self.extra else None
+        )
+        if context_check and context_check["over_limit"]:
+            self.errors += 1
+            return {
+                "request_at": _utcnow(),
+                "outcome": "context_over_limit",
+                "context_check": context_check,
+                "sent": False,
+            }, None
         if pause and self.sent and self.pause:
             await self.sleep(self.pause)
         request_at = _utcnow()
@@ -1299,6 +1361,7 @@ class Endpoint:
             "latency_seconds": round(time.monotonic() - started, 3),
             **size,
             **({"token_budget": token_budget} if token_budget is not None else {}),
+            **({"context_check": context_check} if context_check else {}),
             **diagnostic,
         }
         if diagnostic.get("outcome") != "success":
@@ -1306,7 +1369,60 @@ class Endpoint:
             entry.update(context_error(diagnostic.get("error_body")))
         else:
             entry.update(_response_meta(response))
+            prompt = entry.get("usage", {}).get("prompt_tokens")
+            if (
+                self.extra
+                and prompt
+                and prompt + _max_tokens(payload) > CLIMATEGPT_CONTEXT
+            ):
+                # Second check, after sending: the provider's own count says
+                # ClimateGPT could not have taken this request; do not grade it.
+                entry["outcome"] = "context_over_limit"
+                entry["context_check_after_send"] = {
+                    "prompt_tokens": prompt,
+                    "max_tokens": _max_tokens(payload),
+                    "limit": CLIMATEGPT_CONTEXT,
+                }
+                self.errors += 1
+                return entry, None
         return entry, response
+
+
+def _max_tokens(payload):
+    return payload.get("max_tokens") or REQUEST_SETTINGS["max_tokens"]
+
+
+def context_check_before_send(payload, token_gate=None):
+    """Decide before sending whether ClimateGPT's context could take the request.
+
+    With ``token_gate`` (the 01A-220 counter) the prompt is counted with the
+    pinned tokenizer and chat template. Without it the count is an upper bound
+    (UTF-8 bytes of messages and tools, plus allowances for the template and
+    per-message wrapping), so a refused request may in fact have fitted, but an
+    accepted one always fits.
+    """
+    max_tokens = _max_tokens(payload)
+    if token_gate is not None:
+        method = "tokenizer"
+        prompt_tokens = token_gate(payload)["prompt_tokens_reconciled"]
+    else:
+        method = "byte_upper_bound"
+        messages = payload.get("messages", [])
+        prompt_tokens = (
+            len(json.dumps(messages, ensure_ascii=False).encode())
+            + len(json.dumps(payload.get("tools", []), ensure_ascii=False).encode())
+            + TEMPLATE_ALLOWANCE_TOKENS
+            + TOKENS_PER_MESSAGE_ALLOWANCE * len(messages)
+        )
+    total = prompt_tokens + max_tokens
+    return {
+        "method": method,
+        "prompt_tokens": prompt_tokens,
+        "max_tokens": max_tokens,
+        "total": total,
+        "limit": CLIMATEGPT_CONTEXT,
+        "over_limit": total > CLIMATEGPT_CONTEXT,
+    }
 
 
 _CONTEXT_ERROR = re.compile(
@@ -1347,6 +1463,10 @@ def _response_meta(response):
             for k in ("prompt_tokens", "completion_tokens", "total_tokens")
             if isinstance(usage.get(k), int)
         }
+        if isinstance(usage.get("cost"), (int, float)):
+            meta["cost_usd"] = usage["cost"]
+    if isinstance(response, dict) and isinstance(response.get("provider"), str):
+        meta["provider"] = response["provider"][:100]
     return meta
 
 
@@ -1439,7 +1559,7 @@ async def _run_baseline_case(
         if turn:
             messages.append({"role": "assistant", "content": final or ""})
             messages.append({"role": "user", "content": question})
-        payload = {"model": MODEL, "messages": list(messages)}
+        payload = {"model": endpoint.model, "messages": list(messages)}
         payload.update(request_settings)
         try:
             entry, response = await endpoint.complete(payload)
@@ -1592,7 +1712,7 @@ async def _mcp_turn(
             return None
         sent, memory_info = _request_messages(messages, record, memory)
         payload = {
-            "model": MODEL,
+            "model": endpoint.model,
             "messages": sent,
             "tools": tools,
             "tool_choice": "auto",
@@ -1752,6 +1872,7 @@ async def run_campaign(
     token_gate=None,
     request_settings=REQUEST_SETTINGS,
     memory=None,
+    target="climategpt",
 ):
     """Run every case `repeats` times, strictly one request at a time.
 
@@ -1762,6 +1883,10 @@ async def run_campaign(
     `continue_on_client_error`, an HTTP 400 or 413 (a request the endpoint
     rejects, such as a conversation too long for the model) is recorded as an
     error for that question and the campaign goes on; throttling, server
+    errors, timeouts and connection errors still stop it. For comparison targets a
+    request over ClimateGPT's context is refused before sending (and a response
+    whose reported prompt shows it was over is not graded); both are recorded as
+    ``context_over_limit`` and the campaign goes on.
     errors, timeouts and connection errors still stop it. `limits` (01A-217)
     are off by default; a case that reaches one is recorded as failed with its
     `stop_reason` and the campaign goes on. `memory` (01A-221, a
@@ -1778,6 +1903,7 @@ async def run_campaign(
         retry_cooldown,
         limits.max_network_retries,
         token_gate,
+        target=target,
     )
     outcome = {"mcp_tools": [], "records": [], "aborted": None}
 
@@ -1806,6 +1932,11 @@ async def run_campaign(
                                 "retry_outcome": entry.get("outcome"),
                             }
                         )
+                if record.get("error") == "context_over_limit":
+                    outcome.setdefault("context_over_limit", []).append(
+                        "%s repeat %d" % (case["id"], repeat)
+                    )
+                    continue
                 if record.get("error"):
                     statuses = [s for s in record["http_statuses"] if s]
                     last = statuses[-1] if statuses else None
@@ -1996,6 +2127,10 @@ def summarise(records, mode):
     }
 
 
+def _target(args):
+    return getattr(args, "compare", None) or "climategpt"
+
+
 def memory_from_args(args):
     """01A-221: the request-view settings, or None when the memory is off."""
     if getattr(args, "conversation_memory", conversation_memory.MODE_OFF) != (
@@ -2030,9 +2165,26 @@ def build_config(mode, args, started_at, finished_at, mcp_tools=()):
     config = {
         "task": "01A-152",
         "mode": mode,
-        "model": MODEL,
-        "endpoint_host": "models.climategpt.app",
-        "endpoint_path": "/v1/chat/completions",
+        "model": TARGETS[_target(args)]["model"],
+        "endpoint_host": TARGETS[_target(args)]["base_url"].split("/")[2],
+        "target": _target(args),
+        "provider_pinned": TARGETS[_target(args)]["provider"],
+        "context_limit_tokens": (
+            CLIMATEGPT_CONTEXT if _target(args) != "climategpt" else None
+        ),
+        "context_check_before_send": (
+            None
+            if _target(args) == "climategpt"
+            else (
+                "tokenizer"
+                if getattr(args, "tokenizer", None)
+                and getattr(args, "chat_template", None)
+                else "byte_upper_bound"
+            )
+        ),
+        "endpoint_path": "/"
+        + TARGETS[_target(args)]["base_url"].split("/", 3)[3]
+        + "/chat/completions",
         "request_settings": {
             **REQUEST_SETTINGS,
             "max_tokens": getattr(
@@ -2330,6 +2482,12 @@ def parse_args(argv=None):
     )
     parser.add_argument("--only", nargs="*", help="question IDs to run")
     parser.add_argument(
+        "--compare",
+        choices=COMPARE_TARGETS,
+        help="01A-209: send the same requests to a comparison model on OpenRouter "
+        "(provider pinned, context capped at ClimateGPT's 65,536 tokens)",
+    )
+    parser.add_argument(
         "--continue-on-client-error",
         action="store_true",
         help="record HTTP 400/413 for that question and go on; other endpoint "
@@ -2557,9 +2715,11 @@ def main(argv=None):
             % (s["answer_pass"], s["tool_pass"], s["overall_pass"], s["runs"])
         )
         return 0
-    key = os.environ.get("CLIMATEGPT_TEAM_A_KEY")
+    target = _target(args)
+    key_env = TARGETS[target]["key_env"]
+    key = os.environ.get(key_env)
     if not key:
-        parser.error("CLIMATEGPT_TEAM_A_KEY is required; no secret was read")
+        parser.error("%s is required; no secret was read" % key_env)
     if os.environ.get("CLIMATEGPT_BASE_URL", ENDPOINT).rstrip("/") != ENDPOINT:
         parser.error("Only the authorized ClimateGPT endpoint is permitted")
     if os.environ.get("CLIMATEGPT_MODEL", MODEL) != MODEL:
@@ -2640,6 +2800,7 @@ def main(argv=None):
                 token_gate=token_gate,
                 request_settings=request_settings,
                 memory=memory_from_args(args) if args.mode == MODE_MCP else None,
+                target=target,
             )
         )
     evidence = build_evidence(args.mode, args, outcome, started, _utcnow())
