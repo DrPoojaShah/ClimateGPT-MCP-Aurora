@@ -159,10 +159,10 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 | Where | Command | Result |
 |---|---|---|
-| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1383 passed, 19 skipped at `685b05c` (12 November, after merging current `main`; no change under `src/` since `a0658ba`); 1317 at `8f74fdd` |
+| Mac (Python 3.11.15) | `pytest tests/unit tests/mcp` | 1383 passed, 19 skipped at `685b05c` (12 November, after merging current `main`; no source or evaluation-code change since `91c4931`); 1317 at `8f74fdd` |
 | Mac | `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82`; `black --check src tests scripts/mcp_validation` | 0 problems; unchanged |
 | Aurora VM (`~/venv-full`, Python 3.14.4, worktree `~/draft-sqlite-nasa-index-wt`) | same three commands | 1383 passed, 19 skipped, 0 flake8 problems, black unchanged at `685b05c` ([run-vm-685b05c.txt](run-vm-685b05c.txt)) and at `9eff38f`; 1317 at `8f74fdd` (log archived, section 8) and at `87c4b28`; 1308 at `a0658ba`, 1306 at `6bdbba4` and 1294 at `b6f7ff6`, before the later tests were added (those logs are archived, section 8) |
-| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `685b05c` (12 November 2026, 23:10 UTC), `91c4931` and `9eff38f` (merge with current `main`), which hold all 1383 tests; on `8f74fdd` (11 November 2026, 05:48 UTC), and earlier on `a0658ba` (the last commit that changed `src/`), `6bdbba4` and `b6f7ff6`. It failed once in between, on `bf665ce`: a new switch-on test ran out of temporary space in the CI sandbox; the tests now delete their stores (`8f74fdd`): flake8, black, pytest passed |
+| CI (`team-aurora/local-ci`) | flake8, black, `tests/unit`, `tests/mcp` | success on `685b05c` (12 November 2026, 23:10 UTC), `91c4931` and `9eff38f` (merge with current `main`), which hold all 1383 tests; on `8f74fdd` (11 November 2026, 05:48 UTC), and earlier on `a0658ba` (the last behaviour change in the SQLite code), `6bdbba4` and `b6f7ff6`. It failed once in between, on `bf665ce`: a new switch-on test ran out of temporary space in the CI sandbox; the tests now delete their stores (`8f74fdd`): flake8, black, pytest passed |
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
 
@@ -189,8 +189,8 @@ or if a GSA file reader ran in pass 2.
 Aurora VM, frozen store version
 `nasa-power-daily-20261027-r20261030T061501236256Z`, GSA source: the validated
 snapshot (the one the server serves there), commit `b2e4d6d` (13 November
-2026, 02:48 UTC; `src/` unchanged since `a0658ba`, SQLite file built at
-`91c4931`), clean tree:
+2026, 02:48 UTC; no source or evaluation-code change since `91c4931`,
+where the SQLite file was built), clean tree:
 
 | Tool family | Stored calls | Distinct | Identical | Errors or statuses among them |
 |---|---:|---:|---:|---:|
@@ -237,8 +237,10 @@ fresh process.
   Atlas (point value, area mean, comparison); discovery (source list, tool
   list).
 * **Where:** Aurora VM (8 CPUs), 12 November 2026, 22:34–23:05 UTC, commit
-  `91c4931`, clean tree. Its `src/` is the final source (`a0658ba` was the
-  last source change; later commits change only docs, docstrings and tests),
+  `91c4931`, clean tree. There is no source or evaluation-code change since
+  `91c4931` (`a0658ba` was the last behaviour change; `91c4931` itself edited
+  a docstring in `src/mcp/nasa_power_sqlite.py`, and the `main` merge brought
+  other teams' changes),
   so the CSV modification-time check of `a0658ba` and the setting check of
   `6bdbba4` are in these numbers. Both SQLite files were rebuilt and verified
   at `91c4931` (the manifests, `verify` reports and build times here are from
