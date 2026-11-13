@@ -1,4 +1,4 @@
-Draft card (not yet on YouTrack): Optimise the System Prompt and Tool Schemas, and Give the Model Today's Date. Do not merge until Campaign 1 (01A-171) is complete.
+Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. This branch is rebased on `main` `de5701c` (13 November 2026), which does not yet contain 01A-178's pull requests #141, #143 and #154. Campaign 2 has no date yet.
 
 # Prompt and schema variants: what was built and what was measured
 
@@ -15,14 +15,18 @@ ClimateGPT requests, and it is blocked until Campaign 2 is complete and Matt
 approves it (Matt, 11 November 2026).
 No model request was sent for this work.
 
-## Plan (agreed with Matt, 12 November 2026)
+## Plan (agreed with Matt, 12 November 2026; updated 13 November 2026)
 
-1. 01A-178's open pull requests (#141, #143) merge first, in her order.
-2. This branch is rebased on that `main` and merged before the Campaign 2
-   freeze, with everything off. The rebase is the moment its rows are
-   appended to the 01A-178 change log ("Independent of 01A-178").
-3. Campaign 2 (full bank, baseline and MCP, three repeats) runs with every
-   switch of this card off.
+Where things stand: Campaign 1 is complete. 01A-178's pull requests #141, #143
+and #154 are open, not merged. Campaign 2 has no date yet.
+
+1. 01A-178's open pull requests (#141, #143, #154) merge first, in her order.
+2. This branch is rebased again on that `main` (it is on `de5701c` now) and
+   merged before the Campaign 2 freeze, with everything off. That rebase is
+   the moment its rows are appended to the 01A-178 change log ("Independent
+   of 01A-178").
+3. Campaign 2 (full bank, baseline and MCP, three repeats), whenever it is
+   scheduled, runs with every switch of this card off.
 4. Right after Campaign 2, on the same commit, one follow-up run in MCP mode
    with the switch on, a sample or the full bank ("Follow-up run").
 5. The follow-up is compared with the Campaign 2 MCP results on the same
@@ -543,9 +547,23 @@ now added.
 
 ## Verification
 
-No ClimateGPT or other model request was sent. The table is for `ea1d325`, the last commit that
-changes code or tests (`vm/tests-ea1d325.log`); later commits change only evidence files and this
-README. The token replay was run at `4b61868`, and the later commits do not change what it measures.
+No ClimateGPT or other model request was sent.
+
+**After the rebase on `main` `de5701c` (13 November 2026), tested commit `92fa032`.** The rebase
+resolved the conflicts in `scripts/integration/climategpt_mcp_nl.py` by keeping both `main`'s
+conversation memory (01A-221, `memory=`) and this branch's opt-in prompts (`prompts=`). The
+default path is compared with `main` at test time (the merge base is now `de5701c`).
+
+| Check at `92fa032` | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14, worktree `~/pr138-wt`) |
+|---|---|---|
+| `python -m pytest tests/unit tests/mcp -q` | 1494 passed | 1494 passed (`~/pr138-full-92fa032.log` on the VM) |
+| `tests/mcp/test_default_path_matches_main.py` against `main` `de5701c` | 7 passed, none skipped | 7 passed |
+| `flake8 src tests --count --select=E9,F63,F7,F82` | 0 | 0 |
+| `black --check src tests scripts/mcp_validation` | 109 files unchanged | 109 files unchanged |
+
+Earlier results, before the rebase (old `main`): the table below is for `ea1d325`, the last commit
+before the rebase that changes code or tests (`vm/tests-ea1d325.log`). The token replay was run at
+`4b61868`, and the later commits do not change what it measures.
 
 | Check | Mac (Python 3.11.15) | Aurora VM (`~/venv-full`, Python 3.14.4, separate worktree) |
 |---|---|---|
