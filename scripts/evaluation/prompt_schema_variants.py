@@ -1235,8 +1235,23 @@ def cmd_compare(args):
 
 
 # --------------------------------------------------------------------------- #
-# Follow-up run against Campaign 2 (any size: a sample or the full bank)
+# Follow-up run (= Campaign 2, plan of 13 November 2026) against Campaign 1
+# (any size: the paired sample or the full bank)
 # --------------------------------------------------------------------------- #
+
+
+# Campaign 1 (01A-171, commit bc10701): the MCP evidence files, and the resume
+# file whose repeats restart at 1 (repeat 1 is repeat 2 of B001-B021).
+CAMPAIGN_1_DIR = ROOT / "docs/evaluation/01A-171"
+CAMPAIGN_1_MCP = (
+    "RUN-mcp-B001-B069.json",
+    "RUN-mcp-B001-B069-resume1.json",
+    "RUN-mcp-B001-B069-resume2.json",
+    "RUN-mcp-B070-B139.json",
+    "RUN-mcp-B140-B208.json",
+    "RUN-mcp-B209-B277.json",
+)
+CAMPAIGN_1_REPEAT_OFFSETS = {"RUN-mcp-B001-B069-resume2.json": 1}
 
 
 def _load_evidence(paths):
@@ -1292,44 +1307,47 @@ def _first_request_tokens(records):
     return values
 
 
-def compare_followup(campaign2, followup, offsets=None):
-    """A follow-up MCP run with this card switched on, against Campaign 2.
+def compare_followup(campaign1, followup, offsets=None):
+    """The follow-up MCP run (this card switched on) against Campaign 1.
 
-    Runs are matched on question id and repeat, so the follow-up can be any
-    part of Campaign 2: a sample, a list of failed questions, or the full
-    bank. Only matched runs are compared. No decision is given when a
-    follow-up run has no Campaign 2 partner, a run is recorded twice, a run is
-    not MCP mode, the commits differ, or Campaign 2 was not run with every
-    switch off.
+    Per Matt's plan of 13 November 2026 the follow-up is Campaign 2: main
+    after 01A-178 and #138, with the switch on, compared with Campaign 1
+    (01A-171, commit bc10701). Runs are matched on question id and repeat, so
+    the follow-up can be any part of the bank: the paired sample, a list of
+    questions, or the full bank. Only matched runs are compared. The two
+    commits differ by design and are reported; each side must be one commit.
+    No decision is given when a follow-up run has no Campaign 1 partner, a
+    run is recorded twice, a run is not MCP mode, a side mixes commits, or
+    Campaign 1 was not run with every switch off.
     """
     problems = []
-    for name, evidences in (("Campaign 2", campaign2), ("follow-up", followup)):
+    for name, evidences in (("Campaign 1", campaign1), ("follow-up", followup)):
         modes = sorted({str(e["config"].get("mode")) for e in evidences})
         if modes != [runner.MODE_MCP]:
             problems.append("%s is not MCP mode only: %s" % (name, ", ".join(modes)))
-    before, twice_before = _by_run(campaign2, offsets)
+    before, twice_before = _by_run(campaign1, offsets)
     after, twice_after = _by_run(followup, offsets)
     if twice_before:
-        problems.append("Campaign 2 runs recorded twice: " + ", ".join(twice_before))
+        problems.append("Campaign 1 runs recorded twice: " + ", ".join(twice_before))
     if twice_after:
         problems.append("follow-up runs recorded twice: " + ", ".join(twice_after))
     alone = sorted(set(after) - set(before), key=str)
     if alone:
         problems.append(
-            "follow-up runs with no Campaign 2 run: "
+            "follow-up runs with no Campaign 1 run: "
             + ", ".join("%s repeat %s" % key for key in alone)
         )
     commits = {
         name: sorted({str(e["config"].get("commit")) for e in evidences})
-        for name, evidences in (("campaign_2", campaign2), ("follow_up", followup))
+        for name, evidences in (("campaign_1", campaign1), ("follow_up", followup))
     }
-    if commits["campaign_2"] != commits["follow_up"]:
-        problems.append(
-            "commits differ: Campaign 2 %s, follow-up %s"
-            % (", ".join(commits["campaign_2"]), ", ".join(commits["follow_up"]))
-        )
+    for name, found in commits.items():
+        if len(found) != 1:
+            problems.append(
+                "%s is not one commit: %s" % (name.replace("_", " "), ", ".join(found))
+            )
     switched = sorted({str(e["config"].get("prompt_schema_variant")) for e in followup})
-    for evidence in campaign2:
+    for evidence in campaign1:
         config = evidence["config"]
         on = [
             key
@@ -1342,7 +1360,7 @@ def compare_followup(campaign2, followup, offsets=None):
             if name in runner.VARIANT_SERVER_DEFAULTS and "(default)" not in str(value)
         ]
         if on:
-            problems.append("Campaign 2 was run with a switch on: " + ", ".join(on))
+            problems.append("Campaign 1 was run with a switch on: " + ", ".join(on))
     if switched in (["None"], ["off"]):
         problems.append("the follow-up records no --prompt-schema-variant")
 
@@ -1380,30 +1398,30 @@ def compare_followup(campaign2, followup, offsets=None):
     return {
         "switches": switched,
         "commits": commits,
-        "campaign_2_runs": len(before),
+        "campaign_1_runs": len(before),
         "follow_up_runs": len(after),
         "matched_runs": len(pairs),
         "matched_questions": len({question for question, _ in pairs}),
-        "campaign_2_runs_not_in_follow_up": len(set(before) - set(after)),
+        "campaign_1_runs_not_in_follow_up": len(set(before) - set(after)),
         "matched_runs_with_an_error": len(pairs) - len(graded),
         "compared_runs": len(graded),
-        "pass_campaign_2": sum(_passed(before[k]) for k in graded),
+        "pass_campaign_1": sum(_passed(before[k]) for k in graded),
         "pass_follow_up": sum(_passed(after[k]) for k in graded),
-        "answer_pass_campaign_2": side(before, "answer"),
+        "answer_pass_campaign_1": side(before, "answer"),
         "answer_pass_follow_up": side(after, "answer"),
-        "tool_pass_campaign_2": side(before, "tool"),
+        "tool_pass_campaign_1": side(before, "tool"),
         "tool_pass_follow_up": side(after, "tool"),
-        "endpoint_errors_campaign_2": sum(
+        "endpoint_errors_campaign_1": sum(
             before[k]["verdict"] == "error" for k in pairs
         ),
         "endpoint_errors_follow_up": sum(after[k]["verdict"] == "error" for k in pairs),
-        "model_seconds_campaign_2": seconds(before),
+        "model_seconds_campaign_1": seconds(before),
         "model_seconds_follow_up": seconds(after),
         "fail_to_pass_runs": len(fail_to_pass),
         "pass_to_fail_runs": len(pass_to_fail),
         "fail_to_pass_by_question": per_question(fail_to_pass),
         "pass_to_fail_by_question": per_question(pass_to_fail),
-        "first_request_prompt_tokens_median_campaign_2": median(tokens_before),
+        "first_request_prompt_tokens_median_campaign_1": median(tokens_before),
         "first_request_prompt_tokens_median_follow_up": median(tokens_after),
         "problems": problems,
         "decision": (
@@ -1416,7 +1434,8 @@ def compare_followup(campaign2, followup, offsets=None):
 
 def followup_markdown(result):
     lines = [
-        "# Follow-up run against Campaign 2 (MCP, matched on question id and repeat)",
+        "# Follow-up run (Campaign 2) against Campaign 1 (MCP, matched on question "
+        "id and repeat)",
         "",
         "| Measure | Value |",
         "|---|---|",
@@ -1435,8 +1454,11 @@ def cmd_followup(args):
     for item in args.repeat_offset or []:
         name, _, number = item.rpartition("=")
         offsets[Path(name).name] = int(number)
+    if args.repeat_offset is None and args.campaign1 is None:
+        offsets = dict(CAMPAIGN_1_REPEAT_OFFSETS)
+    campaign1 = args.campaign1 or [CAMPAIGN_1_DIR / name for name in CAMPAIGN_1_MCP]
     result = compare_followup(
-        _load_evidence(args.campaign2), _load_evidence(args.followup), offsets
+        _load_evidence(campaign1), _load_evidence(args.followup), offsets
     )
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "followup-comparison.json").write_text(
@@ -1517,11 +1539,16 @@ def main(argv=None):
 
     three = commands.add_parser(
         "followup",
-        help="compare a follow-up run (switches on) with Campaign 2 MCP "
-        "results, matched on question id and repeat (no requests)",
+        help="compare the follow-up run (Campaign 2 per the 13 November plan, "
+        "switch on) with the Campaign 1 MCP results, matched on question id "
+        "and repeat (no requests)",
     )
     three.add_argument(
-        "--campaign2", type=Path, nargs="+", required=True, help="evidence files"
+        "--campaign1",
+        type=Path,
+        nargs="+",
+        help="Campaign 1 MCP evidence files (default: the six RUN-mcp-*.json "
+        "files in docs/evaluation/01A-171, with the resume-2 offset)",
     )
     three.add_argument(
         "--followup", type=Path, nargs="+", required=True, help="evidence files"
@@ -1531,8 +1558,8 @@ def main(argv=None):
         action="append",
         metavar="FILE=N",
         help="add N to the repeat numbers of one resume file (01A-171: in "
-        "RUN-mcp-B001-B069-resume2.json repeat 1 is repeat 2, so =1); may be "
-        "given more than once",
+        "RUN-mcp-B001-B069-resume2.json repeat 1 is repeat 2, so =1; the "
+        "default when --campaign1 is not given); may be given more than once",
     )
     three.add_argument("--out", type=Path, required=True)
 

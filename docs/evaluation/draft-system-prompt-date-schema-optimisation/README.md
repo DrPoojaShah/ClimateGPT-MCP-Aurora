@@ -1,4 +1,4 @@
-Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. This branch is rebased on `main` `de5701c` (13 November 2026), which does not yet contain 01A-178's pull requests #141, #143 and #154. Campaign 2 has no date yet.
+Card 01A-229 (pull request #138). Campaign 1 (01A-171) is complete. Per Matt's plan of 13 November 2026, Campaign 2 is this card's follow-up run: `main` after 01A-178 (#143, #154) and #138 merge, with `--prompt-schema-variant short-schemas-date` on and #139 place codes off, compared with Campaign 1. This branch is rebased on `main` `de5701c`; #141, #143 and #154 are not merged yet, and Campaign 2 has no date.
 
 # Prompt and schema variants: what was built and what was measured
 
@@ -10,28 +10,33 @@ with the control), but the work is independent of 01A-178: see "Independent
 of 01A-178" below.
 
 **Status.** Everything that needs no model request is built, tested and
-measured. The live comparison of the variants has not been run: it sends
-ClimateGPT requests, and it is blocked until Campaign 2 is complete and Matt
-approves it (Matt, 11 November 2026).
+measured. The live run has not been run: it sends ClimateGPT requests and
+waits for 01A-178 and this pull request to merge and for Matt's approval.
 No model request was sent for this work.
 
-## Plan (agreed with Matt, 12 November 2026; updated 13 November 2026)
+## Plan (Matt, 13 November 2026; replaces the plan of 12 November)
+
+The old Campaign 2 (an unchanged rerun with every switch off, then a follow-up
+compared with it) is replaced. **Campaign 2 is this card's follow-up run.**
 
 Where things stand: Campaign 1 is complete. 01A-178's pull requests #141, #143
 and #154 are open, not merged. Campaign 2 has no date yet.
 
-1. 01A-178's open pull requests (#141, #143, #154) merge first, in her order.
-2. This branch is rebased again on that `main` (it is on `de5701c` now) and
-   merged before the Campaign 2 freeze, with everything off. That rebase is
-   the moment its rows are appended to the 01A-178 change log ("Independent
-   of 01A-178").
-3. Campaign 2 (full bank, baseline and MCP, three repeats), whenever it is
-   scheduled, runs with every switch of this card off.
-4. Right after Campaign 2, on the same commit, one follow-up run in MCP mode
-   with the switch on, a sample or the full bank ("Follow-up run").
-5. The follow-up is compared with the Campaign 2 MCP results on the same
-   question id and repeat and reported as its own section, "Campaign 2 vs
-   Campaign 2 + #138", labelled a Sprint 5 follow-up.
+1. 01A-178's open pull requests (#143, #154; #141 as she decides) merge
+   first, in her order.
+2. This branch is rebased again on that `main` (it is on `de5701c` now), its
+   change-log rows are appended to the 01A-178 change log (command below),
+   and it is merged, with everything off by default.
+3. Campaign 2 = one run on that merged `main`, MCP mode, three repeats,
+   `--prompt-schema-variant short-schemas-date` on (short tool schemas and
+   today's date in the system prompt). `all-five` stays available but is not
+   the plan. #139 place codes stay off, even after #139 merges: the run
+   script refuses to start if `TEAM_AURORA_PLACE_CODES` is set.
+4. Size reference = Campaign 1's MCP batches: `SIZE=full` is 277 questions x
+   3 repeats = 831 runs; `SIZE=sample` is the 102-question paired sample
+   (306 runs).
+5. Campaign 2 is compared with **Campaign 1** (01A-171, commit `bc10701`,
+   `docs/evaluation/01A-171/`) on question id and repeat ("Campaign 2 run").
 
 ## Independent of 01A-178
 
@@ -47,10 +52,12 @@ appended there now would conflict with it).
 **Change-log rows (criterion 5).** The rows are ready in
 [`variant-changelog.csv`](variant-changelog.csv): one block, every id with
 the `01A-229-` prefix, in the 15 columns of #143's header, including the row
-"Date in system prompt: tested in 01A-229, off for Campaign 2". They are
-appended to the end of `docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv`
-when this branch is rebased after #143 is merged (her pull requests first,
-then these rows last):
+"Date in system prompt: tested in 01A-229, on in Campaign 2 together with
+the short schemas". They are appended to the end of
+`docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv` when this branch is
+rebased after #154 (and #143) are merged (her pull requests first, then
+these rows last; both branches keep the same 15-column header and end the
+file with a newline, so the append is clean):
 
 ```sh
 tail -n +2 docs/evaluation/draft-system-prompt-date-schema-optimisation/variant-changelog.csv \
@@ -90,14 +97,14 @@ request). The dated rows use the same function with the dated prompt.
 
 | Setting | First request | Tool schemas | System prompt |
 |---|---:|---:|---:|
-| Default (what Campaign 2 sends) | 5,056 | 4,785 | 41 |
+| Default (what Campaign 1 sent; off) | 5,056 | 4,785 | 41 |
 | Short schemas | 3,905 | 3,634 | 41 |
 | Short schemas + date (`short-schemas-date`) | 3,923 | 3,634 | 59 |
 | All five (`all-five`) | 4,247 | 3,931 | 86 |
 
 **If 01A-178 changes the default wording before Campaign 2.** Nothing here
-breaks and nothing has to change for Campaign 2, because the switches are
-off. The short texts are then older than the wording they were shortened
+breaks, because the switches are off by default. Campaign 2 turns the short
+schemas on, so run `short-drift` after the rebase on 01A-178. The short texts are then older than the wording they were shortened
 from. To see which, and to rebuild them:
 
 ```sh
@@ -119,84 +126,93 @@ python -m scripts.evaluation.prompt_schema_variants short-drift   # exit 1 names
 
 A tool the short set does not know keeps its default description.
 
-## Follow-up run (after Campaign 2; not run)
+## Campaign 2 run (the follow-up; not run)
 
 One switch on the runner turns this card on for one command:
 `--prompt-schema-variant short-schemas-date` (short tool schemas and today's
-date in the system prompt; the planned follow-up) or `--prompt-schema-variant
-all-five` (also the both-families wording, qualifications in the
-descriptions and compact results). It is recorded in the evidence settings
-as `prompt_schema_variant`, with the settings it turned on. It applies only
-to that command: nothing has to be turned off afterwards. It refuses to run
-together with a different value of a single setting.
+date in the system prompt; the plan) or `--prompt-schema-variant all-five`
+(also the both-families wording, qualifications in the descriptions and
+compact results; available, not the plan). It is recorded in the evidence
+settings as `prompt_schema_variant`, with the settings it turned on. It
+applies only to that command: nothing has to be turned off afterwards. It
+refuses to run together with a different value of a single setting.
 
-Both sizes use the same script, which keeps the live-run gate, requires the
-Campaign 2 commit, runs MCP mode only with three repeats and `--steps-out`,
-and writes new output files:
+`scripts/evaluation/run_prompt_schema_followup.sh` runs either size. Before
+loading the key it checks: Matt's approval (`LIVE_COMPARISON_APPROVED_BY_MATT=yes`),
+`TEAM_AURORA_PLACE_CODES` not set at all (#139 off), the size and switch,
+`HEAD` equal to `FROZEN_COMMIT`, a clean tracked tree, `NASA_POWER_STORE`,
+no `TEAM_AURORA_*` variant setting in the environment, and the pinned
+tokenizer files. It writes the commit to `<run>-commit.txt` beside the
+evidence, runs MCP mode only with three repeats and `--steps-out`, and
+writes new output files. There is no "Campaign 2 complete" gate any more.
 
 ```sh
-# (a) Sample: the 102 questions of the paired sample (docs/evaluation/01A-222/sample.csv),
-#     two batches (69 + 33 questions), about 45 minutes
-CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
-FROZEN_COMMIT=<Campaign 2 commit> SIZE=sample \
+# (a) Full, the plan: Campaign 1's four MCP batches (B001-B069, B070-B139,
+#     B140-B208, B209-B277) = 277 questions x 3 repeats = 831 runs, about 2 hours
+LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+FROZEN_COMMIT=<merged main commit> SIZE=full \
   bash scripts/evaluation/run_prompt_schema_followup.sh
 
-#     or the questions that failed in Campaign 2, one ID per line
-CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
-FROZEN_COMMIT=<Campaign 2 commit> SIZE=sample IDS_FILE=campaign2-failures.txt \
+# (b) Sample: the 102 questions of the paired sample (docs/evaluation/01A-222/sample.csv)
+#     x 3 repeats = 306 runs, two batches (69 + 33 questions)
+LIVE_COMPARISON_APPROVED_BY_MATT=yes \
+FROZEN_COMMIT=<merged main commit> SIZE=sample \
   bash scripts/evaluation/run_prompt_schema_followup.sh
 
-# (b) Full: the four Campaign 2 MCP batches (B001-B069, B070-B139, B140-B208,
-#     B209-B277), about 2.5 hours
-CAMPAIGN_2_COMPLETE=yes LIVE_COMPARISON_APPROVED_BY_MATT=yes \
-FROZEN_COMMIT=<Campaign 2 commit> SIZE=full \
-  bash scripts/evaluation/run_prompt_schema_followup.sh
-
-# All five changes instead of the default pair: add SWITCH=all-five
+#     or chosen questions, one ID per line: add IDS_FILE=ids.txt
+# All five changes instead of the default pair (not the plan): add SWITCH=all-five
 ```
 
-Each batch is this runner command (the limits, pause and timeout are those
-of `scripts/evaluation/run_campaign_2.sh`; set `PAUSE_ARGS` if Campaign 2
-was run differently):
+Each batch is this runner command. The request settings are Campaign 1's
+(`docs/evaluation/01A-224/README.md`): `--no-pause`, `--timeout 90`, no turn
+limit, `--continue-on-client-error`, a request cap of questions x 3 x 4.
+`PAUSE_ARGS` and `LIMIT_ARGS` override them; the token gate only logs.
 
 ```sh
 python -m scripts.integration.climategpt_mcp_nl --mode mcp \
   --prompt-schema-variant short-schemas-date \
   --bank docs/testing/01A-151-question-generation/question_bank.csv \
-  --repeats 3 --pause 2 --timeout 90 --max-requests <3 x N x 4> \
-  --continue-on-client-error --only <IDs of the batch> --max-user-turns 5 \
+  --repeats 3 --no-pause --timeout 90 --max-requests <N x 3 x 4> \
+  --continue-on-client-error --only <IDs of the batch> \
   --token-gate-mode log-only --tokenizer ~/01A-220-tokenizer/tokenizer.json \
   --chat-template ~/01A-220-tokenizer/tokenizer_config.json \
   --out $OUT/01A-229-followup-<switch>-<size>-<UTC time>-batch<k>.json \
   --steps-out $OUT/01A-229-followup-<switch>-<size>-<UTC time>-batch<k>-steps.json
 ```
 
-If time allows both: the sample first, then the full bank. If not: stop at
-the sample and report it as a sample.
-
-Comparison, offline, for either size:
+Comparison with Campaign 1, offline, for either size:
 
 ```sh
 python -m scripts.evaluation.prompt_schema_variants followup \
-  --campaign2 <Campaign 2 MCP evidence files> \
   --followup $OUT/01A-229-followup-*-batch?.json --out $OUT/comparison
 ```
 
-It matches runs on question id and repeat and compares only matched runs:
+With no `--campaign1`, it reads the six Campaign 1 MCP files in
+`docs/evaluation/01A-171/` (`RUN-mcp-B001-B069.json`, its `-resume1` and
+`-resume2`, `RUN-mcp-B070-B139.json`, `RUN-mcp-B140-B208.json`,
+`RUN-mcp-B209-B277.json`) and applies `--repeat-offset
+RUN-mcp-B001-B069-resume2.json=1` (in resume 2, repeat 1 is repeat 2). It
+matches runs on question id and repeat and compares only matched runs:
 passes, answer pass, tool pass, fail to pass and pass to fail (per
 question), first-request prompt tokens, model time and endpoint errors, for
-Campaign 2 and the follow-up. Resumed batches are handled as in 01A-171: an
-endpoint-error row gives way to the graded run of the resume file, and
-`--repeat-offset FILE=N` renumbers a resume file whose repeats start again
-at 1. It gives no decision when a follow-up run has no Campaign 2 partner, a
-run is graded twice, a run is not MCP mode, the commits differ, Campaign 2
-was run with a switch on, or the follow-up records no switch.
+Campaign 1 and Campaign 2. The two commits differ by design and are both
+reported. It gives no decision when a Campaign 2 run has no Campaign 1
+partner, a run is graded twice, a run is not MCP mode, either side mixes
+commits, Campaign 1 was run with a switch on, or Campaign 2 records no switch.
+
+**Dry run on the real Campaign 1 files (13 November, no model request).** A
+stand-in Campaign 2 made of Campaign 1's own graded runs, with another
+commit and the switch recorded: full, 831 of 831 runs paired (277 questions
+x 3 repeats), no problem, Campaign 1 counts 726 answer pass, 806 tool pass,
+720 pass, as published in the 01A-171 README; sample, 306 of 306 paired
+(102 questions). The full case is a unit test
+(`test_follow_up_defaults_to_the_committed_campaign_1_files`).
 
 ## No effect on results
 
-Matt's decision (10 and 12 November 2026): this branch is merged before the
-Campaign 2 freeze, and merging it must not change any result. Campaign 2
-runs with everything below off, which is the default.
+Matt's decisions (10, 12 and 13 November 2026): merging this branch must not
+change any result; everything below is off by default. Campaign 2 turns on
+only `--prompt-schema-variant short-schemas-date`, on its own command line.
 
 **Off by default.** With no setting, the tool list, every tool result, the
 system prompts, every request and the evidence settings are byte-identical to
@@ -424,8 +440,9 @@ published later than that date. Files: `benchmark/relative-date-bank-2026-11-10-
 
 ## Live comparison of every variant, one at a time (built, not run)
 
-The agreed live step is the follow-up run above. This larger comparison of
-each single change stays available behind the same gate.
+The agreed live step is the Campaign 2 run above. This larger comparison of
+each single change is not in the 13 November plan; it stays available behind
+its own gate, unchanged.
 
 `scripts/evaluation/run_prompt_schema_variants.sh` runs, for each of `frozen`,
 `date`, `wording`, `qualifications`, `schema`, `results` and `all`, the
@@ -540,9 +557,9 @@ now added.
 - [x] Invariant qualifications moved from result text into the tool descriptions; empty fields and repeated provenance or limitation text removed; prompt tokens per request measured before and after each step
   - Behind server settings; measured offline by token replay (table above).
 - [ ] Each variant (date, prompt wording, schema shortening, result compaction) compared one at a time on the expanded benchmark: tokens, answer pass, tool pass and runtime, with negative results reported; entries added to the 01A-178 change log
-  - **Blocked until after Campaign 2.** Answer pass, tool pass and runtime need live ClimateGPT runs, which wait for the end of Campaign 2 and Matt's approval; they were not run. Done so far: the comparison harness and run script, the offline token comparison of each variant, and change-log rows ready in `variant-changelog.csv` (appended to the 01A-178 change log at the rebase after #143; see "Independent of 01A-178"). The planned live step is now the follow-up run against Campaign 2 ("Follow-up run").
+  - **Not run.** Answer pass, tool pass and runtime need live ClimateGPT runs; per the 13 November plan the live run is Campaign 2 (`short-schemas-date` against Campaign 1), after 01A-178 and this pull request merge and with Matt's approval. Done so far: the comparison harness and run script, the offline token comparison of each variant, and change-log rows ready in `variant-changelog.csv` (appended to the 01A-178 change log at the rebase after #154; see "Independent of 01A-178"). The planned live step is Campaign 2 against Campaign 1 ("Campaign 2 run"); the variants other than `short-schemas-date` are not compared live one at a time.
 - [ ] Unit tests passing in CI; pull request reviewed and merged after Campaign 1
-  - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1 and before the Campaign 2 freeze, off by default.
+  - Tests pass locally and on the Aurora VM (below). Review and merge come after Campaign 1 and 01A-178, before Campaign 2, off by default.
 - [ ] Verifier: @pshah33 (GitHub @DrPoojaShah)
 
 ## Verification
