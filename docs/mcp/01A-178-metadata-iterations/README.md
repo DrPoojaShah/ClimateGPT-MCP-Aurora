@@ -108,11 +108,12 @@ descriptions, tool results and system prompt are therefore the ones Campaign
 **Scope.** John confirmed on 12 November 2026 that the SQLite store (#137)
 and place codes (#139) are off by default and do not change what Campaign 2
 sends. The short descriptions (#138) are a follow-up test after Campaign 2.
-The two exit criteria that depend on them move to that follow-up: shortened
-descriptions near the ~1,940-token target (measured so far: 3,184-token first
-request with both on, see "Token columns") and the place list given once,
-with aliases and the valid labels named in the error. The cannot-answer
-check (`scripts/evaluation/cannot_answer_check.py`) is ready for it.
+The two exit criteria that depend on them stay **pending**, deferred to that
+follow-up (linked from the card): shortened descriptions near the
+~1,940-token target (measured so far: 3,184-token first request with both
+on, see "Token columns") and the place list given once, with aliases and the
+valid labels named in the error. The cannot-answer check
+(`scripts/evaluation/cannot_answer_check.py`) is ready for it.
 
 **Regression on the final version.** Campaign 1 ran every bank question
 three times, one request at a time, at this version. It therefore contains
@@ -128,18 +129,23 @@ python -m scripts.evaluation.final_version_compare \
 
 | | Before v1 (pilot) | Final version (Campaign 1) |
 |---|---:|---:|
-| Core questions passing (2 of 3 runs) | 26 / 29 | 29 / 29 |
-| Runs passing | 74 / 87 | 83 / 87 |
+| Core questions passing (2 of 3 runs) | 25 / 28 | 28 / 28 |
+| Runs passing | 72 / 84 | 81 / 84 |
 
 - Fail to pass: **3**. Pass to fail: **0**. No question that passed all three
   runs before failed a run after.
-- `P-T01` is a pilot-only question that is not in the bank, so it is left
-  out (29 of the 30 core questions are compared).
+- A pair is compared only when the whole conversation is the same: the
+  earlier user turns and the graded question (checked for all 30). Two are
+  left out, so 28 of the 30 core questions are compared. `P-T01` is not in
+  the bank. `P-B047-B048` asks "And how does that compare with Richmond?"
+  after "Which of the Virginia cities you have data for has the highest
+  solar PV potential?". In Campaign 1, B047 is that first question on its
+  own and B048 asks the Richmond follow-up after a different first turn
+  (Fairfax), so neither is equivalent (review of #153, 12 November 2026).
 - Between the two runs, more changed than metadata v1. 01A-115 descriptions,
   01A-128 seasonal and period tools, 01A-176 and 01A-216 output formats and
   the 01A-179 bank corrections all landed in that window. The counts are for
-  the final version as a whole, not for v1 alone. One of the 29 questions
-  was reworded in the bank between the runs.
+  the final version as a whole, not for v1 alone.
 - These are automatic grades. Human review of the flagged Campaign 1 runs
   (01A-172, 01A-173) is still open and may change them.
 - The 01A-170 "Changes after the freeze" table needs no new row: metadata v1

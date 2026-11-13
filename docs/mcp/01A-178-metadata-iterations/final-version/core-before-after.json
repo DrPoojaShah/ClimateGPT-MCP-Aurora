@@ -9,19 +9,27 @@
     "commit": "bc10701d0eb7cc7ff4a7ca93a542e3fb91cc4e39",
     "grading_version": "01A-172.4"
   },
-  "questions_compared": 29,
+  "questions_compared": 28,
   "left_out": [
-    "P-T01"
+    {
+      "pilot_id": "P-B047-B048",
+      "bank_id": "B047",
+      "reason": "different conversation (earlier turns or question)"
+    },
+    {
+      "pilot_id": "P-T01",
+      "reason": "not in the bank"
+    }
   ],
   "fail_to_pass": 3,
   "pass_to_fail": 0,
-  "pass_to_pass": 26,
+  "pass_to_pass": 25,
   "fail_to_fail": 0,
   "passed_every_run_before_failed_one_after": 0,
-  "runs_passed_before": 74,
-  "runs_passed_after": 83,
-  "runs_scored_before": 87,
-  "runs_scored_after": 87,
+  "runs_passed_before": 72,
+  "runs_passed_after": 81,
+  "runs_scored_before": 84,
+  "runs_scored_after": 84,
   "questions": [
     {
       "pilot_id": "P-B016",
@@ -82,15 +90,6 @@
       "bank_id": "B046",
       "before_runs_passed": "3/3",
       "after_runs_passed": "3/3",
-      "before": "pass",
-      "after": "pass",
-      "passed_every_run_before_failed_one_after": false
-    },
-    {
-      "pilot_id": "P-B047-B048",
-      "bank_id": "B047",
-      "before_runs_passed": "2/3",
-      "after_runs_passed": "2/3",
       "before": "pass",
       "after": "pass",
       "passed_every_run_before_failed_one_after": false
