@@ -142,6 +142,9 @@ def main(out_dir):
         "place_questions_in_bank": len(bank),
         "verdicts": dict(counts),
         "distinct_place_strings": dict(sorted(strings.items())),
+        "calls_with_data_when_off": sum(1 for r in rows if not r["off_error"]),
+        "nasa_power_store": os.environ.get("NASA_POWER_STORE"),
+        "nasa_power_sqlite": os.environ.get("NASA_POWER_SQLITE"),
         "llm_requests": 0,
     }
     (out / "campaign1-place-replay.json").write_text(
