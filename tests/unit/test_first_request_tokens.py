@@ -18,6 +18,12 @@ def test_only_server_setting_values_are_reported():
     assert "secret-value" not in str(reported)
 
 
+def test_other_team_aurora_names_are_not_reported():
+    reported = frt.reported_settings({"TEAM_AURORA_API_KEY": "secret-value"})
+    assert reported == {"TEAM_AURORA_API_KEY": frt.NOT_RECORDED}
+    assert "secret-value" not in str(reported)
+
+
 def test_checkout_is_reported_by_commit_not_path(tmp_path):
     assert frt.checkout_commit(tmp_path) is None
     commit = frt.checkout_commit(Path(frt.ROOT))
@@ -85,5 +91,49 @@ def test_secret_in_malformed_env_is_not_echoed(monkeypatch, tmp_path, capsys):
         assert exc.code == 2
     else:
         raise AssertionError("a malformed --env name must be rejected")
+    captured = capsys.readouterr()
+    assert SECRET not in captured.out + captured.err
+
+
+def test_team_aurora_secret_reaches_neither_stdout_nor_report(
+    monkeypatch, tmp_path, capsys
+):
+    _offline(monkeypatch)
+    out = tmp_path / "report.json"
+    code = frt.main(
+        [
+            "--tokenizer",
+            str(tmp_path / "tokenizer.json"),
+            "--chat-template",
+            str(tmp_path / "tokenizer_config.json"),
+            "--env",
+            f"TEAM_AURORA_API_KEY={SECRET}",
+            "--out",
+            str(out),
+        ]
+    )
+    captured = capsys.readouterr()
+    assert code == 0
+    assert SECRET not in captured.out + captured.err
+    assert SECRET not in out.read_text(encoding="utf-8")
+
+
+def test_env_entry_without_equals_is_not_echoed(monkeypatch, tmp_path, capsys):
+    _offline(monkeypatch)
+    try:
+        frt.main(
+            [
+                "--tokenizer",
+                str(tmp_path / "t.json"),
+                "--chat-template",
+                str(tmp_path / "c.json"),
+                "--env",
+                SECRET,
+            ]
+        )
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("an --env entry without = must be rejected")
     captured = capsys.readouterr()
     assert SECRET not in captured.out + captured.err

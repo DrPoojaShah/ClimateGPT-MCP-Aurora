@@ -84,19 +84,29 @@ def measure(tools: list[dict], count, render) -> dict:
     }
 
 
-SETTING_PREFIX = "TEAM_AURORA_"
+# Server settings whose values are recorded. Only these known, non-secret
+# switches are shown; every other name (including other TEAM_AURORA_* names,
+# which could hold a key) is listed without its value.
+RECORDED_SETTINGS = frozenset(
+    {
+        "TEAM_AURORA_TOOL_DESCRIPTIONS",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS",
+        "TEAM_AURORA_RESULT_FORMAT",
+        "TEAM_AURORA_PLACE_CODES",
+    }
+)
 NOT_RECORDED = "(value not recorded)"
 
 
 def reported_settings(env: dict[str, str]) -> dict[str, str]:
     """The --env settings as the report shows them.
 
-    Values are recorded only for the server's model-facing switches
-    (``TEAM_AURORA_*``). Any other name is listed without its value, so a
+    Values are recorded only for the known model-facing switches in
+    ``RECORDED_SETTINGS``. Any other name is listed without its value, so a
     secret passed through ``--env`` never reaches the report or the output.
     """
     return {
-        name: value if name.startswith(SETTING_PREFIX) else NOT_RECORDED
+        name: value if name in RECORDED_SETTINGS else NOT_RECORDED
         for name, value in env.items()
     }
 
@@ -125,12 +135,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     env = {}
-    for pair in args.env:
+    for number, pair in enumerate(args.env, start=1):
         name, sep, value = pair.partition("=")
         if not sep or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
-            # Show only the name: the value may be a secret.
+            # Never echo the entry: without "=" the whole entry may be a
+            # secret, and with it the value may be.
             parser.error(
-                f"--env takes NAME=VALUE with an upper-case NAME, not {name!r}"
+                f"--env entry {number} must be NAME=VALUE with an upper-case "
+                "NAME (the entry is not shown)"
             )
         env[name] = value
 
