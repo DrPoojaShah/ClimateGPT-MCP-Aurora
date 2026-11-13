@@ -75,7 +75,7 @@ Totals per run (all requests of the run); medians over the 3 repeats. ClimateGPT
 | B026 | qwen3.6-35b-a3b | 3 | 2 | 0 | 2 | 2 | 9 | 0 | 27313 | 1579 | 11.5 | 0.0109 |
 | B027 | climategpt | 3 | 2 | 0 | 2 | 3 | 2 | 0 | 19264 | 1769 | 15.6 | — |
 | B027 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 3 | 0 | 20125 | 1891 | 19.9 | 0.0052 |
-| B027 | qwen3.6-35b-a3b | 3 | 1 | 0 | 1 | 1 | 0 | 0 | 5109 | 2048 | 15.6 | 0.0061 |
+| B027 | qwen3.6-35b-a3b | 3 | 1 | 1 | 1 | 1 | 0 | 0 | 5109 | 2048 | 15.6 | 0.0061 |
 | B182 | climategpt | 3 | 0 | 0 | 0 | 3 | 1 | 1 | 11938 | 873 | 8.9 | — |
 | B182 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 1 | 0 | 11965 | 989 | 9.8 | 0.0022 |
 | B182 | qwen3.6-35b-a3b | 3 | 0 | 0 | 0 | 3 | 1 | 0 | 12008 | 388 | 3.5 | 0.0029 |
@@ -83,7 +83,7 @@ Totals per run (all requests of the run); medians over the 3 repeats. ClimateGPT
 | B246 | deepseek-v4.1-flash | 3 | 3 | 0 | 3 | 3 | 1 | 0 | 11929 | 1180 | 11.4 | 0.0026 |
 | B246 | qwen3.6-35b-a3b | 3 | 0 | 0 | 0 | 3 | 1 | 0 | 11975 | 2032 | 12.2 | 0.0062 |
 
-**Capped answers are incomplete and not counted as passes.** A run whose final request stopped at `max_tokens` (`finish_reason: length`) has an incomplete final answer, whatever the automatic grade. "Answer pass (counted)" excludes them; "Automatic answer pass" is the runner's grade, kept for reference. Per run this is `counted_answer_verdict: "incomplete"` and `answer_capped_at_max_tokens: true` in `metrics.json`; the raw runner records are not edited. Capped runs: DeepSeek B024 r1–r3 and B026 r1 and r3; Qwen B024 r1 and r3; ClimateGPT (Campaign 1) B024 r3. All 8 were graded pass automatically.
+**Capped answers are incomplete and not counted as passes.** A run whose final request stopped at `max_tokens` (`finish_reason: length`) has an incomplete final answer, whatever the automatic grade, including a run where all 2,048 tokens went to reasoning and the answer is empty. "Answer pass (counted)" excludes them; "Automatic answer pass" is the runner's grade, kept for reference. Per run this is `counted_answer_verdict: "incomplete"` and `answer_capped_at_max_tokens: true` in `metrics.json`; the raw runner records are not edited. Capped runs (9): DeepSeek B024 r1–r3 and B026 r1 and r3; Qwen B024 r1 and r3 and B027 r1; ClimateGPT (Campaign 1) B024 r3. The first 8 were graded pass automatically; Qwen B027 r1 has no answer and was graded fail, so its counted pass total is unchanged (1 of 3). Regression test: `tests/unit/test_01A_209_summarize.py`.
 
 "Repeated identical calls" counts calls with the same tool and arguments within one run. None of the comparison runs repeated a call; ClimateGPT repeated 4 calls across its 15 runs (B024 2, B182 1, B246 1). The loop to watch is a different one: B024 and B026 need one GSA call per place, so a model that sends few calls per round runs into the 4-round cap (see below).
 
@@ -111,6 +111,21 @@ ClimateGPT steps are from its failing Campaign 1 repeats (read for this card; 01
 
 No case is classified ClimateGPT-specific: in every case where ClimateGPT failed, Qwen failed the same way in at least one repeat. Counting capped answers as incomplete, DeepSeek has 10 of 15 complete passes (all of B027, B182, B246; one of B026; none of B024). On B024 and B026 it used about 1.8–2.1 times the prompt tokens of the other two and ran out of output tokens, so those cases also point at the tool shape rather than at a better context. These are proposed classifications from one reading; a person should confirm them with the 01A-177 causes.
 
+
+#### Checking the classifications against 01A-177 (for the verifier)
+
+The classifications are in the table above (this README, section "Classification and handoff to 01A-178"). The 01A-177 diagnosis of each case is one row of `docs/evaluation/01A-177/failure-diagnoses.csv` (run key `mcp:01A-223-mcp-20261103:<case>:r1`), and the cause and step definitions are in `docs/evaluation/01A-177/README.md` ("Method", "Cause distribution", "Fixable causes handed on"). 01A-177 records the cause of all five as `model`; 01A-209 asks whether a different model with the same context fails the same way, and where it does, calls the case a likely context problem. So the comparison is the 01A-177 first step and recommended action against the 01A-209 class and fix:
+
+| Case | 01A-177 first incorrect step / cause | 01A-177 action (to 01A-178) | 01A-209 classification | 01A-209 fix |
+|---|---|---|---|---|
+| B024 | `final_answer` / `model` (names stored places without saying so) | Say it answers for the prepared places; limit the rounds (01A-178 / 01A-179) | Context: tool shape | Multi-place GSA tool |
+| B026 | `final_answer` / `model` (answers yes for all places from one example) | Do not generalise from one place; say which places are covered | Context: tool shape | Same multi-place tool |
+| B027 | `tool_selection` / `model` (asks instead of calling the tool) | Call the available tool instead of asking (01A-177 handoff item 4) | Context: tool descriptions | GSA description: no monthly values, NASA seasonal cycle is the labelled stand-in |
+| B182 | `final_answer` / `model` (recommends a policy) | Do not recommend policy decisions (handoff item 3) | Context: system prompt | Policy line in the system prompt (same as item 3) |
+| B246 | `final_answer` / `model` (same as B182) | Same as B182 | Context: system prompt | Same as B182 |
+
+To confirm: that each 01A-209 class is consistent with the 01A-177 step for that case, and that B024/B026 (where 01A-209 points at the tool rather than only an instruction) are acceptable as classified.
+
 ### Limits of this comparison
 
 - 3 repeats per case and model; one pass or fail can be chance (ClimateGPT itself passed 2 of 3 on B024, B026 and B027).
@@ -134,6 +149,14 @@ The run config records `context_check_before_send` (`tokenizer` or `byte_upper_b
 ## 01A-178 version used
 
 01A-178's final version for Campaign 2 is the default model-facing text on `main`, with no new reruns (pull request 154: metadata v1 plus the 01A-216 output formats, "what Campaign 1 ran"). These runs used that same version. Checked on 13 November 2026: the system prompts in `scripts/integration/climategpt_mcp_nl.py` (SHA-256 prefix `c10d95676be5`) and the `src/mcp` tree (`7e21cf092c32`) are identical at the Campaign 1 commit `bc10701`, the run commit `a2dc9d1`, current `main` (`838a821`) and the pull request 154 head (`da56777`). So no 01A-178 rerun is pending that would change these results. The fixes proposed above (multi-place GSA tool, GSA monthly-value wording, policy-decision line in the system prompt) are not in that version; trying them would be a change after Campaign 2, followed by a rerun of these five cases.
+
+
+**Optional conversation memory (01A-221) in the run commit.** The runner at the run commit `a2dc9d1` already contains the 01A-221 conversation-memory option (merged to `main` in `e624e1e`, pull request 145, through the merge `62967ee`). It is an opt-in flag, `--conversation-memory ledger`; the default is `off`, which sends the full message log as before 01A-221. The documented command above does not pass the flag, so these runs did not use it. The records show this: both run files have `config.conversation_memory_01A_221 = {"mode": "off"}`, and no result or request carries a `conversation_memory` entry. ClimateGPT's Campaign 1 runs (`bc10701`) predate 01A-221, so all three models were run without it. Check:
+
+```
+python3 -c "import json;[print(f,json.load(open(f'docs/evaluation/01A-209/runs/RUN-{f}.json'))['config']['conversation_memory_01A_221']) for f in ('qwen3.6-35b-a3b','deepseek-v4.1-flash')]"
+git merge-base --is-ancestor e624e1e bc10701 || echo "Campaign 1 commit has no 01A-221"
+```
 
 ## Access check (2026-10-30)
 

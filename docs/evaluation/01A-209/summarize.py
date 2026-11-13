@@ -28,9 +28,10 @@ def run_metrics(model, result):
     costs = [r.get("cost_usd") for r in requests if r.get("cost_usd") is not None]
     final_finish = requests[-1].get("finish_reason") if requests else None
     answer_verdict = (result.get("answer") or {}).get("verdict")
-    # A final answer that stopped at max_tokens is incomplete: it is never
-    # counted as a pass here, whatever the automatic grade says.
-    capped = bool(result.get("final_response")) and final_finish == "length"
+    # A run whose last request stopped at max_tokens is incomplete: it is never
+    # counted as a pass here, whatever the automatic grade says. This includes
+    # an empty answer (all tokens spent on reasoning, e.g. Qwen B027 r1).
+    capped = final_finish == "length"
     return {
         "model": model,
         "id": result.get("id"),
