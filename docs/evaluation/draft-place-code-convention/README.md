@@ -123,6 +123,26 @@ and fills them from the place list it already reads and checksums.
 - The earlier helper, patch and trial merge are replaced by this; the patch
   and the trial log are archived.
 
+## Criterion 4: every place tested, and the place questions replayed offline
+
+Criterion 4 was checked by offline replay of the Campaign 1 place calls, with no live benchmark rerun (Matt's decision, 13 Nov 2026). No ClimateGPT or other model request was made.
+
+- Tests: `tests/unit/test_place_resolver.py` checks, for each of the 26 places, the place ID, the old label, the name with country/subdivision names and codes, the reviewed aliases (`config/place_aliases.csv`), the name in a wrong country (`unknown`, listing the place) and the bare name once an invented same-named city exists (`ambiguous`, listing both). `tests/unit/test_place_codes_switch.py` repeats ID, label and names through every place tool.
+- Replay: `scripts/data/place_codes_campaign1_replay.py` takes every tool call with a place argument from `docs/evaluation/01A-171/RUN-mcp-*-steps.json` and calls it on the MCP server with `TEAM_AURORA_PLACE_CODES` off and on. Run on the Aurora VM at `1a2af27`, `~/venv-full`, `NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3`. Output: `campaign1-place-replay.json` (SHA-256 `8d480cee49e3eea368eeb8ed93e3b96b31058738cb15e00702e26e4bd2bbd8c4`).
+
+| Measure | Count |
+|---|---|
+| Distinct place calls (229 questions; 199 of the 201 place questions in the bank) | 393 |
+| Distinct place strings sent by the model | 28 |
+| Calls that return data with the setting off | 376 |
+| Same result off and on (byte-identical) | 389 |
+| Now resolves (error off, data on) | 0 |
+| Now a structured place error (`unknown`, listing the matches) | 4 |
+| Regression | 0 |
+
+- The 4 structured errors replace schema errors: `Virginia bounding box` in three comparisons (B235, B237, B238) and `Bristol, UK` (B190). Neither is a prepared place, so no data was lost.
+- 13 NASA calls return an error in both modes; the errors are byte-identical off and on, so the setting does not change them.
+
 ## Reviews
 
 Independent review by ChatGPT Astra (low effort, read-only). Only the latest
