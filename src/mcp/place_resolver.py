@@ -19,9 +19,9 @@ the matching places. Nothing is ever picked silently:
   ``US-VA``) is ``area_not_a_place``: the tools return values for points, so
   an area is never answered with a city inside it. The error lists the
   prepared places in that area;
-* a name that fits a city and also a different area that does not contain it
-  (``Washington``: the city in DC and the state) is ``ambiguous``. A city
-  inside the area of the same name (Madrid in the Madrid region) is the city;
+* a name that fits a city and also an area of the same name is
+  ``ambiguous``, whether the area holds the city (``Madrid``: the city or
+  the region) or not (``Washington``: the city in DC or the state);
 * anything else is ``unknown``.
 
 The codes come from the place list (``place_codes.read_place_codes``) and the

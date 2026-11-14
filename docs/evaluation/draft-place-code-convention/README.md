@@ -165,6 +165,14 @@ with tests); the second found no defect and judges criteria 1 to 4 met
 (`astra-review-latest.md`). Its last line is NOT DONE because it cannot see
 the CI status from its sandbox, and because of the merge and the verifier.
 
+On 14 Nov, after `main` was merged in, three more rounds were run
+(`drafts/reviews/01A-230/astra-round-1.md` to `-3.md` in the Capstone
+workspace). They found that a success turned into a place error would not be
+counted as a regression by the replay script, and that a bare name such as
+`Madrid` chose the city although the region has the same name. Both are
+corrected with tests; the replay verdicts did not change. The last round
+judges criteria 1 to 4 met and finds no blocking point.
+
 ## Archived evidence
 
 Moved out of the repository on 11 November 2026 to keep the pull request
