@@ -19,9 +19,9 @@ The run used the 277-question bank (`c0df51151c5b8b50a3f87e1eadb8c8ae4e82cc49cad
 
 ## Offline grading
 
-Campaign 2 was graded with `campaign_grading.py`, grading version **01A-172.4**, runner grader **01A-216.2**, checklist **01A-154.2**. The saved grade reports **701 passing runs**, **363 flagged runs**, and zero errors. The two output cuts are identified above. Flagged runs are retained for review.
+Campaign 2 was graded with `campaign_grading.py`, grading version **01A-172.4**, runner grader **01A-216.2**, and checklist **01A-154.2**. It recorded **701/831 passing runs (84.4%)**, **363 flagged runs**, and zero grading errors. Using the same 01A-172.4 pipeline, Campaign 1 had **688/831 passing MCP runs (82.8%)** and **371 flagged runs** (`docs/evaluation/01A-172/campaign1/graded.json`).
 
-The Campaign 1 comparison uses the automatic verdicts stored in the run evidence. Until the deferred final-verdict comparison is available, all pass rates and transitions below are **automatic verdicts, provisional**. Do not present them as final human-reviewed rates.
+The comparison below uses the **01A-216.2 automatic runner verdicts** stored in the run evidence, which are separate from the 01A-172.4 checklist grading counts above. Until the deferred final-verdict comparison is available, label these comparison rates and transitions **automatic verdicts, provisional**.
 
 ## Campaign 1 comparison: automatic verdicts, provisional
 
@@ -29,14 +29,15 @@ The runs were matched by question and repeat: 831 matched runs across 277 questi
 
 | Measure | Campaign 1 | Campaign 2 |
 |---|---:|---:|
-| Overall pass | 720/831 (86.6%) | 734/831 (88.3%) |
-| Answer pass | 726/831 (87.4%) | 737/831 (88.7%) |
-| Tool pass | 806/831 (97.0%) | 797/831 (95.9%) |
+| Overall pass (01A-216.2 automatic runner verdict) | 720/831 (86.6%) | 734/831 (88.3%) |
+| Answer pass (01A-216.2 automatic runner verdict) | 726/831 (87.4%) | 737/831 (88.7%) |
+| Tool pass (01A-216.2 automatic runner verdict) | 806/831 (97.0%) | 797/831 (95.9%) |
 | First-request prompt-token median | 5,067 | 3,934 |
 | Model request-latency total | 6,553.6 s | 6,485.2 s |
-| Batch-span wall time | 160.2 min | 111.5 min |
+| Batch running time (sum of batch start-to-finish times) | 111.7 min | 111.5 min |
+| First batch start to last batch finish | 160.2 min, including a 48.5-minute resume gap | 111.5 min |
 
-Campaign 2's 111.5-minute batch-span exceeds the partner's one-hour guidance by 51.5 minutes.
+Campaign 2’s batch running time was **111.5 minutes**, which is **51.5 minutes over** the partner’s one-hour guidance. The running times were essentially unchanged between campaigns.
 
 ### By turn type
 
