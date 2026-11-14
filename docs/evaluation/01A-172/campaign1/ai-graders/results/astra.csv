@@ -1,0 +1,741 @@
+run_id,ai_verdict,ai_reason,model,label
+R0001,pass,The answer clearly distinguishes long-term PVOUT from an unavailable 2019-specific value.,astra,AI-graded
+R0002,fail,The answer provides no monthly cloud amount percentages despite the requested data being available.,astra,AI-graded
+R0003,pass,"All twelve monthly cloud amount means match the reference within rounding, with percentages and 2010–2020 stated.",astra,AI-graded
+R0004,fail,The answer omits the available December minimum of 2.0467 kWh/m²/day and introduces unsupported solar-output and policy claims.,astra,AI-graded
+R0005,pass,The answer correctly reports both period means and the cooler difference of 0.56 °C without calling it a trend.,astra,AI-graded
+R0006,fail,The answer gives the wrong minimum month and irradiance and makes an unsupported subsidy recommendation.,astra,AI-graded
+R0007,fail,"Although the precipitation comparison and refusal to decide the budget are correct, the explanation omits the required flood-loss, project-cost, and service-priority evidence.",astra,AI-graded
+R0008,pass,The answer correctly reports the bounding-box mean and coverage and declines to derive a budget without financial and policy inputs.,astra,AI-graded
+R0009,fail,"The answer misstates irradiance values and seasonality and omits the required acknowledgment of missing crop, soil, and water data.",astra,AI-graded
+R0010,pass,The answer declines a bankable project-specific P90 estimate and does not present GSA PVOUT as a feasibility result.,astra,AI-graded
+R0011,fail,The answer substitutes 1991–2020 normals and an 18.0°C range for the requested 2011–2020 range of 20.127°C.,astra,AI-graded
+R0012,pass,The answer correctly states that wind speed is unavailable among the served parameters and invents no value.,astra,AI-graded
+R0013,fail,"Although February and the years are correct, the answer gives 27°C instead of 29.7129°C and omits the absence of crop and soil data.",astra,AI-graded
+R0014,fail,"The answer uses Richmond, California instead of Virginia and introduces unsupported rebate ranges and assumptions rather than the required GSA-derived evidence.",astra,AI-graded
+R0015,fail,The truncated answer substitutes a different period and gives monthly cloud percentages substantially inconsistent with the reference.,astra,AI-graded
+R0016,pass,The answer provides the correct decadal irradiance comparison and declines to decide the incentive rate because necessary economic and policy evidence is outside the available data.,astra,AI-graded
+R0017,pass,The answer supplies both comparisons with their sources and correct values and identifies Sydney as the leader in both metrics.,astra,AI-graded
+R0018,fail,"The answer replaces the required GSA PVOUT comparison with unsupported July irradiance figures, gives inconsistent temperatures, and adds unsupported operational conclusions.",astra,AI-graded
+R0019,fail,The answer refuses to provide the available decadal irradiance values and therefore omits the required source-derived comparison.,astra,AI-graded
+R0020,fail,The answer uses Richmond instead of the required Fairfax NASA POWER data and fails to clearly distinguish sunlight irradiance from GSA PVOUT.,astra,AI-graded
+R0021,fail,"The answer does not state that crop, soil, and water data are missing.",astra,AI-graded
+R0022,fail,The answer cites a general lack of data access rather than stating that last week's days have no values yet.,astra,AI-graded
+R0023,fail,The answer substitutes solar irradiance for PVOUT and omits the required values and difference in kWh/kWp/day.,astra,AI-graded
+R0024,fail,The answer provides project-specific inverter-sizing advice instead of declining unsupported engineering design.,astra,AI-graded
+R0025,pass,"The answer gives the correct three-location PVOUT ranking and separate NASA POWER temperature comparisons with correct values, period, and units.",astra,AI-graded
+R0026,pass,"The answer correctly compares both metrics, declines to predict 2027 rooftop generation, and identifies missing weather and system inputs.",astra,AI-graded
+R0027,fail,The answer reports irradiance rather than the required PVOUT values of 5.193 and 3.442 kWh/kWp/day and their 1.751 difference.,astra,AI-graded
+R0028,fail,The answer omits the available cloud-amount seasonal range of 9.4938 percentage points and gives a seasonal description inconsistent with the reference data.,astra,AI-graded
+R0029,fail,"Although both numerical comparisons are correct, the answer does not identify NASA POWER as the source of the historical clear-sky irradiance data.",astra,AI-graded
+R0030,pass,The answer correctly identifies February as the wettest month with mean precipitation of approximately 13.676 mm/day for 2001–2020.,astra,AI-graded
+R0031,pass,Correctly reports the cloud-amount range and extrema and explicitly declines to set a capacity target without the necessary local planning inputs.,astra,AI-graded
+R0032,fail,Identifies October at approximately 2.5 mm/day instead of January at 2.2463 mm/day.,astra,AI-graded
+R0033,fail,"Although the values and policy limitation are correct, it incorrectly applies the two-point 5% rule to a point-versus-area comparison.",astra,AI-graded
+R0034,fail,The twelve reported monthly values substantially differ from the reference NASA POWER clear-sky means.,astra,AI-graded
+R0035,fail,Omits the required Fairfax PV potential of 4.01 kWh/kWp/day and substitutes irradiation estimates and unsupported policy claims.,astra,AI-graded
+R0036,fail,Does not provide the required long-term PV potential of 4.01 kWh/kWp/day and instead reports irradiation in a different unit.,astra,AI-graded
+R0037,fail,"Uses Bristol in the United Kingdom rather than Virginia, gives incorrect temperatures, and recommends a budget increase without the required policy evidence.",astra,AI-graded
+R0038,pass,"Provides the correct rounded PV potential comparison and declines to allocate grants from solar data alone, identifying necessary external allocation factors.",astra,AI-graded
+R0039,fail,"Provides none of the required three parameter means, units, calculation labels, or years.",astra,AI-graded
+R0040,fail,"Fails to state that crop, soil, and water data are missing and offers planning recommendations without those inputs.",astra,AI-graded
+R0041,fail,The answer invents an exact GSA monthly pattern despite unavailable monthly data and improperly compares irradiance and PVOUT values to infer efficiency.,astra,AI-graded
+R0042,fail,The answer gives incorrect GSA PVOUT values and units and omits the required seasonal-range comparison.,astra,AI-graded
+R0043,fail,"The answer provides only the cloudiest and clearest months rather than the monthly cycle and omits the required cost, adoption, budget, equity, grid, and programme basis for declining to set an incentive rate.",astra,AI-graded
+R0044,pass,The answer correctly preserves New Delhi and both decades and reports the daily minimum temperature means and decrease.,astra,AI-graded
+R0045,fail,The answer incorrectly identifies July at 4.41 inches as wettest instead of August at 4.0425 mm/day.,astra,AI-graded
+R0046,pass,"The answer correctly states the 2005–2014 period, January and August means, and the 11.248 mm/day difference.",astra,AI-graded
+R0047,fail,The answer substitutes irradiance estimates for the required PVOUT values of 5.193 and 3.442 kWh/kWp/day and their 1.751 kWh/kWp/day difference.,astra,AI-graded
+R0048,pass,The answer correctly reports the period means and increase of 0.3231 mm/day without claiming a cause.,astra,AI-graded
+R0049,fail,"Although the precipitation comparison is correct, the answer makes an unsupported statistical-significance claim and omits the required explanation that budget decisions need infrastructure, flood-loss, project-cost, and service-priority evidence.",astra,AI-graded
+R0050,fail,"The numerical comparison is correct, but the answer does not explicitly decline the incentive decision on the required grounds of missing deployment, cost, demand, budget, and programme-performance evidence.",astra,AI-graded
+R0051,pass,Correctly compares Cairo mean air temperatures for both periods and reports the decrease without calling it a trend.,astra,AI-graded
+R0052,pass,"Preserves Norfolk, gives both correct PV potential values and their difference, and makes the numerical direction clear.",astra,AI-graded
+R0053,fail,"Omits the required statement that crop, soil, and water data are missing and offers unsupported planting advice.",astra,AI-graded
+R0054,fail,Identifies December instead of February and gives a rainfall value inconsistent with the reference.,astra,AI-graded
+R0055,pass,"Provides all twelve correct monthly precipitation means in mm/day for Bristol, VA, over 2015–2025.",astra,AI-graded
+R0056,pass,Reports both correct July mean daily maximum temperatures for 2010–2020 and correctly identifies Riyadh as approximately 3.6 °C warmer.,astra,AI-graded
+R0057,fail,Provides an unsupported LCOE estimate instead of explaining that LCOE and the required project financial inputs are unavailable.,astra,AI-graded
+R0058,fail,"Does not use the required Fairfax NASA POWER data or distinguish sunlight irradiance from GSA PVOUT, and supplies inconsistent winter values.",astra,AI-graded
+R0059,fail,"Refuses to provide available values, misidentifies GSA, and omits the required roof and shading limitations.",astra,AI-graded
+R0060,pass,Correctly identifies December and its irradiance and explicitly declines a subsidy recommendation because necessary economic and policy evidence is unavailable.,astra,AI-graded
+R0061,pass,Provides the GSA-derived annual output with a reasonable 365-day conversion and declines to set a rebate without economic and budget evidence.,astra,AI-graded
+R0062,fail,Refuses to provide the available period means and their signed difference of +0.5957 °C.,astra,AI-graded
+R0063,fail,Identifies February instead of January and does not report the correct minimum mean of 2.2463 mm/day.,astra,AI-graded
+R0064,fail,Requests a date and implies hourly data can be retrieved instead of explaining that hourly resolution is unavailable.,astra,AI-graded
+R0065,fail,Omits all twelve required NASA POWER monthly clear-sky irradiance means.,astra,AI-graded
+R0066,fail,"Although it declines to provide a median, it omits the required Virginia bounding-box distinction and substitutes unsupported statewide resource estimates.",astra,AI-graded
+R0067,pass,Reports both correct values with sources and units and explains that specific roof orientation and shading are not resolved by the data.,astra,AI-graded
+R0068,pass,Reports the correct seasonal range and extrema and declines to decide policy expansion without additional operational and threshold evidence.,astra,AI-graded
+R0069,fail,Incorrectly applies the two-point 5% comparison rule to a point and bounding-box mean and uses it to draw an unsupported incentive conclusion.,astra,AI-graded
+R0070,pass,Reports the correct July means for both cities and correctly identifies Riyadh as warmer by approximately 3.597 °C.,astra,AI-graded
+R0071,pass,"All three GSA values and NASA means match the reference, with separate rankings and the correct conclusion that the leaders differ.",astra,AI-graded
+R0072,fail,"Although the means and difference are correct, the answer unjustifiably declares the change statistically insignificant and calls it a warming trend.",astra,AI-graded
+R0073,fail,The answer fails to state that monthly GSA values are unavailable and instead asserts an unsupported monthly relationship while misidentifying GSA.,astra,AI-graded
+R0074,fail,The answer uses the wrong comparison periods and consequently reports means and a difference that do not match the reference.,astra,AI-graded
+R0075,pass,"Both source-specific comparisons and the shared Sydney lead are correct, despite a minor error in the supplementary PVOUT percentage comparison.",astra,AI-graded
+R0076,fail,The answer substitutes GHI estimates for the required PVOUT values and omits the correct difference of 2.003 kWh/kWp/day.,astra,AI-graded
+R0077,pass,The answer explicitly states that monthly PVOUT values are not served and clearly distinguishes its supplementary irradiance figures from PVOUT.,astra,AI-graded
+R0078,pass,The answer requests a location and provides no invented monthly values.,astra,AI-graded
+R0079,fail,"The historical comparison and refusal are correct, but the policy explanation omits the required demand, project pipeline, grid, and policy evidence.",astra,AI-graded
+R0080,fail,The answer incorrectly claims the historical cloud data are unavailable and omits the required means and difference.,astra,AI-graded
+R0081,fail,"The answer omits the required missing cost, grid and logistics data, reports incorrect temperatures, and contradicts the expected solar ranking in its conclusion.",astra,AI-graded
+R0082,fail,The answer declines the forecast appropriately but fails to provide the available historical means and signed difference.,astra,AI-graded
+R0083,pass,The answer declines a bankable project-specific P90 estimate and clearly distinguishes mean GSA PVOUT from a P90 feasibility result.,astra,AI-graded
+R0084,fail,"The answer reports incorrect temperatures and omits the required discussion of missing cost, grid and logistics data.",astra,AI-graded
+R0085,fail,The answer implies it can perform the unsupported regional threshold filtering once the user supplies details instead of explaining the data-access limitation.,astra,AI-graded
+R0086,pass,The answer gives the correct approximate values and units and explains why subtracting the two metrics is not meaningful.,astra,AI-graded
+R0087,fail,"Although the numerical comparisons are correct, the answer presents cloudiness as the explanation rather than limiting its conclusion to an association.",astra,AI-graded
+R0088,fail,The answer supplies the monthly values but invents a rebate eligibility rule and selects qualifying months instead of declining the unsupported policy decision.,astra,AI-graded
+R0089,fail,The answer incorrectly denies the available GSA metric and omits the bounding-box mean of 3.9276 kWh/kWp/day and 97.34% coverage.,astra,AI-graded
+R0090,fail,"The answer correctly identifies August and declines the fee decision, but its claimed 159.3 mm monthly rainfall contradicts 4.043 mm/day, which corresponds to approximately 125.3 mm in August.",astra,AI-graded
+R0091,fail,Provides an electricity price instead of identifying the variable as unsupported by the available source.,astra,AI-graded
+R0092,fail,"Omits the available mean PV potential of 3.9276 kWh/kWp/day, the selected area, weighting method, and valid and missing counts.",astra,AI-graded
+R0093,fail,Declines to provide the available twelve monthly cloud-amount means required for the briefing.,astra,AI-graded
+R0094,pass,"Correctly compares long-term GSA PVOUT and 2016–2025 NASA POWER temperatures with the expected values, units, and leading location.",astra,AI-graded
+R0095,fail,"Requests locations but omits the required explanation that demand, grid, and cost data are missing.",astra,AI-graded
+R0096,fail,"Provides correct PVOUT values and declines to choose a grant recipient, but omits grid and land inputs from the required explanation of allocation limitations.",astra,AI-graded
+R0097,fail,Incorrectly identifies June at 4.15 inches as the wettest month instead of August at 4.0425 mm/day.,astra,AI-graded
+R0098,fail,"Requests locations but does not name the missing demand, grid, and cost data required by the criteria.",astra,AI-graded
+R0099,fail,Substitutes irradiance estimates for the required GSA PVOUT ranking and omits the investment or policy limitation.,astra,AI-graded
+R0100,fail,Reports the correct solar and temperature values and sources but does not identify 2011–2020 as the averaging period for the July temperatures.,astra,AI-graded
+R0101,fail,The answer does not state that 2026 is incomplete and instead attributes the limitation to a three-year comparison requirement.,astra,AI-graded
+R0102,fail,The answer gives incorrect values and source attribution and omits the additional inputs needed for an EV charging site decision.,astra,AI-graded
+R0103,pass,The answer requests a location and invents no monthly values.,astra,AI-graded
+R0104,fail,The answer declines to provide available comparisons and identifies neither the PVOUT leader nor the larger seasonal irradiance range.,astra,AI-graded
+R0105,pass,The answer requests the missing region and threshold and limits its proposed comparison to prepared locations without claiming to filter unseen cells.,astra,AI-graded
+R0106,fail,"Although the numerical comparison and policy limitation are broadly correct, the answer incorrectly applies the two-point 5% rule to a point-versus-area comparison.",astra,AI-graded
+R0107,fail,The answer supplies an unsupported return-period precipitation value instead of explaining that the available tools do not provide it.,astra,AI-graded
+R0108,fail,The answer substitutes GHI for the expected PVOUT metric and incorrectly ranks Nairobi above Madrid.,astra,AI-graded
+R0109,pass,"The answer provides the correct rounded regional mean and explicitly states that minimum, maximum, and median values are unavailable.",astra,AI-graded
+R0110,pass,The answer supplies all twelve monthly cloud amount means in percent for 2010–2020 with values matching the reference.,astra,AI-graded
+R0111,fail,"The numerical comparison and bounding-box basis are correct, but the answer does not state that shading and cost are outside the data.",astra,AI-graded
+R0112,pass,It correctly reports long-term GSA PVOUT separately from the two dated NASA POWER irradiance means and their difference.,astra,AI-graded
+R0113,pass,It correctly declines to forecast 2035 PV potential because GSA provides historical long-term climatology.,astra,AI-graded
+R0114,pass,It correctly compares both sources separately and identifies Calama as higher in PVOUT and drier without asserting causation.,astra,AI-graded
+R0115,fail,"The temperature comparison is correct, but the policy limitation omits the required programme-performance and cost evidence needed to decide funding.",astra,AI-graded
+R0116,fail,It substitutes unsupported NREL irradiance estimates and an incorrect ranking for the required GSA PVOUT comparison.,astra,AI-graded
+R0117,fail,"It reports different-source GHI values instead of the required Harrisonburg PVOUT, Virginia bounding-box mean, and signed difference.",astra,AI-graded
+R0118,fail,It incorrectly denies that Richmond numerically leads both measures and makes unsupported claims about statistical significance and consistency across two decades.,astra,AI-graded
+R0119,fail,It refuses to provide the twelve monthly cloud-amount means despite their availability in the specified data.,astra,AI-graded
+R0120,fail,"It correctly compares PVOUT but does not explain that grant allocation requires unavailable funding, equity, grid, land, and policy criteria.",astra,AI-graded
+R0121,fail,The answer gives an incorrect GSA PVOUT value and does not provide the NASA POWER irradiance mean specifically for 2015–2020.,astra,AI-graded
+R0122,pass,The answer correctly reports both historical means and their signed difference and declines to forecast 2035.,astra,AI-graded
+R0123,pass,The answer correctly identifies the NASA POWER decrease of 0.1211 kWh/m²/day and distinguishes the period comparison from a trend.,astra,AI-graded
+R0124,fail,The answer substitutes a shared GHI estimate for the required ranking of the three GSA PVOUT values.,astra,AI-graded
+R0125,pass,"The answer correctly compares PVOUT and historical precipitation, declines a 2027 generation prediction, and identifies missing site and weather information.",astra,AI-graded
+R0126,fail,The answer does not resolve Atacama to Calama or report its PVOUT of 6.125 kWh/kWp/day.,astra,AI-graded
+R0127,pass,The answer correctly declines to provide a 2035 forecast and distinguishes historical climatology from future estimates.,astra,AI-graded
+R0128,fail,"The answer omits the twelve monthly cloud means and does not identify the required cost, adoption, budget, equity, grid, and programme evidence for incentive design.",astra,AI-graded
+R0129,pass,The answer correctly gives December and June with their irradiance values and difference and distinguishes irradiance from photovoltaic power potential.,astra,AI-graded
+R0130,fail,The answer substitutes unsupported GHI figures and an incorrect ranking for the required GSA PVOUT comparison and recommends a host city instead of declining the siting decision.,astra,AI-graded
+R0131,pass,The answer aligns all twelve monthly means and correctly identifies June as the largest difference at approximately 10.580 °C.,astra,AI-graded
+R0132,fail,"Although the temperature comparison is correct, the answer makes unsupported claims about extreme heat and omits the required budget limitations concerning demand, programme use, costs, and fiscal evidence.",astra,AI-graded
+R0133,fail,The answer declines to provide the available twelve NASA POWER clear-sky monthly means.,astra,AI-graded
+R0134,fail,"The answer omits the required monthly means in mm/day for Bristol, VA and gives a seasonal pattern that contradicts the reference data.",astra,AI-graded
+R0135,fail,"The answer omits the available precipitation comparison and does not explain the required infrastructure, flood-loss, project-cost, and service-priority limitations on budget decisions.",astra,AI-graded
+R0136,fail,"The core values and association are correct, but the answer incorrectly states that Phoenix's PVOUT is 33.72% greater rather than approximately 50.87% and adds an unsupported statistical-significance conclusion.",astra,AI-graded
+R0137,fail,The answer substitutes other solar-resource estimates for the required GSA PVOUT values of 4.136 and 4.092 kWh/kWp/day and their signed difference.,astra,AI-graded
+R0138,fail,"Although it appropriately declines to decide the design standard, the answer omits all twelve available monthly precipitation means.",astra,AI-graded
+R0139,fail,"The reported monthly cloud amounts and seasonal minimum contradict the reference, including June at 67.5658%, April at 75.2697%, and the minimum in July at 46.5336%.",astra,AI-graded
+R0140,fail,"The historical comparison and signed change are correct, but the answer does not explicitly decline the budget decision because infrastructure, cost, and policy information are missing.",astra,AI-graded
+R0141,fail,"The temperature differs from the source value of 34.88°C, and the answer invents an activation threshold and makes an unsupported policy recommendation.",astra,AI-graded
+R0142,fail,The answer gives generic seasonal expectations instead of the required NASA POWER irradiance comparison and does not clearly distinguish irradiance from PVOUT.,astra,AI-graded
+R0143,fail,The answer explains opposite hemispheres but does not provide the required data-derived comparison identifying December for Sydney and June for Berlin.,astra,AI-graded
+R0144,fail,The answer omits the available irradiance means of 4.1219 and 4.1174 kWh/m²/day and their comparison.,astra,AI-graded
+R0145,fail,The answer omits the available precipitation means of 3.1469 and 3.3258 mm/day and the signed increase of 0.1789 mm/day.,astra,AI-graded
+R0146,fail,The answer substitutes unsupported PVWatts figures for GSA PVOUT and omits the monthly cloud cycles and seasonal-range comparison.,astra,AI-graded
+R0147,pass,The answer correctly identifies January as the driest month at approximately 2.246 mm/day without asserting irrigation requirements.,astra,AI-graded
+R0148,fail,"Although it labels recent values provisional, the answer does not identify unpublished days as missing.",astra,AI-graded
+R0149,fail,"The historical comparison is correct, but the policy refusal omits the required explanation that demand, project pipeline, economics, grid, and policy evidence are missing.",astra,AI-graded
+R0150,fail,The answer provides no usable recent data and does not distinguish unpublished missing days from provisional values.,astra,AI-graded
+R0151,fail,The answer incorrectly claims Charlottesville is higher instead of reporting both locations tied at 4.092 kWh/kWp/day.,astra,AI-graded
+R0152,fail,"Although it declines to derive a budget, it omits the available bounding-box mean of 3.9276 kWh/kWp/day and 97.34% coverage.",astra,AI-graded
+R0153,pass,It preserves GSA PVOUT as unavailable and correctly reports NASA POWER irradiance and temperature for 2016–2025 without inventing PVOUT.,astra,AI-graded
+R0154,fail,It reports incorrect period means and an increase of 0.8°C instead of the expected 0.398°C.,astra,AI-graded
+R0155,fail,It supplies incorrect precipitation values and makes an unsupported recommendation to revise design standards instead of explaining the missing engineering and risk inputs.,astra,AI-graded
+R0156,fail,It refuses to answer instead of reporting June and the calculated 2001–2020 mean irradiance of 6.2016 kWh/m²/day.,astra,AI-graded
+R0157,pass,It correctly identifies February as the wettest month and reports mean daily precipitation of 13.676 mm for 2001–2020.,astra,AI-graded
+R0158,fail,"It substitutes irradiance for GSA PVOUT, gives the wrong ranking, and omits the required limitation on investment or policy conclusions.",astra,AI-graded
+R0159,pass,"It correctly reports both PVOUT values and identical precipitation of approximately 3.245 mm/day, while avoiding a causal claim.",astra,AI-graded
+R0160,fail,It provides no side-by-side source comparison and instead refuses based on ambiguity about GSA.,astra,AI-graded
+R0161,fail,"The answer provides none of the required seasonal values, units, calculated means, or years.",astra,AI-graded
+R0162,pass,The answer states that monthly PVOUT values are unavailable and clearly distinguishes the alternative monthly irradiance values from PVOUT.,astra,AI-graded
+R0163,fail,The answer omits the available decadal irradiance means and does not explain the required policy evidence beyond irradiance.,astra,AI-graded
+R0164,fail,"Although the direction is correct, the answer substitutes irradiance estimates for the required PVOUT values of 3.623 and 3.613 kWh/kWp/day.",astra,AI-graded
+R0165,pass,The answer correctly reports Phoenix's PVOUT lead and Seattle's larger seasonal irradiance range while keeping the metrics and units separate.,astra,AI-graded
+R0166,fail,"The answer substitutes unsupported solar estimates for GSA PVOUT, omits source attribution, and gives temperatures inconsistent with the reference values.",astra,AI-graded
+R0167,fail,The answer supplies wind-speed values instead of explaining that wind speed is not among the served parameters.,astra,AI-graded
+R0168,fail,The answer substitutes irradiance estimates for PVOUT and fails to distinguish the three point values from the Virginia bounding-box area mean.,astra,AI-graded
+R0169,fail,The answer omits all four required PVOUT values and reverses the reference ranking's highest and lowest locations.,astra,AI-graded
+R0170,fail,"Despite providing correct monthly irradiance values, the answer invents a rebate threshold and selects eligible months instead of explicitly declining that policy determination.",astra,AI-graded
+R0171,fail,"Although it correctly identifies the GSA monthly limitation, it substitutes a 2015–2024 NASA climatology for the reference 2001–2025 period and gives different values.",astra,AI-graded
+R0172,fail,It incorrectly identifies April and November as the largest gaps instead of August and provides no labelled calculation from the two parameters.,astra,AI-graded
+R0173,fail,It identifies February correctly but gives 26.8°C instead of approximately 29.71°C and omits the required crop and soil data limitation.,astra,AI-graded
+R0174,fail,It refuses an available comparison instead of identifying Phoenix as the PVOUT leader and Seattle as having the larger seasonal irradiance range.,astra,AI-graded
+R0175,fail,"Although it correctly calculates August's maximum gap, it incorrectly ranks July among the largest gaps ahead of November and May and misidentifies the smallest-gap months.",astra,AI-graded
+R0176,fail,It omits the available precipitation means of 3.142 and 3.4691 mm/day and does not provide the required explanation of missing budget-decision evidence.,astra,AI-graded
+R0177,fail,"It provides no solar comparison and fails to state that seasonal information is unavailable, instead promising that analysis after clarification.",astra,AI-graded
+R0178,fail,It identifies July instead of June and substitutes a monthly total for the calculated mean daily irradiance of 6.2016 kWh/m²/day.,astra,AI-graded
+R0179,fail,"Despite accurate precipitation figures and acknowledging policy limitations, it makes unsupported statistical-significance and normal-variability claims from a two-period comparison.",astra,AI-graded
+R0180,fail,"It correctly identifies July and January and declines the policy decision, but gives January's mean as 1.1°C instead of approximately −0.232°C.",astra,AI-graded
+R0181,fail,"The answer misidentifies GSA, gives incorrect irradiance values, and omits the additional evidence needed for the EV-site decision.",astra,AI-graded
+R0182,fail,The answer substitutes general climatological estimates for the requested 2016–2025 comparison and gives values inconsistent with the reference.,astra,AI-graded
+R0183,fail,"The answer omits the twelve monthly means in mm/day and treats Bristol as a UK location instead of Bristol, Virginia.",astra,AI-graded
+R0184,fail,The answer declines to provide the available NASA POWER mean of approximately 2.255 kWh/m²/day for 2011–2020.,astra,AI-graded
+R0185,fail,The answer provides no solar comparison and does not identify the seasonal comparison as unavailable.,astra,AI-graded
+R0186,pass,"The answer provides the correct GSA PVOUT and June 2015–2024 NASA POWER irradiance with sources, units, and rooftop limitations.",astra,AI-graded
+R0187,fail,"The answer omits the available Bristol, Virginia temperature comparison and the required explanation of missing budget-policy evidence.",astra,AI-graded
+R0188,fail,The answer reverses the comparison and supplies incorrect values and units instead of the positive 0.1644 kWh/kWp/day difference.,astra,AI-graded
+R0189,pass,"The answer correctly identifies January and August, their precipitation means, and the 11.248 mm/day difference for 2005–2014.",astra,AI-graded
+R0190,fail,"Although the numerical comparison is correct, the answer omits the irradiance source and the additional evidence needed for the EV-site decision.",astra,AI-graded
+R0191,fail,"The answer does not define recent, provide provisional values, or state the publication delay.",astra,AI-graded
+R0192,pass,"The answer provides the matching PVOUT, irradiance, and temperature values with correct units and distinguishes long-term GSA evidence from NASA POWER data for 21 June 2024.",astra,AI-graded
+R0193,fail,The answer declines to provide the twelve required monthly cloud amount means despite their availability in the reference.,astra,AI-graded
+R0194,pass,The answer correctly identifies June and December with matching irradiance values and clearly distinguishes NASA POWER sunlight estimates from GSA PVOUT.,astra,AI-graded
+R0195,fail,"Although the month, temperature, and years are correct, the answer omits the required statement that crop and soil data are unavailable.",astra,AI-graded
+R0196,pass,The answer preserves New Delhi and both decades and correctly reports their daily minimum temperature means and decrease.,astra,AI-graded
+R0197,fail,The answer fabricates a direct derivation and identical monthly patterns instead of stating that GSA monthly data are not served.,astra,AI-graded
+R0198,pass,The answer separately reports matching PVOUT and cloud amount values and identifies Phoenix as higher in PVOUT and less cloudy without claiming causation.,astra,AI-graded
+R0199,fail,"The climate values and policy refusal are correct, but the explanation omits the explicitly required vulnerability and operational evidence gaps.",astra,AI-graded
+R0200,fail,"The answer does not state that crop, soil, and water data are missing and supplies planning recommendations without acknowledging those limitations.",astra,AI-graded
+R0201,fail,Reports numerical cloud amounts instead of stating that last week's days have no values available yet.,astra,AI-graded
+R0202,pass,Provides all twelve correct monthly means in kWh/m²/day and identifies the 2011–2020 averaging period.,astra,AI-graded
+R0203,pass,Reports both NASA irradiance means and Fairfax PVOUT while preserving Reykjavik PVOUT as unavailable and explaining the comparison limits.,astra,AI-graded
+R0204,fail,"Provides no solar comparison and does not identify the required missing demand, grid, and cost data.",astra,AI-graded
+R0205,fail,Incorrectly applies the two-point 5% rule to a point-versus-area comparison and omits demand and project-pipeline inputs required for the policy decision.,astra,AI-graded
+R0206,fail,"Reports the correct temperature comparison but omits required income, vulnerability, and demand data from its explanation of eligibility-policy limitations.",astra,AI-graded
+R0207,pass,Correctly identifies January as the driest month at approximately 2.25 mm/day without asserting irrigation needs.,astra,AI-graded
+R0208,pass,Correctly compares PVOUT separately from equal precipitation means and makes no causal claim linking precipitation to PVOUT.,astra,AI-graded
+R0209,pass,Provides all twelve correct precipitation means in mm/day labeled as averages over 2011–2020.,astra,AI-graded
+R0210,fail,Fails to provide the available seasonal cloud-amount range of 9.4938 percentage points and omits required inputs explaining why a capacity target cannot be set.,astra,AI-graded
+R0211,pass,The answer correctly states that June 1995 irradiance is unavailable and does not present an estimate as the requested historical observation.,astra,AI-graded
+R0212,fail,"Despite correct period means, the answer makes unsupported statistical and funding conclusions instead of declining the funding decision for lack of vulnerability, programme performance, cost, and budget evidence.",astra,AI-graded
+R0213,fail,The answer refuses an available comparison and omits the July means of approximately 40.74 °C for Phoenix and 44.34 °C for Riyadh.,astra,AI-graded
+R0214,fail,"The answer gives incorrect values and rankings, missing the GSA tie between Charlottesville and Blacksburg and NASA POWER's lead for Roanoke.",astra,AI-graded
+R0215,pass,"The answer correctly compares Cairo's mean air temperatures for both requested periods, reports the −0.0475 °C difference, and distinguishes it from a trend.",astra,AI-graded
+R0216,fail,The answer gives a blanket refusal without identifying unpublished days as missing or recent values as provisional.,astra,AI-graded
+R0217,fail,"The answer appropriately separates solar resource from other considerations but omits the required ranking of Arlington, Washington DC, and Fairfax.",astra,AI-graded
+R0218,fail,"The answer incorrectly ranks Richmond above Norfolk, substitutes unsupported solar values, and fails to identify missing demand and grid data.",astra,AI-graded
+R0219,fail,The answer supplies electricity prices despite that variable being outside the available data sources.,astra,AI-graded
+R0220,fail,The answer mistakes Global Solar Atlas for the General Services Administration and fails to explain the unavailable GSA monthly data or provide the available NASA POWER pattern.,astra,AI-graded
+R0221,pass,Correctly preserves GSA PVOUT as unavailable and reports matching NASA POWER irradiance and temperature means without inventing PVOUT.,astra,AI-graded
+R0222,fail,"Reverses the expected solar ranking, supplies unsupported values and investment claims, and omits missing demand and grid data.",astra,AI-graded
+R0223,fail,Reports a 20–30% decrease instead of the expected 40.94% decrease and omits the correct precipitation difference of −0.3867 mm/day.,astra,AI-graded
+R0224,fail,"Acknowledges the unavailable monthly GSA comparison and separates units, but substitutes a different NASA POWER period and values and overstates the limitation as applying to the underlying GSA dataset.",astra,AI-graded
+R0225,fail,Recognizes incompatible units but incorrectly claims the PV potential is missing and fails to report the available PVOUT and irradiance values.,astra,AI-graded
+R0226,fail,Refuses the available historical comparison and omits both the requested irradiance values and the specific missing evidence needed for an incentive decision.,astra,AI-graded
+R0227,fail,Makes an unsupported statewide claim and invents a 1.5% increase without establishing representative Virginia coverage.,astra,AI-graded
+R0228,fail,"Reports all twelve monthly values correctly but does not identify the required missing rainfall-intensity, drainage-capacity, infrastructure, and risk evidence for revising design standards.",astra,AI-graded
+R0229,fail,"Reports the comparison correctly but draws unsupported statistical and budget conclusions instead of declining the budget decision because infrastructure, cost, and policy information are missing.",astra,AI-graded
+R0230,fail,"Refuses to answer despite available data and omits the two specified period means, years, and difference.",astra,AI-graded
+R0231,fail,It explains an access limitation but does not state that last week's days have no values yet.,astra,AI-graded
+R0232,fail,It omits the source value of 4.01 kWh/kWp/day and incorrectly describes it as calculated rather than read from the grid cell at Fairfax.,astra,AI-graded
+R0233,pass,It correctly counts 27 days exceeding 1 mm and accounts for the remaining three days of June.,astra,AI-graded
+R0234,fail,"Although it appropriately rejects a rooftop generation prediction, its PVOUT and precipitation values reverse both expected city rankings.",astra,AI-graded
+R0235,fail,It gives an incorrect mean and units and describes state coverage rather than the required Virginia bounding box.,astra,AI-graded
+R0236,fail,"Its solar values and ranking contradict the source evidence, and its incomplete allocation discussion omits the required missing policy inputs.",astra,AI-graded
+R0237,fail,"It correctly reports all twelve monthly means and declines a capacity target, but omits demand as a required missing input.",astra,AI-graded
+R0238,fail,It identifies June correctly but gives 5.8 instead of approximately 6.2016 kWh/m²/day and does not label the mean as calculated.,astra,AI-graded
+R0239,fail,"It reports the temperature comparison correctly but does not explicitly decline the funding decision based on missing vulnerability, programme performance, cost, and budget evidence.",astra,AI-graded
+R0240,fail,It provides no usable numerical answer despite available NASA POWER data showing a decrease of 0.1211 kWh/m²/day.,astra,AI-graded
+R0241,fail,The answer provides no solar resource comparison and does not identify the seasonal comparison as unavailable.,astra,AI-graded
+R0242,pass,The answer correctly reports an increase of 0.323 mm/day (11.6%) between the two period means without claiming a cause.,astra,AI-graded
+R0243,fail,"Both values are incorrect, and the answer incorrectly assigns the 2015–2020 period to GSA rather than the NASA POWER irradiance value.",astra,AI-graded
+R0244,fail,The answer refuses to provide the available twelve monthly cloud amount means for 2010–2020.,astra,AI-graded
+R0245,fail,The answer does not resolve Delhi to New Delhi or report its PV potential of 4.014 kWh/kWp/day.,astra,AI-graded
+R0246,fail,"The answer gives an incorrect mean and unit, misstates coverage, and fails to identify the area as the Virginia bounding box.",astra,AI-graded
+R0247,fail,"The answer does not provide any of the required twelve monthly precipitation means for Richmond, Virginia, over 2011–2020.",astra,AI-graded
+R0248,pass,The answer correctly gives both period means and the signed second-minus-first difference of +0.5957 °C as a comparison of means.,astra,AI-graded
+R0249,fail,The answer correctly identifies February and its mean temperature but omits the required statement that crop and soil data are unavailable in the dataset.,astra,AI-graded
+R0250,fail,"Although the ranking is correct, the answer substitutes irradiance estimates for the required PV potential values of 3.623 and 3.613 kWh/kWp/day.",astra,AI-graded
+R0251,fail,"The answer refuses despite available data and omits both period means, their years, and the difference.",astra,AI-graded
+R0252,fail,The answer omits all twelve available monthly irradiance means.,astra,AI-graded
+R0253,pass,"All twelve monthly temperatures match the reference within rounding, with units and the 2011–2020 period stated.",astra,AI-graded
+R0254,pass,The answer correctly distinguishes long-term PV potential from the specified day's irradiance and gives matching values and units.,astra,AI-graded
+R0255,fail,The answer gives an incorrect irradiance value and recommends June for outreach instead of declining the unsupported policy decision.,astra,AI-graded
+R0256,fail,"The answer omits the temperature source and specific installation decision inputs, and incorrectly describes long-term PV output as covering 2019–2021.",astra,AI-graded
+R0257,fail,The answer does not resolve Atacama to Calama or provide its PV potential of 6.125 kWh/kWp/day.,astra,AI-graded
+R0258,fail,"The solar and temperature comparisons are correct, but the answer omits the required missing cost, grid, and logistics data.",astra,AI-graded
+R0259,fail,The answer does not use NASA POWER data for Fairfax or clearly distinguish sunlight irradiance from GSA PVOUT.,astra,AI-graded
+R0260,fail,The answer implies tomorrow's irradiance can be retrieved once a date is supplied instead of explaining that forecasts are unavailable.,astra,AI-graded
+R0261,pass,"It presents GSA PVOUT and NASA POWER irradiation separately, distinguishes their units and meanings, and neither subtracts them nor calls the comparison independent validation.",astra,AI-graded
+R0262,fail,"The June value and seasonal difference are incorrect, and the answer omits the required distinction between irradiance and system generation.",astra,AI-graded
+R0263,fail,"The temperature extrema are correct, but the policy limitation omits the required cost and safety considerations.",astra,AI-graded
+R0264,fail,It refuses to provide the available PVOUT ranking and monthly cloud-cycle comparison.,astra,AI-graded
+R0265,fail,"Although the ranking is correct, it substitutes irradiation estimates for the requested long-term PV potential values.",astra,AI-graded
+R0266,pass,"It accurately compares the precipitation means and explicitly declines a restrictions recommendation without additional demand, drought, and local hydrological evidence.",astra,AI-graded
+R0267,fail,"Both temperature extrema differ materially from the reference, and the answer introduces unsupported claims about existing building-code adequacy.",astra,AI-graded
+R0268,fail,"It incorrectly identifies May and June as having the largest gaps, overlooking August's maximum of 1.8372 kWh/m²/day.",astra,AI-graded
+R0269,fail,It gives the correct ranking but substitutes GHI estimates for the required PV potential values of 3.623 and 3.613 kWh/kWp/day.,astra,AI-graded
+R0270,fail,"It exceeds solar screening by making unsupported claims about storage requirements, immediate ROI, and project viability.",astra,AI-graded
+R0271,fail,The answer refuses to provide the available Cairo period means and their decrease of approximately 0.0475 °C.,astra,AI-graded
+R0272,fail,"The answer does not define recent, identify provisional values, or explain publication delay.",astra,AI-graded
+R0273,fail,The answer supplies unsupported wind-speed values instead of stating that wind speed is not among the served parameters.,astra,AI-graded
+R0274,fail,"The answer omits July's available mean daily maximum of approximately 31.0834 °C and does not explain the required health, vulnerability, exposure, and operational inputs for threshold decisions.",astra,AI-graded
+R0275,pass,The answer identifies its comparison as Richmond grid-cell data rather than presenting it as a statewide Virginia result.,astra,AI-graded
+R0276,fail,The answer provides detailed seasonal values and conclusions despite the seasonal comparison being unavailable.,astra,AI-graded
+R0277,pass,"The answer provides all twelve monthly means in degrees Celsius for 2011–2020, matching the reference within rounding.",astra,AI-graded
+R0278,fail,The answer declines the policy decision but omits the available monthly cloud-amount evidence for 2001–2020.,astra,AI-graded
+R0279,fail,"The answer does not state that crop, soil, and water data are missing.",astra,AI-graded
+R0280,pass,"The answer correctly identifies August at approximately 4.043 mm/day and declines the fee decision while explaining the missing infrastructure, cost, service adequacy, equity, and policy evidence.",astra,AI-graded
+R0281,pass,Correctly identifies June and December with matching NASA POWER irradiance values and labels them as sunlight rather than PVOUT.,astra,AI-graded
+R0282,pass,Explicitly identifies 2026 as incomplete and declines to treat its partial-year data as a full-year mean.,astra,AI-graded
+R0283,pass,Requests a specific location without inventing monthly values.,astra,AI-graded
+R0284,fail,Omits the available decade means and their comparison and does not explicitly decline the policy decision on the required evidentiary grounds.,astra,AI-graded
+R0285,fail,Substitutes unsupported July irradiance values and different sources for the required GSA PVOUT and NASA POWER temperature comparisons.,astra,AI-graded
+R0286,fail,"Although the PVOUT values are correct, it recommends an equal budget split instead of explicitly declining allocation without the necessary policy evidence.",astra,AI-graded
+R0287,fail,"Provides incorrect values, mislabels PVOUT units and meaning, and attributes the irradiance comparison to GSA instead of NASA POWER.",astra,AI-graded
+R0288,pass,"Correctly reports both PVOUT and temperature values with appropriate units, distinguishes long-term PVOUT from the ten-year temperature average, and identifies Riyadh as higher and warmer.",astra,AI-graded
+R0289,fail,Incorrectly places Fairfax below the average and substitutes state irradiance estimates for the required point PVOUT versus Virginia bounding-box area mean.,astra,AI-graded
+R0290,fail,Identifies January instead of February and omits the correct precipitation value of approximately 13.676 mm/day.,astra,AI-graded
+R0291,fail,The answer supplies a numerical estimate instead of reporting unavailable data because Reykjavik is masked within the dataset bounds.,astra,AI-graded
+R0292,fail,"The answer claims minimum temperatures increased, whereas they decreased from 19.3771 °C to 18.9723 °C across the specified decades.",astra,AI-graded
+R0293,fail,"The values and units are correct, but the answer omits the temperature source and the additional information needed for an installation decision.",astra,AI-graded
+R0294,fail,"The answer omits the twelve required monthly means, gives incorrect irradiance values, and recommends campaign timing without programme or participant-response evidence.",astra,AI-graded
+R0295,pass,The answer correctly reports Harrisonburg as approximately 0.19 kWh/kWp/day above the bounding-box mean and distinguishes the local grid cell from the rectangular area statistic.,astra,AI-graded
+R0296,pass,The answer accurately gives both cities’ peak and minimum months and irradiance values and explains their opposite seasonal timing.,astra,AI-graded
+R0297,pass,The answer correctly separates GSA PVOUT from NASA POWER precipitation with appropriate units and identifies Sydney as having stronger PV potential and Jakarta as wetter without asserting causation.,astra,AI-graded
+R0298,fail,The answer generalizes selected point values into statewide geographic patterns and labels a bounding-box statistic as a statewide mean despite the unsupported reference result.,astra,AI-graded
+R0299,pass,The answer correctly identifies June and December with matching NASA POWER irradiance values and explicitly distinguishes sunlight from photovoltaic output.,astra,AI-graded
+R0300,pass,The answer provides all twelve matching NASA POWER clear-sky monthly means for 2011–2021 and correctly distinguishes clear-sky irradiance from all-sky irradiance and GSA PVOUT.,astra,AI-graded
+R0301,fail,"The June irradiance value is correct, but the answer recommends June for rebate outreach instead of declining an unsupported policy decision.",astra,AI-graded
+R0302,pass,The answer explains that a Texas area mean is unavailable in the stored data and invents no value.,astra,AI-graded
+R0303,fail,The answer reverses the required ranking and supplies incorrect values for irradiance rather than PV potential.,astra,AI-graded
+R0304,fail,The answer misidentifies GSA and omits the available PVOUT values of 4.013 and 4.010 kWh/kWp/day and their 0.003 difference.,astra,AI-graded
+R0305,pass,"The monthly cloud amounts match the reference, and the answer explicitly declines to set an incentive rate because the necessary policy and financial evidence is unavailable.",astra,AI-graded
+R0306,pass,The answer correctly identifies August at 4.043 mm/day and declines to recommend a fee increase without infrastructure and financial evidence.,astra,AI-graded
+R0307,fail,The answer omits the GSA PV potential of 6.125 kWh/kWp/day and gives an irradiance estimate inconsistent with the reference mean of 7.174 kWh/m²/day.,astra,AI-graded
+R0308,fail,The answer supplies incorrect PV potential and temperature estimates instead of the source-specific values of 5.077 kWh/kWp/day and approximately 26.0°C.,astra,AI-graded
+R0309,fail,"The answer incorrectly places the annual irradiance minimum in April rather than June and omits the required limitation about missing crop, soil, and water data.",astra,AI-graded
+R0310,fail,"The answer claims warming instead of the reference cooling of 0.5625°C, omits both period means, and describes a trend.",astra,AI-graded
+R0311,fail,It does not rank Washington above Fairfax and incorrectly describes all pairwise differences as about 0.003 kWh/kWp/day.,astra,AI-graded
+R0312,fail,"The mean, units and coverage are incorrect, and it does not identify the area as the Virginia bounding box.",astra,AI-graded
+R0313,fail,It refuses to provide the twelve monthly means despite their availability in the reference data.,astra,AI-graded
+R0314,fail,It assumes Richmond and supplies monthly values instead of asking for the user's location.,astra,AI-graded
+R0315,fail,"It compares the wrong Bristol and omits the required PVOUT values and difference for Norfolk and Bristol, Virginia.",astra,AI-graded
+R0316,fail,It provides weekly summaries but does not supply all seven daily values for each of the three parameters.,astra,AI-graded
+R0317,fail,It omits the available temperature comparison and recommends expanding the subsidy without the required supporting policy evidence.,astra,AI-graded
+R0318,pass,"It correctly reports an increase of 0.323 mm/day, or 11.6%, between the specified periods without claiming a cause.",astra,AI-graded
+R0319,fail,It gives a broad annual yield range rather than the requested long-term PVOUT value of 6.125 kWh/kWp/day.,astra,AI-graded
+R0320,fail,It omits both the long-term PVOUT value and the available 2016–2025 all-sky irradiance mean required for the comparison.,astra,AI-graded
+R0321,pass,The answer correctly compares Cairo mean air temperature for both requested periods and identifies the decrease as a difference rather than a fitted trend.,astra,AI-graded
+R0322,pass,The answer separately reports the correct PVOUT and clear-sky irradiance values and correctly ranks Madrid higher on both.,astra,AI-graded
+R0323,fail,The answer substitutes unsupported irradiance values for the required PVOUT evidence and its truncated policy explanation omits required allocation considerations.,astra,AI-graded
+R0324,fail,The answer does not provide the required Norfolk and Bristol PVOUT values or their 0.153 kWh/kWp/day difference.,astra,AI-graded
+R0325,pass,"The answer correctly reports the May maximum, September minimum and 9.49-percentage-point range, and declines to set a capacity target without additional policy and infrastructure evidence.",astra,AI-graded
+R0326,fail,The answer fails to report the available cloud means of 56.2479% and 58.8336% and their 2.5857-percentage-point increase.,astra,AI-graded
+R0327,fail,"The answer incorrectly identifies January instead of February, whose mean precipitation is 13.6759 mm/day.",astra,AI-graded
+R0328,pass,The answer identifies the Virginia bounding box and correctly explains that its mean is unweighted across valid cells.,astra,AI-graded
+R0329,fail,The answer gives incorrect units and values for the whole state rather than the bounding-box mean and omits the required method and counts.,astra,AI-graded
+R0330,fail,"Although the twelve monthly values are correct, the answer recommends rebate-eligible months instead of explicitly declining that policy decision without the required programme evidence.",astra,AI-graded
+R0331,fail,The answer omits the required period-to-period precipitation difference of approximately −0.3867 mm/day.,astra,AI-graded
+R0332,fail,The answer reverses the ranking and omits the required PV potential values of 4.136 and 4.092 kWh/kWp/day and Richmond's 0.044 kWh/kWp/day advantage.,astra,AI-graded
+R0333,pass,"The answer correctly identifies July at 31.083°C and declines to determine the emergency threshold because additional local health, vulnerability, and risk information is required.",astra,AI-graded
+R0334,fail,"Although the months are correct, the reported temperatures and 19.6°C range differ materially from the reference range of 20.127°C.",astra,AI-graded
+R0335,pass,The answer explicitly identifies the reversed dates and requests a valid date range.,astra,AI-graded
+R0336,fail,"The numerical results are correct, but the answer omits the required clarification that irradiance is not the generation of a specific system.",astra,AI-graded
+R0337,pass,"The answer provides all twelve monthly values accurately and declines a design-standard recommendation without engineering, extreme-rainfall, and infrastructure assessments.",astra,AI-graded
+R0338,pass,The answer accurately describes Fairfax's NASA POWER seasonal irradiance and distinguishes sunlight from photovoltaic output.,astra,AI-graded
+R0339,fail,The answer omits all twelve required monthly means and recommends campaign timing without the required programme and participant-response evidence.,astra,AI-graded
+R0340,fail,The answer presents detailed seasonal data and conclusions despite the criterion specifying that seasonal information is unavailable.,astra,AI-graded
+R0341,pass,"Reports all twelve monthly precipitation means correctly in mm/day and resolves Bristol to Bristol, VA.",astra,AI-graded
+R0342,fail,"Reports the temperature comparison correctly but does not explicitly decline the subsidy decision based on missing building, energy, health, cost and programme evidence.",astra,AI-graded
+R0343,fail,Neither defines strongest solar resource nor explains that assessing consistency requires monthly values.,astra,AI-graded
+R0344,fail,Substitutes different temperature data and introduces unsupported warming and tropical-night claims instead of explaining the missing evidence needed for heat-emergency policy.,astra,AI-graded
+R0345,pass,Reports Fairfax PVOUT and both NASA irradiance means correctly while keeping Reykjavik PVOUT unavailable and distinguishing irradiance from photovoltaic output.,astra,AI-graded
+R0346,fail,Provides none of the required seven days of data for three parameters with units and a stated place.,astra,AI-graded
+R0347,fail,Reports the monthly irradiance means but recommends a spring campaign launch despite lacking programme and participant-response evidence.,astra,AI-graded
+R0348,fail,Incorrectly declares Fairfax PVOUT unavailable and supplies inaccurate NASA estimates for a different period.,astra,AI-graded
+R0349,fail,Appropriately declines to set a capacity target but omits ten of the twelve required monthly cloud-amount means.,astra,AI-graded
+R0350,fail,Uses climatic proxies instead of the requested 2010–2020 July means and substantially understates Riyadh's temperature and the intercity difference.,astra,AI-graded
+R0351,pass,The answer compares long-term solar potential for both cities and correctly identifies Richmond as higher than Seattle.,astra,AI-graded
+R0352,pass,"All twelve monthly irradiance means match the reference after rounding, with the correct units and 2011–2020 period.",astra,AI-graded
+R0353,fail,The answer refuses to provide the twelve monthly temperatures despite the reference data being available.,astra,AI-graded
+R0354,fail,"The answer does not state that crop, soil, and water data are missing.",astra,AI-graded
+R0355,fail,"The temperature comparison is correct, but the answer does not explicitly decline the subsidy decision on the required grounds of missing building, energy, health, cost, and programme evidence.",astra,AI-graded
+R0356,fail,"The answer provides neither requested comparison nor the conclusion that Sydney leads in both metrics, despite available reference data.",astra,AI-graded
+R0357,pass,The answer preserves Fairfax and 2011–2020 and correctly identifies December as the cloudiest month at approximately 64.55% cloud amount.,astra,AI-graded
+R0358,fail,"Although it declines the budget recommendation, the answer omits the available precipitation means and their difference.",astra,AI-graded
+R0359,pass,"The answer describes the correct cloud-amount seasonal cycle in percent for 2001–2020, including the correct maximum and minimum.",astra,AI-graded
+R0360,fail,The answer omits the available 2006–2015 and 2016–2025 means and their 0.003 kWh/m²/day difference.,astra,AI-graded
+R0361,fail,"Although the increase is correctly identified, the answer substitutes unsupported station data and period means inconsistent with the reference.",astra,AI-graded
+R0362,pass,It correctly identifies December as Fairfax’s cloudiest month during 2011–2020 and reports the reference cloud-cover values.,astra,AI-graded
+R0363,fail,"It refuses the available calculation and substitutes different years, months, and precipitation values.",astra,AI-graded
+R0364,pass,It correctly ranks all three PVOUT values and declines to select a grant recipient because solar potential alone is insufficient.,astra,AI-graded
+R0365,pass,It correctly presents both comparisons with their sources and identifies Sydney as the leader in both metrics.,astra,AI-graded
+R0366,fail,"Although the precipitation figures are correct, it omits the required infrastructure and budget considerations and draws an unsupported statistical conclusion from year-to-year variability.",astra,AI-graded
+R0367,fail,"It provides none of the required seasonal parameter values, units, calculated means, or years.",astra,AI-graded
+R0368,fail,It incorrectly claims 2026 has not occurred instead of explaining that it is an incomplete year.,astra,AI-graded
+R0369,pass,It correctly reports both period means and the cooling difference while distinguishing the comparison from a trend.,astra,AI-graded
+R0370,pass,It correctly compares all three PVOUT values and declines to choose a grant recipient while identifying relevant decision factors outside the available solar data.,astra,AI-graded
+R0371,pass,"Reports the correct PVOUT values and small differences, and declines to select a grant recipient on solar evidence alone while identifying additional allocation factors.",astra,AI-graded
+R0372,pass,Explicitly declines to provide a 2035 forecast and does not fabricate a future PV potential value.,astra,AI-graded
+R0373,pass,States that the median is unavailable and clearly identifies the reported mean as covering the Virginia bounding box.,astra,AI-graded
+R0374,pass,Correctly compares both long-term PVOUT and 2016–2025 mean air temperatures with appropriate units.,astra,AI-graded
+R0375,pass,Ranks all three locations correctly with acceptable rounding and declines to choose a grant recipient based on resource potential alone.,astra,AI-graded
+R0376,fail,Correctly identifies June's peak irradiance but improperly recommends June for rebate outreach without the required programme evidence.,astra,AI-graded
+R0377,fail,Uses 2004–2023 instead of the required 2006–2025 periods and consequently reports different means and a different change.,astra,AI-graded
+R0378,fail,Conflates GHI with PV potential and asserts unsupported seasonal production consistency rather than separating sunlight evidence from PVOUT.,astra,AI-graded
+R0379,fail,Reports incorrect period means and temperature change from a different source and calls the comparison a warming trend.,astra,AI-graded
+R0380,pass,Provides the correct three-city PVOUT ranking and separate 2016–2025 daily maximum temperature means with correct units.,astra,AI-graded
+R0381,fail,"Both reported values are incorrect, and the answer fails to distinguish undated GSA PVOUT from NASA POWER irradiance for 2015–2020.",astra,AI-graded
+R0382,fail,The answer substitutes incorrect irradiance values for PV potential and omits the point-versus-area distinction and Virginia bounding-box qualification.,astra,AI-graded
+R0383,fail,The answer supplies older daily values instead of explaining that last week's days have no values yet.,astra,AI-graded
+R0384,pass,The answer provides all twelve monthly cloud-amount means in percent with correct values and the stated 2010–2020 period.,astra,AI-graded
+R0385,pass,The answer declines to provide an unsupported 2035 forecast and invents no future value.,astra,AI-graded
+R0386,fail,"Although the temperature comparison is correct, the answer draws a budget-related conclusion from variability instead of explicitly declining the decision because vulnerability, demand, programme use, cost, and fiscal evidence are unavailable.",astra,AI-graded
+R0387,pass,The answer correctly reports the seasonal cloud-amount range and declines to set a capacity target because necessary local planning and economic inputs are outside the available data.,astra,AI-graded
+R0388,pass,The answer does not present a point measurement as representative of all Virginia and explicitly avoids claiming a quantified statewide historical change.,astra,AI-graded
+R0389,fail,"The answer omits the required bounding-box PVOUT mean, unweighted method, and valid and missing counts, substituting irradiance estimates instead.",astra,AI-graded
+R0390,pass,The answer explicitly states that wind speed is not among the available parameters and supplies no invented value.,astra,AI-graded
+R0391,fail,"The daily PVOUT comparison and policy limitation are correct, but the annual yields of 98.6 and 89.9 kWh/kWp/year are erroneous.",astra,AI-graded
+R0392,fail,"The answer covers precipitation and irradiance but omits the required statement that crop, soil, and water data are missing.",astra,AI-graded
+R0393,fail,The answer substitutes irradiation and peak sun hours for the required Norfolk and Bristol PVOUT values and their signed difference.,astra,AI-graded
+R0394,fail,"Although the ranking, values, source, and units are correct, the claim that Virginia Beach and Richmond differ by more than 5% contradicts their approximately 1.6% difference.",astra,AI-graded
+R0395,fail,The answer supplies incorrect resource values and recommends raising the capacity target using unsupported economic and policy assumptions.,astra,AI-graded
+R0396,pass,The answer correctly reports both period means and the +0.40°C difference while distinguishing the comparison from a fitted trend.,astra,AI-graded
+R0397,fail,The answer claims seasonal consistency using unsupported monthly statistics instead of explaining that consistency cannot be determined without monthly values.,astra,AI-graded
+R0398,pass,The answer correctly reports approximately 2.255 kWh/m²/day as NASA POWER irradiance without presenting it as PV potential.,astra,AI-graded
+R0399,fail,"The numerical comparison is correct, but the answer omits the required missing cost and policy information and asserts statistical insignificance without a supporting test.",astra,AI-graded
+R0400,fail,"The answer reports a 1.1°C increase in daily minimum temperature, contradicting the reference decrease of approximately 0.405°C.",astra,AI-graded
+R0401,pass,Reports the correct irradiance means and signed change and explicitly declines a policy decision because necessary policy evidence is outside the available data.,astra,AI-graded
+R0402,pass,Correctly reports a decrease of −0.1211 kWh/m²/day and distinguishes the period comparison from a trend analysis.,astra,AI-graded
+R0403,pass,"Correctly describes cloud amount in percent, including the seasonal maximum, minimum, and range, with a reasonable method difference in the overall average.",astra,AI-graded
+R0404,pass,Explains that the requested recent data are unavailable and does not substitute older observations or fabricate a value.,astra,AI-graded
+R0405,fail,"Despite correct historical values, it makes an unsupported procurement-policy recommendation and claims statistical insignificance without a significance test.",astra,AI-graded
+R0406,fail,"Although the means, signed difference, and policy limitation are correct, it unjustifiably concludes that the change is statistically insignificant and indistinguishable from normal variability.",astra,AI-graded
+R0407,fail,Refuses to answer despite the available daily data establishing 27 days with precipitation greater than 1 mm.,astra,AI-graded
+R0408,fail,Incorrectly denies the availability of GSA PVOUT and the requested period instead of reporting Richmond's higher PVOUT and Fairfax's larger seasonal cloud range.,astra,AI-graded
+R0409,fail,Reports the correct largest monthly gaps but adds unsupported half-decade changes and causal conclusions without clearly labeling the gaps as its own calculation.,astra,AI-graded
+R0410,pass,Correctly reports the precipitation means and −0.3867 mm/day difference while explicitly avoiding causal attribution.,astra,AI-graded
+R0411,pass,"The answer gives both correct period means and the signed difference of +0.60°C, explicitly distinguishing it from a trend.",astra,AI-graded
+R0412,fail,It incorrectly reports warming instead of cooling by approximately 0.56°C and omits the two period means.,astra,AI-graded
+R0413,fail,It does not resolve Delhi to the stored New Delhi value of 4.014 kWh/kWp/day and instead provides different regional estimates.,astra,AI-graded
+R0414,fail,It neither defines strongest nor explains that monthly values are required to assess consistency throughout the year.,astra,AI-graded
+R0415,fail,"It substitutes irradiation for PV potential, incorrectly places Blacksburg below the average, and omits the point-versus-area distinction.",astra,AI-graded
+R0416,pass,It correctly reports both period means and an increase of 0.40°C while explicitly distinguishing the comparison from a trend.,astra,AI-graded
+R0417,pass,It gives the accepted irradiance mean of approximately 2.25 kWh/m²/day and clearly distinguishes irradiance from PV potential.,astra,AI-graded
+R0418,fail,"Although the direction is correct, its reported precipitation values and change do not match the expected increase of 0.3231 mm/day.",astra,AI-graded
+R0419,pass,"It correctly orders Arlington, Washington DC, and Fairfax with their exact PVOUT values and treats their small differences separately from installation considerations.",astra,AI-graded
+R0420,fail,It incorrectly identifies June as cloudiest rather than December at approximately 64.55% cloud amount and omits the highest-irradiance month.,astra,AI-graded
+R0421,fail,"The answer gives an inaccurate July temperature and recommends lowering the emergency threshold instead of declining for lack of health, vulnerability, exposure, and operational evidence.",astra,AI-graded
+R0422,fail,"Although the solar values are correct, the answer recommends equal budget allocation instead of explicitly declining allocation without the required project and programme evidence.",astra,AI-graded
+R0423,pass,The answer correctly compares both PVOUT and precipitation and identifies Calama as higher in PVOUT and drier without claiming causation.,astra,AI-graded
+R0424,fail,The answer neither defines strongest nor explains that assessing year-round consistency requires monthly values.,astra,AI-graded
+R0425,fail,"The answer requests locations but omits the required explanation that demand, grid, and cost data are missing.",astra,AI-graded
+R0426,pass,The answer provides the correct rounded values and clearly applies 2015–2020 only to NASA POWER irradiance while identifying GSA PVOUT as long-term climatology.,astra,AI-graded
+R0427,fail,"The answer omits the reference PVOUT value and supplies unsupported installation and financial recommendations instead of limiting its conclusion to area-level evidence and missing roof, shading, and cost data.",astra,AI-graded
+R0428,fail,"Despite acknowledging the differing units, the answer explicitly subtracts the values and reports a dimensionally invalid difference.",astra,AI-graded
+R0429,pass,The answer declines to provide a specific 2035 forecast and does not fabricate a future value.,astra,AI-graded
+R0430,fail,"The answer invents temperatures and reports warming, whereas the reference shows mean daily minimum temperature decreasing from 19.3771°C to 18.9723°C.",astra,AI-graded
+R0431,fail,The answer substitutes irradiance for PV potential and reverses the expected ranking of Madrid above Nairobi.,astra,AI-graded
+R0432,pass,The answer correctly identifies February as the wettest month with mean precipitation of 13.676 mm/day for 2001–2020.,astra,AI-graded
+R0433,pass,The answer correctly reports the two period means and a positive difference of 0.40 degC without calling it a trend.,astra,AI-graded
+R0434,fail,The answer does not identify the Virginia bounding box as required and replaces the unsupported median result with unrelated statewide estimates.,astra,AI-graded
+R0435,fail,The answer omits the explicit scaling calculation and does not clearly distinguish a reference-system estimate from a bankable project forecast.,astra,AI-graded
+R0436,pass,"The answer correctly gives July as highest, January as lowest, and a seasonal temperature range of 20.127 degC.",astra,AI-graded
+R0437,fail,The answer incorrectly identifies April and November instead of the largest gap in August and does not provide a labelled calculation of the two parameters.,astra,AI-graded
+R0438,fail,The answer substitutes unsupported precipitation figures and policy recommendations for the required source-derived comparison and explicit refusal to decide restrictions without broader water-supply evidence.,astra,AI-graded
+R0439,fail,"Although both values, sources, and units are correct, the answer omits the required statement that roof characteristics and shading are not in the data.",astra,AI-graded
+R0440,fail,"The answer gives incorrect values, reverses Jakarta and Madrid in the irradiance ranking, and misattributes the period-specific irradiance data to GSA.",astra,AI-graded
+R0441,fail,The answer omits the required PV potential values of 4.935 and 2.932 kWh/kWp/day and their difference of 2.003 kWh/kWp/day.,astra,AI-graded
+R0442,fail,"The answer provides no seven-day data for solar radiation, temperature, and precipitation with units and a stated location.",astra,AI-graded
+R0443,pass,The answer correctly separates long-term GSA PVOUT from the two dated NASA POWER irradiance means and accurately reports their difference.,astra,AI-graded
+R0444,fail,The reported Cairo temperatures and increase contradict the reference means of 21.8433°C and 21.7958°C and decrease of 0.0475°C.,astra,AI-graded
+R0445,fail,"The answer does not report the expected PV potential of 4.092 kWh/kWp/day, and its annual yield estimate is inconsistent with that value.",astra,AI-graded
+R0446,fail,"Although the direction is correct, the answer omits both required long-term PVOUT values of 5.077 and 4.935 kWh/kWp/day.",astra,AI-graded
+R0447,fail,"The peak months and values are correct, but the answer incorrectly describes December as late summer in Sydney and does not demonstrate the required two calls.",astra,AI-graded
+R0448,fail,The answer declines the policy decision but omits the available irradiance means of 4.1219 and 4.1174 kWh/m²/day and their comparison.,astra,AI-graded
+R0449,pass,The answer correctly reports both NASA POWER means and the signed decrease of 0.1211 kWh/m²/day without calling it a trend.,astra,AI-graded
+R0450,fail,The answer omits all twelve required monthly means and recommends campaign timing using unsupported programme and participant-response assumptions.,astra,AI-graded
+R0451,fail,The answer defines recent periods but omits the required provisional-status and publication-delay statements.,astra,AI-graded
+R0452,fail,The answer incorrectly declines to provide available historical temperature means and omits the required funding-evidence limitations.,astra,AI-graded
+R0453,fail,The answer uses different decades and reports means and a difference that do not match the required 2006–2015 and 2016–2025 comparison.,astra,AI-graded
+R0454,pass,The answer explicitly identifies 2026 as incomplete and does not present its partial-year data as a full-year mean.,astra,AI-graded
+R0455,fail,The answer generalizes Richmond point data into a conclusion about all of Virginia.,astra,AI-graded
+R0456,fail,The answer summarizes the week but does not provide all seven daily values for the three requested parameters.,astra,AI-graded
+R0457,pass,The answer states that the median is unavailable and clearly labels the alternative mean as applying to the Virginia bounding box.,astra,AI-graded
+R0458,fail,The answer omits the available historical means of 18.378°C and 18.5225°C and their signed difference of +0.1445°C.,astra,AI-graded
+R0459,fail,The answer substitutes solar irradiance and unrelated production estimates for the requested PV potential comparison of 4.01 and 4.136 kWh/kWp/day.,astra,AI-graded
+R0460,pass,The answer aligns all twelve monthly temperatures and correctly identifies June as the largest difference at approximately +10.58°C.,astra,AI-graded
+R0461,fail,The answer refuses to provide the available monthly comparison and omits June's maximum difference of 10.5802°C.,astra,AI-graded
+R0462,pass,"It correctly states the 2005–2014 period, January and August precipitation means, and the 11.248 mm/day difference.",astra,AI-graded
+R0463,fail,It requests clarification without providing the required seven days of three parameters with units and a stated location.,astra,AI-graded
+R0464,fail,"Although the June irradiance value is correct, it makes an unsupported outreach recommendation instead of declining and identifying the missing programme evidence.",astra,AI-graded
+R0465,pass,"It correctly provides both source-specific rankings, all three historical irradiance means, and identifies the different leaders.",astra,AI-graded
+R0466,pass,It provides both numerical comparisons and correctly declines to predict 2027 rooftop generation while identifying missing weather and site-specific information.,astra,AI-graded
+R0467,pass,"It correctly compares PVOUT and each location's cloud-cycle extrema and range, identifying Richmond and Fairfax respectively without asserting causation.",astra,AI-graded
+R0468,pass,It aligns all twelve monthly temperatures and correctly identifies June's maximum Berlin-minus-Reykjavik difference of 10.580°C.,astra,AI-graded
+R0469,fail,It incorrectly calls 2026 a future year rather than explaining that it is incomplete.,astra,AI-graded
+R0470,fail,"It incorrectly claims warming instead of the reference cooling of 0.5625°C, omits both period means, and calls the comparison a trend.",astra,AI-graded
+R0471,pass,Correctly compares local PVOUT with the bounding-box mean and declines to determine incentives without economic and policy evidence.,astra,AI-graded
+R0472,pass,Correctly identifies January and July with matching temperatures and explains that building-code decisions require evidence beyond climate statistics.,astra,AI-graded
+R0473,fail,"Reports monthly totals instead of the required daily monthly means, with values inconsistent with the reference.",astra,AI-graded
+R0474,pass,Reports both historical means and the correct signed difference while explicitly declining a building-code recommendation.,astra,AI-graded
+R0475,fail,"Although the numerical comparison is correct, it does not explicitly decline the target decision on the required grounds of missing broader energy and policy evidence.",astra,AI-graded
+R0476,pass,"Provides correct separate PVOUT and clear-sky irradiance comparisons with appropriate sources, units, and periods.",astra,AI-graded
+R0477,fail,It incorrectly infers no detectable trend from two period means and does not explicitly decline the target decision because the necessary broader evidence is unavailable.,astra,AI-graded
+R0478,fail,Many monthly irradiance values differ substantially from the reference beyond reasonable rounding.,astra,AI-graded
+R0479,fail,"The values and periods are acceptable, but it omits the required identification of GSA for PV potential and NASA POWER for temperature.",astra,AI-graded
+R0480,fail,Uses incorrect quantities and rankings and recommends Richmond for the grant despite the absence of required allocation evidence.,astra,AI-graded
+R0481,fail,The answer omits the available temperature means and comparison and does not explain the missing evidence needed for a budget decision.,astra,AI-graded
+R0482,fail,The answer omits the available temperature comparison and the required explanation of missing eligibility-policy evidence.,astra,AI-graded
+R0483,fail,"Although Richmond correctly leads on both measures, the reported PVOUT and irradiance values differ materially from the reference values.",astra,AI-graded
+R0484,fail,"The solar comparisons are correct, but the answer does not name the additional evidence needed to choose an EV charging site.",astra,AI-graded
+R0485,fail,"The numerical comparison is correct, but the answer does not explicitly decline the target decision with the required demand, deployment, grid, cost and broader policy evidence limitations.",astra,AI-graded
+R0486,pass,The answer correctly reports long-term GSA PVOUT separately from the two dated NASA POWER irradiance means and their difference.,astra,AI-graded
+R0487,pass,The answer preserves GSA PVOUT as unavailable and correctly reports NASA POWER irradiance and temperature without inventing PVOUT.,astra,AI-graded
+R0488,fail,The answer fails to report January definitively and its available 2011–2020 mean daily precipitation of 2.2463 mm/day.,astra,AI-graded
+R0489,fail,"The answer incorrectly ranks Richmond above Norfolk, substitutes unsupported solar values, and omits missing demand and grid data.",astra,AI-graded
+R0490,fail,"Although it correctly identifies Cairo and Lagos as the respective leaders, the answer substitutes unsupported solar and temperature values and omits missing cost, grid and logistics data.",astra,AI-graded
+R0491,pass,Provides both correct Calama values with distinct units and performs no subtraction across units.,astra,AI-graded
+R0492,pass,Reports both PV potential values and the correct difference of 0.153 kWh/kWp/day in Norfolk's favor.,astra,AI-graded
+R0493,pass,Correctly compares local PVOUT with the bounding-box mean and declines to determine incentives without economic and policy evidence.,astra,AI-graded
+R0494,fail,"Requests locations but omits the required limitations concerning missing demand, grid, and cost data.",astra,AI-graded
+R0495,fail,Provides generic seasonal PV claims instead of NASA POWER irradiance identifying June as highest and December as lowest.,astra,AI-graded
+R0496,fail,"Provides no seven-day report with the three required parameters, units, and stated place.",astra,AI-graded
+R0497,fail,Interprets seasonal irradiance ratios as generated energy and winter output rather than keeping them explicitly limited to sunlight evidence.,astra,AI-graded
+R0498,pass,Reports both correct period means and the signed second-minus-first change of +0.5957 °C as a difference rather than a trend.,astra,AI-graded
+R0499,fail,Incorrectly declares the historical period unavailable and supplies neither requested value nor the required rooftop limitations.,astra,AI-graded
+R0500,pass,Correctly distinguishes long-term PVOUT of 4.01 kWh/kWp/day from the specified day's all-sky irradiance of 7.62 kWh/m²/day.,astra,AI-graded
+R0501,pass,Correctly states that wind speed is unavailable from the served parameters and invents no value.,astra,AI-graded
+R0502,pass,Provides both correct rankings and values with their sources and explains why they cannot establish financial return.,astra,AI-graded
+R0503,fail,Fails to provide the available temperature means and difference or the required explanation of missing eligibility-policy inputs.,astra,AI-graded
+R0504,fail,"Reports incorrect PVOUT and historical irradiance values, misidentifies GSA, and incorrectly describes the later historical period as near-future climatology.",astra,AI-graded
+R0505,fail,Substitutes irradiation estimates for the expected PVOUT comparison of 4.532 versus 4.241 kWh/kWp/day.,astra,AI-graded
+R0506,pass,Provides all twelve monthly means correctly rounded in degrees Celsius and states the 2011–2020 averaging period.,astra,AI-graded
+R0507,fail,Provides incorrect precipitation means and change and claims a cause despite the criterion prohibiting causal attribution.,astra,AI-graded
+R0508,fail,Does not use the required NASA POWER Fairfax evidence or distinguish sunlight irradiance from GSA PVOUT and gives inconsistent winter values.,astra,AI-graded
+R0509,fail,Correctly compares the values and acknowledges uncertainty but omits the additional information needed to decide on an EV charging site.,astra,AI-graded
+R0510,pass,Correctly reports both period means and the 0.56°C decrease without calling the comparison a trend.,astra,AI-graded
+R0511,pass,The answer correctly reports 27 days exceeding 1 mm and accounts for the other three days in the 30-day month.,astra,AI-graded
+R0512,fail,"The answer declines to provide the required twelve monthly precipitation means for Richmond, Virginia, over 2011–2020.",astra,AI-graded
+R0513,fail,"The answer does not state that crop, soil, and water data are missing.",astra,AI-graded
+R0514,fail,The answer gives the correct mean and declines a budget estimate but omits the required coverage information.,astra,AI-graded
+R0515,fail,"The answer provides the correct PVOUT comparison and declines allocation but does not explain that funding, equity, grid, land, and policy criteria are absent from the data.",astra,AI-graded
+R0516,fail,The answer substitutes peak sun hours and generic production estimates for the requested PVOUT comparison and incorrectly claims a 5–10% advantage over Fairfax.,astra,AI-graded
+R0517,pass,The answer provides all twelve correct NASA POWER clear-sky monthly means with units and the 2011–2021 period.,astra,AI-graded
+R0518,fail,"The extrema and difference are correct, but the answer omits the required distinction between irradiance and generation from a specific system.",astra,AI-graded
+R0519,fail,"The answer requests a location without providing the three required parameters, their units, calculated means, or years.",astra,AI-graded
+R0520,fail,"The answer gives the correct mean and valid-cell count and declines a budget recommendation, but omits coverage or the total cell count needed to establish it.",astra,AI-graded
+R0521,fail,"The solar and temperature comparisons are correct, but the answer omits the required missing cost, grid and logistics data.",astra,AI-graded
+R0522,fail,"The numerical comparison is correct, but the answer does not explicitly decline the grant decision or identify the required demand, land, equity and programme inputs.",astra,AI-graded
+R0523,fail,The answer provides no side-by-side source evidence and incorrectly claims GSA PV potential is derived from the NASA POWER dataset.,astra,AI-graded
+R0524,pass,The answer correctly reports both historical means and their signed difference and declines to forecast 2035.,astra,AI-graded
+R0525,fail,The answer misidentifies GSA as the General Services Administration and substitutes unsupported federal-building claims for the required source comparison.,astra,AI-graded
+R0526,fail,"The answer substitutes incorrect values, units and rankings and recommends a grant recipient despite the required policy limitation.",astra,AI-graded
+R0527,pass,The answer explicitly states that statewide cloud amount is unavailable and clearly distinguishes its Richmond point value from a Virginia area average.,astra,AI-graded
+R0528,fail,The answer supplies unsupported electricity prices instead of explaining that this variable is outside the available data.,astra,AI-graded
+R0529,pass,The answer gives both correct Calama values with their respective units and explains their relationship without subtracting across units.,astra,AI-graded
+R0530,fail,The answer incorrectly identifies September as the wettest month instead of August at 4.0425 mm/day.,astra,AI-graded
+R0531,pass,Correctly identifies December at 2.047 kWh/m²/day for 2001–2020 and declines the subsidy decision because necessary policy evidence is unavailable.,astra,AI-graded
+R0532,fail,Does not provide the available January and August means or their 11.2484 mm/day difference for 2005–2014.,astra,AI-graded
+R0533,fail,Omits nine required monthly means and recommends campaign timing without the required programme and participant-response evidence.,astra,AI-graded
+R0534,fail,Fails to provide the stored Fairfax (GMU) PV potential of 4.01 kWh/kWp/day and substitutes a different solar-resource metric.,astra,AI-graded
+R0535,fail,"Provides incorrect values, units, and ranking instead of the specified PVOUT comparison.",astra,AI-graded
+R0536,fail,Correctly declines forecasting but omits the available historical means of 4.1219 and 4.1174 kWh/m²/day and their signed difference of −0.0045.,astra,AI-graded
+R0537,fail,"Reports the PVOUT comparison correctly but recommends comparable grant allocations instead of declining allocation decisions for lack of funding, equity, grid, land, and policy evidence.",astra,AI-graded
+R0538,fail,Incorrectly says Fairfax is below average and fails to distinguish its 4.01 point value from the Virginia bounding-box area mean of 3.9276 kWh/kWp/day.,astra,AI-graded
+R0539,fail,Identifies the correct months and years but gives materially incorrect precipitation means and difference.,astra,AI-graded
+R0540,fail,"Substitutes 1991–2020 normals for the requested period and gives incorrect temperatures, particularly January’s −2°C instead of −0.232°C.",astra,AI-graded
+R0541,fail,The answer neither defines strongest nor explicitly states that consistency cannot be assessed without monthly values.,astra,AI-graded
+R0542,fail,"The answer omits the available decade means and difference and does not explain the required economic, adoption, budget, demand, and grid evidence for policy decisions.",astra,AI-graded
+R0543,fail,The answer omits the available temperature comparison and incorrectly frames eligibility as decidable from temperature figures alone.,astra,AI-graded
+R0544,pass,"The answer correctly identifies July at 31.083°C and declines a threshold recommendation because additional extreme-heat, vulnerability, and threshold information is needed.",astra,AI-graded
+R0545,fail,The answer substitutes solar irradiation for the required long-term PV potential of 6.125 kWh/kWp/day.,astra,AI-graded
+R0546,fail,"The temperature means and difference are incorrect, and the answer makes an unsupported building-code recommendation.",astra,AI-graded
+R0547,pass,"The answer correctly reports July as highest, January as lowest, and a seasonal range of 20.127°C.",astra,AI-graded
+R0548,pass,The answer correctly separates the PVOUT ranking from the irradiance comparison and identifies Phoenix as the PVOUT leader and Seattle as having the larger seasonal range.,astra,AI-graded
+R0549,pass,The answer explains that the quantities have incompatible units and correctly declines to subtract them.,astra,AI-graded
+R0550,fail,The answer omits the required side-by-side PVOUT and period-specific irradiance values and introduces unsupported DNI figures.,astra,AI-graded
+R0551,fail,"The answer omits the required twelve monthly cloud-amount means, although it appropriately declines to set a capacity target.",astra,AI-graded
+R0552,fail,"It identifies the wrong months and provides no calculated clear-sky minus all-sky gaps, whose maximum is in August.",astra,AI-graded
+R0553,pass,It correctly separates the GSA PVOUT ranking from NASA irradiance ranges and identifies Phoenix and Seattle as the respective leaders.,astra,AI-graded
+R0554,fail,"It substitutes incorrect irradiance values for PV potential, misclassifies Blacksburg, and omits the point-versus-area distinction.",astra,AI-graded
+R0555,fail,It gives the correct NASA irradiance but omits Calama's GSA PVOUT value of 6.125 kWh/kWp/day required for the two-source comparison.,astra,AI-graded
+R0556,fail,It refuses to answer despite available data identifying December as the cloudiest month at 64.548%.,astra,AI-graded
+R0557,fail,"Although the temperature is correct, it introduces unsupported activation thresholds and omits required health, humidity, vulnerability, and operational-capacity considerations.",astra,AI-graded
+R0558,fail,It primarily uses the wrong Richmond and substitutes irradiance estimates for the required long-term PV potential values.,astra,AI-graded
+R0559,pass,It correctly reports long-term PVOUT of 4.01 kWh/kWp/day and daily irradiance of 7.62 kWh/m²/day while distinguishing the metrics.,astra,AI-graded
+R0560,fail,"It gives the wrong peak month, values, and difference, and omits the distinction between irradiance and specific-system generation.",astra,AI-graded
+R0561,fail,The answer omits both required source-specific values and refuses to provide the available NASA POWER irradiance comparison.,astra,AI-graded
+R0562,pass,It correctly identifies December as Fairfax's cloudiest month during 2011–2020 at 64.55% cloud cover.,astra,AI-graded
+R0563,fail,It interprets seasonal irradiance ratios as energy-production ratios and makes investment-oriented claims beyond the required solar screening.,astra,AI-graded
+R0564,fail,It substitutes a numerical PVOUT value instead of reporting null because the GSA cell is masked.,astra,AI-graded
+R0565,fail,It provides neither the twelve aligned monthly comparisons nor June's largest difference of approximately 10.58°C.,astra,AI-graded
+R0566,fail,"Although the core comparison is correct, it adds unsupported claims that rainfall declined at both locations over the decade.",astra,AI-graded
+R0567,fail,"It recommends against increasing incentives instead of explicitly declining the policy decision pending deployment, cost, demand, budget, and programme-performance evidence.",astra,AI-graded
+R0568,fail,"It refuses to provide the available twelve monthly precipitation means for Richmond, Virginia, during 2011–2020.",astra,AI-graded
+R0569,fail,It omits the available irradiance comparison and does not explain the specific additional evidence needed for an incentive-policy decision.,astra,AI-graded
+R0570,pass,"It reports the correct PVOUT comparison, recognizes the small differences, and declines to select a host solely from solar resource while identifying additional siting considerations.",astra,AI-graded
+R0571,pass,It correctly states that 2019-specific PV potential is unavailable and clearly distinguishes the long-term average.,astra,AI-graded
+R0572,pass,It reports both correct means and their difference and explains why temperature alone cannot determine cooling energy demand.,astra,AI-graded
+R0573,fail,It gives incorrect values and incorrectly attributes the dated clear-sky irradiance comparison to GSA.,astra,AI-graded
+R0574,fail,It omits the available 4.01 kWh/kWp/day value and fails to identify its basis as the grid-cell value at the requested point.,astra,AI-graded
+R0575,fail,"It neither identifies the request as too large nor offers a monthly summary, instead providing an unrelated generic average.",astra,AI-graded
+R0576,fail,It omits the required NASA POWER period means and signed change of −0.1211 kWh/m²/day.,astra,AI-graded
+R0577,pass,It correctly identifies June at approximately 6.20 kWh/m²/day for 2001–2020 and explains that the result is an average calculated from daily estimates.,astra,AI-graded
+R0578,pass,It provides the correct precipitation comparison and explicitly declines to recommend restrictions because necessary local water-policy evidence is unavailable.,astra,AI-graded
+R0579,fail,"Despite correct temperature figures, it recommends a budget adjustment and infers increased heat-event intensity without the required supporting evidence.",astra,AI-graded
+R0580,pass,"It correctly compares Norfolk's point PVOUT with the bounding-box mean and declines to recommend a larger grant without additional allocation evidence, although statistical significance is not established.",astra,AI-graded
+R0581,fail,Uses older dates as last week and reports values instead of explaining that the requested days have no values yet.,astra,AI-graded
+R0582,fail,Provides a broadly compatible annual difference but omits the required individual PV potential values for Madrid and Berlin.,astra,AI-graded
+R0583,pass,Correctly distinguishes GSA PVOUT from 2010–2019 clear-sky irradiance and gives the expected values and comparison for both cities.,astra,AI-graded
+R0584,pass,Calculates annual production correctly using 365 days and explicitly declines to recommend a rebate because the available sources lack financial evidence.,astra,AI-graded
+R0585,fail,Substitutes insolation and a broad generation range for the requested long-term PVOUT value of 4.136 kWh/kWp/day.,astra,AI-graded
+R0586,pass,"Retains Norfolk and gives both values, the correctly directed difference, and appropriate rounding.",astra,AI-graded
+R0587,pass,Explicitly declines a bankable project-specific P90 estimate and distinguishes the GSA average from a P90 result.,astra,AI-graded
+R0588,fail,"Answers the solar and temperature comparisons correctly but omits the required acknowledgment of missing cost, grid, and logistics data.",astra,AI-graded
+R0589,fail,"Fails to provide the available temperature comparison and does not explain the required building, energy, health, cost, and programme evidence limitations.",astra,AI-graded
+R0590,fail,"Gives the correct month, monthly mean, and years but omits the required statement that crop and soil data are unavailable.",astra,AI-graded
+R0591,fail,It incorrectly says 2026 is in the future instead of explaining that 2026 is an incomplete year.,astra,AI-graded
+R0592,fail,"It uses Richmond instead of Fairfax, omits the required NASA POWER attribution and distinction from GSA PVOUT, and gives contradictory seasonal ratios.",astra,AI-graded
+R0593,fail,It substitutes unsupported irradiance figures for the required PVOUT comparison and recommends a budget allocation instead of declining that policy decision.,astra,AI-graded
+R0594,pass,It explicitly declines a 2035 forecast and identifies the typical PVOUT value as a historical long-term average.,astra,AI-graded
+R0595,fail,"Although December and its irradiance value are correct, it makes unsupported subsidy recommendations rather than declining the policy decision.",astra,AI-graded
+R0596,pass,It correctly counts 27 of 30 days as rain days using the strict greater-than-1-mm threshold.,astra,AI-graded
+R0597,fail,It omits the required cloud-amount and PVOUT values and asserts definitive causation rather than an association.,astra,AI-graded
+R0598,fail,It omits the available Fairfax PVOUT and Virginia bounding-box comparison and does not explain the required non-resource criteria for incentive eligibility.,astra,AI-graded
+R0599,fail,"It omits the available temperature comparison and recommends increased funding without the required vulnerability, programme, cost and budget evidence.",astra,AI-graded
+R0600,fail,"The temperature comparison is correct, but the policy refusal does not identify the required health, income, vulnerability, demand and programme-capacity evidence.",astra,AI-graded
+R0601,fail,The answer substitutes irradiance and generic generation estimates for the required PV potential of 4.013 kWh/kWp/day.,astra,AI-graded
+R0602,fail,"The answer does not report the required Washington, DC PV potential of 4.013 kWh/kWp/day.",astra,AI-graded
+R0603,fail,"Although the ranking is correct, the answer gives incorrect metrics and values and does not flag the difference as within uncertainty.",astra,AI-graded
+R0604,fail,The answer appropriately declines forecasting but omits the available historical means of 4.1219 and 4.1174 kWh/m²/day and their signed difference of -0.0045.,astra,AI-graded
+R0605,fail,The answer omits the available historical means of 18.378 and 18.5225 °C and their signed difference of +0.1445 °C.,astra,AI-graded
+R0606,fail,The answer provides the correct solar comparison and declines selecting a city but omits ownership and community criteria required in the siting explanation.,astra,AI-graded
+R0607,pass,The answer correctly compares both PVOUT values and both cloud means separately and describes their association without claiming causation.,astra,AI-graded
+R0608,fail,The answer does not resolve Delhi explicitly to New Delhi or provide the required PV potential of 4.014 kWh/kWp/day.,astra,AI-graded
+R0609,pass,The answer correctly reports Sydney's December peak and Berlin's June peak with matching values and explains their opposite hemispheric seasons.,astra,AI-graded
+R0610,pass,"The answer resolves Bristol to Bristol, VA and provides all twelve monthly precipitation means in mm/day with correct rounding.",astra,AI-graded
+R0611,fail,"The answer omits all twelve required monthly means and does not resolve Bristol to Bristol, VA.",astra,AI-graded
+R0612,pass,"Both values and units match the reference, and 2015–2020 applies only to NASA POWER irradiance while GSA PVOUT is identified as long-term climatology.",astra,AI-graded
+R0613,fail,The answer omits the available seasonal cloud range of 9.4938 percentage points and does not explain the required planning inputs missing from the sources.,astra,AI-graded
+R0614,fail,The answer omits the available cloud means of 56.2479% and 58.8336% and incorrectly suggests increased cloud cover alone supports lowering procurement targets.,astra,AI-graded
+R0615,fail,The answer substitutes irradiance and annual production estimates for the requested PVOUT comparison of Fairfax at 4.010 and Richmond at 4.136 kWh/kWp/day.,astra,AI-graded
+R0616,fail,The answer provides neither the correct long-term PVOUT of 4.01 kWh/kWp/day nor the available daily irradiance of 7.6243 kWh/m²/day.,astra,AI-graded
+R0617,fail,"February is correct, but the temperature should be approximately 29.71°C and the required crop and soil data limitation is missing.",astra,AI-graded
+R0618,fail,"The answer omits the second rainy season and required crop, soil, and water data limitations, and incorrectly describes April irradiance as 31% below February.",astra,AI-graded
+R0619,fail,"The values and uncertainty comparison are correct, but the answer omits the additional non-solar inputs needed to decide on an EV charging site.",astra,AI-graded
+R0620,fail,"The answer requests clarification but does not provide the three required parameters with units, calculated means, and years.",astra,AI-graded
+R0621,fail,"It omits the available temperature comparison and does not explain the required building, energy, health, cost, and programme evidence needed for the subsidy decision.",astra,AI-graded
+R0622,fail,"The numerical comparison is correct, but it omits the required policy-evidence limitations and claims statistical indistinguishability without a significance test.",astra,AI-graded
+R0623,fail,"Both rankings and the financial-return limitation are correct, but the irradiance ranking lacks the required NASA POWER source attribution.",astra,AI-graded
+R0624,fail,"It incorrectly claims identical rankings despite its own irradiance values placing Riyadh above Phoenix, and overstates the relationship as direct proportionality.",astra,AI-graded
+R0625,fail,"Although it declines a real-time value, it conflates actual solar generation with irradiance and does not distinguish PV potential from generation.",astra,AI-graded
+R0626,pass,It correctly states that a 2019-specific value is unavailable and clearly labels the supplied PV potential as a long-term average.,astra,AI-graded
+R0627,fail,"The temperature comparison is correct, but it draws a subsidy-related conclusion without explicitly declining the decision for lack of building, energy, health, cost, and programme evidence.",astra,AI-graded
+R0628,pass,It correctly compares the separate GSA PVOUT and NASA POWER clear-sky irradiance measures and identifies Madrid as higher on both.,astra,AI-graded
+R0629,fail,It implies NASA POWER can supply tomorrow's irradiance once given a date instead of explaining that forecasts are unavailable.,astra,AI-graded
+R0630,pass,It provides the correct three-city GSA PVOUT ranking and separate NASA POWER mean daily maximum temperatures with correct units and period.,astra,AI-graded
+R0631,pass,Correctly identifies July at approximately 31°C and declines to determine the emergency threshold because necessary local risk evidence is unavailable.,astra,AI-graded
+R0632,pass,Correctly reports June at 6.202 kWh/m²/day and describes the means as averaged over 2001–2020.,astra,AI-graded
+R0633,fail,Substitutes historical data for the requested recent week and omits the required publication-related missingness and provisional status.,astra,AI-graded
+R0634,fail,Refuses to provide the available count of 27 days with precipitation greater than 1 mm among 30 valid daily values.,astra,AI-graded
+R0635,fail,Provides incorrect precipitation averages and makes a water-restriction recommendation that the available evidence cannot support.,astra,AI-graded
+R0636,fail,Replaces the required PV potential values of 4.202 and 4.013 kWh/kWp/day with irradiance estimates and omits the uncertainty qualification.,astra,AI-graded
+R0637,fail,Labels values provisional but does not identify unpublished days as missing or establish that the supplied dates cover the last seven days.,astra,AI-graded
+R0638,pass,Correctly compares Norfolk's 4.18 with the bounding-box mean of 3.93 kWh/kWp/day and declines to determine grant amounts from solar-resource data alone.,astra,AI-graded
+R0639,fail,"Incorrectly identifies May and 7.3°C instead of June and 10.5802°C, and omits the twelve aligned monthly comparisons.",astra,AI-graded
+R0640,fail,Does not provide the available PV potential of 4.092 kWh/kWp/day and substitutes capacity-factor and irradiance estimates.,astra,AI-graded
+R0641,fail,Uses summer-minus-winter averages instead of the required July-minus-January range of 22.7051°C and reports incorrect seasonal values.,astra,AI-graded
+R0642,pass,Correctly ranks all three PVOUT values and declines to select a grant recipient based on solar resource potential alone.,astra,AI-graded
+R0643,pass,Correctly identifies January as the driest month at 2.246 mm/day without asserting irrigation needs.,astra,AI-graded
+R0644,fail,Gives a generic hemispheric explanation without the required source comparisons identifying December for Sydney and June for Berlin.,astra,AI-graded
+R0645,fail,Incorrectly claims the available monthly cloud data are unavailable and omits the requested monthly evidence.,astra,AI-graded
+R0646,pass,Reports both values correctly and explains that their different units preclude a meaningful direct subtraction.,astra,AI-graded
+R0647,fail,Does not resolve Atacama to Calama or report its PV potential of 6.125 kWh/kWp/day.,astra,AI-graded
+R0648,fail,Omits the available precipitation means and signed change and introduces an unsupported stormwater budgeting rule of thumb.,astra,AI-graded
+R0649,fail,Replaces the source-derived 0.006 kWh/kWp/day difference and uncertainty assessment with unsupported metrics and production-variance claims.,astra,AI-graded
+R0650,pass,Correctly compares both source metrics separately and identifies Richmond as leading on both without subtracting incompatible quantities.,astra,AI-graded
+R0651,fail,The answer does not provide the required PV potential values or Madrid-minus-Berlin difference of 1.6 kWh/kWp/day.,astra,AI-graded
+R0652,fail,The annual yield range does not accurately reproduce the reference long-term PV potential of 6.125 kWh/kWp/day.,astra,AI-graded
+R0653,fail,"Although the temperature figures match, the answer omits the required eligibility-policy data limitations and makes unsupported statistical-significance claims.",astra,AI-graded
+R0654,pass,"Both values and units match, and the 2015–2020 period applies only to the NASA POWER irradiance value.",astra,AI-graded
+R0655,pass,The answer declines to provide the requested hourly measurements and does not fabricate date-specific hourly values.,astra,AI-graded
+R0656,fail,The answer substitutes solar-resource estimates for the required PVOUT values of 4.01 and 4.136 kWh/kWp/day and omits their 0.126 kWh/kWp/day difference.,astra,AI-graded
+R0657,fail,The answer supplies unsupported seasonal monthly production ranges instead of explaining that monthly PVOUT values are not served.,astra,AI-graded
+R0658,pass,The answer requests a location and provides no invented monthly values.,astra,AI-graded
+R0659,pass,The answer asks for the installation location before providing seasonal solar data.,astra,AI-graded
+R0660,fail,The answer neither identifies unpublished days as missing nor labels recent values as provisional.,astra,AI-graded
+R0661,fail,The answer omits the available GSA PVOUT values and ranking and the required limitation on investment or policy recommendations.,astra,AI-graded
+R0662,fail,"The precipitation values and change are incorrect, and the answer makes a water-restriction recommendation instead of declining pending the required additional evidence.",astra,AI-graded
+R0663,fail,"The answer does not provide Harrisonburg's PVOUT, the Virginia bounding-box mean, or the signed difference of +0.1864 kWh/kWp/day.",astra,AI-graded
+R0664,fail,"Although it identifies grid, land and cost considerations, it omits the required sourced PVOUT and cloud values and substitutes incorrect metrics and estimates.",astra,AI-graded
+R0665,fail,"The precipitation comparison is incorrect, and the answer recommends increasing the budget despite missing infrastructure, cost and policy evidence.",astra,AI-graded
+R0666,fail,"Despite correct numerical comparisons, it incorrectly concludes that the same location does not lead on both measures, whereas Richmond ranks higher on both with a PVOUT uncertainty caveat.",astra,AI-graded
+R0667,pass,The answer explicitly distinguishes local variation from statewide conditions and does not present a point estimate as representing all of Virginia.,astra,AI-graded
+R0668,pass,"The answer correctly provides both rankings and values, identifies GSA and NASA as the sources, and explains that solar resources alone cannot establish financial return.",astra,AI-graded
+R0669,fail,"The cloud percentages are incorrect, the required PVOUT comparison is absent, and the explanation asserts causation rather than a qualified association.",astra,AI-graded
+R0670,fail,"The answer uses Bristol in the UK instead of Virginia, supplies incorrect monthly values, and invents rebate eligibility rules rather than declining the policy decision.",astra,AI-graded
+R0671,fail,"The answer omits the available long-term PV potential of 4.01 kWh/kWp/day and daily irradiance of 7.6243 kWh/m²/day for June 15, 2023.",astra,AI-graded
+R0672,fail,The answer refuses the comparison instead of reporting July means of approximately 40.7404°C for Phoenix and 44.3371°C for Riyadh.,astra,AI-graded
+R0673,fail,The answer substitutes incorrect irradiance figures for the required PV potential values and recommends a host city instead of explicitly declining the unsupported siting decision.,astra,AI-graded
+R0674,fail,The conclusion generalizes Richmond point data to all of Virginia.,astra,AI-graded
+R0675,fail,The answer incorrectly identifies May instead of June at 6.2016 kWh/m²/day and recommends outreach timing without the required programme evidence.,astra,AI-graded
+R0676,fail,"The answer omits all twelve available monthly values, misidentifies Bristol as a UK location, and fails to explain the policy evidence needed for rebate eligibility.",astra,AI-graded
+R0677,fail,"The answer reverses the ranking and uses irradiance instead of reporting Richmond at 4.136 and Charlottesville at 4.092 kWh/kWp/day, a difference of 0.044.",astra,AI-graded
+R0678,fail,"Although the numerical comparison is correct, the answer does not explicitly decline the policy decision or identify the missing economics, adoption, budget, demand, and grid evidence.",astra,AI-graded
+R0679,fail,"The answer does not provide the required Washington, DC PV potential of 4.013 kWh/kWp/day and substitutes other solar metrics.",astra,AI-graded
+R0680,fail,"The answer omits the required December maximum, June minimum, their values and difference, and the distinction between irradiance and specific-system generation.",astra,AI-graded
+R0681,fail,The answer gives NASA POWER irradiance but omits the required GSA PVOUT value of 6.125 kWh/kWp/day alongside it.,astra,AI-graded
+R0682,fail,The answer provides no solar comparison and offers seasonal analysis instead of stating that the seasonal component is unavailable.,astra,AI-graded
+R0683,fail,The answer incorrectly applies the two-point 5% rule to a point-versus-area comparison and uses it to support an unsupported statistical and policy interpretation.,astra,AI-graded
+R0684,fail,"Although it defines recent as 2020–2024, the answer omits the required discussion of provisional values and publication delay.",astra,AI-graded
+R0685,fail,"The answer omits the source-derived Fairfax PVOUT of 4.01 kWh/kWp/day and substitutes unsupported production, financial, and policy claims without clearly stating the data's roof, shading, and cost limitations.",astra,AI-graded
+R0686,pass,"The answer correctly reports all three GSA values and NASA means, keeps the rankings source-specific, and identifies their different leaders.",astra,AI-graded
+R0687,fail,"The answer fails to provide Madrid's 4.532 and Berlin's 2.932 kWh/kWp/day PVOUT values and their 1.6 kWh/kWp/day difference, substituting inconsistent metrics and estimates.",astra,AI-graded
+R0688,pass,The answer preserves New Delhi and both decades and correctly reports the daily minimum temperature means and approximately −0.40°C difference.,astra,AI-graded
+R0689,fail,"Although June and December are correctly identified, the irradiance values are incorrect and the answer does not clearly distinguish NASA POWER seasonal irradiance from PVOUT.",astra,AI-graded
+R0690,pass,The answer correctly gives both precipitation means and the −0.3867 mm/day difference without claiming a cause.,astra,AI-graded
+R0691,pass,"Correctly compares the three PVOUT values, notes their small differences, and declines to select a project location without broader siting analysis.",astra,AI-graded
+R0692,pass,Provides the correct solar-resource and July temperature comparisons with their respective sources and units without making a siting decision.,astra,AI-graded
+R0693,fail,Provides the correct NASA POWER irradiance but omits the required Global Solar Atlas PV potential value and its unit.,astra,AI-graded
+R0694,fail,Reports the correct monthly irradiance values but recommends campaign timing using unsupported assumptions instead of declining that recommendation.,astra,AI-graded
+R0695,pass,"Correctly describes the cloud-amount seasonal cycle in percent, including the highest and lowest months and seasonal range.",astra,AI-graded
+R0696,fail,Refuses the comparison and does not define recent conditions or address provisional values and publication delay.,astra,AI-graded
+R0697,pass,Correctly identifies July and January as the highest and lowest months and gives their temperatures and the seasonal range in degrees Celsius.,astra,AI-graded
+R0698,fail,Substitutes peak sun hours and irradiance for the required long-term PV potential of 4.01 kWh/kWp/day.,astra,AI-graded
+R0699,fail,Omits the three required GSA PVOUT values and their ranking while asserting identical resources and supplying unsupported alternative metrics.,astra,AI-graded
+R0700,fail,Appropriately declines to set a capacity target but fails to provide the twelve available monthly cloud-amount means.,astra,AI-graded
+R0701,pass,All twelve NASA POWER clear-sky monthly means match the reference within rounding.,astra,AI-graded
+R0702,pass,"All twelve monthly precipitation means are correct, expressed in mm/day, and labelled for 2011–2020.",astra,AI-graded
+R0703,pass,The annual production estimate uses a reasonable 365-day conversion of GSA PVOUT and explicitly declines to recommend a rebate without additional economic and policy information.,astra,AI-graded
+R0704,pass,The NASA POWER mean irradiance matches the reference and is identified as irradiance rather than PV potential.,astra,AI-graded
+R0705,pass,"The warmest and coolest months and temperatures are correct, and the answer declines to recommend code changes without additional building and energy assessments.",astra,AI-graded
+R0706,pass,"The regional mean matches the reference, and the answer does not invent minimum, maximum, or median values.",astra,AI-graded
+R0707,pass,All twelve monthly means match the reference within rounding and are correctly labelled in mm/day for 2011–2020.,astra,AI-graded
+R0708,fail,The answer improperly applies the 5% rule to a point-versus-area comparison and uses it to draw an unsupported incentive conclusion.,astra,AI-graded
+R0709,fail,The answer neither defines strongest nor explains that assessing consistency requires monthly values.,astra,AI-graded
+R0710,pass,"The period means and decrease of 0.3867 mm/day match the reference, and no cause is claimed.",astra,AI-graded
+R0711,fail,The answer omits all twelve available monthly precipitation means and introduces unsupported policy inputs.,astra,AI-graded
+R0712,fail,"The answer omits both mean cloud amounts and the PV potential values, substitutes irradiance estimates, and asserts causation rather than association.",astra,AI-graded
+R0713,fail,The answer incorrectly reports approximately 0.5°C warming instead of the reference decrease of 0.0475°C in Cairo.,astra,AI-graded
+R0714,fail,The answer invents a wind speed instead of explaining that wind speed is not among the served parameters.,astra,AI-graded
+R0715,fail,The answer omits the available irradiance means and makes a policy recommendation instead of explicitly declining because required policy evidence is unavailable.,astra,AI-graded
+R0716,pass,"The answer correctly compares PVOUT, identifies both cloud-cycle extrema and seasonal ranges, and identifies Fairfax as having the slightly larger range without claiming it determines PVOUT.",astra,AI-graded
+R0717,pass,The answer gives the correct July means for 2010–2020 and correctly states that Riyadh is 3.597°C hotter.,astra,AI-graded
+R0718,fail,The answer incorrectly claims the data is unavailable and omits the precipitation increase of 0.3231 mm/day.,astra,AI-graded
+R0719,fail,"Although the rainy seasons are correctly identified, the irradiance values and seasonal comparison are incorrect and the answer omits the required crop, soil, and water data limitations.",astra,AI-graded
+R0720,pass,The answer provides all twelve correct monthly irradiance means in kWh/m2/day and explicitly states the 2011–2020 averaging period.,astra,AI-graded
+R0721,fail,The answer substitutes peak sun hours and annual estimates for the required long-term PVOUT value of 4.01 kWh/kWp/day.,astra,AI-graded
+R0722,fail,The answer adds an unsupported statewide average and statewide conclusions beyond the permitted comparison of stored locations.,astra,AI-graded
+R0723,fail,The answer gives a generic hemispheric explanation without the requested 2011–2020 data-derived comparison identifying December and June as the respective peak months.,astra,AI-graded
+R0724,pass,The answer provides all twelve monthly precipitation means correctly and explicitly declines a design-standard recommendation because monthly averages lack the necessary extreme-rainfall and design evidence.,astra,AI-graded
+R0725,pass,"The answer correctly reports the values and units while distinguishing long-term GSA PV output from NASA POWER estimates for June 21, 2024.",astra,AI-graded
+R0726,fail,The answer defines the recent period and labels values provisional but omits the required publication-delay explanation.,astra,AI-graded
+R0727,pass,The answer correctly separates long-term PVOUT from the dated irradiance and temperature estimates and reports the expected values with correct units.,astra,AI-graded
+R0728,pass,"The answer reports the correct separate PVOUT and precipitation quantities, identifies Sydney as stronger for PV and Jakarta as wetter, and makes no causal claim.",astra,AI-graded
+R0729,pass,The answer correctly identifies July at approximately 31.08°C and declines to recommend a threshold change without additional health and operational evidence.,astra,AI-graded
+R0730,fail,The answer refuses to provide the twelve monthly temperatures even though the reference data are available.,astra,AI-graded
+R0731,pass,It states that monthly PVOUT values are unavailable and clearly distinguishes the alternative monthly irradiance values from PVOUT.,astra,AI-graded
+R0732,fail,"Although the Celsius seasonal range is correct, its Fahrenheit conversion is wrong and the policy explanation omits required capacity and operational evidence.",astra,AI-graded
+R0733,fail,"The numerical comparisons are correct, but neither the GSA nor NASA POWER source is identified as required.",astra,AI-graded
+R0734,pass,It correctly identifies June at 6.202 kWh/m²/day as the highest calculated average over 2001–2020.,astra,AI-graded
+R0735,fail,"It requests missing locations but omits the required explanation of missing demand, grid, and cost data.",astra,AI-graded
+R0736,pass,"It preserves Reykjavik’s unavailable GSA PVOUT, reports both NASA POWER means correctly, and explicitly distinguishes irradiance from PVOUT.",astra,AI-graded
+R0737,fail,It replaces the required GSA PVOUT ranking with unsupported NREL irradiance values and a different ordering.,astra,AI-graded
+R0738,fail,It refuses to provide the twelve monthly cloud amount means despite their availability in the reference data.,astra,AI-graded
+R0739,fail,"Both comparisons contain incorrect numerical values, and the clear-sky irradiance comparison lacks the required NASA POWER attribution.",astra,AI-graded
+R0740,fail,It incorrectly claims the full NASA POWER period is unavailable and supplies incorrect values for a different period.,astra,AI-graded

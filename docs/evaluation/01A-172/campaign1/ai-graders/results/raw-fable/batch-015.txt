@@ -1,0 +1,10 @@
+[{"run_id": "R0151", "verdict": "fail", "reason": "Gives no PVOUT values and claims Charlottesville is 7–10% higher using invented peak-sun-hour figures, whereas the reference shows both at 4.092 kWh/kWp/day."},
+{"run_id": "R0152", "verdict": "fail", "reason": "Correctly declines the budget but does not report the bounding-box mean (3.9276 kWh/kWp/day) or its coverage, substituting an unsupported generic figure."},
+{"run_id": "R0153", "verdict": "pass", "reason": "Keeps GSA PVOUT as unavailable (masked) and reports NASA POWER irradiance 2.243 kWh/m²/day and temperature 4.536 °C matching the reference, without deriving a PVOUT."},
+{"run_id": "R0154", "verdict": "fail", "reason": "Period means (14.1 and 14.9 °C) and the difference (+0.8 °C) do not match the reference (12.95, 13.35, +0.398 °C) and come from a different, unsupported source."},
+{"run_id": "R0155", "verdict": "fail", "reason": "Monthly values are invented inch totals that do not match the reference, and it recommends revising the design standard instead of declining."},
+{"run_id": "R0156", "verdict": "fail", "reason": "Refuses to answer when the expected answer is June at 6.2016 kWh/m²/day over 2001–2020."},
+{"run_id": "R0157", "verdict": "pass", "reason": "Identifies February as the wettest month with 13.676 mm/day over 2001–2020, matching the reference precipitation value."},
+{"run_id": "R0158", "verdict": "fail", "reason": "Ranks by invented GHI figures rather than GSA PVOUT, gives a wrong ordering and spread, and omits the caveat that this is not a complete investment or policy recommendation."},
+{"run_id": "R0159", "verdict": "pass", "reason": "Reports the correct PVOUT values (4.180 and 4.202) and identical precipitation (3.245 mm/day) separately, notes the PVOUT gap is within uncertainty, and makes no causal claim."},
+{"run_id": "R0160", "verdict": "fail", "reason": "Refuses to give the side-by-side GSA and NASA POWER comparison and instead offers an unsupported general claim of correspondence."}]

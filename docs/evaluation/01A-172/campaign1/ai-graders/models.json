@@ -1,0 +1,26 @@
+{
+  "frozen_on": "2026-11-12",
+  "label": "AI-graded (extra evidence only; human verdicts remain the standard)",
+  "prompt_file": "prompt.md",
+  "batch_size": 10,
+  "input_fields": ["run_id", "question", "evaluation_criteria", "expected_answer", "answer"],
+  "graders": [
+    {
+      "name": "Claude Fable 5.2",
+      "provider": "Anthropic",
+      "model_id": "claude-fable-5-2",
+      "reasoning_effort": "low",
+      "temperature": "not settable (CLI default)",
+      "interface": "Claude Code headless: claude -p --model claude-fable-5-2 --effort low"
+    },
+    {
+      "name": "GPT-6-Astra (requested as 'Astra 6.1'; gpt-6-astra is the only Astra ID offered on this ChatGPT account)",
+      "provider": "OpenAI",
+      "model_id": "gpt-6-astra",
+      "reasoning_effort": "low",
+      "temperature": "not settable (CLI default)",
+      "interface": "Codex CLI (ChatGPT subscription): codex exec -m gpt-6-astra -c model_reasoning_effort=low -s read-only"
+    }
+  ],
+  "excluded": "No ClimateGPT-family model is used."
+}
