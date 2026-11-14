@@ -1,0 +1,507 @@
+{
+  "settings": {
+    "steps": "docs/evaluation/01A-223/01A-223-mcp-20261103-steps.json",
+    "steps_sha256": "5fd8faa1d5e8967207efe6cad3cdd52c0a98c8973f898e82d57e7e9d412c052e",
+    "run_date": "2026-11-03",
+    "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "chat_template_sha256": "5186f0defcd7f232382c7f0aebcd2252d073bb921ab240e407b7ae8745d2b29b",
+    "nasa_power_dataset_version": "nasa-power-daily-20261021-r20261024T061501681212Z",
+    "commit": "6d84a1e0000a38da3f81d7b865ed6cf66ab7545f",
+    "host": "macOS 15.7.4, Python 3.11.15",
+    "model_requests_sent": 0
+  },
+  "variants": {
+    "frozen": {
+      "requests": 237,
+      "total": 1449597,
+      "mean": 6116.4,
+      "median": 5609,
+      "p95": 9310.2,
+      "max": 17424,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "off",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "Control: frozen Campaign 1 system prompt, tool descriptions and results",
+      "median_by_component": {
+        "system_prompt": 41,
+        "tool_schemas": 4785
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 932445,
+        "mean": 6907.0,
+        "median": 6571,
+        "p95": 9418.4,
+        "max": 17424,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 517152,
+        "mean": 5070.1,
+        "median": 5067.0,
+        "p95": 5092.0,
+        "max": 5099
+      },
+      "vs_frozen": {
+        "total": 0,
+        "total_percent": 0.0,
+        "median": 0,
+        "requests_higher": 0,
+        "requests_lower": 0
+      }
+    },
+    "date": {
+      "requests": 237,
+      "total": 1453863,
+      "mean": 6134.4,
+      "median": 5627,
+      "p95": 9328.2,
+      "max": 17442,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "System prompt ends with today's date (UTC, ISO), read once from the run clock and the same in every request of the run",
+      "median_by_component": {
+        "system_prompt": 59,
+        "tool_schemas": 4785
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 934875,
+        "mean": 6925.0,
+        "median": 6589,
+        "p95": 9436.4,
+        "max": 17442,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 518988,
+        "mean": 5088.1,
+        "median": 5085.0,
+        "p95": 5110.0,
+        "max": 5117
+      },
+      "vs_frozen": {
+        "total": 4266,
+        "total_percent": 0.29,
+        "median": 18,
+        "requests_higher": 237,
+        "requests_lower": 0
+      }
+    },
+    "wording": {
+      "requests": 237,
+      "total": 1455996,
+      "mean": 6143.4,
+      "median": 5636,
+      "p95": 9337.2,
+      "max": 17451,
+      "settings": {
+        "system_prompt_version": "v2-both-families",
+        "system_prompt_date": "off",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "System prompt names both tool families (Global Solar Atlas and NASA POWER) instead of the Global Solar Atlas tools only",
+      "median_by_component": {
+        "system_prompt": 68,
+        "tool_schemas": 4785
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 936090,
+        "mean": 6934.0,
+        "median": 6598,
+        "p95": 9445.4,
+        "max": 17451,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 519906,
+        "mean": 5097.1,
+        "median": 5094.0,
+        "p95": 5119.0,
+        "max": 5126
+      },
+      "vs_frozen": {
+        "total": 6399,
+        "total_percent": 0.44,
+        "median": 27,
+        "requests_higher": 237,
+        "requests_lower": 0
+      }
+    },
+    "qualifications": {
+      "requests": 237,
+      "total": 1482044,
+      "mean": 6253.4,
+      "median": 5745,
+      "p95": 9177.0,
+      "max": 16655,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "off",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-description",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "Fixed qualification sentences removed from every successful result and stated once in the tool description; result-specific caveats stay in the result",
+      "median_by_component": {
+        "system_prompt": 41,
+        "tool_schemas": 5006
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 942350,
+        "mean": 6980.4,
+        "median": 6623,
+        "p95": 9353.2,
+        "max": 16655,
+        "median_tool_result_tokens": 1242
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 539694,
+        "mean": 5291.1,
+        "median": 5288.0,
+        "p95": 5313.0,
+        "max": 5320
+      },
+      "vs_frozen": {
+        "total": 32447,
+        "total_percent": 2.24,
+        "median": 136,
+        "requests_higher": 212,
+        "requests_lower": 25
+      }
+    },
+    "schema": {
+      "requests": 237,
+      "total": 1176810,
+      "mean": 4965.4,
+      "median": 4458,
+      "p95": 8159.2,
+      "max": 16273,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "off",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "Shorter tool and parameter descriptions (no worked examples or result-layout text) and no schema title keys; constraints unchanged",
+      "median_by_component": {
+        "system_prompt": 41,
+        "tool_schemas": 3634
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 777060,
+        "mean": 5756.0,
+        "median": 5420,
+        "p95": 8267.4,
+        "max": 16273,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 399750,
+        "mean": 3919.1,
+        "median": 3916.0,
+        "p95": 3941.0,
+        "max": 3948
+      },
+      "vs_frozen": {
+        "total": -272787,
+        "total_percent": -18.82,
+        "median": -1151,
+        "requests_higher": 0,
+        "requests_lower": 237
+      }
+    },
+    "results": {
+      "requests": 237,
+      "total": 1414854,
+      "mean": 5969.8,
+      "median": 5566,
+      "p95": 8460.0,
+      "max": 15028,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "off",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "compact-v1"
+      },
+      "change": "Compact results: null and empty fields, fixed reconstruction notes and repeated provenance removed; daily rows give constant fields once",
+      "median_by_component": {
+        "system_prompt": 41,
+        "tool_schemas": 4857
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 890358,
+        "mean": 6595.2,
+        "median": 6417,
+        "p95": 8536.9,
+        "max": 15028,
+        "median_tool_result_tokens": 1092
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 524496,
+        "mean": 5142.1,
+        "median": 5139.0,
+        "p95": 5164.0,
+        "max": 5171
+      },
+      "vs_frozen": {
+        "total": -34743,
+        "total_percent": -2.4,
+        "median": -43,
+        "requests_higher": 113,
+        "requests_lower": 124
+      }
+    },
+    "step-1-date": {
+      "requests": 237,
+      "total": 1453863,
+      "mean": 6134.4,
+      "median": 5627,
+      "p95": 9328.2,
+      "max": 17442,
+      "settings": {
+        "system_prompt_version": "frozen",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "date",
+      "median_by_component": {
+        "system_prompt": 59,
+        "tool_schemas": 4785
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 934875,
+        "mean": 6925.0,
+        "median": 6589,
+        "p95": 9436.4,
+        "max": 17442,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 518988,
+        "mean": 5088.1,
+        "median": 5085.0,
+        "p95": 5110.0,
+        "max": 5117
+      },
+      "vs_frozen": {
+        "total": 4266,
+        "total_percent": 0.29,
+        "median": 18,
+        "requests_higher": 237,
+        "requests_lower": 0
+      }
+    },
+    "step-2-wording": {
+      "requests": 237,
+      "total": 1460262,
+      "mean": 6161.4,
+      "median": 5654,
+      "p95": 9355.2,
+      "max": 17469,
+      "settings": {
+        "system_prompt_version": "v2-both-families",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-result",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "+ wording",
+      "median_by_component": {
+        "system_prompt": 86,
+        "tool_schemas": 4785
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 938520,
+        "mean": 6952.0,
+        "median": 6616,
+        "p95": 9463.4,
+        "max": 17469,
+        "median_tool_result_tokens": 1326
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 521742,
+        "mean": 5115.1,
+        "median": 5112.0,
+        "p95": 5137.0,
+        "max": 5144
+      },
+      "vs_frozen": {
+        "total": 10665,
+        "total_percent": 0.74,
+        "median": 45,
+        "requests_higher": 237,
+        "requests_lower": 0
+      }
+    },
+    "step-3-qualifications": {
+      "requests": 237,
+      "total": 1492709,
+      "mean": 6298.4,
+      "median": 5790,
+      "p95": 9222.0,
+      "max": 16700,
+      "settings": {
+        "system_prompt_version": "v2-both-families",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "frozen",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-description",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "+ qualifications in descriptions",
+      "median_by_component": {
+        "system_prompt": 86,
+        "tool_schemas": 5006
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 948425,
+        "mean": 7025.4,
+        "median": 6668,
+        "p95": 9398.2,
+        "max": 16700,
+        "median_tool_result_tokens": 1242
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 544284,
+        "mean": 5336.1,
+        "median": 5333.0,
+        "p95": 5358.0,
+        "max": 5365
+      },
+      "vs_frozen": {
+        "total": 43112,
+        "total_percent": 2.97,
+        "median": 181,
+        "requests_higher": 221,
+        "requests_lower": 16
+      }
+    },
+    "step-4-schema": {
+      "requests": 237,
+      "total": 1221107,
+      "mean": 5152.4,
+      "median": 4644,
+      "p95": 8076.0,
+      "max": 15554,
+      "settings": {
+        "system_prompt_version": "v2-both-families",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-description",
+        "TEAM_AURORA_RESULT_FORMAT": "frozen"
+      },
+      "change": "+ short schemas",
+      "median_by_component": {
+        "system_prompt": 86,
+        "tool_schemas": 3860
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 793715,
+        "mean": 5879.4,
+        "median": 5522,
+        "p95": 8252.2,
+        "max": 15554,
+        "median_tool_result_tokens": 1242
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 427392,
+        "mean": 4190.1,
+        "median": 4187.0,
+        "p95": 4212.0,
+        "max": 4219
+      },
+      "vs_frozen": {
+        "total": -228490,
+        "total_percent": -15.76,
+        "median": -965,
+        "requests_higher": 0,
+        "requests_lower": 237
+      }
+    },
+    "all": {
+      "requests": 237,
+      "total": 1186223,
+      "mean": 5005.2,
+      "median": 4599,
+      "p95": 7209.6,
+      "max": 13161,
+      "settings": {
+        "system_prompt_version": "v2-both-families",
+        "system_prompt_date": "run",
+        "TEAM_AURORA_TOOL_DESCRIPTIONS": "short-v1",
+        "TEAM_AURORA_RESULT_QUALIFICATIONS": "in-description",
+        "TEAM_AURORA_RESULT_FORMAT": "compact-v1"
+      },
+      "change": "All five changes together (date, wording, qualifications in descriptions, short schemas, compact results)",
+      "median_by_component": {
+        "system_prompt": 86,
+        "tool_schemas": 3931
+      },
+      "requests_with_tool_results": {
+        "requests": 135,
+        "total": 751589,
+        "mean": 5567.3,
+        "median": 5474,
+        "p95": 7391.9,
+        "max": 13161,
+        "median_tool_result_tokens": 864
+      },
+      "requests_without_tool_results": {
+        "requests": 102,
+        "total": 434634,
+        "mean": 4261.1,
+        "median": 4258.0,
+        "p95": 4283.0,
+        "max": 4290
+      },
+      "vs_frozen": {
+        "total": -263374,
+        "total_percent": -18.17,
+        "median": -1010,
+        "requests_higher": 0,
+        "requests_lower": 237
+      }
+    }
+  },
+  "frozen_replay_against_server_counts": {
+    "requests_with_stored_count": 237,
+    "first_requests": 102,
+    "first_requests_equal_to_server_count": 102,
+    "all_requests_equal_to_server_count": 102,
+    "stored_total": 1812883
+  },
+  "tool_calls_executed_locally": 696
+}

@@ -18,6 +18,7 @@ from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
 from pydantic import Field
 
+from src.mcp import model_facing
 from src.mcp import tool_descriptions as describe
 from src.mcp.gsa_comparison import ComparisonInputError, compare_records
 
@@ -89,7 +90,12 @@ def _error_response(
 def _success_response(
     payload: dict[str, Any],
 ) -> CallToolResult:
-    """Return a structured MCP result with isError set to false."""
+    """Return a structured MCP result with isError set to false.
+
+    The payload is unchanged unless a model-facing variant is selected
+    (src/mcp/model_facing.py; off by default).
+    """
+    payload = model_facing.present_result(payload, model_facing.settings())
     return CallToolResult(
         content=[
             TextContent(
@@ -132,6 +138,7 @@ class TeamAuroraServer(MCPServer):
         """The tools with the prepared labels as the only place values."""
 
         tools = await super().list_tools()
+        chosen = model_facing.settings()
         for tool in tools:
             schema = {
                 **tool.input_schema,
@@ -195,6 +202,12 @@ class TeamAuroraServer(MCPServer):
                 pass
 
             schema["properties"] = properties
+            # Opt-in description and schema variants; not used by default.
+            if not chosen.frozen:
+                tool.description = model_facing.tool_description(
+                    tool.name, chosen, tool.description
+                )
+                schema = model_facing.tool_schema(tool.name, schema, chosen)
             tool.input_schema = schema
 
         return tools
