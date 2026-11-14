@@ -77,7 +77,7 @@ an invalid request or a failed download.
 | `coverage_status` | Meaning |
 |---|---|
 | `existing` | An automated test exists in the repository |
-| `executed_recorded` | Run by hand in Sprint 3 with recorded evidence; not an automated CI test |
+| `executed_recorded` | Run by hand (Sprint 3) or in a Sprint 4 evaluation campaign, with recorded evidence; not an automated CI test |
 | `planned_sprint_3` | To be written and run in Sprint 3 |
 | `planned_sprint_4` | Part of the Sprint 4 end-to-end campaign |
 | `no_test_documented` | No test, with the reason in `notes` |
@@ -214,6 +214,77 @@ Campaign 1, 01A-171).**
 - [ ] Traceability validation script passes; pull request reviewed and merged (script passes locally and on the VM)
 - [ ] Verifier: Pooja Shah
 
+## 5b. Sprint 4 close-out (01A-203, 14 November 2026)
+
+On `main` at `d3454c1`, after Campaign 1 (01A-171), its grading (01A-172) and
+Campaign 2 (01A-174, PR #157) were merged. The 15 `planned_sprint_4` rows are
+closed. No row is planned any more.
+
+| Coverage of the 96 requirements | 28 Oct | 14 Nov |
+|---|---|---|
+| At least one existing automated test | 79 | 82 |
+| ...of which the tests cover only part of the requirement | 6 | 6 |
+| Executed with recorded evidence (hand run or campaign) | 7 | 11 |
+| Sprint 4 end-to-end only (planned) | 7 | 0 |
+| No test, with a documented reason | 3 | 3 |
+
+Rows: 89 `existing`, 24 `executed_recorded`, 0 `planned_sprint_3`, 0
+`planned_sprint_4`, 3 `no_test_documented`. The matrix names 132 automated
+tests and the check finds all of them.
+
+**Eleven acceptance rows** (`TC-ACC-*`) are now `executed_recorded`. Ten are
+scored from the graded runs of both campaigns
+(`docs/evaluation/01A-172/campaign1/graded.json` and the Campaign 2 graded
+file under `docs/evaluation/01A-174/evidence/campaign2/`). The question set of
+each row is the bank questions tagged with the requirement plus the questions
+the 01A-137 plan names for that test. The rates are **automatic verdicts**:
+the human review of the 740 flagged Campaign 1 runs (01A-172) is not done, so
+they may change. A run verdict grades the whole answer, not only the one
+requirement.
+
+| Test | Questions | Campaign 1 MCP | Campaign 1 baseline | Campaign 2 MCP |
+|---|---|---|---|---|
+| TC-ACC-U4 | 41 | 121/123 (98.4%) | 4/123 (3.3%) | 120/123 (97.6%) |
+| TC-ACC-S6 | 8 | 24/24 (100%) | 2/24 (8.3%) | 24/24 (100%) |
+| TC-ACC-S7 | 42 | 99/126 (78.6%) | 0/126 (0%) | 98/126 (77.8%) |
+| TC-ACC-T4 | 32 | 84/96 (87.5%) | 38/96 (39.6%) | 88/96 (91.7%) |
+| TC-ACC-A1 | 47 | 130/141 (92.2%) | 115/141 (81.6%) | 131/141 (92.9%) |
+| TC-ACC-X1 | 27 | 40/81 (49.4%) | 1/81 (1.2%) | 43/81 (53.1%) |
+| TC-ACC-W3 | 2 | 5/6 (83.3%) | 6/6 (100%) | 4/6 (66.7%) |
+| TC-ACC-PF4 | 42 | 96/126 (76.2%) | 0/126 (0%) | 95/126 (75.4%) |
+| TC-ACC-SYS1 | 147 | 397/441 (90.0%) | 42/441 (9.5%) | 404/441 (91.6%) |
+| TC-ACC-SYS2 | 51 | 142/153 (92.8%) | 126/153 (82.4%) | 143/153 (93.5%) |
+
+`TC-ACC-SYS3` uses the one real endpoint failure of Campaign 1
+(`connection_error` at B022 repeat 1, `docs/evaluation/01A-171/RUN-LOG.md`):
+the runner recorded it against the question and gave no value. The tool-fault
+side is covered by the fault fixture server tests it names. Not run: the three
+seed questions through ClimateGPT against the fault fixture server, so how the
+model words a tool failure is not recorded.
+
+**Four non-acceptance rows.** `TC-SYS-S7`, `TC-SYS-L2` and `TC-SYS-L3` are now
+`existing`: tests merged since October assert the "Cannot answer" roof and
+site wording, the 31-day and 3-parameter NASA POWER limit, and the
+limitations list on results. `TC-UNIT-PF4` is `executed_recorded` from the
+01A-129 decision-boundary demonstration (component level; the stable test ID
+keeps `UNIT`).
+
+**Weak results, recorded rather than hidden.** Cross-source answers
+(`TC-ACC-X1`) fail about half the time, and `TC-ACC-W3` rests on two
+questions. These are results of executed tests, not open coverage.
+
+**Evidence paths.** The check now also confirms that every repository path in
+the `evidence` column exists (test `tests/unit/test_check_traceability_matrix.py`).
+
+**01A-203 exit criteria.**
+
+- [x] No row has coverage_status planned_sprint_3 or planned_sprint_4
+- [x] Each of the 4 no-test rows has a test or a written reason
+- [x] Each partly covered requirement re-assessed and its status explained
+- [x] Every evidence path in the matrix exists on main (the check confirms every path; all were on `main` at `d3454c1` before this branch)
+- [ ] Traceability validation script passes; pull request reviewed and merged (passes locally and on the VM; review and merge pending)
+- [ ] Verifier: Pooja Shah
+
 ## 6. How to check the matrix
 
 From the repository root:
@@ -225,7 +296,8 @@ python scripts/validation/check_traceability_matrix.py docs/testing/01A-132-requ
 The script confirms that all 75 requirements of 01A-74 are in the matrix,
 that every automated test named in the matrix exists, that test IDs are
 unique, that levels and statuses use the agreed vocabulary, and that all 34
-catalogue questions are linked. It also lists the partly covered requirements. It prints the coverage summary and exits with
+catalogue questions are linked, and that every repository path in the
+`evidence` column exists. It also lists the partly covered requirements. It prints the coverage summary and exits with
 1 on any problem.
 
 ## 7. How to keep it current

@@ -3,7 +3,8 @@
 Confirms that every 01A-74 requirement appears in the matrix, that every
 automated test named in the matrix exists, that test IDs are unique, that each
 row uses the agreed vocabulary (test levels from 01A-131), and that all 34
-catalogue questions are linked. Prints a coverage summary.
+catalogue questions are linked, and that every repository path named in the
+evidence column exists. Prints a coverage summary.
 
 Usage (from the repository root):
     python scripts/validation/check_traceability_matrix.py MATRIX.csv
@@ -35,6 +36,12 @@ LEVELS = (
     "None",
 )
 QUESTIONS = 34
+# repository paths named in the evidence column (01A-203)
+EVIDENCE_PATH = re.compile(r"\b(?:docs|tests|scripts|src|data)/[\w./-]*")
+
+
+def evidence_paths(text):
+    return [m.rstrip(".") for m in EVIDENCE_PATH.findall(text)]
 
 
 def linked_questions(rows):
@@ -98,6 +105,9 @@ def main(argv):
             if function not in cache.setdefault(path, test_functions(path)):
                 problems.append(f"{label}: test not found: {node}")
             automated.add(node)
+        for evidence in evidence_paths(row["evidence"]):
+            if not (ROOT / evidence).exists():
+                problems.append(f"{label}: evidence path not found: {evidence}")
 
     missing = sorted(set(range(1, QUESTIONS + 1)) - linked_questions(rows))
     if missing:
