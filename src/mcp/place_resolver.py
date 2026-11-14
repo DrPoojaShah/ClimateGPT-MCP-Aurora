@@ -373,17 +373,12 @@ class Resolver:
             raise self._error("unknown", query)
         cities = self._named(name)
         areas = self._areas_named(name)
-        # An area that holds every city of this name is not a second meaning
-        # for a point tool: Madrid the city lies in Madrid the region.
-        other_areas = [
-            area
-            for area in areas
-            if not cities or not all(area.contains(c) for c in cities)
-        ]
-        if len(cities) == 1 and not other_areas:
+        # Any area of the same name is a second meaning, even one that holds
+        # the city: "Madrid" may be the city or the region around it.
+        if len(cities) == 1 and not areas:
             return cities[0]
         if cities:
-            raise self._error("ambiguous", query, cities, other_areas)
+            raise self._error("ambiguous", query, cities, areas)
         if areas:
             raise self._error("area_not_a_place", query, (), areas)
 

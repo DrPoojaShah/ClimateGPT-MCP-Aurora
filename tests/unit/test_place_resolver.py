@@ -102,12 +102,20 @@ def test_every_place_is_ambiguous_once_a_same_named_city_exists(row):
     assert resolver.resolve(f"{city}, {other.name}").place_id == twin["place_id"]
 
 
-def test_city_name_alone_resolves_unless_it_is_also_another_area():
+# Cities that share their name with an area: the area holding them
+# (Madrid, Lagos, Cairo, Beijing, Jakarta) or another one (Washington).
+SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
+
+
+def test_city_name_alone_resolves_unless_it_is_also_an_area():
     for row in ROWS:
         city = row["place"].split(",")[0]
-        if city == "Washington":
-            # The city in DC, and the state that holds Seattle.
-            assert _refused(REAL, city).kind == "ambiguous"
+        if city in SAME_NAMED_AS_AN_AREA:
+            # "Madrid" may be the city or the region around it: both listed.
+            error = _refused(REAL, city)
+            assert error.kind == "ambiguous"
+            assert error.matches[0]["place"] == row["place"]
+            assert [m["kind"] for m in error.matches][1:] == ["subdivision"]
         else:
             assert REAL.resolve(city).label == row["place"]
 
@@ -120,7 +128,6 @@ def test_city_name_alone_resolves_unless_it_is_also_another_area():
         ("George Mason University, Fairfax", "Fairfax, VA (GMU)"),
         ("Fairfax", "Fairfax, VA (GMU)"),
         ("Richmond", "Richmond, VA"),
-        ("Madrid", "Madrid, Spain"),
         ("Nairobi", "Nairobi, Kenya"),
         ("Reykjavik", "Reykjavik, Iceland"),
         ("Virginia Beach", "Virginia Beach, VA"),
@@ -355,9 +362,12 @@ def test_georgia_the_country_the_state_and_a_town():
     }
 
 
-def test_city_states_resolve_to_the_city_inside_the_same_named_country():
-    assert WORLD.resolve("Singapore").label == "Singapore, Singapore"
-    assert WORLD.resolve("Luxembourg").label == "Luxembourg, Luxembourg"
+def test_city_states_are_ambiguous_with_the_same_named_country():
+    # The city or the country of the same name: never one chosen silently.
+    assert _refused(WORLD, "Singapore").kind == "ambiguous"
+    assert _refused(WORLD, "Luxembourg").kind == "ambiguous"
+    assert WORLD.resolve("Singapore, Singapore").label == "Singapore, Singapore"
+    assert WORLD.resolve("Luxembourg, Luxembourg").label == "Luxembourg, Luxembourg"
     # The country code is the country, not the city.
     assert _refused(WORLD, "SGP").kind == "area_not_a_place"
     assert _refused(WORLD, "LUX").matches[0]["kind"] == "country"
@@ -368,7 +378,8 @@ def test_mexico_is_the_country_and_mexico_city_is_the_city():
     assert error.kind == "area_not_a_place"
     assert error.matches[0]["code"] == "MEX"
     assert error.matches[0]["prepared_places"] == ["Mexico City, Mexico"]
-    assert WORLD.resolve("Mexico City").label == "Mexico City, Mexico"
+    # The city, or the subdivision of the same name (MX-CMX).
+    assert _refused(WORLD, "Mexico City").kind == "ambiguous"
     assert WORLD.resolve("CDMX").label == "Mexico City, Mexico"
     assert WORLD.resolve("Mexico City, Mexico").label == "Mexico City, Mexico"
 
@@ -448,8 +459,6 @@ def test_a_bracketed_qualifier_that_does_not_fit_is_refused(query):
 @pytest.mark.parametrize(
     "query, label",
     [
-        ("Madrid (Spain)", "Madrid, Spain"),
-        ("Madrid (ESP)", "Madrid, Spain"),
         ("Fairfax (GMU)", "Fairfax, VA (GMU)"),
         ("Fairfax (Virginia)", "Fairfax, VA (GMU)"),
         ("Fairfax, Virginia (GMU)", "Fairfax, VA (GMU)"),
@@ -457,7 +466,6 @@ def test_a_bracketed_qualifier_that_does_not_fit_is_refused(query):
         ("Calama (Atacama)", "Calama, Chile (Atacama)"),
         ("Calama, CHL (Atacama)", "Calama, Chile (Atacama)"),
         ("Bristol (Virginia)", "Bristol, VA"),
-        ("Madrid (Spain) (ES-MD)", "Madrid, Spain"),
     ],
 )
 def test_a_bracketed_qualifier_that_fits_is_accepted(query, label):
@@ -576,7 +584,6 @@ def test_symbols_that_cannot_be_read_are_refused_not_ignored(query):
 @pytest.mark.parametrize(
     "query, label",
     [
-        ("Madrid.", "Madrid, Spain"),
         ("Madrid - Spain", "Madrid, Spain"),
         ("Madrid/Spain", "Madrid, Spain"),
         ("Madrid: Spain", "Madrid, Spain"),
@@ -599,6 +606,21 @@ def test_accents_typed_either_way_are_the_same_name():
     assert unicodedata.normalize("NFC", decomposed) == composed
     for name in (composed, decomposed, f"{decomposed}, Iceland", f"{decomposed} (ISL)"):
         assert REAL.resolve(name).label == "Reykjavik, Iceland", name
-    assert REAL.resolve("Bei\u0301jing").label == "Beijing, China"
+    assert REAL.resolve("Bei\u0301jing, China").label == "Beijing, China"
     # A combining mark does not smuggle in an unreadable symbol.
     assert _refused(REAL, "Madrid \u0301\U0001f1e9\U0001f1ea").kind == "unknown"
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["Madrid", "Madrid.", "Madrid (Spain)", "Madrid (ESP)", "Madrid (Spain) (ES-MD)"],
+)
+def test_madrid_alone_is_the_city_or_the_region(query):
+    """A qualifier that fits both meanings leaves both; none is chosen."""
+
+    error = _refused(REAL, query)
+    assert error.kind == "ambiguous"
+    assert [m.get("place") or m["code"] for m in error.matches] == [
+        "Madrid, Spain",
+        "ES-MD",
+    ]

@@ -11,10 +11,10 @@ Each distinct call is classified:
 
 - ``same``: on and off give byte-identical results;
 - ``now_resolves``: off is an error, on returns data;
-- ``now_structured_error``: off returned data or an unstructured error, on
-  returns a structured place error (ambiguous / area_not_a_place / unknown);
+- ``now_structured_error``: off was already an error, on returns a
+  structured place error (ambiguous / area_not_a_place / unknown);
 - ``regression``: anything else (on returns different data, or on fails
-  where off succeeded without a structured place error).
+  where off succeeded, even with a structured place error).
 
 Usage: python scripts/data/place_codes_campaign1_replay.py OUT_DIR
 """

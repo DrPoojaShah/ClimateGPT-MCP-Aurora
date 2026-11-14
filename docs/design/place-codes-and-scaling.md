@@ -57,7 +57,7 @@ correctly, and that finding stands.
 |---|---|---|
 | Place ID | `geonames:3117735` | Madrid, Spain |
 | The label, as before | `Madrid, Spain` | Madrid, Spain |
-| The city alone | `Madrid`, `Fairfax`, `Reykjavík` | the one prepared place of that name |
+| The city alone | `Fairfax`, `Nairobi`, `Reykjavík` | the one prepared place of that name, when no area has the same name |
 | The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ESP`, `Richmond VA` | that place |
 | A reviewed alias (`config/place_aliases.csv`) | `Peking`, `GMU`, `Washington D.C.` | Beijing, Fairfax, Washington |
 
@@ -77,11 +77,14 @@ Rules worth knowing:
 
 - A country or subdivision is never answered with a city inside it. The
   tools return values for points.
-- A city inside the area of the same name is the city: `Madrid` is the city,
-  although the region is also called Madrid. A city and a *different* area
-  of the same name are ambiguous: `Washington`.
+- A city and any area of the same name are ambiguous, even when the area
+  holds the city: `Madrid` may be the city or the region of Madrid, and
+  `Washington` the city in DC or the state. Both are listed and neither is
+  chosen; `Madrid, Spain`, `Madrid, ESP` or `geonames:3117735` name the
+  city. The prepared cities this affects are Madrid, Lagos, Cairo, Beijing,
+  Jakarta and Washington.
 - Every word counts. Text in brackets must agree with the place: `Madrid
-  (Spain)` and `Fairfax (GMU)` resolve, `Madrid (Germany)` and `Fairfax, VA
+  (ESP)` is still the city or the region, `Fairfax (GMU)` resolves, `Madrid (Germany)` and `Fairfax, VA
   (not GMU)` are refused. `North Madrid`, `Madrid, Spain, Germany` and
   `Madrid 德国` are unknown. A bracket can also choose between matches:
   `Washington (DC)` is the city; `Washington (Germany)` is unknown. A name
@@ -90,10 +93,11 @@ Rules worth knowing:
   Tennessee), Springfield, Georgia (the country, the state and a town),
   Singapore, Luxembourg, Mexico and Mexico City
   (`tests/unit/test_place_resolver.py`).
-- The eleven name forms that were rejected on 13 and 14 October (01A-152
-  finding 8) all resolve: `Fairfax, Virginia`, `George Mason University,
-  Fairfax`, `Fairfax`, `Richmond`, `Madrid`, `Nairobi`, `Reykjavik`,
-  `Virginia Beach`, `Norfolk`, `Arlington`, `Bristol`.
+- Of the eleven name forms rejected on 13 and 14 October (01A-152 finding
+  8), ten resolve: `Fairfax, Virginia`, `George Mason University, Fairfax`,
+  `Fairfax`, `Richmond`, `Nairobi`, `Reykjavik`, `Virginia Beach`,
+  `Norfolk`, `Arlington`, `Bristol`. `Madrid` returns `ambiguous` (the city
+  or the region) with `Madrid, Spain` listed first.
 
 What the model sees when on: only the `place` and `places` arguments change.
 The list of 26 allowed labels is removed from those five schemas and the

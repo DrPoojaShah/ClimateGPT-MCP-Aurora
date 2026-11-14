@@ -34,6 +34,9 @@ GSA_COMPARE = outputs.GSA_COMPARE
 NASA_TOOLS = (outputs.NASA_DAILY, outputs.NASA_SEASONAL, outputs.NASA_PERIODS)
 PLACE_TOOLS = (GSA_POINT, *NASA_TOOLS)
 
+# Cities whose bare name is also an area (the city or the region).
+SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
+
 
 def _tools():
     return outputs._tool_list(server)
@@ -193,7 +196,7 @@ def test_on_id_label_and_names_give_the_label_result(on, row):
         f"{city}, {row['country_iso3']}",
         f"{city}, {row['subdivision_iso']}",
     ]
-    if city != "Washington":
+    if city not in SAME_NAMED_AS_AN_AREA:
         forms.append(city)
     else:
         forms = [f for f in forms if not f.endswith("USA")]
@@ -297,18 +300,18 @@ def test_on_comparison_accepts_ids_and_names_and_refuses_ambiguous(on):
     assert expected["isError"] is False
     for places in (
         ["geonames:3117735", "geonames:184745"],
-        ["Madrid", "Nairobi, KEN"],
+        ["Madrid, ESP", "Nairobi, KEN"],
         ["madrid, spain", "Nairobi"],
     ):
         assert json.dumps(_call(GSA_COMPARE, {"places": places})) == json.dumps(
             expected
         ), places
-    refused = _call(GSA_COMPARE, {"places": ["Madrid", "Washington"]})
+    refused = _call(GSA_COMPARE, {"places": ["Madrid, ESP", "Washington"]})
     assert refused["isError"] is True
     error = refused["structuredContent"]["place_error"]
     assert (error["argument"], error["kind"]) == ("places[1]", "ambiguous")
     # The same place twice, under two names, is still refused as before.
-    same = _call(GSA_COMPARE, {"places": ["Madrid", "geonames:3117735"]})
+    same = _call(GSA_COMPARE, {"places": ["Madrid, ESP", "geonames:3117735"]})
     assert same["isError"] is True
     assert "place_error" not in same["structuredContent"]
     # An area is not a place for the comparison either.
@@ -361,7 +364,7 @@ def test_on_other_arguments_are_still_checked(on):
     wrong_type = _call(GSA_POINT, {"place": 5})
     assert wrong_type["isError"] is True
     assert "place_error" not in wrong_type["structuredContent"]
-    extra = _call(GSA_POINT, {"place": "Madrid", "unit": "kWh"})
+    extra = _call(GSA_POINT, {"place": "Madrid, ESP", "unit": "kWh"})
     assert extra["isError"] is True
     assert "Unknown arguments" in extra["structuredContent"]["message"]
     area = _call(outputs.GSA_AREA, {"area_name": "Virginia bounding box"})
@@ -374,7 +377,7 @@ def test_on_unreadable_codes_are_reported_not_guessed(on, monkeypatch, tmp_path)
 
     monkeypatch.setattr(place_resolver, "DEFAULT_AREAS", tmp_path / "missing.csv")
     place_resolver._LOADED.clear()
-    result = _call(GSA_POINT, {"place": "Madrid"})
+    result = _call(GSA_POINT, {"place": "Madrid, ESP"})
     place_resolver._LOADED.clear()
     assert result["isError"] is True
     assert result["structuredContent"]["reason"] == "data_access_failure"

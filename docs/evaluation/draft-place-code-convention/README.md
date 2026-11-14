@@ -142,6 +142,7 @@ Criterion 4 was checked by offline replay of the Campaign 1 place calls, with no
 
 - The 4 structured errors replace schema errors: `Virginia bounding box` in three comparisons (B235, B237, B238) and `Bristol, UK` (B190). Neither is a prepared place, so no data was lost.
 - 13 NASA calls return an error in both modes; the errors are byte-identical off and on, so the setting does not change them.
+- Rerun on 14 Nov after the stricter ambiguity rule (a bare name such as `Madrid` that is also an area is now `ambiguous`), on the Mac without the NASA store: the same verdicts, 389 same and 4 structured errors, 0 regressions. Campaign 1 sent only exact labels, so the rule does not touch it.
 
 ## Reviews
 
