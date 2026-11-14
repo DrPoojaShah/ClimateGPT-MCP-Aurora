@@ -97,7 +97,7 @@ def classify(off, on):
         return "same"
     if is_error(off) and not is_error(on):
         return "now_resolves"
-    if is_error(on) and place_error_kind(on):
+    if is_error(off) and is_error(on) and place_error_kind(on):
         return "now_structured_error"
     return "regression"
 
