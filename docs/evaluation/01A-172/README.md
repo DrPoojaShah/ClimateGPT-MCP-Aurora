@@ -512,7 +512,7 @@ she then gave the six answers of the third row to santhu1001):
 |---|---|---|---|
 | S001, S002, S005, S012, S013, S014, S015, S018, S019, S021, S022, S023, S024, S027, S028 | 15 | DrPoojaShah | Returned, 15 of 15 scored |
 | S003, S007, S008, S009, S011, S016, S025, S029, S030 | 9 | pranavipotnuru | Returned, 9 of 9 scored |
-| S004, S006, S010, S017, S020, S026 | 6 | santhu1001 | Not returned yet |
+| S004, S006, S010, S017, S020, S026 | 6 | santhu1001 | Returned, 6 of 6 scored |
 | All 30, second independent review (01A-173) | 30 | wabdelma | Returned, 30 of 30 scored |
 
 The first blind scoring of the 30 answers by Matt2434 was AI-assisted. It is
@@ -612,7 +612,7 @@ verdict before a rate is reported.
 
 * [x] Every campaign 1 run has an answer, a tool and an overall verdict. *1,662 of 1,662 runs (12 November, `campaign1/graded.json`), each counted once.*
 * [ ] Every flagged run has a final answer verdict that is human or AI-agreed: a human verdict with a note, or the verdict on which both AI graders agree; every run on which the AI graders disagree has a human verdict; and the reviewers' spot-check of 45 agreed runs agrees with the AI-agreed verdict in at least 90 % (sampling plan of 12 November; the AI verdict replaces only the answer verdict, the tool verdict stays automatic). *Campaign 1: 683 of 740 AI-agreed, 57 wait for a person, 0 human verdicts and 0 of 45 spot-checks so far. Before sample (all flagged runs reviewed by a person): the 82 verdicts are not applied yet.*
-* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: 24 of the 30 answers are scored by a person on 14 November (15 by DrPoojaShah, 9 by pranavipotnuru), 6 are with santhu1001, and the second review of all 30 is returned; the scored sheets are committed with the results.*
+* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: 30 of the 30 answers are scored by a person on 14 November (15 by DrPoojaShah, 9 by pranavipotnuru, 6 by santhu1001), and the second review of all 30 is returned; the scored sheets are committed with the results.*
 * [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *Automatic tables only so far (`before-sample/results-automatic.md`, `campaign1/results-automatic.md`). The tables with the human verdicts follow the review.*
 * [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Both graded automatically (5 and 12 November). Still open in both: the human verdicts on the flagged runs and the final table.*
 * [ ] Pull request reviewed and merged. Verifier: Pooja Jitendra Shah. *This PR holds the pipeline; the graded results come in a separate PR.*
