@@ -253,10 +253,12 @@ graded by the runner grader 01A-153.2, are handed to the grader-rule task 01A-17
 The first blind scoring (Matthew) and the 01A-173 second review are the
 independent checks; the agreement figure that counts comes from them.
 
-Reviewers (no one reviews a question they wrote, and Wafaa does the 01A-173
-second review, so she takes none of these):
+Reviewers of the before sample only (no one reviews a question they wrote,
+and Wafaa does the 01A-173 second review, so she takes none of these). The
+reviewers of campaign 1, and who scores which blind answer there, are in
+[Campaign 1 reviewers](#campaign-1-reviewers):
 
-| Sheet | Reviewer |
+| Before-sample sheet | Reviewer |
 |---|---|
 | Flagged runs, categories A, C, D, E (40 runs) | bdamarla (named by the verifier on the card, 8 November 2026) |
 | Flagged runs, categories B, F, G, H (42 runs) | bdamarla (named by the verifier on the card, 8 November 2026) |
@@ -358,7 +360,7 @@ Graded from the repository root on the eight 01A-171 evidence files on `main`
 |---|---|---|
 | `graded.json` | Every run with its three automatic verdicts, flags, cut marks, and the fields `human` (empty until reviewed) and `final` | Automatic grading done; 0 runs reviewed |
 | `flagged-review.csv` | The 740 flagged runs for the human review, the three repeats of a question together | Waiting for the reviewers |
-| `blind-sample.csv` | 30 blind answers (seed 172), no mode, tools or verdicts; all 20 category-difficulty pairs covered | Waiting for the blind reviewer |
+| `blind-sample.csv` | 30 blind answers (seed 172), no mode, tools or verdicts; all 20 category-difficulty pairs covered | With the blind reviewers, see [Campaign 1 reviewers](#campaign-1-reviewers) |
 | `blind-sample-key.json` | Which run each blind answer is | For `agreement` and the 01A-173 second review only |
 | `results-automatic.md`, `.csv` | The results table from the automatic verdicts | Replaced by `results.md` once the human verdicts are applied |
 
@@ -502,8 +504,19 @@ Named by the verifier on 12 November 2026.
 | Part 1: categories A and B, and the questions B001–B034, B162–B250 and B263–B277 of categories D, E and F | 292 | 28 + 15 | bdamarla |
 | Part 2: categories C, G and H | 255 | 23 + 15 | pranavipotnuru |
 | Part 3: categories D, E and F without the questions B001–B034, B162–B250 and B263–B277 | 193 | 6 + 15 | santhu1001 |
-| Blind sample, human scoring, split by authorship | 15 + 15 answers | | DrPoojaShah, pranavipotnuru |
-| Second independent review of the blind sample (01A-173) | 30 answers | | wabdelma |
+
+The blind sample of 30 answers, split by authorship (verifier, 13 November;
+she then gave the six answers of the third row to santhu1001):
+
+| Blind answers | Number | Scored by | State on 14 November |
+|---|---|---|---|
+| S001, S002, S005, S012, S013, S014, S015, S018, S019, S021, S022, S023, S024, S027, S028 | 15 | DrPoojaShah | Returned, 15 of 15 scored |
+| S003, S007, S008, S009, S011, S016, S025, S029, S030 | 9 | pranavipotnuru | Returned, 9 of 9 scored |
+| S004, S006, S010, S017, S020, S026 | 6 | santhu1001 | Not returned yet |
+| All 30, second independent review (01A-173) | 30 | wabdelma | Returned, 30 of 30 scored |
+
+The first blind scoring of the 30 answers by Matt2434 was AI-assisted. It is
+kept, labelled as it is, and is not one of the rows above.
 
 * **Nobody reviews a question they wrote.** The bank does not record authors,
   so the check uses the `origin` column and the owner of the task that added
@@ -535,16 +548,21 @@ Named by the verifier on 12 November 2026.
   (S003, S004, S006, S007, S008, S009, S010, S011, S016, S017, S020, S025,
   S026, S029 and S030), so she scores the other 15 (S001, S002, S005, S012,
   S013, S014, S015, S018, S019, S021, S022, S023, S024, S027 and S028), and
-  the 15 of the 01A-151 sets are scored by pranavipotnuru, who wrote none of
-  them. Each of the two scores a sheet with only their rows, answers only.
-* Open point for those 15: five of them are the same runs as in the first
-  part 2 sheet, which shows the automatic verdict (S004, S010, S017, S020 and
-  S026), and S006 is the same question there. The verifier decides who scores
-  these six; it is recorded here when it is decided.
-* 20 of the 30 blind questions are also in the flagged sheet, so the blind
-  reviewer and the second reviewer review no flagged run and do not open
-  `graded.json`, `blind-sample-key.json`, `flagged-review.csv`, the AI
-  graders' results or the results tables before their scores are in.
+  the 15 of the 01A-151 sets are scored by people who wrote none of them.
+  Each reviewer scores a sheet with only their rows, answers only.
+* **Why the 15 of the 01A-151 sets have two scorers.** Five of them are the
+  same runs as in the first part 2 sheet, which shows the automatic verdict
+  (S004, S010, S017, S020 and S026), and S006 is the same question there. The
+  reviewer of part 2 (pranavipotnuru) therefore scores the other nine, and the
+  verifier gave these six to santhu1001, whose part 3 sheets hold none of
+  them.
+* 20 of the 30 blind questions are also in a flagged sheet. No blind answer is
+  scored by a person whose own flagged sheets, first or second, hold its
+  question: the verifier and the second reviewer review no flagged run, none
+  of the nine questions of pranavipotnuru is in a part 2 sheet, and none of
+  the six of santhu1001 is in a part 3 sheet. Nobody opens `graded.json`,
+  `blind-sample-key.json`, the AI graders' results or the results tables
+  before their scores are in.
 * Each row of a returned sheet records its own reviewer. `apply-review` is run
   once per returned sheet; a part-finished sheet can be merged, and blank rows
   stay "not reviewed".
@@ -594,7 +612,7 @@ verdict before a rate is reported.
 
 * [x] Every campaign 1 run has an answer, a tool and an overall verdict. *1,662 of 1,662 runs (12 November, `campaign1/graded.json`), each counted once.*
 * [ ] Every flagged run has a final answer verdict that is human or AI-agreed: a human verdict with a note, or the verdict on which both AI graders agree; every run on which the AI graders disagree has a human verdict; and the reviewers' spot-check of 45 agreed runs agrees with the AI-agreed verdict in at least 90 % (sampling plan of 12 November; the AI verdict replaces only the answer verdict, the tool verdict stays automatic). *Campaign 1: 683 of 740 AI-agreed, 57 wait for a person, 0 human verdicts and 0 of 45 spot-checks so far. Before sample (all flagged runs reviewed by a person): the 82 verdicts are not applied yet.*
-* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: the 30 answers are drawn; the human scoring is with the verifier.*
+* [ ] At least 30 randomly sampled answers, stratified by category and difficulty, are scored blind. *Before sample: 30 of 30 scored (01A-227). Campaign 1: 24 of the 30 answers are scored by a person on 14 November (15 by DrPoojaShah, 9 by pranavipotnuru), 6 are with santhu1001, and the second review of all 30 is returned; the scored sheets are committed with the results.*
 * [ ] The first results table by mode, category, difficulty and persona is committed under `docs/evaluation/`. *Automatic tables only so far (`before-sample/results-automatic.md`, `campaign1/results-automatic.md`). The tables with the human verdicts follow the review.*
 * [ ] The 102-question before sample is graded first, then the full-bank Campaign 1. *Both graded automatically (5 and 12 November). Still open in both: the human verdicts on the flagged runs and the final table.*
 * [ ] Pull request reviewed and merged. Verifier: Pooja Jitendra Shah. *This PR holds the pipeline; the graded results come in a separate PR.*
