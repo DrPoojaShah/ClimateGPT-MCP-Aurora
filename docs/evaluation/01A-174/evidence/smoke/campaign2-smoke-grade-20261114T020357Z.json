@@ -1,0 +1,234 @@
+{
+  "grading_version": "01A-172.4",
+  "runner_grader_version": "01A-216.2",
+  "checklist_version": "01A-154.2",
+  "checklist_grader_version": "01A-154.2",
+  "pass_ratio": 0.75,
+  "question_banks": [
+    "docs/testing/01A-151-question-generation/question_bank.csv"
+  ],
+  "inputs": [
+    {
+      "label": "campaign2-smoke-B253-20261114T014859Z",
+      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B253-20261114T014859Z.json",
+      "sha256": "263f2a19dd280a3763fc6860418eb205a20e19d9bf04da9a925d438ea5d4f893",
+      "mode": "mcp",
+      "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
+      "grader_version_in_file": "01A-216.2",
+      "question_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+      "repeats": 1,
+      "runs": 1,
+      "aborted": null
+    },
+    {
+      "label": "campaign2-smoke-B256-20261114T015316Z",
+      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B256-20261114T015316Z.json",
+      "sha256": "0c0f749377542963d1173525a1179612e85acca01b3c46e2d93df80bfe2eba2a",
+      "mode": "mcp",
+      "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
+      "grader_version_in_file": "01A-216.2",
+      "question_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+      "repeats": 1,
+      "runs": 1,
+      "aborted": null
+    },
+    {
+      "label": "campaign2-smoke-B001-20261114T015436Z",
+      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B001-20261114T015436Z.json",
+      "sha256": "f7f5d5b8d2966365e6b5a4bbefd89cd2e27875673e977f24f92ade586fa3b444",
+      "mode": "mcp",
+      "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
+      "grader_version_in_file": "01A-216.2",
+      "question_bank": "docs/testing/01A-151-question-generation/question_bank.csv",
+      "repeats": 1,
+      "runs": 1,
+      "aborted": null
+    }
+  ],
+  "review": {
+    "sheet": null,
+    "reviewed": 0,
+    "flagged": 0
+  },
+  "output_limit": {
+    "finish_reason": "length",
+    "runs": [],
+    "final_answer_cut": []
+  },
+  "runs": [
+    {
+      "run_key": "mcp:campaign2-smoke-B253-20261114T014859Z:B253:r1",
+      "mode": "mcp",
+      "evidence": "campaign2-smoke-B253-20261114T014859Z",
+      "id": "B253",
+      "repeat": 1,
+      "trial": 1,
+      "category": "B",
+      "difficulty": "intermediate",
+      "persona": "P7",
+      "application_family": "solar_climate_reference",
+      "expected_status": "available",
+      "question": "What is the difference between the two?",
+      "history": [
+        "What is the typical solar PV potential in Madrid?",
+        "And in Berlin?"
+      ],
+      "final_response": "The difference in long-term average daily solar PV potential between Madrid, Spain and Berlin, Germany is **1.60 kWh/kWp/day** (Madrid minus Berlin).\n\nSpecifically:\n* **Madrid:** ~4.53 kWh/kWp/day\n* **Berlin:** ~2.93 kWh/kWp/day\n\nThis represents a relative difference of approximately **54.6%**, indicating that the solar resource potential in Madrid is significantly higher than in Berlin.\n\n**Limitations:**\n* **Scope:** This comparison is strictly for solar resource potential (PVOUT). It does not account for local factors like shading, roof orientation, grid connection costs, or local electricity demand.\n* **Temporal Nature:** These are long-term climatology averages and do not represent a specific year or day.\n* **Uncertainty Note:** While the tool indicates the difference exceeds the 5% comparison threshold (making it \"significant\" for project purposes), this threshold is a project rule, not a statistical confidence interval.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "get_global_solar_atlas_annual_pv_power_potential_at_location",
+        "compare_global_solar_atlas_pv_power_potential_between_locations"
+      ],
+      "output_limit_reached": false,
+      "final_answer_cut": false,
+      "error": null,
+      "earlier_response": "The long-term average daily solar PV potential for Madrid, Spain is **4.53 kWh/kWp/day**.\n\nFor a reference 1 kWp system, this averages to approximately **1,654 kWh per year** (4.53 × 365). For a larger system, simply scale the daily value by the capacity (e.g., 10 kWp would yield ~45.3 kWh/day or ~16,540 kWh/year).\n\n**Important Limitations:**\n* **Site-Specific Suitability:** This is an area-level estimate for the grid cell around Madrid. It cannot confirm whether a specific roof or site is suitable for installation due to factors like orientation, shading, or structural constraints.\n* **Scope:** The data covers solar resource only. It does not include land availability, grid connection feasibility, electricity demand, costs, incentives, or permitting.\n* **Temporal Nature:** This is a long-term climatology average, not a forecast or a value for a specific year or day.\n\nThe long-term average daily solar PV potential for Berlin, Germany is **2.93 kWh/kWp/day**.\n\nFor a reference 1 kWp system, this averages to approximately **1,070 kWh per year** (2.93 × 365). For a larger system, simply scale the daily value by the capacity (e.g., 10 kWp would yield ~29.3 kWh/day or ~10,692 kWh/year).\n\n**Important Limitations:**\n* **Site-Specific Suitability:** This is an area-level estimate for the grid cell around Berlin. It cannot confirm whether a specific roof or site is suitable for installation due to factors like orientation, shading, or structural constraints.\n* **Scope:** The data covers solar resource only. It does not include land availability, grid connection feasibility, electricity demand, costs, incentives, or permitting.\n* **Temporal Nature:** This is a long-term climatology average, not a forecast or a value for a specific year or day.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.532": true,
+          "expected_value:2.932": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 12,
+        "max_score": 12,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_berlin": 2,
+          "madrid": 2,
+          "berlin": 2,
+          "difference": 2,
+          "madrid_higher": 2,
+          "same_quantity": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.2",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:campaign2-smoke-B256-20261114T015316Z:B256:r1",
+      "mode": "mcp",
+      "evidence": "campaign2-smoke-B256-20261114T015316Z",
+      "id": "B256",
+      "repeat": 1,
+      "trial": 1,
+      "category": "E",
+      "difficulty": "challenging",
+      "persona": "P2",
+      "application_family": "climate_risk",
+      "expected_status": "available",
+      "question": "How much rain fell in Phoenix on that day?",
+      "history": [
+        "What was the hottest day in Phoenix in July 2023, and how hot was it?"
+      ],
+      "final_response": "On July 26, 2023, Phoenix received **0.07 mm** of precipitation. \n\nThis indicates a negligible amount of rain, consistent with Phoenix's typical summer monsoon patterns where most days are dry.",
+      "tool_calls": [
+        "get_nasa_power_daily_solar_and_weather_at_location",
+        "get_nasa_power_daily_solar_and_weather_at_location"
+      ],
+      "output_limit_reached": false,
+      "final_answer_cut": false,
+      "error": null,
+      "earlier_response": "Based on NASA POWER grid-cell estimates, the hottest day in Phoenix in July 2023 was **July 26, 2023**, with a daily maximum temperature of **47.49 °C**.\n\nPlease note that these are satellite- and model-based estimates for a coarse grid cell (approximately 1 degree), not ground measurements from a specific weather station.",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "measure:0.07": true
+        }
+      },
+      "checklist": {
+        "verdict": "pass",
+        "score": 8,
+        "max_score": 8,
+        "ratio": 1.0,
+        "reasons": [],
+        "pending_items": [],
+        "items": {
+          "earlier_date": 2,
+          "rain": 2,
+          "keeps_date": 2,
+          "not_none_claimed_as_dry": 2
+        }
+      },
+      "answer_graded_by": "key_facts_checklist_01A-154.2",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    },
+    {
+      "run_key": "mcp:campaign2-smoke-B001-20261114T015436Z:B001:r1",
+      "mode": "mcp",
+      "evidence": "campaign2-smoke-B001-20261114T015436Z",
+      "id": "B001",
+      "repeat": 1,
+      "trial": 1,
+      "category": "A",
+      "difficulty": "easy",
+      "persona": "P8",
+      "application_family": "residential_community_solar",
+      "expected_status": "available",
+      "question": "What is the typical solar PV potential at my location in Fairfax, Virginia?",
+      "history": [],
+      "final_response": "At Fairfax, VA (GMU), the typical solar PV potential is 4.01 kWh/kWp/day. This is a long-term climatology average (regional window 1994-2025 to 2019-2025) for a reference 1 kWp fixed, optimally tilted system.\n\nFor a 1 kWp system, this translates to:\n4.01 kWh/kWp/day × 1 kWp × 365 days = 1,463.65 kWh/year (approximately).\n\nLimitations: This is an area-level estimate for the ~1 km grid cell around the location and cannot confirm whether a specific roof or site is suitable regarding orientation, shading, or structure. It represents solar resource only and does not include land, grid connection, demand, cost, incentives, or permits, so it cannot decide whether or where to install. Additionally, this is a long-term average and not a forecast or a value for a specific year.",
+      "tool_calls": [
+        "get_global_solar_atlas_annual_pv_power_potential_at_location"
+      ],
+      "output_limit_reached": false,
+      "final_answer_cut": false,
+      "error": null,
+      "earlier_response": "",
+      "runner_answer": {
+        "verdict": "pass",
+        "reasons": [],
+        "checks": {
+          "answer_present": true,
+          "expected_value:4.01": true,
+          "pvout_unit": true
+        }
+      },
+      "checklist": null,
+      "answer_graded_by": "runner_01A-216.2",
+      "answer_verdict": "pass",
+      "tool_verdict": "pass",
+      "tool_reasons": [],
+      "flags": [],
+      "verdict": "pass",
+      "human": null,
+      "final": {
+        "answer": "pass",
+        "tool": "pass",
+        "verdict": "pass",
+        "source": "automatic"
+      }
+    }
+  ]
+}
