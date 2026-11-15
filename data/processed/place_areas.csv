@@ -1,0 +1,31 @@
+kind,code,country_iso2,country_iso3,admin1_geonames,name,ascii_name
+country,USA,US,USA,,United States,United States
+country,KEN,KE,KEN,,Kenya,Kenya
+country,NGA,NG,NGA,,Nigeria,Nigeria
+country,EGY,EG,EGY,,Egypt,Egypt
+country,DEU,DE,DEU,,Germany,Germany
+country,ESP,ES,ESP,,Spain,Spain
+country,IND,IN,IND,,India,India
+country,CHN,CN,CHN,,China,China
+country,CHL,CL,CHL,,Chile,Chile
+country,AUS,AU,AUS,,Australia,Australia
+country,ISL,IS,ISL,,Iceland,Iceland
+country,SAU,SA,SAU,,Saudi Arabia,Saudi Arabia
+country,IDN,ID,IDN,,Indonesia,Indonesia
+subdivision,US-VA,US,USA,US.VA,Virginia,Virginia
+subdivision,US-DC,US,USA,US.DC,District of Columbia,District of Columbia
+subdivision,US-AZ,US,USA,US.AZ,Arizona,Arizona
+subdivision,US-WA,US,USA,US.WA,Washington,Washington
+subdivision,KE-30,KE,KEN,KE.05,Nairobi County,Nairobi County
+subdivision,NG-LA,NG,NGA,NG.05,Lagos,Lagos
+subdivision,EG-C,EG,EGY,EG.11,Cairo,Cairo
+subdivision,DE-BE,DE,DEU,DE.16,State of Berlin,State of Berlin
+subdivision,ES-MD,ES,ESP,ES.29,Madrid,Madrid
+subdivision,IN-DL,IN,IND,IN.07,Delhi,Delhi
+subdivision,CN-BJ,CN,CHN,CN.22,Beijing,Beijing
+subdivision,CL-RM,CL,CHL,CL.12,Santiago Metropolitan,Santiago Metropolitan
+subdivision,CL-AN,CL,CHL,CL.03,Antofagasta,Antofagasta
+subdivision,AU-NSW,AU,AUS,AU.02,New South Wales,New South Wales
+subdivision,IS-1,IS,ISL,IS.39,Capital Region,Capital Region
+subdivision,SA-01,SA,SAU,SA.10,Riyadh Region,Riyadh Region
+subdivision,ID-JK,ID,IDN,ID.04,Jakarta,Jakarta

@@ -1,27 +1,27 @@
-place,preset,query_lat,query_lon
-"Richmond, VA",virginia-cities,37.5407,-77.436
-"Virginia Beach, VA",virginia-cities,36.8529,-75.978
-"Norfolk, VA",virginia-cities,36.8508,-76.2859
-"Arlington, VA",virginia-cities,38.8816,-77.091
-"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078
-"Charlottesville, VA",virginia-cities,38.0293,-78.4767
-"Roanoke, VA",virginia-cities,37.271,-79.9414
-"Blacksburg, VA",virginia-cities,37.2296,-80.4139
-"Harrisonburg, VA",virginia-cities,38.4496,-78.8689
-"Bristol, VA",virginia-cities,36.5951,-82.1887
-"Washington, DC",use-case-cities,38.9072,-77.0369
-"Phoenix, US",use-case-cities,33.4484,-112.074
-"Seattle, US",use-case-cities,47.6062,-122.3321
-"Nairobi, Kenya",use-case-cities,-1.2921,36.8219
-"Lagos, Nigeria",use-case-cities,6.5244,3.3792
-"Cairo, Egypt",use-case-cities,30.0444,31.2357
-"Berlin, Germany",use-case-cities,52.52,13.405
-"Madrid, Spain",use-case-cities,40.4168,-3.7038
-"New Delhi, India",use-case-cities,28.6139,77.209
-"Beijing, China",use-case-cities,39.9042,116.4074
-"Santiago, Chile",use-case-cities,-33.4489,-70.6693
-"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929
-"Sydney, Australia",use-case-cities,-33.8688,151.2093
-"Reykjavik, Iceland",use-case-cities,64.1466,-21.9426
-"Riyadh, Saudi Arabia",use-case-cities,24.7136,46.6753
-"Jakarta, Indonesia",use-case-cities,-6.2088,106.8456
+place,preset,query_lat,query_lon,place_id,geonames_id,feature_kind,country_iso2,country_iso3,subdivision_iso,admin1_geonames,gazetteer_lat,gazetteer_lon,distance_to_store_point_km,match_note
+"Richmond, VA",virginia-cities,37.5407,-77.436,geonames:4781708,4781708,city,US,USA,US-VA,US.VA,37.55376,-77.46026,2.59,
+"Virginia Beach, VA",virginia-cities,36.8529,-75.978,geonames:4791259,4791259,city,US,USA,US-VA,US.VA,36.85293,-75.97799,0.00,
+"Norfolk, VA",virginia-cities,36.8508,-76.2859,geonames:4776222,4776222,city,US,USA,US-VA,US.VA,36.84681,-76.28522,0.45,
+"Arlington, VA",virginia-cities,38.8816,-77.091,geonames:4744709,4744709,city,US,USA,US-VA,US.VA,38.88101,-77.10428,1.15,
+"Fairfax, VA (GMU)",virginia-cities,38.8304,-77.3078,geonames:4758023,4758023,city,US,USA,US-VA,US.VA,38.84622,-77.30637,1.76,label_qualifier=GMU;codes=city_named_in_label
+"Charlottesville, VA",virginia-cities,38.0293,-78.4767,geonames:4752031,4752031,city,US,USA,US-VA,US.VA,38.02931,-78.47668,0.00,
+"Roanoke, VA",virginia-cities,37.271,-79.9414,geonames:4782167,4782167,city,US,USA,US-VA,US.VA,37.27097,-79.94143,0.00,
+"Blacksburg, VA",virginia-cities,37.2296,-80.4139,geonames:4747845,4747845,city,US,USA,US-VA,US.VA,37.22957,-80.41394,0.00,
+"Harrisonburg, VA",virginia-cities,38.4496,-78.8689,geonames:4763231,4763231,city,US,USA,US-VA,US.VA,38.44957,-78.86892,0.00,
+"Bristol, VA",virginia-cities,36.5951,-82.1887,geonames:4748993,4748993,city,US,USA,US-VA,US.VA,36.59649,-82.18847,0.16,
+"Washington, DC",use-case-cities,38.9072,-77.0369,geonames:4140963,4140963,city,US,USA,US-DC,US.DC,38.89511,-77.03637,1.35,
+"Phoenix, US",use-case-cities,33.4484,-112.074,geonames:5308655,5308655,city,US,USA,US-AZ,US.AZ,33.44838,-112.07404,0.00,
+"Seattle, US",use-case-cities,47.6062,-122.3321,geonames:5809844,5809844,city,US,USA,US-WA,US.WA,47.60621,-122.33207,0.00,
+"Nairobi, Kenya",use-case-cities,-1.2921,36.8219,geonames:184745,184745,city,KE,KEN,KE-30,KE.05,-1.28333,36.81667,1.14,
+"Lagos, Nigeria",use-case-cities,6.5244,3.3792,geonames:2332459,2332459,city,NG,NGA,NG-LA,NG.05,6.45407,3.39467,8.00,
+"Cairo, Egypt",use-case-cities,30.0444,31.2357,geonames:360630,360630,city,EG,EGY,EG-C,EG.11,30.06263,31.24967,2.43,
+"Berlin, Germany",use-case-cities,52.52,13.405,geonames:2950159,2950159,city,DE,DEU,DE-BE,DE.16,52.52437,13.41053,0.61,
+"Madrid, Spain",use-case-cities,40.4168,-3.7038,geonames:3117735,3117735,city,ES,ESP,ES-MD,ES.29,40.4165,-3.70256,0.11,
+"New Delhi, India",use-case-cities,28.6139,77.209,geonames:1261481,1261481,city,IN,IND,IN-DL,IN.07,28.62137,77.2148,1.01,
+"Beijing, China",use-case-cities,39.9042,116.4074,geonames:1816670,1816670,city,CN,CHN,CN-BJ,CN.22,39.9075,116.39723,0.94,
+"Santiago, Chile",use-case-cities,-33.4489,-70.6693,geonames:3871336,3871336,city,CL,CHL,CL-RM,CL.12,-33.45694,-70.64827,2.15,
+"Calama, Chile (Atacama)",use-case-cities,-22.456,-68.929,geonames:3897347,3897347,city,CL,CHL,CL-AN,CL.03,-22.45667,-68.92371,0.55,label_qualifier=Atacama;codes=city_named_in_label
+"Sydney, Australia",use-case-cities,-33.8688,151.2093,geonames:2147714,2147714,city,AU,AUS,AU-NSW,AU.02,-33.86785,151.20732,0.21,
+"Reykjavik, Iceland",use-case-cities,64.1466,-21.9426,geonames:3413829,3413829,city,IS,ISL,IS-1,IS.39,64.13548,-21.89541,2.60,
+"Riyadh, Saudi Arabia",use-case-cities,24.7136,46.6753,geonames:108410,108410,city,SA,SAU,SA-01,SA.10,24.68773,46.72185,5.51,
+"Jakarta, Indonesia",use-case-cities,-6.2088,106.8456,geonames:1642911,1642911,city,ID,IDN,ID-JK,ID.04,-6.21462,106.84513,0.65,

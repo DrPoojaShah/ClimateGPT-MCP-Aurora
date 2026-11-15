@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from typing import Annotated, Any, Literal
 
 from jsonschema import ValidationError, validate
@@ -107,10 +108,35 @@ def _success_response(
     )
 
 
+PLACE_CODES_ENV = "TEAM_AURORA_PLACE_CODES"
+
+
+def place_codes_enabled() -> bool:
+    """True only when TEAM_AURORA_PLACE_CODES is "on" (off by default).
+
+    Off: place arguments are the prepared labels only, exactly as before. On:
+    a place ID, the label or a common name is accepted and resolved to one
+    prepared place, or refused with the matching places
+    (src/mcp/place_resolver.py, loaded only when on).
+    """
+
+    return os.environ.get(PLACE_CODES_ENV, "").strip().lower() == "on"
+
+
 class TeamAuroraServer(MCPServer):
     """MCPServer that enforces the advertised argument contract."""
 
     async def list_tools(self):
+        tools = await self._strict_tools()
+        if place_codes_enabled():
+            from src.mcp import place_resolver
+
+            return place_resolver.advertised_tools(tools)
+        return tools
+
+    async def _strict_tools(self):
+        """The tools with the prepared labels as the only place values."""
+
         tools = await super().list_tools()
         chosen = model_facing.settings()
         for tool in tools:
@@ -187,8 +213,18 @@ class TeamAuroraServer(MCPServer):
         return tools
 
     async def call_tool(self, name, arguments, *args, **kwargs):
+        if place_codes_enabled():
+            from src.mcp import place_resolver
+
+            arguments, refused = place_resolver.resolve_arguments(arguments)
+            if refused is not None:
+                return CallToolResult(
+                    content=[TextContent(type="text", text=json.dumps(refused))],
+                    structuredContent=refused,
+                    isError=True,
+                )
         tool = next(
-            (tool for tool in await self.list_tools() if tool.name == name), None
+            (tool for tool in await self._strict_tools() if tool.name == name), None
         )
         if tool is None:
             return _error_response("invalid_parameter", "Unknown Team Aurora tool.")
