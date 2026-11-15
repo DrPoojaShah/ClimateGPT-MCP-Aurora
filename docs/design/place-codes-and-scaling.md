@@ -83,8 +83,11 @@ Rules worth knowing:
   `Washington` the city in DC or the state. Both are listed and neither is
   chosen. The same holds with only the country: `Madrid, ESP` is the city
   or the region, both in Spain. The label `Madrid, Spain`, `Madrid, ES-MD`
-  (the city inside the region) or `geonames:3117735` name the city. The prepared cities this affects are Madrid, Lagos, Cairo, Beijing,
-  Jakarta and Washington.
+  (the city inside the region) or `geonames:3117735` name the city. The
+  prepared cities this affects are Madrid, Lagos, Cairo, Beijing, Jakarta,
+  Washington and Berlin. Areas are known by their GeoNames name and by their
+  ISO 3166-2 name from the reviewed crosswalk, so `Berlin, DEU` is the city
+  or the state of Berlin (GeoNames writes "State of Berlin").
 - A city name that another town elsewhere also has is ambiguous on its own.
   Campaign 1 question B190 asked about Bristol, UK; a bare `Bristol` must not
   get the data of Bristol, VA. `data/processed/place_name_clashes.csv` lists
