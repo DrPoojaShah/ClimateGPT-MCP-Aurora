@@ -429,8 +429,16 @@ class Resolver:
                 return found
             # "George Mason University, Fairfax": two names of one place.
             both = [city for city in self._named(head) if tail in city.names]
-            if len(both) == 1:
+            # "Bristol, Bristol" fits every Bristol, not only ours.
+            towns = [
+                other
+                for other in self._others.get(head, ())
+                if self._other_agrees(other, tail)
+            ]
+            if len(both) == 1 and not towns:
                 return both[0]
+            if both:
+                raise self._error("ambiguous", query, both, (), towns)
             # Unknown region, or the city is not in it: nothing is resolved;
             # cities of that name are listed, not chosen.
             raise self._error("unknown", query, self._named(head))

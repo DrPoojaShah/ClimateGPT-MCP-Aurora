@@ -200,7 +200,7 @@ the same relative paths and will be uploaded to SharePoint.
 | `tests/fixtures/mcp/place_codes_outputs_main.json` | full tool list and 47 results written on `main` (4,654 lines); the repository keeps the checksum file of the same name | `e8e02d1865e62b22c12dd70608aae3b3f46944d14d08385fe4de7355ee504988` |
 
 Kept in the repository: this summary, `schema-tokens-vm.json`,
-`vm-test-log.txt`, the latest Astra review, the
+`vm-test-log.txt`, the
 manifest with checksums (`docs/provenance/place_codes_manifest.json`) and
 the GeoNames rows the codes were built from
 (`docs/provenance/place_codes_sources/`, 57 lines). Those rows stay because
