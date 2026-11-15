@@ -141,6 +141,9 @@ def test_city_name_alone_is_refused_when_a_town_elsewhere_shares_it():
     # A country holding another town of that name does not.
     assert _refused(REAL, "Bristol, US").kind == "ambiguous"
     assert _refused(REAL, "Bristol (USA)").kind == "ambiguous"
+    # The name repeated in brackets fits every Bristol, so all stay listed.
+    for query in ("Bristol (Bristol)", "Bristol (USA) (Bristol)"):
+        assert _refused(REAL, query).kind == "ambiguous", query
     # A region we do not know is not guessed.
     assert _refused(REAL, "Bristol, England").kind == "unknown"
 

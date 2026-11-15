@@ -396,8 +396,10 @@ class Resolver:
         return any(area.contains(city) for area in self._areas_named(qualifier))
 
     def _other_agrees(self, other: OtherPlace, qualifier: str) -> bool:
-        """True if ``qualifier`` names an area holding the other town."""
+        """True if ``qualifier`` is the town's name or names an area holding it."""
 
+        if qualifier == other.name:
+            return True
         return any(area.holds(other) for area in self._areas_named(qualifier))
 
     def _area_agrees(self, area: Area, qualifier: str) -> bool:
