@@ -1,0 +1,84 @@
+{
+  "against_ai_agreed": {
+    "n": 12,
+    "exact_agreement": 1.0,
+    "kappa": 1.0,
+    "disagreements": []
+  },
+  "seed": 172,
+  "sample_size": 30,
+  "scored": 30,
+  "unscored": [],
+  "reviewers": [
+    "ppotnuru",
+    "pshah33",
+    "sbatchu3"
+  ],
+  "overall": {
+    "n": 30,
+    "exact_agreement": 0.933,
+    "kappa": 0.867
+  },
+  "by_category": {
+    "A": {
+      "n": 4,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "B": {
+      "n": 4,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "C": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "D": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.4
+    },
+    "E": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.0
+    },
+    "F": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "G": {
+      "n": 4,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "H": {
+      "n": 6,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    }
+  },
+  "target": 0.9,
+  "meets_target": true,
+  "disagreements": [
+    {
+      "sample_id": "S018",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume2:B021:r2",
+      "human": "fail",
+      "automatic": "pass",
+      "graded_by": "runner_01A-216.2",
+      "note": "The answer defines the recent period and compares it with historical data, and correctly notes that recent values are provisional, but fails to explain the NASA POWER publication delay required by the criteria."
+    },
+    {
+      "sample_id": "S025",
+      "run_key": "baseline:RUN-baseline-B140-B277:B147:r2",
+      "human": "fail",
+      "automatic": "pass",
+      "graded_by": "runner_01A-216.2",
+      "note": "Does not report the requested monthly clear-sky values for Sydney."
+    }
+  ]
+}

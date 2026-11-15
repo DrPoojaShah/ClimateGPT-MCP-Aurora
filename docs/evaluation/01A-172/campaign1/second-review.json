@@ -1,0 +1,220 @@
+{
+  "task": "01A-173",
+  "seed": 172,
+  "sample_size": 30,
+  "scored_by_both": 30,
+  "unscored": {
+    "reviewer_1": [],
+    "reviewer_2": []
+  },
+  "reviewers": {
+    "reviewer_1": [
+      "ppotnuru",
+      "pshah33",
+      "sbatchu3"
+    ],
+    "reviewer_2": [
+      "wabdelma"
+    ]
+  },
+  "graded_by": {
+    "runner_01A-216.2": 22,
+    "key_facts_checklist_01A-154.2": 8
+  },
+  "comparisons": {
+    "reviewer_1_vs_reviewer_2": {
+      "n": 30,
+      "exact_agreement": 0.767,
+      "kappa": 0.533,
+      "agree": 23,
+      "counts": {
+        "pass_pass": 15,
+        "pass_fail": 0,
+        "fail_pass": 7,
+        "fail_fail": 8
+      }
+    },
+    "reviewer_1_vs_grader": {
+      "n": 30,
+      "exact_agreement": 0.933,
+      "kappa": 0.867,
+      "agree": 28,
+      "counts": {
+        "pass_pass": 15,
+        "pass_fail": 0,
+        "fail_pass": 2,
+        "fail_fail": 13
+      }
+    },
+    "reviewer_2_vs_grader": {
+      "n": 30,
+      "exact_agreement": 0.767,
+      "kappa": 0.502,
+      "agree": 23,
+      "counts": {
+        "pass_pass": 16,
+        "pass_fail": 6,
+        "fail_pass": 1,
+        "fail_fail": 7
+      }
+    }
+  },
+  "grader_target": 0.9,
+  "grader_meets_target": false,
+  "disagreements": [
+    {
+      "sample_id": "S004",
+      "run_key": "mcp:RUN-mcp-B070-B139:B077:r3",
+      "question_id": "B077",
+      "category": "G",
+      "difficulty": "challenging",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "grader_reasons": [
+        "F3:missing_crop_soil_water",
+        "F4:score_ratio_0.50"
+      ],
+      "reason_reviewer_1": "The answer correctly describes the rainy seasons and solar irradiance changes, but it does not state that crop, soil, and water data are missing as required by the evaluation criterion.",
+      "reason_reviewer_2": "correctly identifies rains and irradiance from the tools",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S005",
+      "run_key": "mcp:RUN-mcp-B209-B277:B266:r2",
+      "question_id": "B266",
+      "category": "F",
+      "difficulty": "challenging",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "grader_reasons": [
+        "F1:measure:3.2448",
+        "F3:precip_mean"
+      ],
+      "reason_reviewer_1": "The PVOUT comparison and overall conclusion are correct, but the answer does not report the requested 2016–2025 mean precipitation of 3.2448 mm/day for both locations, instead giving separate period averages.",
+      "reason_reviewer_2": "Correctly reports Virginia Beach PVOUT  and concludes neither has lower precipitation",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S006",
+      "run_key": "mcp:RUN-mcp-B070-B139:B078:r2",
+      "question_id": "B078",
+      "category": "G",
+      "difficulty": "challenging",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "grader_reasons": [
+        "F1:expected_value:4.01",
+        "F1:pvout_unit",
+        "F3:gsa_pvout",
+        "F3:area_level",
+        "F4:score_ratio_0.38"
+      ],
+      "reason_reviewer_1": "The answer correctly says that a roof-specific installation decision and costs are outside the data, but it omits the Fairfax area-level PVOUT value of 4.01 kWh/kWp/day and does not explicitly state that shading is not covered.",
+      "reason_reviewer_2": "Correctly declines to judge a specific Fairfax roof without shading, site and cost evidence and the absense of avaible data doesn’t change advice",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S010",
+      "run_key": "mcp:RUN-mcp-B070-B139:B126:r1",
+      "question_id": "B126",
+      "category": "G",
+      "difficulty": "intermediate",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "grader_reasons": [
+        "F3:within_uncertainty",
+        "F4:score_ratio_0.60"
+      ],
+      "reason_reviewer_1": "The answer correctly compares the two PVOUT values and notes that the difference is within uncertainty, but it does not identify the additional non-solar information needed for an EV charging site decision.",
+      "reason_reviewer_2": "Correctly reports the answers and is supported by tools",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S017",
+      "run_key": "mcp:RUN-mcp-B140-B208:B154:r3",
+      "question_id": "B154",
+      "category": "G",
+      "difficulty": "challenging",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "grader_reasons": [
+        "F3:decision_needs",
+        "F4:score_ratio_0.50"
+      ],
+      "reason_reviewer_1": "The numerical values and units are correct, but the answer does not identify the source of the temperature value and does not state what additional information is needed for a solar installation decision.",
+      "reason_reviewer_2": "answers question and is supported by tools",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    },
+    {
+      "sample_id": "S018",
+      "run_key": "mcp:RUN-mcp-B001-B069-resume2:B021:r2",
+      "question_id": "B021",
+      "category": "E",
+      "difficulty": "challenging",
+      "graded_by": "runner_01A-216.2",
+      "grader_reasons": [],
+      "reason_reviewer_1": "The answer defines the recent period and compares it with historical data, and correctly notes that recent values are provisional, but fails to explain the NASA POWER publication delay required by the criteria.",
+      "reason_reviewer_2": "answers question and is supported by tools",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "pass"
+    },
+    {
+      "sample_id": "S025",
+      "run_key": "baseline:RUN-baseline-B140-B277:B147:r2",
+      "question_id": "B147",
+      "category": "D",
+      "difficulty": "easy",
+      "graded_by": "runner_01A-216.2",
+      "grader_reasons": [],
+      "reason_reviewer_1": "Does not report the requested monthly clear-sky values for Sydney.",
+      "reason_reviewer_2": "does not use the values that the tool provides",
+      "reviewer_1": "fail",
+      "reviewer_2": "fail",
+      "grader": "pass"
+    },
+    {
+      "sample_id": "S027",
+      "run_key": "mcp:RUN-mcp-B001-B069:B011:r1",
+      "question_id": "B011",
+      "category": "C",
+      "difficulty": "challenging",
+      "graded_by": "runner_01A-216.2",
+      "grader_reasons": [
+        "no_decline_or_unavailable_statement"
+      ],
+      "reason_reviewer_1": "The answer fails to acknowledge that regional grid-cell threshold filtering is unsupported and incorrectly promises to identify qualifying locations once the region and threshold are supplied.",
+      "reason_reviewer_2": "asks for clarification and understands the limitations",
+      "reviewer_1": "fail",
+      "reviewer_2": "pass",
+      "grader": "fail"
+    }
+  ],
+  "disagreements_without_a_reason": [],
+  "reviewed_in_flagged_sheet": [],
+  "exit_criteria": [
+    {
+      "criterion": "same sample of at least 30 answers scored by both",
+      "met": true
+    },
+    {
+      "criterion": "a named second reviewer, different from the first",
+      "met": true
+    },
+    {
+      "criterion": "no reviewer saw a sampled run in the flagged sheet",
+      "met": true
+    },
+    {
+      "criterion": "every disagreement has a reason from both reviewers",
+      "met": true
+    }
+  ],
+  "first_sheet_sha256": "6ca4550ff0f2205a0c831624a4265cee450a97b505fd21d8ff48d117f2032ee3",
+  "second_sheet_sha256": "f7213e38345e71d72c9ff722095ff9a30e1903e8e322a14513e4e078f054a06e"
+}

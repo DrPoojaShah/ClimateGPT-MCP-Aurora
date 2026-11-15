@@ -1,0 +1,42 @@
+{
+  "listed": 45,
+  "scored": 30,
+  "model_drafted": {
+    "scored": 15,
+    "agreement": {
+      "n": 15,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "by_part": {
+      "1": {
+        "n": 15,
+        "exact_agreement": 1.0,
+        "kappa": 1.0
+      }
+    },
+    "disagreements": [],
+    "note": "verdicts drafted by a model and checked by the reviewer; not in the overall agreement or the target"
+  },
+  "unscored": [],
+  "overall": {
+    "n": 30,
+    "exact_agreement": 1.0,
+    "kappa": 1.0
+  },
+  "by_part": {
+    "2": {
+      "n": 15,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "3": {
+      "n": 15,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    }
+  },
+  "target": 0.9,
+  "meets_target": true,
+  "disagreements": []
+}

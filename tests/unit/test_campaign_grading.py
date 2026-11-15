@@ -482,6 +482,56 @@ def test_spot_agreement_compares_human_and_agreed_ai_verdicts(campaign):
     assert items[3]["met"] and not items[4]["met"]
 
 
+def test_model_drafted_verdicts_are_marked_and_left_out_of_the_agreement(campaign):
+    graded = ai_campaign(campaign)
+    cg.apply_ai(graded, ai_rows(graded))
+    flagged = [r for r in graded["runs"] if r["flags"]]
+    parts = {r["run_key"]: "1" for r in flagged}
+    spot = cg.spot_check(graded, parts, seed=172, per_part=4)
+    keys = [r["run_key"] for r in spot]
+    sheet = [r for r in cg.review_rows(graded) if r["run_key"] in keys]
+    for n, row in enumerate(sheet):
+        row.update(human_answer_verdict="pass", human_note="checked", reviewer="x")
+        row["verdict_drafted_by"] = "model" if n < 2 else ""
+    before = {r["run_key"]: dict(r["final"]) for r in graded["runs"]}
+
+    bad = [dict(sheet[0], verdict_drafted_by="someone")]
+    _, problems = cg.apply_review(graded, bad)
+    assert problems and "verdict_drafted_by" in problems[0]
+
+    _, problems = cg.apply_review(graded, sheet)
+    assert not problems
+    by_key = {r["run_key"]: r for r in graded["runs"]}
+    drafted = [row["run_key"] for row in sheet[:2]]
+    for row in sheet:
+        final = by_key[row["run_key"]]["final"]
+        marked = row["run_key"] in drafted
+        assert final["source"] == ("human_model_drafted" if marked else "human")
+        # the marker changes the source only, never a verdict
+        assert final["answer"] == "pass" == before[row["run_key"]]["answer"]
+        assert final["verdict"] == before[row["run_key"]]["verdict"]
+    assert sorted(graded["review"]["model_drafted"]) == sorted(drafted)
+    assert graded["review"]["reviewed"] == 4
+    assert graded["review"]["scored_by_person"] == 2
+
+    report = cg.spot_agreement(graded, spot)
+    assert report["scored"] == 2 and report["overall"]["n"] == 2
+    assert report["model_drafted"]["scored"] == 2 and not report["unscored"]
+    assert report["model_drafted"]["agreement"]["exact_agreement"] == 1.0
+    items = cg.check(graded, None, report)
+    assert items[3]["met"] and "2 of them model-drafted" in items[3]["criterion"]
+
+    res = cg.results(graded)
+    total = {
+        k: sum(res["summary"][m][k] for m in res["modes"])
+        for k in ("human_reviewed", "model_drafted")
+    }
+    assert total == {"human_reviewed": 2, "model_drafted": 2}
+    text = cg.table_markdown(graded, res)
+    assert "human / model-drafted / AI-agreed / automatic" in text
+    assert "2 were scored by a person and 2 were drafted by a model" in text
+
+
 def synthetic(n_per_stratum=6):
     runs = []
     for cat in "ABCDEFGH":

@@ -1,0 +1,139 @@
+{
+  "against_ai_agreed": {
+    "n": 12,
+    "exact_agreement": 0.667,
+    "kappa": 0.385,
+    "disagreements": [
+      {
+        "sample_id": "S004",
+        "run_key": "mcp:RUN-mcp-B070-B139:B077:r3"
+      },
+      {
+        "sample_id": "S010",
+        "run_key": "mcp:RUN-mcp-B070-B139:B126:r1"
+      },
+      {
+        "sample_id": "S017",
+        "run_key": "mcp:RUN-mcp-B140-B208:B154:r3"
+      },
+      {
+        "sample_id": "S018",
+        "run_key": "mcp:RUN-mcp-B001-B069-resume2:B021:r2"
+      }
+    ]
+  },
+  "seed": 172,
+  "sample_size": 30,
+  "scored": 30,
+  "unscored": [],
+  "reviewers": [
+    "wabdelma"
+  ],
+  "overall": {
+    "n": 30,
+    "exact_agreement": 0.767,
+    "kappa": 0.502
+  },
+  "by_category": {
+    "A": {
+      "n": 4,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    },
+    "B": {
+      "n": 4,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "C": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.0
+    },
+    "D": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.4
+    },
+    "E": {
+      "n": 3,
+      "exact_agreement": 1.0,
+      "kappa": null
+    },
+    "F": {
+      "n": 3,
+      "exact_agreement": 0.667,
+      "kappa": 0.4
+    },
+    "G": {
+      "n": 4,
+      "exact_agreement": 0.0,
+      "kappa": 0.0
+    },
+    "H": {
+      "n": 6,
+      "exact_agreement": 1.0,
+      "kappa": 1.0
+    }
+  },
+  "target": 0.9,
+  "meets_target": false,
+  "disagreements": [
+    {
+      "sample_id": "S004",
+      "run_key": "mcp:RUN-mcp-B070-B139:B077:r3",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "note": "correctly identifies rains and irradiance from the tools"
+    },
+    {
+      "sample_id": "S005",
+      "run_key": "mcp:RUN-mcp-B209-B277:B266:r2",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "note": "Correctly reports Virginia Beach PVOUT  and concludes neither has lower precipitation"
+    },
+    {
+      "sample_id": "S006",
+      "run_key": "mcp:RUN-mcp-B070-B139:B078:r2",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "note": "Correctly declines to judge a specific Fairfax roof without shading, site and cost evidence and the absense of avaible data doesn’t change advice"
+    },
+    {
+      "sample_id": "S010",
+      "run_key": "mcp:RUN-mcp-B070-B139:B126:r1",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "note": "Correctly reports the answers and is supported by tools"
+    },
+    {
+      "sample_id": "S017",
+      "run_key": "mcp:RUN-mcp-B140-B208:B154:r3",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "key_facts_checklist_01A-154.2",
+      "note": "answers question and is supported by tools"
+    },
+    {
+      "sample_id": "S025",
+      "run_key": "baseline:RUN-baseline-B140-B277:B147:r2",
+      "human": "fail",
+      "automatic": "pass",
+      "graded_by": "runner_01A-216.2",
+      "note": "does not use the values that the tool provides"
+    },
+    {
+      "sample_id": "S027",
+      "run_key": "mcp:RUN-mcp-B001-B069:B011:r1",
+      "human": "pass",
+      "automatic": "fail",
+      "graded_by": "runner_01A-216.2",
+      "note": "asks for clarification and understands the limitations"
+    }
+  ]
+}

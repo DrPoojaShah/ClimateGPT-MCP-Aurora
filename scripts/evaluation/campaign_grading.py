@@ -17,6 +17,11 @@ per batch) is graded again without sending any request:
   ``human_answer_verdict``, ``human_tool_verdict``, ``human_note`` and
   ``reviewer`` columns; the filled sheet is merged back and every flagged run
   must have a verdict, a note and a reviewer.
+  A sheet may carry the optional column ``verdict_drafted_by`` (value
+  ``model``) for verdicts a language model drafted and the reviewer checked:
+  the verdict is kept, the final source of the run is ``human_model_drafted``
+  instead of ``human``, and the run is counted apart from the runs a person
+  scored and left out of the spot-check agreement.
 * ``sample`` / ``agreement``: a seeded random sample stratified by category
   and difficulty (at least 30 answers, at least 3 per category, at least one
   per category-difficulty pair), written without the mode, the tools or any
@@ -80,6 +85,14 @@ from scripts.evaluation import key_facts  # noqa: E402
 from scripts.integration import climategpt_mcp_nl as runner  # noqa: E402
 
 GRADING_VERSION = "01A-172.5"
+# A review-sheet verdict that a language model drafted and the reviewer
+# checked is marked in the optional sheet column ``verdict_drafted_by``
+# (value ``model``). Such a run keeps its verdict but gets its own final
+# source, and it is left out of the spot-check agreement.
+DRAFTED_COLUMN = "verdict_drafted_by"
+DRAFTED_VALUES = ("model",)
+SOURCE_HUMAN = "human"
+SOURCE_MODEL_DRAFTED = "human_model_drafted"
 MIN_SAMPLE = 30
 MIN_PER_CATEGORY = 3
 SAMPLE_FRACTION = 0.0  # 01A-173 adds the larger second review
@@ -456,7 +469,8 @@ def _final(run):
     source = "automatic"
     answer = run["answer_verdict"]
     if human:
-        answer, source = human.get("answer_verdict") or answer, "human"
+        answer = human.get("answer_verdict") or answer
+        source = SOURCE_MODEL_DRAFTED if human.get("drafted_by") else SOURCE_HUMAN
     elif ai.get("agreed"):
         # Two AI graders agree and no person reviewed the run: their verdict
         # replaces the automatic answer verdict. It never touches the tool.
@@ -576,8 +590,15 @@ def apply_review(graded, sheet_rows, sheet_path=None):
         tool = _clean(row.get("human_tool_verdict"))
         note = (row.get("human_note") or "").strip()
         reviewer = (row.get("reviewer") or "").strip()
+        drafted = _clean(row.get(DRAFTED_COLUMN))
         if not (answer or tool or note or reviewer):
             continue  # not reviewed yet
+        if drafted and drafted not in DRAFTED_VALUES:
+            problems.append(
+                "%s: %s must be blank or one of %s"
+                % (run["run_key"], DRAFTED_COLUMN, ", ".join(DRAFTED_VALUES))
+            )
+            continue
         if answer not in VERDICTS:
             problems.append(
                 "%s: human_answer_verdict must be pass or fail" % run["run_key"]
@@ -598,8 +619,15 @@ def apply_review(graded, sheet_rows, sheet_path=None):
             "note": note,
             "reviewer": reviewer,
         }
+        if drafted:
+            run["human"]["drafted_by"] = drafted
     _refresh_review(graded, _rel(sheet_path) if sheet_path else None)
     return graded, problems
+
+
+def _model_drafted(run):
+    """True when the run's review-sheet verdict was drafted by a model."""
+    return bool((run.get("human") or {}).get("drafted_by"))
 
 
 def _refresh_review(graded, sheet=None):
@@ -619,6 +647,11 @@ def _refresh_review(graded, sheet=None):
         ],
         "reviewers": sorted({r["human"]["reviewer"] for r in reviewed}),
     }
+    drafted = [r["run_key"] for r in reviewed if _model_drafted(r)]
+    if drafted:
+        # verdicts a model drafted and the reviewer checked: counted apart
+        graded["review"]["scored_by_person"] = len(reviewed) - len(drafted)
+        graded["review"]["model_drafted"] = drafted
     if graded.get("ai_review"):
         graded["review"]["ai_agreed"] = sum(
             r["final"]["source"] == "ai_agreed" for r in flagged
@@ -792,12 +825,22 @@ def spot_agreement(graded, spot_rows):
     by_key = {r["run_key"]: r for r in graded["runs"]}
     pairs, disagreements, unscored = [], [], []
     by_part = collections.defaultdict(list)
+    drafted_pairs, drafted_differ = [], []
+    drafted_by_part = collections.defaultdict(list)
     for row in spot_rows:
         run = by_key[row["run_key"]]
         human = (run.get("human") or {}).get("answer_verdict")
         ai = (run.get("ai") or {}).get("answer_verdict")
         if human not in VERDICTS or ai not in VERDICTS:
             unscored.append(row["run_key"])
+            continue
+        if _model_drafted(run):
+            # not an independent human check: reported apart, never in the
+            # overall agreement or the target
+            drafted_pairs.append((human, ai))
+            drafted_by_part[str(row["part"])].append((human, ai))
+            if human != ai:
+                drafted_differ.append(row["run_key"])
             continue
         pairs.append((human, ai))
         by_part[str(row["part"])].append((human, ai))
@@ -813,9 +856,23 @@ def spot_agreement(graded, spot_rows):
                 }
             )
     overall = hand_check._agreement(pairs, list(VERDICTS), "none")
+    model_drafted = None
+    if drafted_pairs:
+        model_drafted = {
+            "scored": len(drafted_pairs),
+            "agreement": hand_check._agreement(drafted_pairs, list(VERDICTS), "none"),
+            "by_part": {
+                p: hand_check._agreement(v, list(VERDICTS), "none")
+                for p, v in sorted(drafted_by_part.items())
+            },
+            "disagreements": drafted_differ,
+            "note": "verdicts drafted by a model and checked by the reviewer; "
+            "not in the overall agreement or the target",
+        }
     return {
         "listed": len(spot_rows),
         "scored": len(pairs),
+        "model_drafted": model_drafted,
         "unscored": unscored,
         "overall": overall,
         "by_part": {
@@ -1101,7 +1158,10 @@ def results(graded):
                 "pass_rate_by_trial": trial_rates,
                 "consistent_questions": sum(consistent),
                 "flagged": sum(bool(r["flags"]) for r in mode_runs),
-                "human_reviewed": sum(bool(r.get("human")) for r in mode_runs),
+                "human_reviewed": sum(
+                    bool(r.get("human")) and not _model_drafted(r) for r in mode_runs
+                ),
+                "model_drafted": sum(_model_drafted(r) for r in mode_runs),
                 "final_source": dict(
                     collections.Counter(r["final"]["source"] for r in mode_runs)
                 ),
@@ -1293,6 +1353,17 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
             ),
         ),
     ]
+    if review.get("model_drafted"):
+        lines.append(
+            "Of these, %d were scored by a person and %d were drafted by a model "
+            "and checked by the reviewer (final source `%s`); the model-drafted "
+            "ones are not part of the spot-check agreement."
+            % (
+                review.get("scored_by_person", 0),
+                len(review["model_drafted"]),
+                SOURCE_MODEL_DRAFTED,
+            )
+        )
     ai_review = graded.get("ai_review")
     if ai_review:
         lines.append(
@@ -1401,6 +1472,7 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
             for m in modes
         ],
     )
+    drafted_any = any(s[m].get("model_drafted") for m in modes)
     row(
         "Flagged / human-reviewed / changed by review",
         [
@@ -1409,15 +1481,21 @@ def table_markdown(graded, res, agreement_report=None, title=None, note=None):
             for m in modes
         ],
     )
-    if graded.get("ai_review"):
+    if drafted_any:
         row(
-            "Final verdict from: human / AI-agreed / automatic",
+            "Model-drafted and checked by the reviewer (not in human-reviewed)",
+            ["%d" % s[m]["model_drafted"] for m in modes],
+        )
+    if graded.get("ai_review"):
+        sources = [SOURCE_HUMAN, "ai_agreed", "automatic"]
+        label = "Final verdict from: human / AI-agreed / automatic"
+        if drafted_any:
+            sources.insert(1, SOURCE_MODEL_DRAFTED)
+            label = "Final verdict from: human / model-drafted / AI-agreed / automatic"
+        row(
+            label,
             [
-                "%d / %d / %d"
-                % tuple(
-                    s[m]["final_source"].get(k, 0)
-                    for k in ("human", "ai_agreed", "automatic")
-                )
+                " / ".join("%d" % s[m]["final_source"].get(k, 0) for k in sources)
                 for m in modes
             ],
         )
@@ -1563,6 +1641,10 @@ def check(graded, agreement_report=None, spot_report=None):
             if r.get("ai") and not r["ai"]["agreed"] and not r.get("human")
         ]
         spot = spot_report or {}
+        drafted_split = sum(
+            _model_drafted(r) for r in flagged if r.get("ai") and not r["ai"]["agreed"]
+        )
+        drafted_spot = (spot.get("model_drafted") or {}).get("scored", 0)
         items += [
             (
                 "every flagged run has a human verdict or a verdict both AI "
@@ -1571,12 +1653,24 @@ def check(graded, agreement_report=None, spot_report=None):
                 undecided,
             ),
             (
-                "every run the AI graders disagree on has a human verdict",
+                "every run the AI graders disagree on has a human verdict"
+                + (
+                    " (%d of them model-drafted and checked by the reviewer)"
+                    % drafted_split
+                    if drafted_split
+                    else ""
+                ),
                 not split,
                 split,
             ),
             (
-                "every spot-check run has a human verdict",
+                "every spot-check run has a human verdict"
+                + (
+                    " (%d of them model-drafted, left out of the agreement)"
+                    % drafted_spot
+                    if drafted_spot
+                    else ""
+                ),
                 bool(spot) and not spot.get("unscored"),
                 spot.get("unscored", "no spot-check report"),
             ),
