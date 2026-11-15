@@ -98,6 +98,9 @@ Rules worth knowing:
   resolves (`Bristol, VA`, `Sydney, Australia`, `Berlin, Germany`); one that
   holds another town of that name does not (`Bristol, US`, `Richmond, USA`).
   A region the resolver does not know (`Bristol, England`) is `unknown`.
+- In `X, Y`, X must lie inside Y. `Madrid, Madrid` is therefore the city:
+  the region of Madrid is not inside itself, and no other town called
+  Madrid lies in that region.
 - Every word counts. Text in brackets must agree with the place: `Madrid
   (ESP)` is still the city or the region, `Fairfax (GMU)` resolves, `Madrid (Germany)` and `Fairfax, VA
   (not GMU)` are refused. `North Madrid`, `Madrid, Spain, Germany` and
