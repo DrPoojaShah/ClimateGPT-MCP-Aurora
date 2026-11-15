@@ -56,7 +56,7 @@ def schemas(listed):
 REQUESTS = [
     (GSA_POINT, {"place": "Madrid, Spain"}),
     (GSA_POINT, {"place": "geonames:3117735"}),
-    (GSA_POINT, {"place": "Madrid, ESP"}),
+    (GSA_POINT, {"place": "Madrid, ES-MD"}),
     (GSA_POINT, {"place": "Washington"}),
     (GSA_POINT, {"place": "Spain"}),
     (GSA_POINT, {"place": "Atlantis"}),

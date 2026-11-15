@@ -55,9 +55,16 @@ def test_every_place_resolves_by_id_label_and_names(row):
         f"{city}, {row['subdivision_iso']}",
         f"{city} {row['country_iso3']}",
     ]
-    if label == "Washington, DC" or _towns(city, row["country_iso2"]):
-        # With only the country, the name also fits the state (Washington) or
-        # another town of that country (Richmond, Indiana): refused.
+    same_named_division = any(
+        a.kind == "subdivision"
+        and a.country_iso2 == row["country_iso2"]
+        and pr.normalise(city) in a.names
+        for a in REAL.areas
+    )
+    if same_named_division or _towns(city, row["country_iso2"]):
+        # With only the country, the name also fits a subdivision of that
+        # country (Washington state, the Madrid region) or another town of
+        # that country (Richmond, Indiana): refused.
         # The exact label ("Phoenix, US") always resolves.
         by_country = [accepted[i] for i in (3, 4, 5, 8) if accepted[i] != label]
         for query in by_country:
@@ -187,8 +194,6 @@ def test_city_name_alone_resolves_unless_it_is_also_an_area():
         ("Washington, D.C.", "Washington, DC"),
         ("Washington D.C.", "Washington, DC"),
         ("Richmond VA", "Richmond, VA"),
-        ("Madrid Spain", "Madrid, Spain"),
-        ("Madrid;Spain", "Madrid, Spain"),  # punctuation separates, as a space
         ("Phoenix, Arizona", "Phoenix, US"),
         ("Seattle, Washington", "Seattle, US"),
         ("Sydney, New South Wales", "Sydney, Australia"),
@@ -628,9 +633,10 @@ def test_symbols_that_cannot_be_read_are_refused_not_ignored(query):
 @pytest.mark.parametrize(
     "query, label",
     [
-        ("Madrid - Spain", "Madrid, Spain"),
-        ("Madrid/Spain", "Madrid, Spain"),
-        ("Madrid: Spain", "Madrid, Spain"),
+        ("Nairobi - Kenya", "Nairobi, Kenya"),
+        ("Nairobi/Kenya", "Nairobi, Kenya"),
+        ("Nairobi: Kenya", "Nairobi, Kenya"),
+        ("Nairobi;Kenya", "Nairobi, Kenya"),
         ("Washington, D.C.", "Washington, DC"),
         ("Reykjavík, Iceland", "Reykjavik, Iceland"),
     ],
@@ -650,14 +656,25 @@ def test_accents_typed_either_way_are_the_same_name():
     assert unicodedata.normalize("NFC", decomposed) == composed
     for name in (composed, decomposed, f"{decomposed}, Iceland", f"{decomposed} (ISL)"):
         assert REAL.resolve(name).label == "Reykjavik, Iceland", name
-    assert REAL.resolve("Bei\u0301jing, China").label == "Beijing, China"
+    # Beijing is the city or the municipality; the accent does not hide that.
+    assert _refused(REAL, "Bei\u0301jing, China").kind == "ambiguous"
+    assert REAL.resolve("Bei\u0301jing, CN-BJ").label == "Beijing, China"
     # A combining mark does not smuggle in an unreadable symbol.
     assert _refused(REAL, "Madrid \u0301\U0001f1e9\U0001f1ea").kind == "unknown"
 
 
 @pytest.mark.parametrize(
     "query",
-    ["Madrid", "Madrid.", "Madrid (Spain)", "Madrid (ESP)", "Madrid (Spain) (ES-MD)"],
+    [
+        "Madrid",
+        "Madrid.",
+        "Madrid (Spain)",
+        "Madrid (ESP)",
+        "Madrid (Spain) (ES-MD)",
+        "Madrid, ESP",
+        "Madrid Spain",
+        "Madrid;Spain",
+    ],
 )
 def test_madrid_alone_is_the_city_or_the_region(query):
     """A qualifier that fits both meanings leaves both; none is chosen."""

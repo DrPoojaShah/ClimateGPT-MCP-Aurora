@@ -8,7 +8,7 @@ may then be:
 * the prepared label (``Madrid, Spain``), exactly as before;
 * a common name: the city alone (``Madrid``), the city with its state,
   subdivision or country by name or code (``Fairfax, Virginia``,
-  ``Fairfax, US-VA``, ``Madrid, ESP``, ``Richmond VA``), or a reviewed alias
+  ``Fairfax, US-VA``, ``Madrid, ES-MD``, ``Richmond VA``), or a reviewed alias
   from ``config/place_aliases.csv`` (``Peking``, ``GMU``).
 
 The result is exactly one prepared place or a :class:`PlaceError` that lists
@@ -290,9 +290,7 @@ class Resolver:
         other_areas = [
             area
             for area in self._areas_named(head)
-            if area.kind == "subdivision"
-            and area.country_iso2 in countries
-            and not (found and all(area.contains(city) for city in found))
+            if area.kind == "subdivision" and area.country_iso2 in countries
         ]
         towns = [
             other

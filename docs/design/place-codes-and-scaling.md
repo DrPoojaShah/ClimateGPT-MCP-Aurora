@@ -59,7 +59,7 @@ by default.
 | Place ID | `geonames:3117735` | Madrid, Spain |
 | The label, as before | `Madrid, Spain` | Madrid, Spain |
 | The city alone | `Nairobi`, `Reykjavík`, `Seattle` | the one prepared place of that name, when no area and no other town of 1,000+ people has the same name |
-| The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ESP`, `Richmond VA` | that place, unless that region also holds another town of the name (`Bristol, US`) |
+| The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ES-MD`, `Richmond VA` | that place, unless that region also holds another town or a subdivision of the name (`Bristol, US`, `Madrid, ESP`) |
 | A reviewed alias (`config/place_aliases.csv`) | `Peking`, `GMU`, `Washington D.C.` | Beijing, Fairfax, Washington |
 
 The name is resolved to the label and the tool then runs exactly as it does
@@ -81,8 +81,9 @@ Rules worth knowing:
 - A city and any area of the same name are ambiguous, even when the area
   holds the city: `Madrid` may be the city or the region of Madrid, and
   `Washington` the city in DC or the state. Both are listed and neither is
-  chosen; `Madrid, Spain`, `Madrid, ESP` or `geonames:3117735` name the
-  city. The prepared cities this affects are Madrid, Lagos, Cairo, Beijing,
+  chosen. The same holds with only the country: `Madrid, ESP` is the city
+  or the region, both in Spain. The label `Madrid, Spain`, `Madrid, ES-MD`
+  (the city inside the region) or `geonames:3117735` name the city. The prepared cities this affects are Madrid, Lagos, Cairo, Beijing,
   Jakarta and Washington.
 - A city name that another town elsewhere also has is ambiguous on its own.
   Campaign 1 question B190 asked about Bristol, UK; a bare `Bristol` must not
