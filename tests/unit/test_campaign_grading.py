@@ -276,6 +276,212 @@ def test_review_sheet_and_apply_review(campaign):
     assert cg.check(graded)[1]["met"]
 
 
+def ai_campaign(campaign):
+    """Every scored run flagged; baseline B001 r1 and r2 fail, r3 passes."""
+    graded = cg.grade_evidence(campaign)
+    for run in graded["runs"]:
+        if run["verdict"] != "error":
+            run["flags"] = ["criterion_needs_human_review"]
+    return graded
+
+
+def ai_rows(graded, split=()):
+    """Both AI graders say pass, except the run keys in ``split`` (they differ)."""
+    return [
+        {
+            "run_key": r["run_key"],
+            "fable": "pass",
+            "astra": "fail" if r["run_key"] in split else "pass",
+        }
+        for r in graded["runs"]
+        if r["flags"]
+    ]
+
+
+def test_agreed_ai_verdict_replaces_only_the_answer_verdict(campaign):
+    graded = ai_campaign(campaign)
+    base_fail = graded["runs"][0]  # baseline B001 r1: automatic fail
+    assert (
+        base_fail["verdict"] == "fail" and base_fail["final"]["source"] == "automatic"
+    )
+    mcp = [r for r in graded["runs"] if r["mode"] == runner.MODE_MCP]
+    mcp[0]["tool_verdict"] = "fail"  # the AI graders never see the tool calls
+    split = {graded["runs"][1]["run_key"]}
+    _, problems = cg.apply_ai(graded, ai_rows(graded, split), "ai.csv")
+    assert not problems
+    review, ai = graded["review"], graded["ai_review"]
+    assert ai["graders"] == ["fable", "astra"] and ai["graded"] == 11
+    assert ai["agreed"] == 10 and ai["disagreed"] == sorted(split)
+    assert ai["applied_with"] == cg.GRADING_VERSION
+    # agreed: the answer verdict becomes the AI one, and the run passes
+    assert base_fail["final"] == {
+        "answer": "pass",
+        "tool": "n/a",
+        "verdict": "pass",
+        "source": "ai_agreed",
+    }
+    assert base_fail["answer_verdict"] == "fail"  # the automatic verdict is kept
+    # the tool verdict stays automatic, so this MCP run still fails
+    assert mcp[0]["final"]["answer"] == "pass" and mcp[0]["final"]["tool"] == "fail"
+    assert mcp[0]["final"]["verdict"] == "fail"
+    # disagreed: nothing changes until a person decides
+    assert graded["runs"][1]["final"]["source"] == "automatic"
+    assert review["open"] == sorted(split) and review["ai_agreed"] == 10
+    items = {i["criterion"]: i["met"] for i in cg.check(graded)}
+    assert not items["every run the AI graders disagree on has a human verdict"]
+    assert "every flagged run has a human verdict and a note" not in items
+
+    # a human verdict always wins over the AI graders
+    rows = [r for r in cg.review_rows(graded) if r["run_key"] in split]
+    assert (
+        "fable" not in rows[0] and "ai_answer_verdict" not in rows[0]
+    )  # sheet is blind
+    rows[0].update(human_answer_verdict="fail", human_note="wrong value", reviewer="x")
+    again = [r for r in cg.review_rows(graded) if r["run_key"] == base_fail["run_key"]]
+    again[0].update(human_answer_verdict="fail", human_note="5.70", reviewer="x")
+    _, problems = cg.apply_review(graded, rows + again)
+    assert not problems
+    assert base_fail["final"]["source"] == "human"
+    assert base_fail["final"]["verdict"] == "fail"
+    assert graded["review"]["open"] == [] and graded["review"]["ai_agreed"] == 9
+    items = {i["criterion"]: i["met"] for i in cg.check(graded)}
+    assert items["every run the AI graders disagree on has a human verdict"]
+    assert items[
+        "every flagged run has a human verdict or a verdict both AI graders agree on"
+    ]
+    source = cg.results(graded)["summary"][runner.MODE_BASELINE]["final_source"]
+    assert source == {"human": 2, "ai_agreed": 3, "automatic": 1}  # 1 = the error run
+    text = cg.table_markdown(graded, cg.results(graded))
+    assert "Final verdict from: human / AI-agreed / automatic | 2 / 3 / 1 |" in text
+    assert "AI graders (fable, astra) on the answers of 11 flagged runs" in text
+
+
+def test_ai_verdict_table_is_checked_as_a_whole(campaign):
+    graded = ai_campaign(campaign)
+    error = next(r for r in graded["runs"] if r["verdict"] == "error")
+    rows = ai_rows(graded)
+    bad = (
+        rows[:1] * 2
+        + [{"run_key": "nope", "fable": "pass", "astra": "pass"}]
+        + [{"run_key": error["run_key"], "fable": "pass", "astra": "pass"}]
+        + [dict(rows[1], astra="maybe")]
+    )
+    _, problems = cg.apply_ai(graded, bad)
+    assert len(problems) == 4 and "ai_review" not in graded
+    assert all("ai" not in r for r in graded["runs"])
+    _, problems = cg.apply_ai(
+        graded, [{"run_key": rows[0]["run_key"], "fable": "pass"}]
+    )
+    assert "two grader columns" in problems[0]
+    # without AI verdicts the exit criteria keep their first wording
+    assert cg.check(graded)[1]["criterion"] == (
+        "every flagged run has a human verdict and a note"
+    )
+
+
+def test_ai_table_joins_the_graders_on_the_opaque_run_id(tmp_path):
+    id_map = [
+        {"run_id": "R0001", "run_key": "mcp:R:B002:r1", "source": "sheet"},
+        {"run_id": "R0002", "run_key": "baseline:R:B001:r1", "source": "sheet"},
+    ]
+    one = [
+        {"run_id": "R0002", "ai_verdict": "pass", "ai_reason": "ok"},
+        {"run_id": "R0001", "ai_verdict": "Fail", "ai_reason": "no value"},
+    ]
+    two = [
+        {"run_id": "R0001", "ai_verdict": "fail"},
+        {"run_id": "R0002", "ai_verdict": "fail"},
+    ]
+    rows = cg.ai_table(id_map, [("one", one), ("two", two)])
+    assert rows == [
+        {"run_key": "baseline:R:B001:r1", "one": "pass", "two": "fail"},
+        {"run_key": "mcp:R:B002:r1", "one": "fail", "two": "fail"},
+    ]
+    with pytest.raises(ValueError, match="run ids"):
+        cg.ai_table(id_map, [("one", one[:1])])
+    with pytest.raises(ValueError, match="repeats"):
+        cg.ai_table(id_map + [dict(id_map[0], run_id="R0003")], [("one", one)])
+    files = {}
+    for name, data in (("map", id_map), ("one", one), ("two", two)):
+        files[name] = tmp_path / (name + ".csv")
+        cg.write_csv(data, files[name], list(data[0]))
+    out = tmp_path / "table.csv"
+    args = ["ai-table", "--map", str(files["map"]), "--out", str(out), "--results"]
+    assert cg.main(args + ["one=%s" % files["one"], "two=%s" % files["two"]]) == 0
+    assert out.read_text().splitlines() == [
+        "run_key,one,two",
+        "baseline:R:B001:r1,pass,fail",
+        "mcp:R:B002:r1,fail,fail",
+    ]
+
+
+def test_spot_check_is_seeded_and_spread_over_mode_and_verdict():
+    runs, parts = [], {}
+    for n in range(240):
+        mode = runner.MODE_MCP if n % 3 else runner.MODE_BASELINE
+        verdict = "fail" if n % 10 == 0 else "pass"
+        key = "%s:R:B%03d:r1" % (mode, n)
+        parts[key] = str(1 + n % 2)
+        agreed = n % 7 != 0
+        runs.append(
+            {
+                "run_key": key,
+                "id": "B%03d" % n,
+                "mode": mode,
+                "repeat": 1,
+                "ai": {"agreed": agreed, "answer_verdict": verdict if agreed else None},
+            }
+        )
+    parts.pop(runs[1]["run_key"])  # a run of nobody's part is never drawn
+    rows = cg.spot_check({"runs": runs}, parts, seed=172, per_part=15)
+    assert rows == cg.spot_check({"runs": runs}, parts, seed=172, per_part=15)
+    assert rows != cg.spot_check({"runs": runs}, parts, seed=173, per_part=15)
+    by_key = {r["run_key"]: r for r in runs}
+    for part in ("1", "2"):
+        mine = [r for r in rows if r["part"] == part]
+        assert len(mine) == 15 and len({r["run_key"] for r in mine}) == 15
+        strata = {(r["mode"], r["ai_answer_verdict"]) for r in mine}
+        possible = {
+            (r["mode"], r["ai"]["answer_verdict"])
+            for r in runs
+            if r["ai"]["agreed"] and parts.get(r["run_key"]) == part
+        }
+        assert strata == possible  # every stratum that exists is in the sample
+        assert all(by_key[r["run_key"]]["ai"]["agreed"] for r in mine)
+        assert all(parts[r["run_key"]] == part and r["seed"] == 172 for r in mine)
+    assert list(rows[0]) == cg.SPOT_COLUMNS
+    few = cg.spot_check({"runs": runs[:14]}, parts, seed=172, per_part=15)
+    assert len(few) == sum(
+        1 for r in runs[:14] if r["ai"]["agreed"] and r["run_key"] in parts
+    )
+
+
+def test_spot_agreement_compares_human_and_agreed_ai_verdicts(campaign):
+    graded = ai_campaign(campaign)
+    cg.apply_ai(graded, ai_rows(graded))
+    flagged = [r for r in graded["runs"] if r["flags"]]
+    parts = {r["run_key"]: "1" for r in flagged}
+    spot = cg.spot_check(graded, parts, seed=172, per_part=4)
+    report = cg.spot_agreement(graded, spot)
+    assert report["scored"] == 0 and len(report["unscored"]) == 4
+    assert not cg.check(graded, None, report)[3]["met"]
+    sheet = [r for r in cg.review_rows(graded) if r["run_key"] in report["unscored"]]
+    for n, row in enumerate(sheet):
+        row.update(
+            human_answer_verdict="fail" if n == 0 else "pass",
+            human_note="checked",
+            reviewer="x",
+        )
+    cg.apply_review(graded, sheet)
+    report = cg.spot_agreement(graded, spot)
+    assert report["scored"] == 4 and report["overall"]["n"] == 4
+    assert report["overall"]["exact_agreement"] == 0.75 and not report["meets_target"]
+    assert [d["run_key"] for d in report["disagreements"]] == [sheet[0]["run_key"]]
+    assert report["disagreements"][0]["ai_agreed"] == "pass"
+    items = cg.check(graded, None, report)
+    assert items[3]["met"] and not items[4]["met"]
+
+
 def synthetic(n_per_stratum=6):
     runs = []
     for cat in "ABCDEFGH":
