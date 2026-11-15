@@ -514,7 +514,9 @@ she then gave the six answers of the third row to santhu1001):
 | All 30, second independent review (01A-173) | 30 | wabdelma | Returned, 30 of 30 scored |
 
 The first blind scoring of the 30 answers by Matt2434 was AI-assisted. It is
-kept, labelled as it is, and is not one of the rows above.
+kept, labelled as it is, in
+`campaign1/review/blind-sample-first-scoring-ai-assisted-jkope.csv`, and is
+not one of the rows above.
 
 * **Nobody reviews a question they wrote.** The bank does not record authors,
   so the check uses the `origin` column and the owner of the task that added
@@ -668,6 +670,7 @@ presented as a cause.
 | `campaign1/ai-graders/spot-check-agreement.json` | The 30 spot-checks scored by a person against the AI-agreed verdict, by part, and the 15 model-drafted ones of part 1 under `model_drafted` |
 | `campaign1/blind-sample.csv` | The 30 blind answers with the first scoring (15 pshah33, 9 ppotnuru, 6 sbatchu3) |
 | `campaign1/review/blind-sample-pooja.csv`, `-pranavi.csv`, `-santhoshini.csv` | The three blind sheets as returned |
+| `campaign1/review/blind-sample-first-scoring-ai-assisted-jkope.csv` | The earlier first blind scoring by jkope, unchanged from his sheet: 29 answers scored (15 pass, 14 fail), S023 left blank. Every note and the reviewer field are marked AI-assisted. It is not used in any agreement figure; it agrees with the first scoring by people on 28 of the 29 answers (S010 differs) |
 | `campaign1/blind-sample-second.csv` | The second review (wabdelma). The returned file was not valid UTF-8 and one verdict was written "Pass"; her verdicts, notes and login are on the rows of the sheet as sent |
 | `campaign1/agreement.json`, `agreement-second-review.json` | Blind scorings against the automatic and the AI-agreed verdict |
 | `campaign1/second-review.md`, `.json` | 01A-173 report: first scoring, second review and grader on the 30 answers |
