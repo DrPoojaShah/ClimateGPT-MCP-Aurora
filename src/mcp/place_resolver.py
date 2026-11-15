@@ -49,6 +49,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_AREAS = ROOT / "data" / "processed" / "place_areas.csv"
 DEFAULT_ALIASES = ROOT / "config" / "place_aliases.csv"
 DEFAULT_CLASHES = ROOT / "data" / "processed" / "place_name_clashes.csv"
+# ISO 3166-2 names where GeoNames spells the subdivision differently
+# ("State of Berlin" is "Berlin" in ISO 3166-2).
+DEFAULT_CROSSWALK = ROOT / "config" / "place_codes_admin1_to_iso3166_2.csv"
 PLACE_ID = re.compile(r"geonames:[1-9][0-9]*")
 UNREADABLE = re.compile(r"[^\w\s,.;:'’\-()/&]")
 
@@ -244,6 +247,7 @@ class Resolver:
     @staticmethod
     def _area(row) -> Area:
         names = {normalise(row["name"]), normalise(row.get("ascii_name") or "")}
+        names.add(normalise(row.get("iso_name") or ""))
         names.add(normalise(row["code"]))
         if row["kind"] == "country":
             # Three-letter and two-letter country codes ("ESP", "ES").
@@ -483,6 +487,7 @@ def load(
     areas: Path | None = None,
     aliases: Path | None = None,
     clashes: Path | None = None,
+    crosswalk: Path | None = None,
 ) -> Resolver:
     """Resolver over the committed place list, areas and aliases.
 
@@ -498,6 +503,13 @@ def load(
         )
     area_rows = _read_csv(DEFAULT_AREAS if areas is None else areas)
     invalid = place_codes.area_problems(rows, area_rows)
+    iso_names = {
+        row["subdivision_iso"]: row["pycountry_name"]
+        for row in _read_csv(DEFAULT_CROSSWALK if crosswalk is None else crosswalk)
+    }
+    area_rows = [
+        {**row, "iso_name": iso_names.get(row["code"], "")} for row in area_rows
+    ]
     if invalid:
         raise place_codes.PlaceCodesError(
             "Place codes are not valid: " + "; ".join(invalid)
@@ -537,6 +549,7 @@ def _resolver() -> Resolver:
         DEFAULT_AREAS,
         DEFAULT_ALIASES,
         DEFAULT_CLASHES,
+        DEFAULT_CROSSWALK,
     )
     key = tuple(
         (str(path), path.stat().st_size, path.stat().st_mtime_ns) for path in paths

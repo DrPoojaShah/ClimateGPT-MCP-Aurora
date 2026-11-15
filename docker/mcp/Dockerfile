@@ -40,6 +40,7 @@ COPY docs/limitations/evidence/pilot-places.csv ./docs/limitations/evidence/pilo
 COPY data/processed/place_areas.csv ./data/processed/place_areas.csv
 COPY config/place_aliases.csv ./config/place_aliases.csv
 COPY data/processed/place_name_clashes.csv ./data/processed/place_name_clashes.csv
+COPY config/place_codes_admin1_to_iso3166_2.csv ./config/place_codes_admin1_to_iso3166_2.csv
 # GSA records: the validated, hash-pinned snapshot of the 01A-78 release is packaged, as the code
 # expects when data/processed/gsa_pvout_records.json is absent. To serve other records, mount a
 # records JSON and set GSA_RECORDS_PATH.

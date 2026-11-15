@@ -124,7 +124,15 @@ def test_every_place_is_ambiguous_once_a_same_named_city_exists(row):
 
 # Cities that share their name with an area: the area holding them
 # (Madrid, Lagos, Cairo, Beijing, Jakarta) or another one (Washington).
-SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
+SAME_NAMED_AS_AN_AREA = {
+    "Washington",
+    "Lagos",
+    "Cairo",
+    "Madrid",
+    "Beijing",
+    "Jakarta",
+    "Berlin",  # the ISO 3166-2 name of DE-BE
+}
 
 
 def test_city_name_alone_is_refused_when_a_town_elsewhere_shares_it():
@@ -156,6 +164,14 @@ def test_city_name_alone_is_refused_when_a_town_elsewhere_shares_it():
         "Bristol, Bristol (USA)",
     ):
         assert _refused(REAL, query).kind == "ambiguous", query
+    # "Berlin" is also the ISO 3166-2 name of the state of Berlin (DE-BE).
+    for query in ("Berlin, DEU", "Berlin (Germany)", "Berlin, Germany, DE"):
+        error = _refused(REAL, query)
+        assert error.kind in ("ambiguous", "unknown"), query
+    assert _refused(REAL, "Berlin, DEU").kind == "ambiguous"
+    assert {m.get("code") for m in _refused(REAL, "Berlin, DEU").matches} >= {"DE-BE"}
+    assert _refused(REAL, "Berlin").kind == "ambiguous"
+    assert REAL.resolve("Berlin, DE-BE").label == "Berlin, Germany"
     # A region we do not know is not guessed.
     assert _refused(REAL, "Bristol, England").kind == "unknown"
 

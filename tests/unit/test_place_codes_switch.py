@@ -35,7 +35,15 @@ NASA_TOOLS = (outputs.NASA_DAILY, outputs.NASA_SEASONAL, outputs.NASA_PERIODS)
 PLACE_TOOLS = (GSA_POINT, *NASA_TOOLS)
 
 # Cities whose bare name is also an area (the city or the region).
-SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
+SAME_NAMED_AS_AN_AREA = {
+    "Washington",
+    "Lagos",
+    "Cairo",
+    "Madrid",
+    "Beijing",
+    "Jakarta",
+    "Berlin",  # the ISO 3166-2 name of DE-BE
+}
 # Other towns of 1,000+ people with a prepared city's name (GeoNames). Read
 # here, not through the resolver, so this module does not import it.
 with (ROOT / "data" / "processed" / "place_name_clashes.csv").open(
