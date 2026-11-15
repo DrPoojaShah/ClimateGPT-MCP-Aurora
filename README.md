@@ -91,7 +91,9 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 
 ### Solar and Weather MCP Tools
 
-The MCP server on `main` exposes five bounded tools:
+The MCP server on `main` exposes seven bounded tools. To build, configure and
+run it with Docker over HTTP, see the
+[partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md).
 
 | Tool | Source | Returns |
 |---|---|---|
@@ -99,6 +101,8 @@ The MCP server on `main` exposes five bounded tools:
 | `get_global_solar_atlas_annual_pv_power_potential_area_mean` | GSA | Mean PVOUT for a prepared area |
 | `compare_global_solar_atlas_pv_power_potential_between_locations` | GSA | PVOUT of two places and their difference |
 | `get_nasa_power_daily_solar_and_weather_at_location` | NASA POWER | Stored daily values for one place, 1 to 3 parameters, up to 31 days |
+| `get_nasa_power_seasonal_cycle_at_location` | NASA POWER | Twelve monthly means of one parameter over whole calendar years (at most 30) |
+| `compare_nasa_power_periods_at_location` | NASA POWER | Difference between two multi-year periods of one parameter at one place |
 | `list_available_solar_and_weather_data_sources_and_locations` | Both | Sources, places, parameters, units, availability, licence and limitations |
 
 Missing values stay `unavailable` with a null value and a reason. Unsupported requests (forecasts, current generation, arbitrary coordinates, live NASA API calls) are returned as `unsupported`, not guessed.
