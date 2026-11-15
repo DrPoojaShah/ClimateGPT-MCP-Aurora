@@ -7,7 +7,7 @@ accept a place ID, the label or a common name, and an ambiguous or unknown
 name returns a structured error with the matching places and no data.
 """
 
-import asyncio
+import csv
 import json
 import shutil
 import subprocess
@@ -36,6 +36,12 @@ PLACE_TOOLS = (GSA_POINT, *NASA_TOOLS)
 
 # Cities whose bare name is also an area (the city or the region).
 SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
+# Other towns of 1,000+ people with a prepared city's name (GeoNames). Read
+# here, not through the resolver, so this module does not import it.
+with (ROOT / "data" / "processed" / "place_name_clashes.csv").open(
+    newline="", encoding="utf-8"
+) as _handle:
+    CLASHES = list(csv.DictReader(_handle))
 
 
 def _tools():
@@ -196,10 +202,14 @@ def test_on_id_label_and_names_give_the_label_result(on, row):
         f"{city}, {row['country_iso3']}",
         f"{city}, {row['subdivision_iso']}",
     ]
-    if city not in SAME_NAMED_AS_AN_AREA:
+    towns = [t for t in CLASHES if t["name"] == city.casefold()]
+    if city not in SAME_NAMED_AS_AN_AREA and not towns:
         forms.append(city)
-    else:
-        forms = [f for f in forms if not f.endswith("USA")]
+    if city == "Washington" or any(
+        t["country_iso2"] == row["country_iso2"] for t in towns
+    ):
+        # Only the country: also the state, or another town of that country.
+        forms = [f for f in forms if not f.endswith(row["country_iso3"])]
     for form in forms:
         assert json.dumps(_call(GSA_POINT, {"place": form})) == json.dumps(
             expected
@@ -226,7 +236,9 @@ def test_on_ambiguous_name_returns_the_matches_and_no_data(on):
     error = content["place_error"]
     assert (error["argument"], error["kind"]) == ("place", "ambiguous")
     assert error["query"] == "Washington"
-    assert error["matches"] == [
+    # Our city and the state first; towns of that name elsewhere follow.
+    assert {m["kind"] for m in error["matches"][2:]} == {"not_prepared"}
+    assert error["matches"][:2] == [
         {
             "place": "Washington, DC",
             "place_id": "geonames:4140963",
@@ -355,7 +367,7 @@ def test_on_nasa_tools_accept_ids_and_names(on, monkeypatch, tmp_path):
     for tool, arguments in calls:
         expected = _call(tool, {"place": PLACE, **arguments})
         assert expected["isError"] is False, tool
-        for form in (row["place_id"], "Fairfax", "Fairfax, Virginia", "GMU"):
+        for form in (row["place_id"], "Fairfax (GMU)", "Fairfax, Virginia", "GMU"):
             found = _call(tool, {"place": form, **arguments})
             assert json.dumps(found) == json.dumps(expected), (tool, form)
 

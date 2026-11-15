@@ -147,7 +147,7 @@ Criterion 4 was checked by offline replay of the Campaign 1 place calls, with no
 ## Reviews
 
 Independent review by ChatGPT Astra (low effort, read-only). Only the latest
-review is kept here; the earlier rounds are archived (below).
+reviews are summarised here; no review file is kept in the repository.
 
 | Stage | Rounds | Defects found, all corrected with tests |
 |---|---|---|
@@ -161,17 +161,16 @@ criterion 2 not met for one reason: the real SQLite table could not be
 filled on a branch without pull request 137. Stacking on 137 removes that
 reason. Two rounds were run on the stacked branch: the first found that
 codes with the right shape and the wrong meaning would be stored (fixed
-with tests); the second found no defect and judges criteria 1 to 4 met
-(`astra-review-latest.md`). Its last line is NOT DONE because it cannot see
-the CI status from its sandbox, and because of the merge and the verifier.
+with tests); the second found no defect and judged criteria 1 to 4 met.
 
-On 14 Nov, after `main` was merged in, three more rounds were run
-(`drafts/reviews/01A-230/astra-round-1.md` to `-3.md` in the Capstone
-workspace). They found that a success turned into a place error would not be
+On 14 Nov, after `main` was merged in, four more rounds were run. They found that a success turned into a place error would not be
 counted as a regression by the replay script, and that a bare name such as
 `Madrid` chose the city although the region has the same name. Both are
 corrected with tests; the replay verdicts did not change. The last round
-judges criteria 1 to 4 met and finds no blocking point.
+judged criteria 1 to 4 met and found no point. The verifier's review of the
+same day then found that a bare `Bristol` (and other names that towns
+elsewhere share) still resolved to our place; that is corrected with
+`data/processed/place_name_clashes.csv` and tests.
 
 ## Archived evidence
 

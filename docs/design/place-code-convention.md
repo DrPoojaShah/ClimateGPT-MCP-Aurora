@@ -1,7 +1,7 @@
 # Place-code convention: design note and decision
 
-Draft card (not yet on YouTrack): Adopt a Standard Place-Code Convention (ISO
-3166 and GeoNames) So Cities and Countries Are Never Mixed Up.
+YouTrack 01A-230: Adopt a Standard Place-Code Convention (ISO 3166 and
+GeoNames) So Cities and Countries Are Never Mixed Up.
 Author: John Matthew Kope. Date: 10 November 2026. Related: 01A-147, 01A-115,
 01A-178, partner meeting of 10 November 2026 (item 5).
 Verifier: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`);
@@ -9,13 +9,23 @@ independent verification not yet done.
 
 ## Decision
 
-**Updated 10 November 2026: see `place-codes-and-scaling.md`.** Matt approved
-a wider scope after this note was written. The codes are now stored for the
-26 places (GeoNames ID, ISO 3166-1 alpha-2 and alpha-3, ISO 3166-2), and no
-tool reads them. The finding below still holds: the delivered system answers
-correctly without codes, the tools keep accepting only the current labels,
-and no schema, description or result changes. The rest of this note is kept
-as the record of how places are handled today and the failures seen.
+**Not needed for the delivered 26 places; built for worldwide use behind a
+setting that is off by default.**
+
+- The delivered system answers correctly with the 26 labels: no wrong place
+  name since the `enum` and the description rule (see "Failures seen").
+  With `TEAM_AURORA_PLACE_CODES` unset or not `on`, the tools accept only the
+  labels, and the tool list and results are byte-identical to `main`.
+- For use beyond 26 places, the codes are stored for every place (GeoNames
+  ID, ISO 3166-1 alpha-2 and alpha-3, ISO 3166-2), and with the setting `on`
+  the place tools accept the place ID, the label, names with a state or
+  country, and reviewed aliases. A name that does not mean exactly one
+  prepared place returns a structured error listing the matches. The setting,
+  the rules and the scaling plan are in `place-codes-and-scaling.md`.
+
+Sections below written before 10 November describe the system with the
+setting off. Points they make against aliases and against removing the
+`enum` are superseded where marked.
 
 **Convention adopted for the stored codes:** GeoNames ID as the place
 identity, with ISO 3166-1 country and ISO 3166-2 subdivision beside it in
@@ -33,12 +43,16 @@ separate, typed columns.
   `Fairfax, VA (GMU)`, `Phoenix, US`. GSA looks the label up in the roster and
   then finds the record by its coordinates. NASA POWER matches the label
   against the `place` column of its store.
-- **The model is shown the full list.** `src/mcp/server.py` puts the 26 labels
+- **The model is shown the full list** (setting off; with
+  `TEAM_AURORA_PLACE_CODES=on` the `enum` is removed, see the Decision).
+  `src/mcp/server.py` puts the 26 labels
   in the `enum` of every place argument (01A-147) and checks each call against
   that schema before the tool runs. The argument description says to use the
   exact label and to call the discovery tool when a place is ambiguous or not
   listed (01A-115).
-- **Nothing is guessed.** There are no aliases and no fuzzy matching. A name
+- **Nothing is guessed.** *(Setting off. With the setting on, a reviewed
+  alias list is used and an ambiguous name is refused with its matches.)*
+  There are no aliases and no fuzzy matching. A name
   that is not an exact label returns `status: error`,
   `reason: invalid_parameter`, with the allowed labels in the message. This
   was tested for the ambiguous name `Arlington` in 01A-117.
@@ -131,12 +145,17 @@ the convention. Rules 1, 2 and 4 only matter once codes are stored.
   address.
 - **No mix-up is possible in the delivered data.** All 26 places are points.
   No tool takes a country or a state, and every label is unique.
-- **It would work against the other partner request.** The partner asked for
+- **It would work against the other partner request.** *(Superseded, 14
+  November 2026: with the setting on, the `enum` is removed and schemas are
+  826 tokens shorter; with it off, nothing changes.)* The partner asked for
   shorter tool schemas. Accepting IDs and aliases means either listing them in
   the schema (more tokens on every request) or removing the `enum` that fixed
   the problem.
 - **Aliases add the risk we avoided.** Mapping `Arlington` or `Fairfax` to one
   place is the silent resolution that 01A-147 and 01A-117 rejected on purpose.
+  *(Superseded, 14 November 2026: with the setting on, aliases are a reviewed
+  list, and a bare `Arlington` or `Fairfax` is refused as `ambiguous` because
+  other towns have that name; nothing is resolved silently.)*
 - **Campaign 1 is frozen.** Any change to place arguments changes what the
   model sees, so it could not be merged or measured before Campaign 1
   (01A-171) ends, and measuring it afterwards needs a new campaign.

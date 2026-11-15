@@ -22,6 +22,11 @@ the matching places. Nothing is ever picked silently:
 * a name that fits a city and also an area of the same name is
   ``ambiguous``, whether the area holds the city (``Madrid``: the city or
   the region) or not (``Washington``: the city in DC or the state);
+* a bare city name that is also the name of a town elsewhere with at least
+  1,000 people (GeoNames, ``data/processed/place_name_clashes.csv``) is
+  ``ambiguous``: ``Bristol`` may be Bristol, VA or Bristol in England. The
+  other towns are listed as ``not_prepared``; a state or country that holds
+  only our place (``Bristol, VA``) still resolves;
 * anything else is ``unknown``.
 
 The codes come from the place list (``place_codes.read_place_codes``) and the
@@ -43,6 +48,7 @@ from src.mcp import place_codes
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_AREAS = ROOT / "data" / "processed" / "place_areas.csv"
 DEFAULT_ALIASES = ROOT / "config" / "place_aliases.csv"
+DEFAULT_CLASHES = ROOT / "data" / "processed" / "place_name_clashes.csv"
 PLACE_ID = re.compile(r"geonames:[1-9][0-9]*")
 UNREADABLE = re.compile(r"[^\w\s,.;:'’\-()/&]")
 
@@ -98,6 +104,7 @@ class Area:
     name: str
     country_iso2: str
     names: frozenset[str]
+    admin1: str = ""  # GeoNames first-level code, "US.VA"; empty for a country
 
     def contains(self, city: City) -> bool:
         if self.kind == "country":
@@ -110,6 +117,31 @@ class Area:
             "kind": self.kind,
             "code": self.code,
             "prepared_places": [c.label for c in cities if self.contains(c)],
+        }
+
+    def holds(self, other: "OtherPlace") -> bool:
+        if self.kind == "country":
+            return other.country_iso2 == self.country_iso2
+        return bool(self.admin1) and other.admin1 == self.admin1
+
+
+@dataclass(frozen=True)
+class OtherPlace:
+    """A town elsewhere with a prepared city's name: known, but not prepared."""
+
+    name: str
+    geonames_id: str
+    geonames_name: str
+    country_iso2: str
+    admin1: str
+
+    def match(self) -> dict:
+        return {
+            "name": self.geonames_name,
+            "kind": "not_prepared",
+            "geonames_id": self.geonames_id,
+            "country_iso2": self.country_iso2,
+            "admin1_geonames": self.admin1,
         }
 
 
@@ -162,9 +194,10 @@ def _label_parts(label: str) -> tuple[str, str]:
 class Resolver:
     """Names and codes of the prepared places and the areas they lie in."""
 
-    def __init__(self, rows, areas, aliases=()):
+    def __init__(self, rows, areas, aliases=(), others=()):
         """``rows``: place-list rows; ``areas``: area rows; ``aliases``:
-        (place_id, alias) pairs."""
+        (place_id, alias) pairs; ``others``: rows of towns elsewhere with a
+        prepared city's name (``place_name_clashes.csv``)."""
 
         extra: dict[str, set[str]] = {}
         for place_id, alias in aliases:
@@ -193,6 +226,16 @@ class Resolver:
             )
         self.cities: tuple[City, ...] = tuple(cities)
         self.areas: tuple[Area, ...] = tuple(self._area(area) for area in areas)
+        self._others: dict[str, list[OtherPlace]] = {}
+        for row in others:
+            other = OtherPlace(
+                name=normalise(row["name"]),
+                geonames_id=row["geonames_id"],
+                geonames_name=row["geonames_name"],
+                country_iso2=row["country_iso2"],
+                admin1=row.get("admin1_geonames") or "",
+            )
+            self._others.setdefault(other.name, []).append(other)
         self._by_label = {c.label.strip().casefold(): c for c in self.cities}
         self._by_id = {c.place_id: c for c in self.cities}
         if len(self._by_id) != len(self.cities):
@@ -215,6 +258,7 @@ class Resolver:
             name=row["name"],
             country_iso2=row["country_iso2"],
             names=frozenset(names - {""}),
+            admin1=row.get("admin1_geonames") or "",
         )
 
     # ------------------------------------------------------------- matching
@@ -250,15 +294,21 @@ class Resolver:
             and area.country_iso2 in countries
             and not (found and all(area.contains(city) for city in found))
         ]
-        if found and (len(found) > 1 or other_areas):
-            raise self._error("ambiguous", query, found, other_areas)
+        towns = [
+            other
+            for other in self._others.get(head, ())
+            if any(region.holds(other) for region in regions)
+        ]
+        if found and (len(found) > 1 or other_areas or towns):
+            raise self._error("ambiguous", query, found, other_areas, towns)
         if other_areas:
             raise self._error("area_not_a_place", query, (), other_areas)
         return found[0] if found else None
 
-    def _error(self, kind, query, cities=(), areas=()) -> PlaceError:
+    def _error(self, kind, query, cities=(), areas=(), others=()) -> PlaceError:
         matches = [city.match() for city in cities]
         matches += [area.match(self.cities) for area in areas]
+        matches += [other.match() for other in others]
         return PlaceError(kind, query, tuple(matches))
 
     def resolve(self, query: str) -> City:
@@ -301,6 +351,7 @@ class Resolver:
                 # and the state; "Washington (Germany)" leaves nothing.
                 labels = {match.get("place") for match in error.matches}
                 codes = {match.get("code") for match in error.matches}
+                town_ids = {match.get("geonames_id") for match in error.matches}
                 named = [city for city in self.cities if city.label in labels]
                 fitting = [
                     city
@@ -313,10 +364,19 @@ class Resolver:
                     if area.code in codes
                     and all(self._area_agrees(area, q) for q in qualifiers)
                 ]
-                if len(fitting) == 1 and not areas:
+                towns = [
+                    other
+                    for others in self._others.values()
+                    for other in others
+                    if other.geonames_id in town_ids
+                    and all(self._other_agrees(other, q) for q in qualifiers)
+                ]
+                if len(fitting) == 1 and not areas and not towns:
                     return fitting[0]
                 if fitting:
-                    raise self._error("ambiguous", query, fitting, areas) from None
+                    raise self._error(
+                        "ambiguous", query, fitting, areas, towns
+                    ) from None
                 if areas:
                     raise self._error("area_not_a_place", query, (), areas) from None
                 # Nothing fits the qualifiers: unknown. Cities of that name
@@ -334,6 +394,11 @@ class Resolver:
         if qualifier in city.names or qualifier == city.qualifier:
             return True
         return any(area.contains(city) for area in self._areas_named(qualifier))
+
+    def _other_agrees(self, other: OtherPlace, qualifier: str) -> bool:
+        """True if ``qualifier`` names an area holding the other town."""
+
+        return any(area.holds(other) for area in self._areas_named(qualifier))
 
     def _area_agrees(self, area: Area, qualifier: str) -> bool:
         """True if ``qualifier`` names the area or the country it lies in."""
@@ -375,10 +440,13 @@ class Resolver:
         areas = self._areas_named(name)
         # Any area of the same name is a second meaning, even one that holds
         # the city: "Madrid" may be the city or the region around it.
-        if len(cities) == 1 and not areas:
+        # A town elsewhere with the same name is a third kind of meaning:
+        # "Bristol" may be our Bristol, VA or Bristol in England.
+        towns = self._others.get(name, []) if cities else []
+        if len(cities) == 1 and not areas and not towns:
             return cities[0]
         if cities:
-            raise self._error("ambiguous", query, cities, areas)
+            raise self._error("ambiguous", query, cities, areas, towns)
         if areas:
             raise self._error("area_not_a_place", query, (), areas)
 
@@ -406,6 +474,7 @@ def load(
     places: Path | None = None,
     areas: Path | None = None,
     aliases: Path | None = None,
+    clashes: Path | None = None,
 ) -> Resolver:
     """Resolver over the committed place list, areas and aliases.
 
@@ -426,10 +495,12 @@ def load(
             "Place codes are not valid: " + "; ".join(invalid)
         )
     alias_rows = _read_csv(DEFAULT_ALIASES if aliases is None else aliases)
+    other_rows = _read_csv(DEFAULT_CLASHES if clashes is None else clashes)
     return Resolver(
         rows,
         area_rows,
         [(row["place_id"], row["alias"]) for row in alias_rows],
+        other_rows,
     )
 
 
@@ -453,7 +524,12 @@ _LOADED: dict[tuple, Resolver] = {}
 def _resolver() -> Resolver:
     """The resolver of the committed files, reloaded when one of them changes."""
 
-    paths = (place_codes.DEFAULT_PLACES, DEFAULT_AREAS, DEFAULT_ALIASES)
+    paths = (
+        place_codes.DEFAULT_PLACES,
+        DEFAULT_AREAS,
+        DEFAULT_ALIASES,
+        DEFAULT_CLASHES,
+    )
     key = tuple(
         (str(path), path.stat().st_size, path.stat().st_mtime_ns) for path in paths
     )

@@ -1,0 +1,17 @@
+{
+  "description": "Other towns that share a prepared city's name; written by scripts/data/build_place_name_clashes.py.",
+  "licence": "GeoNames data: Creative Commons Attribution 4.0.",
+  "source": {
+    "file": "cities1000.zip",
+    "url": "https://download.geonames.org/export/dump/cities1000.zip",
+    "downloaded_at_utc": "2026-11-15T01:40:42Z",
+    "bytes": 11095530,
+    "sha256": "9746156abe951d13c25631e876e620afb11fee5a987a22434351af2c19f1b3ab"
+  },
+  "min_population": 1000,
+  "output": {
+    "file": "data/processed/place_name_clashes.csv",
+    "rows": 117,
+    "sha256": "65521b5b602dec40cc8a4aecd468cd5ac93ef5931b04819120b0d735018a166d"
+  }
+}

@@ -122,10 +122,12 @@ def test_on_the_server_process_accepts_ids_and_names_and_refuses_the_rest():
         assert content["reason"] == "invalid_parameter"
         assert content["place_error"]["kind"] == kind
     matches = ambiguous.structured_content["place_error"]["matches"]
-    assert [m.get("place_id") or m["code"] for m in matches] == [
+    assert [m.get("place_id") or m["code"] for m in matches[:2]] == [
         "geonames:4140963",
         "US-WA",
     ]
+    # Towns of that name elsewhere follow, marked as not prepared.
+    assert {m["kind"] for m in matches[2:]} == {"not_prepared"}
     assert area.structured_content["place_error"]["matches"][0]["prepared_places"] == [
         "Madrid, Spain"
     ]

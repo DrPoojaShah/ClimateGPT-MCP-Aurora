@@ -1,7 +1,7 @@
 # Worldwide place coverage for ClimateGPT: place codes and scaling
 
-Draft card (not yet on YouTrack): Adopt a Standard Place-Code Convention (ISO
-3166 and GeoNames) So Cities and Countries Are Never Mixed Up.
+YouTrack 01A-230: Adopt a Standard Place-Code Convention (ISO 3166 and
+GeoNames) So Cities and Countries Are Never Mixed Up.
 Author: John Matthew Kope, Team Aurora (GMU DAEN 690). Date: 10 November 2026.
 Verifier: Bhuvan Damarla (YouTrack `bdamarla`, GitHub `Bdamarla26`);
 independent verification not yet done.
@@ -13,9 +13,10 @@ team and is not built. Its figures were checked against the live sources on
 10 and 11 November 2026; "Verification of the figures" lists each one and
 what could not be checked.
 
-This page replaces the decision in `place-code-convention.md`. That note
-found that the delivered 26-place system does not need codes to answer
-correctly, and that finding stands.
+Decision (also at the top of `place-code-convention.md`): codes are not
+needed for the delivered 26 places, which answer correctly with their
+labels; they are built here for worldwide use, behind a setting that is off
+by default.
 
 ## What this pull request does
 
@@ -57,8 +58,8 @@ correctly, and that finding stands.
 |---|---|---|
 | Place ID | `geonames:3117735` | Madrid, Spain |
 | The label, as before | `Madrid, Spain` | Madrid, Spain |
-| The city alone | `Fairfax`, `Nairobi`, `Reykjavík` | the one prepared place of that name, when no area has the same name |
-| The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ESP`, `Richmond VA` | that place |
+| The city alone | `Nairobi`, `Reykjavík`, `Seattle` | the one prepared place of that name, when no area and no other town of 1,000+ people has the same name |
+| The city with its state, subdivision or country, by name or code | `Fairfax, Virginia`, `Fairfax, US-VA`, `Madrid, ESP`, `Richmond VA` | that place, unless that region also holds another town of the name (`Bristol, US`) |
 | A reviewed alias (`config/place_aliases.csv`) | `Peking`, `GMU`, `Washington D.C.` | Beijing, Fairfax, Washington |
 
 The name is resolved to the label and the tool then runs exactly as it does
@@ -83,6 +84,20 @@ Rules worth knowing:
   chosen; `Madrid, Spain`, `Madrid, ESP` or `geonames:3117735` name the
   city. The prepared cities this affects are Madrid, Lagos, Cairo, Beijing,
   Jakarta and Washington.
+- A city name that another town elsewhere also has is ambiguous on its own.
+  Campaign 1 question B190 asked about Bristol, UK; a bare `Bristol` must not
+  get the data of Bristol, VA. `data/processed/place_name_clashes.csv` lists
+  every town of 1,000 or more people in GeoNames `cities1000` with a prepared
+  city's name (116 towns; written by
+  `scripts/data/build_place_name_clashes.py`, provenance in
+  `docs/provenance/place_name_clashes_manifest.json`). They are listed in the
+  error with `kind: not_prepared` and a `geonames_id`, and no data. Bare
+  names refused this way: Arlington, Berlin, Blacksburg, Bristol, Cairo,
+  Fairfax, Lagos, Madrid, Norfolk, Phoenix, Richmond, Roanoke, Santiago,
+  Sydney and Washington. A state or country that holds only our town still
+  resolves (`Bristol, VA`, `Sydney, Australia`, `Berlin, Germany`); one that
+  holds another town of that name does not (`Bristol, US`, `Richmond, USA`).
+  A region the resolver does not know (`Bristol, England`) is `unknown`.
 - Every word counts. Text in brackets must agree with the place: `Madrid
   (ESP)` is still the city or the region, `Fairfax (GMU)` resolves, `Madrid (Germany)` and `Fairfax, VA
   (not GMU)` are refused. `North Madrid`, `Madrid, Spain, Germany` and
@@ -94,10 +109,10 @@ Rules worth knowing:
   Singapore, Luxembourg, Mexico and Mexico City
   (`tests/unit/test_place_resolver.py`).
 - Of the eleven name forms rejected on 13 and 14 October (01A-152 finding
-  8), ten resolve: `Fairfax, Virginia`, `George Mason University, Fairfax`,
-  `Fairfax`, `Richmond`, `Nairobi`, `Reykjavik`, `Virginia Beach`,
-  `Norfolk`, `Arlington`, `Bristol`. `Madrid` returns `ambiguous` (the city
-  or the region) with `Madrid, Spain` listed first.
+  8), five resolve: `Fairfax, Virginia`, `George Mason University, Fairfax`,
+  `Nairobi`, `Reykjavik`, `Virginia Beach`. `Fairfax`, `Richmond`,
+  `Norfolk`, `Arlington`, `Bristol` and `Madrid` return `ambiguous`, with our
+  place listed first, so the model can retry with its `place_id`.
 
 What the model sees when on: only the `place` and `places` arguments change.
 The list of 26 allowed labels is removed from those five schemas and the
@@ -308,7 +323,9 @@ Reproducing the build:
    pycountry` and the source files; use `--download` if they are missing).
 3. If the build stops on the ISO 3166-2 code, add the pair to the crosswalk
    file after checking it on the ISO or `pycountry` list.
-4. Rebuild the GSA records and the NASA POWER store as before, update the
+4. Run `python scripts/data/build_place_name_clashes.py --download` so other
+   towns with the new city's name are listed.
+5. Rebuild the GSA records and the NASA POWER store as before, update the
    expected place count in the tests, and regenerate the `main` comparison
    file only if `main` itself changed.
 

@@ -13,6 +13,18 @@ from src.mcp import place_resolver as pr
 
 ROWS = place_codes.read_place_codes()
 REAL = pr.load()
+# Other towns of 1,000+ people with a prepared city's name (GeoNames).
+CLASHES = pr._read_csv(pr.DEFAULT_CLASHES)
+
+
+def _towns(city, country_iso2=None):
+    name = pr.normalise(city)
+    return [
+        row
+        for row in CLASHES
+        if row["name"] == name
+        and (country_iso2 is None or row["country_iso2"] == country_iso2)
+    ]
 
 
 def _refused(resolver, query):
@@ -43,10 +55,11 @@ def test_every_place_resolves_by_id_label_and_names(row):
         f"{city}, {row['subdivision_iso']}",
         f"{city} {row['country_iso3']}",
     ]
-    if label == "Washington, DC":
-        # With only the country, Washington is the city or the state: refused.
-        by_country = [q for q in accepted if q.split()[-1] in ("States", "USA", "US")]
-        assert len(by_country) == 4
+    if label == "Washington, DC" or _towns(city, row["country_iso2"]):
+        # With only the country, the name also fits the state (Washington) or
+        # another town of that country (Richmond, Indiana): refused.
+        # The exact label ("Phoenix, US") always resolves.
+        by_country = [accepted[i] for i in (3, 4, 5, 8) if accepted[i] != label]
         for query in by_country:
             assert _refused(REAL, query).kind == "ambiguous", query
             accepted.remove(query)
@@ -107,15 +120,42 @@ def test_every_place_is_ambiguous_once_a_same_named_city_exists(row):
 SAME_NAMED_AS_AN_AREA = {"Washington", "Lagos", "Cairo", "Madrid", "Beijing", "Jakarta"}
 
 
+def test_city_name_alone_is_refused_when_a_town_elsewhere_shares_it():
+    """B190 asked about Bristol, UK: a bare "Bristol" is never our Bristol."""
+
+    error = _refused(REAL, "Bristol")
+    assert error.kind == "ambiguous"
+    assert error.matches[0]["place"] == "Bristol, VA"
+    others = [m for m in error.matches if m["kind"] == "not_prepared"]
+    assert {"GB", "US"} <= {m["country_iso2"] for m in others}
+    assert "place_id" not in others[0]
+    for name in ("Arlington", "Richmond", "Norfolk", "Santiago", "Phoenix"):
+        assert _refused(REAL, name).kind == "ambiguous", name
+    for name in ("Sydney", "Berlin", "Fairfax", "Roanoke", "Blacksburg"):
+        assert _refused(REAL, name).kind == "ambiguous", name
+    # A region that holds only our town still resolves.
+    assert REAL.resolve("Bristol, VA").label == "Bristol, VA"
+    assert REAL.resolve("Bristol (Virginia)").label == "Bristol, VA"
+    assert REAL.resolve("Sydney, Australia").label == "Sydney, Australia"
+    assert REAL.resolve("Berlin, Germany").label == "Berlin, Germany"
+    # A country holding another town of that name does not.
+    assert _refused(REAL, "Bristol, US").kind == "ambiguous"
+    assert _refused(REAL, "Bristol (USA)").kind == "ambiguous"
+    # A region we do not know is not guessed.
+    assert _refused(REAL, "Bristol, England").kind == "unknown"
+
+
 def test_city_name_alone_resolves_unless_it_is_also_an_area():
     for row in ROWS:
         city = row["place"].split(",")[0]
-        if city in SAME_NAMED_AS_AN_AREA:
-            # "Madrid" may be the city or the region around it: both listed.
+        if city in SAME_NAMED_AS_AN_AREA or _towns(city):
+            # "Madrid" may be the city, the region around it or a town
+            # elsewhere: all listed, ours first.
             error = _refused(REAL, city)
             assert error.kind == "ambiguous"
             assert error.matches[0]["place"] == row["place"]
-            assert [m["kind"] for m in error.matches][1:] == ["subdivision"]
+            kinds = {m["kind"] for m in error.matches[1:]}
+            assert kinds <= {"subdivision", "not_prepared"} and kinds
         else:
             assert REAL.resolve(city).label == row["place"]
 
@@ -126,14 +166,9 @@ def test_city_name_alone_resolves_unless_it_is_also_an_area():
         # The rejected forms of 13 and 14 October (01A-152 finding 8).
         ("Fairfax, Virginia", "Fairfax, VA (GMU)"),
         ("George Mason University, Fairfax", "Fairfax, VA (GMU)"),
-        ("Fairfax", "Fairfax, VA (GMU)"),
-        ("Richmond", "Richmond, VA"),
         ("Nairobi", "Nairobi, Kenya"),
         ("Reykjavik", "Reykjavik, Iceland"),
         ("Virginia Beach", "Virginia Beach, VA"),
-        ("Norfolk", "Norfolk, VA"),
-        ("Arlington", "Arlington, VA"),
-        ("Bristol", "Bristol, VA"),
         ("Fairfax, VA", "Fairfax, VA (GMU)"),
         # Other spellings and reviewed aliases.
         ("Reykjavík", "Reykjavik, Iceland"),
@@ -146,7 +181,6 @@ def test_city_name_alone_resolves_unless_it_is_also_an_area():
         ("Richmond VA", "Richmond, VA"),
         ("Madrid Spain", "Madrid, Spain"),
         ("Madrid;Spain", "Madrid, Spain"),  # punctuation separates, as a space
-        ("Phoenix, U.S.", "Phoenix, US"),
         ("Phoenix, Arizona", "Phoenix, US"),
         ("Seattle, Washington", "Seattle, US"),
         ("Sydney, New South Wales", "Sydney, Australia"),
@@ -162,7 +196,9 @@ def test_a_name_with_two_meanings_is_refused_with_both():
     for query in ("Washington", "washington", "Washington, US", "Washington, USA"):
         error = _refused(REAL, query)
         assert error.kind == "ambiguous"
-        assert [m["kind"] for m in error.matches] == ["city", "subdivision"]
+        kinds = [m["kind"] for m in error.matches]
+        assert kinds[:2] == ["city", "subdivision"]
+        assert set(kinds[2:]) <= {"not_prepared"}
         assert error.matches[0]["place"] == "Washington, DC"
         assert error.matches[0]["place_id"] == "geonames:4140963"
         assert error.matches[1]["code"] == "US-WA"
@@ -620,7 +656,7 @@ def test_madrid_alone_is_the_city_or_the_region(query):
 
     error = _refused(REAL, query)
     assert error.kind == "ambiguous"
-    assert [m.get("place") or m["code"] for m in error.matches] == [
-        "Madrid, Spain",
-        "ES-MD",
-    ]
+    # Madrid in Colombia and Mexico are listed too when no country is given.
+    listed = [m.get("place") or m.get("code") for m in error.matches]
+    assert listed[:2] == ["Madrid, Spain", "ES-MD"]
+    assert all(m["kind"] == "not_prepared" for m in error.matches[2:])
