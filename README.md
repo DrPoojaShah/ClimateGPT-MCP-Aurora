@@ -31,19 +31,31 @@ This repository started from the GMU DAEN capstone template. Section [Team Custo
 
 ## Current Project Phase
 
-The project is at the end of **Sprint 3** (implementation, testing and validation). Sprint 4 is the end-to-end evaluation.
+Sprint 4 is in progress, focused on end-to-end evaluation, deployment documentation and system handover.
 
 | Area | Status |
 |---|---|
 | Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 to today) in a versioned store on the team VM |
 | Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
-| MCP server | Five tools on `main`; two more (NASA POWER seasonal cycle and period comparison, 01A-128) in review |
-| Evaluation | Baseline (no MCP) vs MCP comparison (01A-152) and a 30-question pilot (01A-153); question bank of 161 questions (01A-151) |
+| MCP server | Seven tools are available; the HTTP transport (01A-214), Docker packaging (01A-213) and the partner deployment guide (01A-205) are merged |
+| Evaluation | Campaign 1 final-verdict results and Campaign 2 token and runtime results are available; Campaign 2 accuracy remains provisional |
 | Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), Sprint 4 end-to-end test plan (01A-137) |
 
 Tasks and progress are tracked in YouTrack (project 01A).
 
 ---
+
+## Sprint 4 Evaluation and Request Profile
+
+An offline tokenizer replay of stored run steps (01A-220) covered 605 requests: 117 baseline and 488 MCP. Baseline prompts had a median of 60 tokens (p90 142); MCP prompts had a median of 5,572 tokens (p90 12,810; maximum 43,836).
+
+Fixed context—tool schemas, system prompt, template and wrappers—accounted for 70.8% of MCP prompt tokens. With a 65,536-token context window and 2,048-token output allowance, no replayed MCP prompt exceeded the 63,488-token prompt limit; the largest left 19,652 tokens of headroom. Median MCP request time was 3.1 seconds (p95 8.3 seconds).
+
+Pilot testing exposed three HTTP 400 rejections after large NASA POWER results accumulated in a conversation. Replaying the requests showed that they exceeded ClimateGPT’s 65,536-token context window; with 2,048 tokens reserved for the answer, the prompt limit was 63,488 tokens. The team compacted large tool results, added token-count logging, limited tool loops, and improved error handling. In Campaign 1, no HTTP 400 errors were recorded and the largest prompt was 25,061 tokens. See the [pilot error investigation](docs/evaluation/01A-211/README.md) and [Campaign 1 token profile](docs/evaluation/01A-215/campaign-1/README.md).
+
+See the [01A-220 token replay profile](docs/evaluation/01A-220/token-replay-profile.md). The [01A-218 Tokens and Optimization case study](docs/evaluation/01A-218/README.md) explains the context-limit issue and related changes. The replay figures here are not whole-campaign runtime or final campaign scores.
+
+The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. The Campaign 1 results analysis is available in [docs/evaluation/01A-182/](docs/evaluation/01A-182/), and Campaign 2 accuracy remains provisional. [Campaign 2 run evidence](docs/evaluation/01A-174/README.md).
 
 ## Technical Direction
 
@@ -86,14 +98,12 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 
 | Source | How | Details |
 |---|---|---|
-| NASA POWER | Scheduled job on the team VM, Monday to Saturday at 06:15 UTC; on Sunday the same job re-fetches the last 120 days to take NASA's revised values. Each run writes a new version, validates it and only then switches the current pointer; a failed run leaves the data unchanged. The last five versions are kept. | [01A-99 workflow](docs/updates/01A-99-nasa-power-data-update-workflow.md), [01A-109 configuration](docs/updates/01A-109-nasa-power-sprint3-configuration.md), [01A-110 validation](docs/updates/01A-110-nasa-power-data-validation.md) |
+| NASA POWER | Scheduled job on the team VM, Monday to Saturday at 06:15 UTC; on Sunday the same job re-fetches the last 120 days to take NASA's revised values. Each run writes a new version, validates it and only then switches the current pointer; a failed run leaves the data unchanged. The last five versions are kept. | [01A-99 workflow](docs/updates/01A-99-nasa-power-data-update-workflow.md), [01A-109 configuration](docs/updates/01A-109-nasa-power-sprint3-configuration.md), [01A-110 validation](docs/updates/01A-110-nasa-power-data-validation.md), [01A-206 operations note](docs/updates/01A-206-data-jobs-operations.md) |
 | Global Solar Atlas | GSA is a long-term average that changes only with a new release. The update workflow checks the source for a change, validates a candidate and keeps the current validated version until the candidate passes. | `src/preprocessing/gsa_update_workflow.py` (01A-98), `src/preprocessing/gsa_versioning.py` (01A-93) |
 
 ### Solar and Weather MCP Tools
 
-The MCP server on `main` exposes seven bounded tools. To build, configure and
-run it with Docker over HTTP, see the
-[partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md).
+The MCP server exposes seven bounded tools. stdio remains the default for evaluation runs. For Docker deployment over HTTP, see the [partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md) and the [HTTP transport guide](docs/mcp/01A-214-http-transport.md).
 
 | Tool | Source | Returns |
 |---|---|---|
@@ -242,14 +252,17 @@ git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
 cd 202670-001-Team-Aurora
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
 pip install -r requirements.txt -r requirements-dev.txt
+pip install --require-hashes -r requirements-mcp.txt
 cp .env.example .env                                # fill in any keys you hold
-pytest tests/unit
+python -m pytest tests/unit
 ```
+
+The main environment requires Python 3.12 and cannot currently be built on the Aurora VM because Python 3.12 is not installed there. The MCP-only environment below can use `python3`.
 
 MCP environment and server check:
 
 ```bash
-python3.12 -m venv .venv-mcp
+python3 -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install --require-hashes -r requirements-mcp.txt
 .venv-mcp/bin/python -m scripts.mcp_validation.probe
 .venv-mcp/bin/python -m pytest tests/mcp -q
@@ -261,22 +274,41 @@ Open the server in the MCP Inspector:
 npx @modelcontextprotocol/inspector .venv-mcp/bin/python -m src.mcp.server
 ```
 
-Run the server over HTTP instead of stdio (endpoint `http://127.0.0.1:8000/mcp`, health check `/health`, no authentication at the MCP layer; see [`docs/mcp/01A-214-http-transport.md`](docs/mcp/01A-214-http-transport.md)):
+Run the server over HTTP instead of stdio. Endpoint: `http://127.0.0.1:8000/mcp`; health check: `/health`. There is no authentication at the MCP layer; authentication is handled in a separate layer, as agreed with the partner on 3 November. See `docs/mcp/01A-214-http-transport.md`.
 
 ```bash
 .venv-mcp/bin/python -m src.mcp.server --transport http
 ```
 
+HTTP settings: `MCP_HTTP_HOST` defaults to `127.0.0.1`, `MCP_HTTP_PORT` to `8000`, and `MCP_HTTP_PATH` to `/mcp`. `MCP_HTTP_ALLOWED_HOSTS` is optional. In Docker, set the host to `0.0.0.0`; use `MCP_PUBLISH_PORT` to change the published host port. Check server health with `curl http://127.0.0.1:8000/health`.
+
 ClimateGPT runs need `CLIMATEGPT_BASE_URL`, `CLIMATEGPT_MODEL` and `CLIMATEGPT_TEAM_A_KEY` in the environment. Keys are never written to files or logs.
 
 ---
+
+### Docker deployment (Aurora VM)
+
+The [01A-213 Docker how-to](docs/mcp/01A-213-docker.md) covers the server and test harness. The image includes the MCP server and a pinned GSA snapshot; the NASA POWER store stays outside the image and is mounted read-only.
+
+From the repository root on the Aurora VM:
+
+```bash
+export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
+export MCP_DATA_GID=1008
+# On the Aurora VM, pass the exported variables through sudo.
+sudo env NASA_POWER_STORE_DIR="$NASA_POWER_STORE_DIR" MCP_DATA_GID="$MCP_DATA_GID" docker compose -f docker-compose.mcp.yml up -d --build mcp-server
+sleep 15  # the container needs a few seconds before it answers
+curl http://127.0.0.1:8000/health
+```
+
+The MCP endpoint is `http://127.0.0.1:8000/mcp`. The Docker how-to explains the data-group setting and optional published-port configuration.
 
 ## Development Workflow
 
 1. Pick a task in YouTrack and note its ID.
 2. Create a branch from the current `main`: `git switch -c 01A-123-short-description`.
 3. Make small commits whose subject starts with the task ID: `01A-123: Add ...`.
-4. Run the local checks (`pre-commit run --all-files` and `pytest tests/unit`).
+4. Run the local checks (`pre-commit run --all-files` and `python -m pytest tests/unit`).
 5. Push and open a pull request with the template; ask one teammate (the task's verifier) to review.
 6. When approved and the `team-aurora/local-ci` check is green, squash and merge, delete the branch and update the YouTrack task.
 
@@ -288,9 +320,9 @@ The full rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Level | How to run |
 |---|---|
-| Unit tests | `pytest tests/unit` |
+| Unit tests | `python -m pytest tests/unit` |
 | MCP server tests | `.venv-mcp/bin/python -m pytest tests/mcp -q` |
-| Integration tests (real data) | `pytest tests/integration` |
+| Integration tests (real data) | `python -m pytest tests/integration` |
 | Data store validation | `python scripts/validation/check_nasa_power_store.py --store /srv/team-aurora/data/nasa_power_sprint3 --config config/nasa_power_sprint3.json --out /tmp/nasa-power-validation.json` (shared store on the VM) |
 | Requirements traceability | `python scripts/validation/check_traceability_matrix.py docs/testing/01A-132-requirements-traceability/traceability_matrix.csv` |
 | Baseline vs MCP evaluation | `.venv-mcp/bin/python -m scripts.integration.climategpt_mcp_nl --mode baseline --set smoke --out /tmp/baseline-smoke.json` (use `--mode mcp` for the MCP run; needs the ClimateGPT variables; see [`docs/evaluation/01A-152/README.md`](docs/evaluation/01A-152/README.md)) |
