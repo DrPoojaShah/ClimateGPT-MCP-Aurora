@@ -37,7 +37,7 @@ Sprint 4 is in progress, focused on end-to-end evaluation, deployment documentat
 |---|---|
 | Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 to today) in a versioned store on the team VM |
 | Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
-| MCP server | Seven tools are available; the HTTP transport is merged, and Docker packaging and handover documentation are in progress |
+| MCP server | Seven tools are available; the HTTP transport (01A-214), Docker packaging (01A-213) and the partner deployment guide (01A-205) are merged |
 | Evaluation | Campaign 1 final-verdict results and Campaign 2 token and runtime results are available; Campaign 2 accuracy remains provisional |
 | Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), Sprint 4 end-to-end test plan (01A-137) |
 
@@ -297,6 +297,7 @@ export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
 export MCP_DATA_GID=1008
 # On the Aurora VM, pass the exported variables through sudo.
 sudo env NASA_POWER_STORE_DIR="$NASA_POWER_STORE_DIR" MCP_DATA_GID="$MCP_DATA_GID" docker compose -f docker-compose.mcp.yml up -d --build mcp-server
+sleep 15  # the container needs a few seconds before it answers
 curl http://127.0.0.1:8000/health
 ```
 
