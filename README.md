@@ -250,16 +250,17 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 ```bash
 git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
 cd 202670-001-Team-Aurora
-python3.12 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
+python3 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
 pip install -r requirements.txt -r requirements-dev.txt
+pip install --require-hashes -r requirements-mcp.txt
 cp .env.example .env                                # fill in any keys you hold
-pytest tests/unit
+python -m pytest tests/unit
 ```
 
 MCP environment and server check:
 
 ```bash
-python3.12 -m venv .venv-mcp
+python3 -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install --require-hashes -r requirements-mcp.txt
 .venv-mcp/bin/python -m scripts.mcp_validation.probe
 .venv-mcp/bin/python -m pytest tests/mcp -q
@@ -292,7 +293,8 @@ From the repository root on the Aurora VM:
 ```bash
 export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
 export MCP_DATA_GID=1008
-docker compose -f docker-compose.mcp.yml up -d --build mcp-server
+# On the Aurora VM, pass the exported variables through sudo.
+sudo env NASA_POWER_STORE_DIR="$NASA_POWER_STORE_DIR" MCP_DATA_GID="$MCP_DATA_GID" docker compose -f docker-compose.mcp.yml up -d --build mcp-server
 curl http://127.0.0.1:8000/health
 ```
 
@@ -303,7 +305,7 @@ The MCP endpoint is `http://127.0.0.1:8000/mcp`. The Docker how-to explains the 
 1. Pick a task in YouTrack and note its ID.
 2. Create a branch from the current `main`: `git switch -c 01A-123-short-description`.
 3. Make small commits whose subject starts with the task ID: `01A-123: Add ...`.
-4. Run the local checks (`pre-commit run --all-files` and `pytest tests/unit`).
+4. Run the local checks (`pre-commit run --all-files` and `python -m pytest tests/unit`).
 5. Push and open a pull request with the template; ask one teammate (the task's verifier) to review.
 6. When approved and the `team-aurora/local-ci` check is green, squash and merge, delete the branch and update the YouTrack task.
 
@@ -315,9 +317,9 @@ The full rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Level | How to run |
 |---|---|
-| Unit tests | `pytest tests/unit` |
+| Unit tests | `python -m pytest tests/unit` |
 | MCP server tests | `.venv-mcp/bin/python -m pytest tests/mcp -q` |
-| Integration tests (real data) | `pytest tests/integration` |
+| Integration tests (real data) | `python -m pytest tests/integration` |
 | Data store validation | `python scripts/validation/check_nasa_power_store.py --store /srv/team-aurora/data/nasa_power_sprint3 --config config/nasa_power_sprint3.json --out /tmp/nasa-power-validation.json` (shared store on the VM) |
 | Requirements traceability | `python scripts/validation/check_traceability_matrix.py docs/testing/01A-132-requirements-traceability/traceability_matrix.csv` |
 | Baseline vs MCP evaluation | `.venv-mcp/bin/python -m scripts.integration.climategpt_mcp_nl --mode baseline --set smoke --out /tmp/baseline-smoke.json` (use `--mode mcp` for the MCP run; needs the ClimateGPT variables; see [`docs/evaluation/01A-152/README.md`](docs/evaluation/01A-152/README.md)) |
