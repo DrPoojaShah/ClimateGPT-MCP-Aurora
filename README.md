@@ -55,7 +55,7 @@ Pilot testing exposed three HTTP 400 rejections after large NASA POWER results a
 
 See the [01A-220 token replay profile](docs/evaluation/01A-220/token-replay-profile.md). These are replay measurements, not whole-campaign runtime or final campaign scores.
 
-The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. The Campaign 1 results analysis is awaiting review and merge, and Campaign 2 accuracy remains provisional. [Campaign 1 results and runtime analysis](docs/evaluation/01A-182/README.md); [Campaign 2 run evidence](docs/evaluation/01A-174/README.md).
+The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. The Campaign 1 results analysis is available in [docs/evaluation/01A-182/](docs/evaluation/01A-182/), and Campaign 2 accuracy remains provisional. [Campaign 2 run evidence](docs/evaluation/01A-174/README.md).
 
 ## Technical Direction
 
@@ -250,12 +250,14 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 ```bash
 git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
 cd 202670-001-Team-Aurora
-python3 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
+python3.12 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
 pip install -r requirements.txt -r requirements-dev.txt
 pip install --require-hashes -r requirements-mcp.txt
 cp .env.example .env                                # fill in any keys you hold
 python -m pytest tests/unit
 ```
+
+The main environment requires Python 3.12 and cannot currently be built on the Aurora VM because Python 3.12 is not installed there. The MCP-only environment below can use `python3`.
 
 MCP environment and server check:
 
@@ -272,7 +274,7 @@ Open the server in the MCP Inspector:
 npx @modelcontextprotocol/inspector .venv-mcp/bin/python -m src.mcp.server
 ```
 
-Run the server over HTTP instead of stdio. Endpoint: `http://127.0.0.1:8000/mcp`; health check: `/health`. There is no authentication at the MCP layer; the partner's separate gateway handles authentication. See `docs/mcp/01A-214-http-transport.md`.
+Run the server over HTTP instead of stdio. Endpoint: `http://127.0.0.1:8000/mcp`; health check: `/health`. There is no authentication at the MCP layer; authentication is handled in a separate layer, as agreed with the partner on 3 November. See `docs/mcp/01A-214-http-transport.md`.
 
 ```bash
 .venv-mcp/bin/python -m src.mcp.server --transport http
