@@ -187,7 +187,7 @@ JSON run configurations. `nasa_power_sprint3.json` lists the places, parameters 
 All data files. Excluded from git because of size; the stores are produced by the documented workflows. The shared NASA POWER store lives on the team VM. Only small reference tables (for example `data/processed/pilot_locations.csv`) are committed.
 
 ### `docs/`
-All project documentation, organised by topic. Most records are named after their YouTrack task (for example `docs/updates/01A-110-nasa-power-data-validation.md`) and keep their evidence in a sibling `*-evidence/` folder.
+All project documentation, organised by topic. Most records are named after their YouTrack task (for example `docs/updates/01A-110-nasa-power-data-validation.md`) and keep their evidence in a sibling `*-evidence/` folder. The [Tokens and Optimization case study](docs/evaluation/01A-218/README.md) records the ClimateGPT context-limit problem and how request size was measured and reduced.
 
 ### `logs/`
 Run logs. Excluded from git; logs used as evidence are copied into the matching `docs/**/evidence/` folder.
