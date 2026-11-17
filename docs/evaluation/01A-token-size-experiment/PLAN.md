@@ -1,6 +1,6 @@
 # Token-size experiment: plan and profiling checklist
 
-Thresholds below are the team's own proposal. Change a number before you start, never after you see results.
+Approved by John Matthew Kope (verifier) on 17 November 2026, 18:34 UTC, in a comment on pull request #165 (https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora/pull/165#issuecomment-6957290001): the thresholds, the offline gate, the stop rule and the names below. Change a number before you start, never after you see results.
 
 ## 1. Question
 
