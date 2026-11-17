@@ -1,0 +1,43 @@
+{
+  "source": "docs/evaluation/01A-174/evidence/campaign2/*-steps.json",
+  "counting_method": "tokenizer",
+  "single_turn_requests": 1586,
+  "over_limit_requests": 106,
+  "share_over_limit_pct": 6.7,
+  "runs": 87,
+  "questions": 37,
+  "by_category": {
+    "H": 2,
+    "F": 57,
+    "G": 31,
+    "C": 4,
+    "D": 4,
+    "B": 7,
+    "E": 1
+  },
+  "by_round": {
+    "3": 34,
+    "4": 23,
+    "2": 49
+  },
+  "median_prompt_tokens_over_limit": 9088.0,
+  "max_prompt_tokens": 21877,
+  "mean_prompt_tokens_over_limit": 10341,
+  "excess_over_limit_tokens": 248171,
+  "tool_result_tokens_recorded": 633034,
+  "tool_result_tokens_counted": 633034,
+  "tool_share_pct": {
+    "get_nasa_power_seasonal_cycle_at_location": 57.1,
+    "compare_global_solar_atlas_pv_power_potential_between_locations": 16.0,
+    "get_global_solar_atlas_annual_pv_power_potential_at_location": 14.2,
+    "compare_nasa_power_periods_at_location": 5.4,
+    "get_nasa_power_daily_solar_and_weather_at_location": 5.3,
+    "list_available_solar_and_weather_data_sources_and_locations": 2.1
+  },
+  "class_share_of_field_tokens_pct": {
+    "needed": 51.9,
+    "repeated": 29.8,
+    "removable": 18.3
+  },
+  "keys_punctuation_share_pct": 13.8
+}
