@@ -103,7 +103,7 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 
 ### Solar and Weather MCP Tools
 
-The MCP server exposes seven bounded tools. stdio remains the default for evaluation runs. For Docker deployment over HTTP, see the [partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md) and the [HTTP transport guide](docs/mcp/01A-214-http-transport.md).
+The MCP server exposes seven bounded tools. stdio remains the default for evaluation runs. For Docker deployment over HTTP, see the [partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md) and the [HTTP transport guide](docs/mcp/01A-214-http-transport.md). A one-page summary of what is delivered, how to run it and the known limits is in the [partner handoff notes](docs/handoff/partner-handoff-notes.md).
 
 | Tool | Source | Returns |
 |---|---|---|
