@@ -1,0 +1,54 @@
+{
+  "c1_baseline": {
+    "runs": 831,
+    "model_time_min_total": 105.9,
+    "model_s_per_run_median": 6.5,
+    "by_category_model_s_mean": {
+      "A": 5.6,
+      "B": 9.4,
+      "C": 7.5,
+      "D": 8.5,
+      "E": 7.5,
+      "F": 10.4,
+      "G": 9.2,
+      "H": 5.0
+    }
+  },
+  "c1_mcp": {
+    "runs": 831,
+    "model_time_min_total": 109.2,
+    "model_s_per_run_median": 6.4,
+    "by_category_model_s_mean": {
+      "A": 5.7,
+      "B": 7.0,
+      "C": 6.7,
+      "D": 8.1,
+      "E": 9.9,
+      "F": 13.5,
+      "G": 9.6,
+      "H": 4.9
+    }
+  },
+  "c2_mcp": {
+    "runs": 831,
+    "model_time_min_total": 108.1,
+    "model_s_per_run_median": 6.4,
+    "by_category_model_s_mean": {
+      "A": 5.8,
+      "B": 7.4,
+      "C": 6.4,
+      "D": 7.6,
+      "E": 9.4,
+      "F": 14.0,
+      "G": 9.6,
+      "H": 4.8
+    }
+  },
+  "comparison_checks": {
+    "questions": 277,
+    "c1_pass_final_total": 663,
+    "c1_pass_automatic_total": 688,
+    "c2_pass_automatic_total": 701,
+    "multi_turn_questions": 14
+  }
+}

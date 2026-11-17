@@ -37,6 +37,25 @@ This note is computed offline from the stored evidence. No model was called and 
 - Cutting the median prompt by about 1,330 tokens is worth roughly 0.2 seconds per request by the joint fit. The measured model time fell by about 1 minute, which is smaller than that estimate, so the fit should be read as a rough indication.
 - To shorten the run, the answers must be shorter or there must be fewer requests. Smaller prompts alone do not do it.
 
+## Run time per question
+
+`per_question.csv` has one row per question (277) with, for Campaign 1 without the tools, Campaign 1 with the tools and Campaign 2 with the tools: the number of runs, the mean model time per run in seconds (the sum of the request latencies of each run, averaged over the repeats), the mean number of requests and the mean answer tokens. `per_question_summary.json` has totals and the mean by category. Script: `inputs/per_question.py`.
+
+| | Campaign 1, no tools | Campaign 1, MCP | Campaign 2, MCP |
+|---|---|---|---|
+| Runs | 831 | 831 | 831 |
+| Model time, all runs (minutes) | 105.9 | 109.2 | 108.1 |
+| Median per run (seconds) | 6.5 | 6.4 | 6.4 |
+| Share of the time in the slowest 10% of questions | 19.5% | 21.8% | 22.5% |
+| Slowest questions (mean seconds per run) | B257 22.4, B253 21.7 | B153 23.4, B024 21.9 | B272 25.4, B024 24.9, B273 23.7, B277 23.3 |
+| Categories with the largest share of the time | G 18.2%, F 13.3% | G 18.5%, F 16.7% | G 18.6%, F 17.5% |
+
+`per_question_comparison.csv` pairs the two MCP campaigns question by question, as asked in the review: for each of the 277 questions the category, single or multi-turn, the median over the three repeats of the run time (model time, seconds), the requests (tool rounds), the largest request's prompt tokens and the answer tokens in Campaign 1 and Campaign 2, and the passes out of three repeats (Campaign 1 after human review, Campaign 1 automatic, Campaign 2 automatic). The pass totals equal the known figures (663, 688 and 701 of 831), which checks the pairing.
+
+- The mean time per run is slowest in category F (14.0 seconds in Campaign 2) and fastest in H (4.8 seconds).
+- Across questions, the model time follows the answer tokens closely (correlation 0.99 for both MCP campaigns, 1.0 without tools). This is an association, not proof of cause.
+- Running without the tools takes about as long as running with them (105.9 against 109.2 minutes of model time), so the tools do not explain the long run time.
+
 ## Limits
 
 - Correlation and the fit show a pattern in the recorded requests. They do not prove cause.
