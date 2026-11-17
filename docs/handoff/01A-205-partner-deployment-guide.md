@@ -98,10 +98,6 @@ What the build does:
 - Runs the server as a non-root user (uid 10001), and adds a health check that
   calls `/health` every 30 seconds.
 
-`docker-compose.yml` and the folders `docker/app`, `docker/nginx` and
-`docker/database` are an unused course template. They are not part of this
-deliverable.
-
 ## 4. Configuration
 
 Everything is set through environment variables. **Keys are supplied at run

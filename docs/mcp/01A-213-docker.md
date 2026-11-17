@@ -15,10 +15,6 @@
 | `docker-compose.mcp.yml` | Starts the server, and runs the harness on request |
 | `.dockerignore` | Keeps evidence, notebooks, raw data and secrets out of the image |
 
-`docker-compose.yml` and `docker/app`, `docker/nginx`, `docker/database` are the
-unused course template (Flask, Postgres, Redis). They are not part of this
-package and are not used by it.
-
 There is one MCP server process with seven tools. Both targets use the
 hash-locked `requirements-mcp.txt` (Python 3.12), installed with
 `pip install --require-hashes`, so the image contains exactly the tested
@@ -135,7 +131,7 @@ each tool in the before sample (`docs/evaluation/01A-223`).
 | HTTP host, port and path through environment variables; health check | `docs/mcp/01A-214-http-transport.md`; `/health`; image `HEALTHCHECK` |
 | The seven tools return the same results over HTTP as over stdio | Smoke test, checks 3 and 4 |
 | GSA records and NASA store supplied by a documented volume, version recorded | Section 3. Data versions: see below |
-| Unused template services marked as not used | `docker/README.md`; header of `docker-compose.yml` |
+| Unused template services removed | `docker/README.md` |
 | A team member other than the author builds and runs both containers from this page | To be done by the verifier |
 
 **Data versions recorded for this package.** GSA: `gsa-v2.2.68-2026-05-06` (source version v2.2.68). NASA POWER store: `nasa-power-daily-20261027-r20261030T061501236256Z` (the `dataset_version` in `current.json` of the mounted store).

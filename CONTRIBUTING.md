@@ -228,7 +228,7 @@ and [pre-commit setup guide](https://pre-commit.com/#install).
 | `src/` | The application code. |
 | `tests/` | Tests, mirroring the layout of `src/`. |
 | `data/` | `raw`, `external`, `interim`, `processed`. Never committed; the README says where the data comes from and how to fetch it. |
-| `docker/` | Container setup, used together with `docker-compose.yml` at the root. |
+| `docker/` | Container setup for the MCP server (`docker/mcp/`), used with `docker-compose.mcp.yml` at the root. |
 | `docs/` | Documents kept with the code, including Architecture Decision Records in `docs/adr/`. |
 
 **Decisions.** Anything that changes the architecture, a data-source choice, or a team rule is written as an Architecture Decision Record in `docs/adr/`, copied from `docs/adr/0000-template.md` (Title, Status, Context, Decision, Consequences). The ADR goes through a PR like any other change, so the review is the team's agreement.

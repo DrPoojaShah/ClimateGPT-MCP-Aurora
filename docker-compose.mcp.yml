@@ -1,5 +1,4 @@
 # 01A-213: Team Aurora MCP server and test harness.
-# Separate from docker-compose.yml, which is the unused course template.
 #
 # Set where the NASA POWER store is on this machine, then start the server:
 #   export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3

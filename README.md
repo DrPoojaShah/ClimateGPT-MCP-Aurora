@@ -132,7 +132,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 │   ├── interim/             # Partly processed data
 │   ├── processed/           # Validated data and small committed reference tables
 │   └── external/            # Third-party reference data
-├── docker/                  # Container files (template, see Team Customization)
+├── docker/                  # MCP server container files (docker/mcp)
 ├── docs/                    # Project documentation
 │   ├── adr/                 # Architecture Decision Records
 │   ├── analysis/            # Analytical metrics (01A-127)
@@ -168,7 +168,6 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 │   ├── preprocessing/       # Acquisition, pipelines and update workflows
 │   ├── schema/              # ADR-0002 output record
 │   ├── validation/          # Data contract checks
-│   └── api/, gui/, models/, database/, utils/   # Template placeholders, not used yet
 ├── tests/
 │   ├── unit/                # Unit tests
 │   ├── integration/         # Tests on real data
@@ -178,7 +177,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-├── docker-compose.yml
+├── docker-compose.mcp.yml
 ├── requirements.txt, requirements-dev.txt, requirements-mcp.in, requirements-mcp.txt
 └── setup.py
 ```
@@ -231,7 +230,7 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 | `requirements-dev.txt` | Development and QA tools (shared with the CI runner) |
 | `requirements-mcp.in`, `requirements-mcp.txt` | MCP environment; the `.txt` file is pinned with hashes |
 | `setup.py` | Makes `src/` installable with `pip install -e .` |
-| `docker-compose.yml` | Container stack from the template (see Team Customization) |
+| `docker-compose.mcp.yml` | Starts the MCP server in Docker and runs the test harness on request |
 
 ---
 
@@ -339,8 +338,9 @@ We kept the template layout and changed it where the project needed it.
 |---|---|---|
 | `config/development/`, `production/`, `testing/` | Replaced by flat JSON run configurations | One configuration per data run is simpler; there is no separate production deployment |
 | `deployment/` (Kubernetes, Terraform) | Not used | The project runs on the team VM and a local MCP server; no cloud deployment is in scope |
-| `docker/app`, `docker/nginx`, `docker/database`, `docker-compose.yml` | Kept from the template, not used | The MCP server and test harness have their own images: `docker/mcp/Dockerfile` and `docker-compose.mcp.yml` (see [`docs/mcp/01A-213-docker.md`](docs/mcp/01A-213-docker.md)); the CI runner has its own container (`scripts/ci/Dockerfile`) |
-| `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Kept as placeholders | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database |
+| `docker/app`, `docker/nginx`, `docker/database`, `docker-compose.yml` | Removed | The course template stack (Flask, PostgreSQL, Redis, nginx) was not used. The MCP server and test harness have their own images: `docker/mcp/Dockerfile` and `docker-compose.mcp.yml` (see [`docs/mcp/01A-213-docker.md`](docs/mcp/01A-213-docker.md)); the CI runner has its own container (`scripts/ci/Dockerfile`) |
+| `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Removed | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database |
+| `flask`, `flask-cors` in `requirements.txt` | Kept | Still pinned for the offline-install check in the CI runner tests (`tests/ci/test_controller.py`); no project code imports them |
 | `src/mcp/`, `src/preprocessing/`, `src/schema/`, `src/validation/` | Added | MCP server, data workflows, output schema and data contracts |
 | `notebooks/exploratory/`, `notebooks/reports/` | Notebooks kept in one folder | Few notebooks, named by task |
 | `scripts/deployment/`, `data_processing/`, `utilities/` | Replaced by folders per purpose | Matches how scripts are used (validation, evaluation, integration, CI) |
