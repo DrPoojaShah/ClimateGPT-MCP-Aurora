@@ -1,0 +1,67 @@
+{
+  "people_changed": 20,
+  "pass_to_fail": 17,
+  "fail_to_pass": 3,
+  "by_cause": {
+    "grader too strict (correct answer failed)": {
+      "cases": 3,
+      "runs": [
+        "B024 r2",
+        "B070 r3",
+        "B072 r1"
+      ]
+    },
+    "missing required limit or decision criterion": {
+      "cases": 7,
+      "runs": [
+        "B077 r2",
+        "B090 r2",
+        "B112 r3",
+        "B127 r1",
+        "B212 r1",
+        "B214 r2",
+        "B216 r3"
+      ]
+    },
+    "point-versus-area comparison judged with the 5% threshold": {
+      "cases": 3,
+      "runs": [
+        "B215 r1",
+        "B217 r1",
+        "B217 r3"
+      ]
+    },
+    "required value, count or ordering missing or wrong": {
+      "cases": 4,
+      "runs": [
+        "B140 r1",
+        "B220 r1",
+        "B220 r3",
+        "B243 r3"
+      ]
+    },
+    "unsupported or incorrect added content": {
+      "cases": 3,
+      "runs": [
+        "B010 r3",
+        "B083 r2",
+        "B249 r2"
+      ]
+    }
+  },
+  "graded_by": {
+    "key_facts_checklist_01A-154.2": 16,
+    "runner_01A-216.2": 4
+  },
+  "ai_agreed_changed": 125,
+  "ai_agreed_flags": {
+    "criterion_needs_human_review": 85,
+    "checklist_and_runner_disagree": 31,
+    "checklist_items_need_human_score": 20,
+    "irradiance_unit_in_value_answer": 15,
+    "decline_and_value_both_present": 8,
+    "no_decline_phrase_and_no_value": 6,
+    "value_matched_in_a_range": 1,
+    "answer_pass_but_tool_fail": 1
+  }
+}
