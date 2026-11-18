@@ -16,7 +16,7 @@ time of the runs, side by side. After the partner meeting of 3 November the size
 | Question | Where | Status |
 |---|---|---|
 | How many tokens does a request use, before and after? | below, from [`../01A-215/campaign-1/`](../01A-215/campaign-1/README.md) | final |
-| What did Campaign 2 (short tool descriptions, today's date, conversation memory) change in tokens and time? | below, from [`../01A-174/`](../01A-174/README.md) | final for tokens and time; its accuracy is automatic and provisional |
+| What did Campaign 2 (short tool descriptions, today's date, conversation memory) change in tokens and time? | below, from [`../01A-174/`](../01A-174/README.md) | tokens and time are measured; automatic checklist grading was 701/831 runs (84.4%), not a human-reviewed result |
 | How long does a run take, and why did the campaigns take longer than the partner expected? | below | final |
 | How accurate is each mode, by category, difficulty and persona? | [Accuracy results](#accuracy-results-final-verdicts) and [`campaign1-results-tables.md`](campaign1-results-tables.md) | final (Campaign 1) |
 | How much do the three repeats differ? | [Accuracy results](#accuracy-results-final-verdicts) | final |
@@ -28,7 +28,7 @@ time of the runs, side by side. After the partner meeting of 3 November the size
 * Campaign 1 evidence: [`../01A-171/`](../01A-171/README.md) (commit `bc10701`, question bank `c0df5115…`, 1,662 runs). Two things need
   care when reading it: the failed run B022 repeat 1 is dropped (the resume file has the successful run), and the rerun repeats of
   B001 to B021 are labelled 1 and 2 in `RUN-mcp-B001-B069-resume2*.json` but are repeats 2 and 3.
-* Campaign 2 evidence: [`../01A-174/`](../01A-174/README.md) (commit `7e61521`, same question bank and NASA POWER data version as Campaign 1, MCP mode only, 831 runs, 1,755 requests; short tool schemas, today's date and ledger memory on). Its token and time numbers below are computed from the four batch files in `../01A-174/evidence/campaign2/` with the same method as the other columns (sum of request latencies per run).
+* Campaign 2 evidence: [`../01A-174/`](../01A-174/README.md) (commit `7e61521`, same question bank and NASA POWER data version as Campaign 1, MCP mode only, 831 runs, 1,755 requests; short tool schemas, today's date and ledger memory on). Its token and time numbers below are computed from the four batch files in `../01A-174/evidence/campaign2/` with the same method as the other columns (sum of request latencies per run). Its grading result is automatic: 701/831 runs passed (84.4%); it is not human-adjudicated and is not part of the Campaign 1 final-verdict tables.
 * Token profiles: [`../01A-215/before-sample/`](../01A-215/before-sample/) and [`../01A-215/campaign-1/`](../01A-215/campaign-1/).
 * The 102 paired questions: [`../01A-222/sample.csv`](../01A-222/sample.csv). The question bank changed in four rows between the two
   freezes (B016, B017, B024, B025; `../01A-224/README.md`), so the ids are the same but not every question is word for word identical.
@@ -172,8 +172,7 @@ for MCP; that figure is not comparable with the before sample and is given only 
 
 **Limits.** The verdicts rest on a mix of sources (people 59 runs, checked model drafts 43, two agreeing AI graders 638, automatic 922), the blind
 second review agreed with the AI-agreed verdict on 8 of 12 runs, and the two human scorings of the blind sample agreed on 23 of 30 answers
-(`../01A-172/README.md`, "Checks of the AI-agreed verdicts"), so the pass rates are uncertain by a few points beyond the interval above. The accuracy of Campaign 2 is automatic and
-provisional (`../01A-174/README.md`) and is not part of these tables.
+(`../01A-172/README.md`, "Checks of the AI-agreed verdicts"), so the pass rates are uncertain by a few points beyond the interval above. Campaign 2’s checklist score is automatic: 701/831 runs passed (84.4%), not human-reviewed (`../01A-174/README.md`) and is not part of these tables.
 
 To regenerate the failures table: `python3 failures_by_question_182.py <graded.json> ../01A-177/failure-diagnoses.csv campaign1-failures-by-question.md`. To regenerate the tables: `python3 analyse_campaign1_182.py <graded.json> ../01A-222/sample.csv campaign1-results-tables.md <before-sample graded.json>`, and
 `python3 make_figures_182.py REPO_ROOT OUT_DIR` for the four figures (it needs matplotlib, `pip install matplotlib`; it is not in the project requirements files). Figures 1 and 2 read `docs/evaluation/01A-172/campaign1/graded.json`.
