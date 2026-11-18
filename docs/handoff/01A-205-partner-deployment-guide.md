@@ -538,7 +538,7 @@ normal requests of similar size took 7 to 19 seconds.
    minutes of batches; section 11). The time goes mostly into the model
    writing its answer and the tool rounds, not reading the prompt (not
    tested). Do not promise a speed-up from fewer tokens alone. Campaign 2 was
-   graded with automatic verdicts only, so human review has not been conducted.
+   graded with automatic verdicts only, so Campaign 2 was graded automatically only and has no Campaign 2 was graded automatically only and has no human review.. has not been conducted.
 6. **Save the full error text.** Keep the response body of every failed
    request. The runner does this since 01A-211; before that, the HTTP 400s
    could only be explained by replaying them.
