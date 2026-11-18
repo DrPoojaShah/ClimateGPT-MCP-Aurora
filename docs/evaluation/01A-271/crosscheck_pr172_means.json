@@ -1,0 +1,164 @@
+{
+  "per_question_csv": {
+    "c1_baseline_model_s_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_baseline_requests_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_baseline_completion_tokens_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_baseline_runs": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_mcp_model_s_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_mcp_requests_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_mcp_completion_tokens_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_mcp_runs": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_mcp_model_s_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_mcp_requests_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_mcp_completion_tokens_mean": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_mcp_runs": {
+      "compared": 277,
+      "differ": 0
+    }
+  },
+  "differences": [],
+  "totals": {
+    "c1_base": {
+      "theirs_model_min": 105.9,
+      "mine_model_min": 105.9,
+      "theirs_runs": 831,
+      "mine_runs": 831
+    },
+    "c1_mcp": {
+      "theirs_model_min": 109.2,
+      "mine_model_min": 109.2,
+      "theirs_runs": 831,
+      "mine_runs": 831
+    },
+    "c2_mcp": {
+      "theirs_model_min": 108.1,
+      "mine_model_min": 108.1,
+      "theirs_runs": 831,
+      "mine_runs": 831
+    }
+  },
+  "pass_totals_theirs_vs_mine": {
+    "c1_pass_final_total": [
+      663,
+      663
+    ],
+    "c1_pass_automatic_total": [
+      688,
+      688
+    ],
+    "c2_pass_automatic_total": [
+      701,
+      701
+    ],
+    "c1_baseline_pass_final_total": [
+      null,
+      137
+    ]
+  },
+  "comparison_csv_columns_absent_on_main": [
+    "change_driver",
+    "c1_baseline_run_time_s_median",
+    "run_time_change_s"
+  ],
+  "my_slowest_by_mean_model_s": {
+    "c1_base": [
+      [
+        "B257",
+        22.4
+      ],
+      [
+        "B253",
+        21.7
+      ],
+      [
+        "B068",
+        18.0
+      ],
+      [
+        "B251",
+        17.9
+      ],
+      [
+        "B235",
+        16.3
+      ]
+    ],
+    "c1_mcp": [
+      [
+        "B153",
+        23.4
+      ],
+      [
+        "B024",
+        21.9
+      ],
+      [
+        "B124",
+        21.8
+      ],
+      [
+        "B272",
+        20.3
+      ],
+      [
+        "B269",
+        20.2
+      ]
+    ],
+    "c2_mcp": [
+      [
+        "B272",
+        25.4
+      ],
+      [
+        "B024",
+        24.9
+      ],
+      [
+        "B273",
+        23.7
+      ],
+      [
+        "B277",
+        23.3
+      ],
+      [
+        "B015",
+        20.2
+      ]
+    ]
+  }
+}

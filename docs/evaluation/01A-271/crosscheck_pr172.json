@@ -1,0 +1,53 @@
+{
+  "their_rows": 277,
+  "my_rows": 277,
+  "missing_in_theirs": [],
+  "extra_in_theirs": [],
+  "columns": {
+    "c1_run_time_s_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_run_time_s_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_requests_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_requests_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_answer_tokens_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_answer_tokens_median": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_pass_final": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c1_pass_automatic": {
+      "compared": 277,
+      "differ": 0
+    },
+    "c2_pass_automatic": {
+      "compared": 277,
+      "differ": 0
+    },
+    "category": {
+      "compared": 277,
+      "differ": 0
+    },
+    "turns": {
+      "compared": 277,
+      "differ": 0
+    }
+  },
+  "differences": []
+}
