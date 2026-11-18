@@ -22,7 +22,7 @@ Start the server and check it:
     docker compose -f docker-compose.mcp.yml up -d mcp-server
     curl -s http://127.0.0.1:8000/health
 
-The server answers at http://<host>:8000/mcp. Connect any MCP host that supports Streamable HTTP, or check with the smoke test (guide section 7).
+The server answers at http://HOST:8000/mcp. Connect any MCP host that supports Streamable HTTP, or check with the smoke test (guide section 7).
 
 Run the evaluation (needs a ClimateGPT API key typed in the shell, never saved in a file; one request at a time; 65,536-token context limit):
 
