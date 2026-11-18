@@ -2,13 +2,13 @@
 
 ## Campaign 2 results are automatic
 
-Campaign 2 was graded automatically with the 01A-172.4 checklist pipeline. The result was 701 of 831 MCP runs passing (84.4%), with 363 flagged runs and no grading errors. This is an automatic checklist score; it is not a human-reviewed result and must not be presented as a proven accuracy improvement. The separate 01A-216.2 runner-verdict comparison is also automatic and is reported separately in the [Campaign 2 evidence](../01A-174/README.md).
+Campaign 2 was graded automatically with the 01A-172.4 checklist pipeline. The result was 701 of 831 MCP runs passing (84.4%), with 363 of 831 runs flagged and no grading errors. This is an automatic checklist score; it is not a human-reviewed result and must not be presented as a proven accuracy improvement. The separate 01A-216.2 runner-verdict comparison is also automatic and is reported separately in the [Campaign 2 evidence](../01A-174/README.md).
 
 Campaign 2 completed 831 runs across 277 questions and three repeats, with 1,755 model requests. Its batch runtime was 111.5 minutes. Those execution and token/runtime measures are distinct from the automatic grading score.
 
 ## Campaign 1 human-review record
 
-Campaign 1’s final verdict record contains 59 runs scored directly by people: 38 in review part 2 and 21 in part 3. Those human-scored reviews changed 20 answer verdicts against the automatic answer verdict: 17 pass to fail and 3 fail to pass. The 43 part 1 verdicts were drafted by a language model and adopted by a reviewer; they are recorded separately as model-drafted and are not included in the 59 or the 20 changes above.
+Campaign 1’s final verdict record contains 59 runs scored directly by people: 38 in review part 2 and 21 in part 3. Those human-scored reviews changed 20 answer verdicts (17 pass to fail and 3 fail to pass); see the [changed-verdict comparison](../01A-grader-improvements/changed_verdicts.csv) and [cause summary](../01A-grader-improvements/cause_summary.json). The 43 part 1 verdicts were drafted by a language model and adopted by a reviewer; they are recorded separately as model-drafted and are not included in the 59 or the 20 changes above.
 
 The human notes most often identify a required criterion element that was missing (including limitations or other evidence needed for a decision), a remembered value used instead of the stored value, or a relationship described as a cause. Reviewers recorded the human answer verdict, any human tool verdict, a note, and their reviewer login. The original automatic reasons remain in the evidence, so the change and rationale can be traced by run.
 
