@@ -23,4 +23,6 @@ The two scorings of the 30-answer blind sample agreed on 23 answers (76.7%, Cohe
 - [First blind scoring](../01A-172/campaign1/blind-sample.csv), [second blind scoring](../01A-172/campaign1/blind-sample-second.csv), [second-review report](../01A-172/campaign1/second-review.md), and [agreement summaries](../01A-172/campaign1/agreement.json) and [second-review agreement](../01A-172/campaign1/agreement-second-review.json).
 - [Review process and final verdict explanation](../01A-172/README.md) and [01A-173 independent second-review record](../01A-173/README.md).
 
-The report and presentation are not yet present in this repository. When they are integrated, repeat the search for Campaign 2 figures and pending-review wording there and add these evidence links.
+## Report and presentation audit
+
+On 18 November 2026, the supplied Sprint 4 report and two presentation decks were checked against the Campaign 2 evidence and this note. The updated deliverables are TeamAurora_ProjectReport_Sprint4_2026-11-18.docx, TeamAurora_PartnerMeeting_2026-11-17_2026-11-18.pptx, and TeamAurora_InClass_Status_2026-11-16_2026-11-18.pptx. Campaign 2 figures are labeled automatic with denominators, no text says Campaign 2 human review is pending, and Campaign 1 human-review figures remain separate. The report and decks were supplied as project deliverables and are not stored in this repository.
