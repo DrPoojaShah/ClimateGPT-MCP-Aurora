@@ -10,14 +10,14 @@ Campaign 2 completed 831 runs across 277 questions and three repeats, with 1,755
 
 Campaign 1’s final verdict record contains 59 runs scored directly by people: 38 in review part 2 and 21 in part 3. Those human-scored reviews changed 20 answer verdicts (17 pass to fail and 3 fail to pass); see the [changed-verdict comparison](../01A-grader-improvements/changed_verdicts.csv) and [cause summary](../01A-grader-improvements/cause_summary.json). The 43 part 1 verdicts were drafted by a language model and adopted by a reviewer; they are recorded separately as model-drafted and are not included in the 59 or the 20 changes above.
 
-The human notes most often identify a required criterion element that was missing (including limitations or other evidence needed for a decision), a remembered value used instead of the stored value, or a relationship described as a cause. Reviewers recorded the human answer verdict, any human tool verdict, a note, and their reviewer login. The original automatic reasons remain in the evidence, so the change and rationale can be traced by run.
+The recorded causes were: missing required limit or decision criterion (7); required value, count or ordering missing or wrong (4); grader too strict, correct answer failed (3); point-versus-area comparison judged with the 5% threshold (3); unsupported or incorrect added content (3). See the [cause summary](../01A-grader-improvements/cause_summary.json). Reviewers recorded the human answer verdict, any human tool verdict, a note, and their reviewer login. The original automatic reasons remain in the evidence, so the change and rationale can be traced by run.
 
 The two scorings of the 30-answer blind sample agreed on 23 answers (76.7%, Cohen’s κ = 0.53). This is inter-reviewer agreement, not a pass rate. The second reviewer’s report and the agreement summaries give the comparisons with the automatic and AI-agreed verdicts.
 
 ## Evidence files and fields
 
 - [Final graded Campaign 1 runs](../01A-172/campaign1/graded.json): source labels automatic, human, human_model_drafted, and ai_agreed; nested human verdicts and notes; final verdict and source.
-- [Final Campaign 1 result table](../01A-172/campaign1/results.md): final totals and the 17/3/20 change counts.
+- [Final Campaign 1 result table](../01A-172/campaign1/results.md): final totals by mode and verdict source.
 - [Review part 2](../01A-172/campaign1/review/review-2-part2.csv) and [review part 3](../01A-172/campaign1/review/review-2-part3.csv): person-scored rows, human_answer_verdict, human_tool_verdict, human_note, reviewer, and retained automatic reasons.
 - [Review part 1](../01A-172/campaign1/review/review-2-part1.csv): 43 model-drafted verdicts, marked in verdict_drafted_by.
 - [First blind scoring](../01A-172/campaign1/blind-sample.csv), [second blind scoring](../01A-172/campaign1/blind-sample-second.csv), [second-review report](../01A-172/campaign1/second-review.md), and [agreement summaries](../01A-172/campaign1/agreement.json) and [second-review agreement](../01A-172/campaign1/agreement-second-review.json).
