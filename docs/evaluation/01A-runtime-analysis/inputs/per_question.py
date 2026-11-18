@@ -57,6 +57,33 @@ def verdicts(path, key):
     return out
 
 
+def baseline_verdicts(path):
+    out = collections.defaultdict(lambda: [0, 0])
+    for r in json.load(open(path))["runs"]:
+        if r["mode"] != "baseline":
+            continue
+        v = (r.get("final") or {}).get("verdict")
+        out[r["id"]][1] += 1
+        out[r["id"]][0] += (v == "pass")
+    return out
+
+
+def change_driver(a, b):
+    """Why the median run time moved between the campaigns: one rule, applied the same way to every question.
+    unchanged: the time moved by less than 1 second. requests: the median number of requests differs by at
+    least 1, in the same direction as the time. answer length: the median answer tokens differ by at least 15%,
+    in the same direction as the time (and the requests do not explain it). other: neither explains it."""
+    dt = b["time"] - a["time"]
+    if abs(dt) < 1.0:
+        return "unchanged"
+    d_req, d_tok = b["req"] - a["req"], b["tok"] - a["tok"]
+    if abs(d_req) >= 1 and (d_req > 0) == (dt > 0):
+        return "requests"
+    if a["tok"] and abs(d_tok) / a["tok"] >= 0.15 and (d_tok > 0) == (dt > 0):
+        return "answer length"
+    return "other"
+
+
 def multi_turn_questions(pattern):
     found = set()
     for f in sorted(glob.glob(os.path.join(EV, pattern))):
@@ -99,13 +126,22 @@ def main():
     multi = multi_turn_questions("01A-171/RUN-mcp-*-steps.json") | multi_turn_questions("01A-174/evidence/campaign2/*-steps.json")
     med = lambda rs, k: statistics.median(r[k] for r in rs)
     frac = lambda d, q: f"{d[q][0]}/{d[q][1]}" if q in d else ""
+    p1b = baseline_verdicts(c1g)
     comp_rows = []
     for q in qs:
         a, b = grouped["c1_mcp"].get(q, []), grouped["c2_mcp"].get(q, [])
         if not a or not b:
             continue
+        base = grouped["c1_baseline"].get(q, [])
+        drv = change_driver({"time": med(a, "model_s"), "req": med(a, "requests"), "tok": med(a, "completion")},
+                            {"time": med(b, "model_s"), "req": med(b, "requests"), "tok": med(b, "completion")})
         comp_rows.append({
             "question_id": q, "category": a[0]["cat"], "turns": "multi" if q in multi else "single",
+            "c1_baseline_run_time_s_median": round(med(base, "model_s"), 1) if base else "",
+            "c1_baseline_requests_median": med(base, "requests") if base else "",
+            "c1_baseline_answer_tokens_median": round(med(base, "completion")) if base else "",
+            "c1_baseline_pass_final": frac(p1b, q),
+            "time_change_s": round(med(b, "model_s") - med(a, "model_s"), 1), "change_driver": drv,
             "c1_run_time_s_median": round(med(a, "model_s"), 1), "c2_run_time_s_median": round(med(b, "model_s"), 1),
             "c1_requests_median": med(a, "requests"), "c2_requests_median": med(b, "requests"),
             "c1_max_prompt_tokens_median": round(med(a, "max_prompt")), "c2_max_prompt_tokens_median": round(med(b, "max_prompt")),

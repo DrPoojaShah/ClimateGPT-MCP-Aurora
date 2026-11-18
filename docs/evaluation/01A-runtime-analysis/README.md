@@ -52,6 +52,30 @@ This note is computed offline from the stored evidence. No model was called and 
 
 `per_question_comparison.csv` pairs the two MCP campaigns question by question, as asked in the review: for each of the 277 questions the category, single or multi-turn, the median over the three repeats of the run time (model time, seconds), the requests (tool rounds), the largest request's prompt tokens and the answer tokens in Campaign 1 and Campaign 2, and the passes out of three repeats (Campaign 1 after human review, Campaign 1 automatic, Campaign 2 automatic). The pass totals equal the known figures (663, 688 and 701 of 831), which checks the pairing.
 
+### Slowest questions and the questions whose time changed most
+
+Median model time per run over three repeats, with the median number of requests (tool rounds) and answer tokens per run.
+
+| Campaign | Slowest questions (seconds, requests, answer tokens) |
+|---|---|
+| Campaign 1 | B124 24.3 s (3, 2,840); B153 23.9 s (2, 2,936); B265 23.4 s (4, 2,520); B015 22.8 s (4, 2,429); B269 20.0 s (4, 2,148) |
+| Campaign 2 | B272 29.5 s (4, 3,227); B015 27.2 s (4, 2,857); B273 26.0 s (4, 2,946); B024 25.2 s (4, 2,569); B026 21.6 s (3, 2,331) |
+
+| Question | Campaign 1 to Campaign 2 | Requests | Answer tokens | Driver |
+|---|---|---|---|---|
+| B272 (slower) | 19.7 to 29.5 s | 2 to 4 | 2,247 to 3,227 | requests |
+| B141 (slower) | 6.9 to 16.5 s | 2 to 3 | 783 to 1,829 | requests |
+| B024 (slower) | 15.8 to 25.2 s | 4 to 4 | 1,619 to 2,569 | answer length |
+| B273 (slower) | 16.8 to 26.0 s | 2 to 4 | 1,848 to 2,946 | requests |
+| B124 (faster) | 24.3 to 13.4 s | 3 to 2 | 2,840 to 1,511 | requests |
+| B032 (faster) | 15.3 to 4.9 s | 3 to 1 | 1,609 to 576 | requests |
+| B153 (faster) | 23.9 to 15.0 s | 2 to 2 | 2,936 to 1,799 | answer length |
+| B269 (faster) | 20.0 to 11.9 s | 4 to 2 | 2,148 to 1,269 | requests |
+
+The `change_driver` column of `per_question_comparison.csv` applies one rule to every question: `unchanged` if the median time moved by less than 1 second; `requests` if the median number of requests differs by at least 1 in the same direction as the time; `answer length` if the median answer tokens differ by at least 15% in the same direction as the time and the requests do not explain it; `other` otherwise. Of the 277 questions, 144 are unchanged, 82 are answer length, 32 are requests and 19 are other. Of the 21 questions whose time moved by 5 seconds or more on the unrounded medians, 14 are requests and 7 are answer length (the column `time_change_s` is rounded, and B123 at +4.974 s reaches 5.0 only after rounding; on the rounded column it is 22: 14 requests and 8 answer length). A request adds both a round trip and answer tokens, so the two are not independent; the rule checks the requests first. This is a description of the pattern, not proof of cause, and the model is not deterministic, so part of a question's change may be variation between repeats.
+
+`per_question_comparison.csv` also has the Campaign 1 run without the tools (run time, requests, answer tokens and passes of three after human review); the baseline pass total is 137 of 831, as in the final results.
+
 - The mean time per run is slowest in category F (14.0 seconds in Campaign 2) and fastest in H (4.8 seconds).
 - Across questions, the model time follows the answer tokens closely (correlation 0.99 for both MCP campaigns, 1.0 without tools). This is an association, not proof of cause.
 - Running without the tools takes about as long as running with them (105.9 against 109.2 minutes of model time), so the tools do not explain the long run time.
