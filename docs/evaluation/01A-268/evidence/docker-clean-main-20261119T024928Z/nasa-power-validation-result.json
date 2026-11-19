@@ -1,0 +1,651 @@
+{
+  "task": "01A-110 - validation of the Sprint 3 NASA POWER store",
+  "result": "PASS",
+  "configuration": "config/nasa_power_sprint3.json",
+  "dataset": {
+    "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+    "sha256": "f572b88ec9868d9755f427f9ff18488f9321d3c7af3e133e87f8bdaa105ad13d",
+    "published_at": "2026-10-30T06:16:16Z",
+    "source": "NASA POWER Daily API",
+    "endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+    "time_standard": "LST",
+    "licence": "CC BY 4.0; credit NASA Langley Research Center POWER Project"
+  },
+  "counts": {
+    "places": 26,
+    "parameters": 7,
+    "observations": 1713972,
+    "available": 1712106,
+    "unavailable": 1866,
+    "valid_zero_values": 85222,
+    "provisional": 52130,
+    "first_date": "2001-01-01",
+    "last_date": "2026-10-27",
+    "checked_on": "2026-11-19",
+    "output_records_validated": 1713972
+  },
+  "by_parameter": {
+    "ALLSKY_SFC_SW_DWN": {
+      "unit": "kWh/m2/day",
+      "rows": 245128,
+      "available": 245026,
+      "unavailable": 102,
+      "provisional": 7722,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-24"
+    },
+    "T2M": {
+      "unit": "degC",
+      "rows": 245206,
+      "available": 245206,
+      "unavailable": 0,
+      "provisional": 7800,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-27"
+    },
+    "PRECTOTCORR": {
+      "unit": "mm/day",
+      "rows": 245206,
+      "available": 245206,
+      "unavailable": 0,
+      "provisional": 7800,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-27"
+    },
+    "CLRSKY_SFC_SW_DWN": {
+      "unit": "kWh/m2/day",
+      "rows": 245128,
+      "available": 243364,
+      "unavailable": 1764,
+      "provisional": 7722,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-24"
+    },
+    "CLOUD_AMT": {
+      "unit": "%",
+      "rows": 242892,
+      "available": 242892,
+      "unavailable": 0,
+      "provisional": 5486,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-07-30"
+    },
+    "T2M_MAX": {
+      "unit": "degC",
+      "rows": 245206,
+      "available": 245206,
+      "unavailable": 0,
+      "provisional": 7800,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-27"
+    },
+    "T2M_MIN": {
+      "unit": "degC",
+      "rows": 245206,
+      "available": 245206,
+      "unavailable": 0,
+      "provisional": 7800,
+      "first_date": "2001-01-01",
+      "latest_validated_date": "2026-10-27"
+    }
+  },
+  "checks": [
+    {
+      "check": "file checksum equals the recorded checksum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "row count equals the recorded row count",
+      "passed": true,
+      "detail": "1713972 rows, pointer says 1713972"
+    },
+    {
+      "check": "store starts on the configured first day",
+      "passed": true,
+      "detail": "store floor 2001-01-01, configuration 2001-01-01"
+    },
+    {
+      "check": "every configured place is present, and no other",
+      "passed": true,
+      "detail": "missing []; extra []"
+    },
+    {
+      "check": "every configured parameter is present, and no other",
+      "passed": true,
+      "detail": "missing []; extra []"
+    },
+    {
+      "check": "every place has every parameter",
+      "passed": true,
+      "detail": "182 place-parameter series"
+    },
+    {
+      "check": "no duplicate place, parameter and date",
+      "passed": true,
+      "detail": "0 duplicates"
+    },
+    {
+      "check": "latest validated dates equal the recorded ones",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every series starts on the first day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every series has no missing or repeated day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "no day is stored after a parameter's latest published day",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every row has the expected unit and source unit",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every row has the local solar time standard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every row is at its configured point",
+      "passed": true,
+      "detail": "0 rows off the point"
+    },
+    {
+      "check": "status and reason use the agreed vocabulary",
+      "passed": true,
+      "detail": "0 rows"
+    },
+    {
+      "check": "a missing value is null with a reason, never a number",
+      "passed": true,
+      "detail": "0 missing rows with a number; 0 available rows without one"
+    },
+    {
+      "check": "the fill value is never stored as a value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every value is inside its physical range",
+      "passed": true,
+      "detail": "0 values"
+    },
+    {
+      "check": "every row carries API version, sources and retrieval time",
+      "passed": true,
+      "detail": "0 rows"
+    },
+    {
+      "check": "rows convert to valid ADR-0002 output records",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "every published run has complete request provenance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "the current version was produced by a recorded run",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r20261013T191705041242Z",
+      "outcome": "published",
+      "started_at": "2026-10-13T19:17:05Z",
+      "finished_at": "2026-10-13T19:35:51Z",
+      "requested_range": {
+        "start": "20010101",
+        "end": "20261012"
+      },
+      "requests": 676,
+      "requests_http_200": 676,
+      "requests_passed_validation": 676,
+      "requests_with_url_time_checksum": 676,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "new_rows": 1711216,
+      "new_version": "nasa-power-daily-20261009-r20261013T191705041242Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261016T011216900693Z",
+      "outcome": "published",
+      "started_at": "2026-10-16T01:12:16Z",
+      "finished_at": "2026-10-16T01:13:34Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261015"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 416,
+      "new_version": "nasa-power-daily-20261012-r20261016T011216900693Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261016T061501413098Z",
+      "outcome": "no_update",
+      "started_at": "2026-10-16T06:15:01Z",
+      "finished_at": "2026-10-16T06:15:54Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261015"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 0,
+      "new_version": null,
+      "reason": "the API has published no new values since the last update"
+    },
+    {
+      "run_id": "r20261017T061501883011Z",
+      "outcome": "published",
+      "started_at": "2026-10-17T06:15:01Z",
+      "finished_at": "2026-10-17T06:16:18Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261016"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 260,
+      "new_version": "nasa-power-daily-20261014-r20261017T061501883011Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261018T061502008427Z",
+      "outcome": "published",
+      "started_at": "2026-10-18T06:15:02Z",
+      "finished_at": "2026-10-18T06:16:19Z",
+      "requested_range": {
+        "start": "20260402",
+        "end": "20261017"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "new_rows": 104,
+      "new_version": "nasa-power-daily-20261015-r20261018T061502008427Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261019T061501399971Z",
+      "outcome": "published",
+      "started_at": "2026-10-19T06:15:01Z",
+      "finished_at": "2026-10-19T06:16:16Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261018"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 156,
+      "new_version": "nasa-power-daily-20261016-r20261019T061501399971Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261020T061501750057Z",
+      "outcome": "published",
+      "started_at": "2026-10-20T06:15:01Z",
+      "finished_at": "2026-10-20T06:16:19Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261019"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 312,
+      "new_version": "nasa-power-daily-20261017-r20261020T061501750057Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261021T061501146008Z",
+      "outcome": "published",
+      "started_at": "2026-10-21T06:15:01Z",
+      "finished_at": "2026-10-21T06:16:19Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261020"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.0"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 156,
+      "new_version": "nasa-power-daily-20261018-r20261021T061501146008Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261022T061501185915Z",
+      "outcome": "published",
+      "started_at": "2026-10-22T06:15:01Z",
+      "finished_at": "2026-10-22T06:16:18Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261021"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 156,
+      "new_version": "nasa-power-daily-20261019-r20261022T061501185915Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261023T061502037807Z",
+      "outcome": "published",
+      "started_at": "2026-10-23T06:15:02Z",
+      "finished_at": "2026-10-23T06:16:22Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261022"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 104,
+      "new_version": "nasa-power-daily-20261020-r20261023T061502037807Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261024T061501681212Z",
+      "outcome": "published",
+      "started_at": "2026-10-24T06:15:01Z",
+      "finished_at": "2026-10-24T06:16:17Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261023"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 208,
+      "new_version": "nasa-power-daily-20261021-r20261024T061501681212Z",
+      "reason": null
+    },
+    {
+      "run_id": "r20261025T061501201778Z",
+      "outcome": "failed",
+      "started_at": "2026-10-25T06:15:01Z",
+      "finished_at": "2026-10-25T06:15:52Z",
+      "requested_range": {
+        "start": "20260402",
+        "end": "20261024"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 25,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER",
+        "SYN1DEG"
+      ],
+      "new_rows": null,
+      "new_version": null,
+      "reason": "1 of 26 responses failed validation"
+    },
+    {
+      "run_id": "r20261026T061501647055Z",
+      "outcome": "no_update",
+      "started_at": "2026-10-26T06:15:01Z",
+      "finished_at": "2026-10-26T06:15:53Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261025"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 0,
+      "new_version": null,
+      "reason": "the API has published no new values since the last update"
+    },
+    {
+      "run_id": "r20261027T061502094502Z",
+      "outcome": "no_update",
+      "started_at": "2026-10-27T06:15:02Z",
+      "finished_at": "2026-10-27T06:15:54Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261026"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 0,
+      "new_version": null,
+      "reason": "the API has published no new values since the last update"
+    },
+    {
+      "run_id": "r20261028T061501670573Z",
+      "outcome": "no_update",
+      "started_at": "2026-10-28T06:15:01Z",
+      "finished_at": "2026-10-28T06:15:54Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261027"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 0,
+      "new_version": null,
+      "reason": "the API has published no new values since the last update"
+    },
+    {
+      "run_id": "r20261029T061502078697Z",
+      "outcome": "no_update",
+      "started_at": "2026-10-29T06:15:02Z",
+      "finished_at": "2026-10-29T06:15:53Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261028"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 0,
+      "new_version": null,
+      "reason": "the API has published no new values since the last update"
+    },
+    {
+      "run_id": "r20261030T061501236256Z",
+      "outcome": "published",
+      "started_at": "2026-10-30T06:15:01Z",
+      "finished_at": "2026-10-30T06:16:17Z",
+      "requested_range": {
+        "start": "20260731",
+        "end": "20261029"
+      },
+      "requests": 26,
+      "requests_http_200": 26,
+      "requests_passed_validation": 26,
+      "requests_with_url_time_checksum": 26,
+      "api_versions": [
+        "v2.10.1"
+      ],
+      "sources": [
+        "FLASHFLUX",
+        "GEOSIT",
+        "MERRA2",
+        "POWER"
+      ],
+      "new_rows": 884,
+      "new_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+      "reason": null
+    }
+  ]
+}

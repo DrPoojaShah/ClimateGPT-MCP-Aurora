@@ -1,0 +1,30 @@
+dataset version: nasa-power-daily-20261027-r20261030T061501236256Z
+  places: 26
+  parameters: 7
+  observations: 1713972
+  available: 1712106
+  unavailable: 1866
+  dates: 2001-01-01 to 2026-10-27
+  PASS  file checksum equals the recorded checksum
+  PASS  row count equals the recorded row count
+  PASS  store starts on the configured first day
+  PASS  every configured place is present, and no other
+  PASS  every configured parameter is present, and no other
+  PASS  every place has every parameter
+  PASS  no duplicate place, parameter and date
+  PASS  latest validated dates equal the recorded ones
+  PASS  every series starts on the first day
+  PASS  every series has no missing or repeated day
+  PASS  no day is stored after a parameter's latest published day
+  PASS  every row has the expected unit and source unit
+  PASS  every row has the local solar time standard
+  PASS  every row is at its configured point
+  PASS  status and reason use the agreed vocabulary
+  PASS  a missing value is null with a reason, never a number
+  PASS  the fill value is never stored as a value
+  PASS  every value is inside its physical range
+  PASS  every row carries API version, sources and retrieval time
+  PASS  rows convert to valid ADR-0002 output records
+  PASS  every published run has complete request provenance
+  PASS  the current version was produced by a recorded run
+RESULT: PASS

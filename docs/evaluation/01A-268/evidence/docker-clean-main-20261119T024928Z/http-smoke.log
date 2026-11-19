@@ -1,0 +1,5 @@
+PASS  seven tools listed over HTTP
+PASS  every sample call succeeded over HTTP
+PASS  tool names, descriptions and schemas equal over HTTP and stdio
+PASS  every result equal over HTTP and stdio
+7 sample calls, one per tool; endpoint http://mcp-server:8000/mcp

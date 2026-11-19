@@ -1,0 +1,10 @@
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+=============================== warnings summary ===============================
+tests/mcp/test_connection.py::test_reference_connection[legacy]
+  /tmp/aurora-268.TY7N0M/repo/scripts/mcp_validation/probe.py:170: MCPDeprecationWarning: ping is removed as of 2026-07-28; the method only works under mode='legacy'.
+    await client.send_ping()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+177 passed, 1 warning in 124.78s (0:02:04)

@@ -1,0 +1,2 @@
+NAME                IMAGE                           COMMAND                  SERVICE      CREATED         STATUS                   PORTS
+repo-mcp-server-1   team-aurora-mcp-server:latest   "python -m src.mcp.s…"   mcp-server   3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp

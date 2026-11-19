@@ -31,11 +31,11 @@ This repository started from the GMU DAEN capstone template. Section [Team Custo
 
 ## Current Project Phase
 
-Sprint 4 is in progress, focused on end-to-end evaluation, deployment documentation and system handover.
+Sprint 5 is in progress, focused on final documentation, deployment verification and system handover.
 
 | Area | Status |
 |---|---|
-| Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 to today) in a versioned store on the team VM |
+| Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 through the latest validated date) in a versioned store on the team VM |
 | Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
 | MCP server | Seven tools are available; the HTTP transport (01A-214), Docker packaging (01A-213) and the partner deployment guide (01A-205) are merged |
 | Evaluation | Campaign 1 final-verdict results and Campaign 2 token, runtime, and automatic grading results are available |
@@ -82,7 +82,7 @@ Design decisions are recorded as Architecture Decision Records in [`docs/adr/`](
 | Dataset | Provider | Licence | Use |
 |---|---|---|---|
 | Global Solar Atlas 2.0 (PVOUT and related layers) | World Bank / ESMAP, data by Solargis | CC BY 4.0 | Long-term annual PV power potential |
-| NASA POWER Daily API v2.10 (`RE` community) | NASA Langley Research Center POWER Project | CC BY 4.0 | Daily solar irradiance and weather, 2001 to today |
+| NASA POWER Daily API v2.10 (`RE` community) | NASA Langley Research Center POWER Project | CC BY 4.0 | Daily solar irradiance and weather, 2001 through the latest validated date |
 
 Surface PM2.5 (Washington University in St. Louis) was the Sprint 1 backup source; it is no longer used.
 
@@ -117,6 +117,14 @@ The MCP server exposes seven bounded tools. stdio remains the default for evalua
 
 Missing values stay `unavailable` with a null value and a reason. Unsupported requests (forecasts, current generation, arbitrary coordinates, live NASA API calls) are returned as `unsupported`, not guessed.
 
+Two data-access options are off by default. `NASA_POWER_SQLITE=on` (also `1`,
+`true`, or `yes`) selects the read-only SQLite tables for GSA and NASA POWER
+lookups when the published store contains compatible tables; otherwise the
+file-backed readers remain in use. `TEAM_AURORA_PLACE_CODES=on` enables lookup
+by prepared GeoNames and ISO 3166 place codes; it is off unless set to `on`.
+The NASA POWER in-memory index is on by default; `NASA_POWER_INDEX=off` (or
+`0`, `false`, or `no`) disables it.
+
 For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.md), the [bounded MCP tool-set decision](docs/adr/0003-bounded-mcp-tool-set.md), the [NASA POWER MCP tool record](docs/mcp/01A-116-nasa-power-mcp-tool.md) and the [location comparison record](docs/mcp/01A-146-location-comparison.md).
 
 ---
@@ -139,9 +147,10 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 │   ├── ci/                  # CI runner records
 │   ├── climategpt/          # ClimateGPT endpoint checks
 │   ├── data_dictionary/     # Field definitions
+│   ├── design/              # Place-code design notes
 │   ├── eda/                 # Exploratory data analysis
 │   ├── evaluation/          # Baseline vs MCP evaluation results
-│   ├── handoff/             # Processed-data hand-offs between tasks
+│   ├── handoff/             # Partner deployment guide and handoff notes
 │   ├── integration/         # ClimateGPT + MCP integration records
 │   ├── limitations/         # Data quality and limitations
 │   ├── mcp/                 # MCP server and tool documentation
@@ -159,6 +168,8 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 │   ├── analysis/            # Metric validation
 │   ├── ci/                  # VM CI runner
 │   ├── climategpt_validation/
+│   ├── data/                # Place-code build scripts
+│   ├── diagnostics/         # Repository diagnostics
 │   ├── evaluation/          # Question filtering, expected answers, test-case generation
 │   ├── integration/         # ClimateGPT natural-language runner (MCP and baseline)
 │   ├── mcp_validation/      # MCP client probe
@@ -293,7 +304,7 @@ From the repository root on the Aurora VM:
 
 ```bash
 export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
-export MCP_DATA_GID=1008
+export MCP_DATA_GID="$(stat -c %g "$NASA_POWER_STORE_DIR")"
 # On the Aurora VM, pass the exported variables through sudo.
 sudo env NASA_POWER_STORE_DIR="$NASA_POWER_STORE_DIR" MCP_DATA_GID="$MCP_DATA_GID" docker compose -f docker-compose.mcp.yml up -d --build mcp-server
 sleep 15  # the container needs a few seconds before it answers
@@ -339,12 +350,12 @@ We kept the template layout and changed it where the project needed it.
 | `config/development/`, `production/`, `testing/` | Replaced by flat JSON run configurations | One configuration per data run is simpler; there is no separate production deployment |
 | `deployment/` (Kubernetes, Terraform) | Not used | The project runs on the team VM and a local MCP server; no cloud deployment is in scope |
 | `docker/app`, `docker/nginx`, `docker/database`, `docker-compose.yml` | Removed | The course template stack (Flask, PostgreSQL, Redis, nginx) was not used. The MCP server and test harness have their own images: `docker/mcp/Dockerfile` and `docker-compose.mcp.yml` (see [`docs/mcp/01A-213-docker.md`](docs/mcp/01A-213-docker.md)); the CI runner has its own container (`scripts/ci/Dockerfile`) |
-| `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Removed | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database |
+| `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Removed | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database server |
 | `flask`, `flask-cors` in `requirements.txt` | Kept | Still pinned for the offline-install check in the CI runner tests (`tests/ci/test_controller.py`); no project code imports them |
 | `src/mcp/`, `src/preprocessing/`, `src/schema/`, `src/validation/` | Added | MCP server, data workflows, output schema and data contracts |
 | `notebooks/exploratory/`, `notebooks/reports/` | Notebooks kept in one folder | Few notebooks, named by task |
 | `scripts/deployment/`, `data_processing/`, `utilities/` | Replaced by folders per purpose | Matches how scripts are used (validation, evaluation, integration, CI) |
-| `tests/e2e/` | Not created yet | End-to-end tests are planned for Sprint 4 (01A-137) |
+| `tests/e2e/` | No separate suite | HTTP end-to-end smoke checks run from scripts/mcp_validation/http_smoke.py; plan: 01A-137 |
 | `tests/mcp/`, `tests/ci/`, `tests/fixtures/` | Added | MCP server tests, CI runner tests and small test data |
 | `docs/user_guide/`, `technical/`, `api/`, `images/` | Replaced by folders per topic | Documentation follows the YouTrack tasks |
 | GitHub Actions CI | Disabled; replaced by the VM runner | Checks run on the school VM where the data lives |

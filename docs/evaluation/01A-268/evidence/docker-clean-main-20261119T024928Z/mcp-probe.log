@@ -1,0 +1,50 @@
+{
+  "observed_at": "2026-11-19T04:51:31.183603+00:00",
+  "sdk_version": "2.2.0",
+  "python_version": "3.14.4",
+  "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.43",
+  "command": [
+    "/tmp/aurora-268.TY7N0M/repo/.venv-mcp/bin/python",
+    "-m",
+    "scripts.mcp_validation.reference_server"
+  ],
+  "server_commit": "b1975a5b236a6db1ed98028b297338e8d9081116",
+  "cwd": "/tmp/aurora-268.TY7N0M/repo",
+  "timeout_seconds": 15,
+  "transport": "stdio",
+  "mode": "auto",
+  "checks": [
+    "connection_negotiated",
+    "tools_discovered",
+    "no_data_tools_exposed",
+    "client_closed"
+  ],
+  "status": "passed",
+  "protocol_version": "2026-07-28",
+  "server": {
+    "name": "Aurora connection reference",
+    "title": null,
+    "version": "0.1.0",
+    "description": null,
+    "website_url": null,
+    "icons": null
+  },
+  "capabilities": {
+    "experimental": null,
+    "logging": null,
+    "prompts": {
+      "list_changed": true
+    },
+    "resources": {
+      "subscribe": true,
+      "list_changed": true
+    },
+    "tools": {
+      "list_changed": true
+    },
+    "completions": null,
+    "extensions": null,
+    "tasks": null
+  },
+  "tools": []
+}

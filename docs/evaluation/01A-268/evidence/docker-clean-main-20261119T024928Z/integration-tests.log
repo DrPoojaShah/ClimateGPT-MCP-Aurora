@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/aurora-268.TY7N0M/repo
+configfile: pytest.ini
+plugins: cov-7.0.0, platformdirs-4.12.1, anyio-4.15.1
+collected 6 items
+
+tests/integration/test_raster_pipeline_real_data.py ssssss               [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:27: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:41: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:53: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:71: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:82: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+SKIPPED [1] tests/integration/test_raster_pipeline_real_data.py:96: Set GSA_RUN_REAL_DATA_TESTS=1 with the provider ZIP installed
+============================== 6 skipped in 1.80s ==============================

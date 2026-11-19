@@ -1,0 +1,12 @@
+requirements: 96 (01A-74: 75)
+matrix rows: 116; distinct automated tests: 132
+  existing             requirements:  82   rows:  89
+  executed_recorded    requirements:  11   rows:  24
+  planned_sprint_3     requirements:   0   rows:   0
+  planned_sprint_4     requirements:   0   rows:   0
+  no_test_documented   requirements:   3   rows:   3
+rows by level: {'Unit': 61, 'Component integration': 6, 'System': 33, 'Acceptance rehearsal': 2, 'Acceptance': 11, 'None': 3}
+negative tests: 30
+requirements with an existing test that covers only part: 6
+  R-A4, R-F2, R-G7, R-M2, R-S6, R-U2
+RESULT: PASS
