@@ -41,6 +41,7 @@ Expected for question B097: 2.91 mm of rain in Harrisonburg on 10 May 2018. Full
 
 - Campaign 1 was reviewed by people: 59 flagged runs were scored by a person and 20 of them changed (17 pass to fail, 3 fail to pass). On a blind sample of 30 answers the two human scorings agreed on 23 (76.7%); all 7 disagreements were MCP answers. Evidence: docs/evaluation/01A-182/README.md, docs/evaluation/01A-172/README.md, docs/evaluation/01A-172/campaign1/.
 - Campaign 2 has no human review. Its figures are automatic and are not proof that the changes improved accuracy. Evidence: docs/evaluation/01A-174/README.md.
+- The separate automatic token-size experiment used 87 selected Campaign 2 runs (243 requests) offline. It was closed as incomplete under the zero-over-8,000 stop rule; no live run was started, and the Campaign 1 and Campaign 2 headline results are unchanged. See [01A-267 experiment note](../evaluation/01A-token-size-experiment/README.md#01a-267-experiment-note).
 
 ## 4. Known limits (measured)
 

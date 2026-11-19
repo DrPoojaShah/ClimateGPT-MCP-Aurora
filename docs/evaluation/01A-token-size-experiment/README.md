@@ -107,7 +107,7 @@ This profile covers the selected Campaign 2 single-turn requests only. The exper
 
 ## 01A-267 experiment note
 
-This is a separate automatic offline experiment using 87 selected Campaign 2 runs (243 requests). It sent **0 model requests**. The pinned replay matched the stored baseline counts in **243/243** requests. The zero-over-8,000 gate was not met; the live run was not started. Campaign 1 and Campaign 2 headline results are unchanged.
+This is a separate automatic offline experiment using 87 selected Campaign 2 runs (243 requests). It sent **0 model requests**. The pinned replay matched the stored baseline counts in **243/243** requests. The zero-over-8,000 gate was not met, so the experiment was closed as incomplete under the stop rule; the live run was not started. Campaign 1 and Campaign 2 headline results are unchanged.
 
 ### Replay results
 
