@@ -480,8 +480,7 @@ the hour are likewise the partner's guidance, not agreed thresholds.
   first request of a question fell from a median of 5,067 to 3,934 tokens, and
   for single-turn questions the share of requests over 5,000 fell from 100 %
   to 31.7 % and over 8,000 from 11.6 % to 6.7 %; the automatic pass rate did
-  not fall (734 of 831 runs, against 720; automatic verdicts only, so
-  provisional). The run did not get faster (`docs/evaluation/01A-174/README.md`).
+  not fall (734 of 831 runs, against 720 of 831; automatic runner verdicts, not human-reviewed). The run did not get faster (`docs/evaluation/01A-174/README.md`).
   The server's default is still the full descriptions.
 
 ## 12. Working with ClimateGPT: lessons learned
@@ -539,7 +538,7 @@ normal requests of similar size took 7 to 19 seconds.
    minutes of batches; section 11). The time goes mostly into the model
    writing its answer and the tool rounds, not reading the prompt (not
    tested). Do not promise a speed-up from fewer tokens alone. Campaign 2 was
-   graded with automatic verdicts only, so this lesson is provisional.
+   graded with automatic verdicts only, so no human review.
 6. **Save the full error text.** Keep the response body of every failed
    request. The runner does this since 01A-211; before that, the HTTP 400s
    could only be explained by replaying them.

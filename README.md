@@ -38,7 +38,7 @@ Sprint 4 is in progress, focused on end-to-end evaluation, deployment documentat
 | Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 to today) in a versioned store on the team VM |
 | Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
 | MCP server | Seven tools are available; the HTTP transport (01A-214), Docker packaging (01A-213) and the partner deployment guide (01A-205) are merged |
-| Evaluation | Campaign 1 final-verdict results and Campaign 2 token and runtime results are available; Campaign 2 accuracy remains provisional |
+| Evaluation | Campaign 1 final-verdict results and Campaign 2 token, runtime, and automatic grading results are available |
 | Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), Sprint 4 end-to-end test plan (01A-137) |
 
 Tasks and progress are tracked in YouTrack (project 01A).
@@ -55,7 +55,7 @@ Pilot testing exposed three HTTP 400 rejections after large NASA POWER results a
 
 See the [01A-220 token replay profile](docs/evaluation/01A-220/token-replay-profile.md). The [01A-218 Tokens and Optimization case study](docs/evaluation/01A-218/README.md) explains the context-limit issue and related changes. The replay figures here are not whole-campaign runtime or final campaign scores.
 
-The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. The Campaign 1 results analysis is available in [docs/evaluation/01A-182/](docs/evaluation/01A-182/), and Campaign 2 accuracy remains provisional. [Campaign 2 run evidence](docs/evaluation/01A-174/README.md).
+The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 automatic checklist grading passed 701 of 831 MCP runs (84.4%); this is an automatic score, not a human-reviewed result or proven accuracy improvement. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. See the [Campaign 1 results analysis](docs/evaluation/01A-182/), [Campaign 2 run evidence](docs/evaluation/01A-174/README.md), and [Campaign 1 human-review data note](docs/evaluation/01A-258/README.md).
 
 ## Technical Direction
 

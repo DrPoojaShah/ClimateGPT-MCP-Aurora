@@ -238,8 +238,8 @@ scored from the graded runs of both campaigns
 file under `docs/evaluation/01A-174/evidence/campaign2/`). The question set of
 each row is the bank questions tagged with the requirement plus the questions
 the 01A-137 plan names for that test. The rates are **automatic verdicts**:
-the human review of the 740 flagged Campaign 1 runs (01A-172) is not done, so
-they may change. A run verdict grades the whole answer, not only the one
+Campaign 1 final verdicts are in the 01A-172 evidence; Campaign 2 has no human review.
+ A run verdict grades the whole answer, not only the one
 requirement.
 
 | Test | Questions | Campaign 1 MCP | Campaign 1 baseline | Campaign 2 MCP |
