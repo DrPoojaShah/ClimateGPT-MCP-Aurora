@@ -16,8 +16,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 SEASONAL_FORMAT_VERSION = "01A-216-v1.1r2"
+SEASONAL_EXPERIMENT_FORMAT_VERSION = "01A-216-v1.1r3"
 PERIOD_FORMAT_VERSION = "01A-216-v1.2r1"
 GSA_COMPARISON_FORMAT_VERSION = "01A-216-v1.3r1"
+GSA_COMPARISON_EXPERIMENT_FORMAT_VERSION = "01A-216-v1.3r2"
 FULL_RESULT_AUDIT_ENV = "TEAM_AURORA_FULL_RESULT_AUDIT"
 FULL_RESULT_AUDIT_FORMAT = "team-aurora-full-result-audit-v1"
 
@@ -27,7 +29,81 @@ def _without_none(values: Mapping[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
 
 
-def compact_seasonal_cycle(full_result: dict[str, Any]) -> dict[str, Any]:
+def _compact_seasonal_explanation(full_result: dict[str, Any]) -> str:
+    """Keep essential qualifications without repeating the numeric summary."""
+    original = full_result["explanation"]
+    years = full_result.get("years")
+    if not isinstance(years, list) or len(years) != 2:
+        return original
+
+    period = f"{years[0]}-{years[1]}"
+    status = full_result.get("status")
+
+    provisional = any(
+        record.get("provisional") for record in full_result.get("records", [])
+    )
+
+    if status == "available":
+        message = (
+            f"Monthly means describe the typical annual cycle over {period}; "
+            "they are not observations of any single year."
+        )
+        if full_result.get("ratio_min_over_max") is None:
+            message += (
+                " No ratio is reported for a temperature, whose zero is arbitrary."
+            )
+        if provisional:
+            message += (
+                " Some input days are provisional and may be revised by the provider."
+            )
+        return message
+
+    if full_result.get("reason") == "too_few_periods":
+        months = full_result.get("failing_months") or []
+        threshold = (full_result.get("thresholds") or {}).get("min_years_per_month")
+        if months and threshold is not None:
+            month_text = ", ".join(months)
+            verb = "has" if len(months) == 1 else "have"
+            message = (
+                f"Seasonal cycle for {period} cannot be reported: {month_text} "
+                f"{verb} fewer than {threshold} valid years. Counts are returned; "
+                "no value is estimated."
+            )
+            if provisional:
+                message += " Some input days are provisional and may be revised by the provider."
+            return message
+
+    ranges = [
+        record
+        for record in full_result.get("records", [])
+        if record.get("month") is None and record.get("statistic") == "range"
+    ]
+    thresholds = full_result.get("thresholds") or {}
+    if len(ranges) == 1:
+        record = ranges[0]
+        coverage = record.get("coverage")
+        threshold = thresholds.get("min_coverage")
+        if (
+            isinstance(coverage, (int, float))
+            and record.get("n_valid") is not None
+            and record.get("n_expected") is not None
+            and threshold is not None
+        ):
+            message = (
+                f"Seasonal cycle for {period} cannot be reported: only "
+                f"{record['n_valid']} of {record['n_expected']} days are available "
+                f"(coverage {coverage:.3f}, below {threshold}). No value is estimated."
+            )
+            if provisional:
+                message += " Some input days are provisional and may be revised by the provider."
+            return message
+
+    return original
+
+
+def compact_seasonal_cycle(
+    full_result: dict[str, Any], *, experiment: bool = False
+) -> dict[str, Any]:
     """Return a compact, reconstructable seasonal-cycle representation.
 
     seasonal_cycle() has already created and validated 13 ADR-0002 records.
@@ -143,7 +219,11 @@ def compact_seasonal_cycle(full_result: dict[str, Any]) -> dict[str, Any]:
     compact = {
         "status": full_result["status"],
         "summary": summary,
-        "format_version": SEASONAL_FORMAT_VERSION,
+        "format_version": (
+            SEASONAL_EXPERIMENT_FORMAT_VERSION
+            if experiment
+            else SEASONAL_FORMAT_VERSION
+        ),
         "header": shared,
         "shared_null_fields": shared_null_fields,
         "row_fields": ["month", "value"],
@@ -201,14 +281,37 @@ def compact_seasonal_cycle(full_result: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "thresholds": full_result["thresholds"],
-        "explanation": full_result["explanation"],
+        "explanation": (
+            _compact_seasonal_explanation(full_result)
+            if experiment
+            else full_result["explanation"]
+        ),
         "rounding": (
             "calculations/JSON use unrounded values; display only: "
             "values/range/period mean/coverage 3dp, ratio 2dp"
         ),
-        "limitations": full_result["limitations"],
+        "limitations": (
+            [
+                "Mean annual cycle over the stated years, not a single-year "
+                "observation; NASA POWER 1-degree estimates, not site measurements; "
+                "missing days are excluded, never replaced by zero; irradiance is "
+                "not GSA PVOUT."
+            ]
+            if experiment
+            else full_result["limitations"]
+        ),
         "source_details_tool": full_result["source_details_tool"],
     }
+
+    if experiment:
+        compact["methods"].pop("range", None)
+        for key in (
+            "shared_null_fields",
+            "derived_fields",
+            "rounding",
+            "source_details_tool",
+        ):
+            compact.pop(key, None)
 
     if full_result.get("reason") is not None:
         compact["reason"] = full_result["reason"]
@@ -462,6 +565,8 @@ def compact_period_comparison(full_result: dict[str, Any]) -> dict[str, Any]:
 def compact_gsa_comparison(
     full_result: dict[str, Any],
     places: list[str],
+    *,
+    experiment: bool = False,
 ) -> dict[str, Any]:
     """Return a compact, reconstructable two-place GSA PVOUT comparison.
 
@@ -602,7 +707,11 @@ def compact_gsa_comparison(
 
     compact = {
         "status": comparison["status"],
-        "format_version": GSA_COMPARISON_FORMAT_VERSION,
+        "format_version": (
+            GSA_COMPARISON_EXPERIMENT_FORMAT_VERSION
+            if experiment
+            else GSA_COMPARISON_FORMAT_VERSION
+        ),
         "summary": {
             "places": places,
             "direction": full_result["direction"],
@@ -618,11 +727,22 @@ def compact_gsa_comparison(
         ],
         "rows": rows,
         "values": values,
-        "operand_metadata": operand_metadata,
         "comparison": comparison_payload,
         "comparison_threshold": full_result["comparison_threshold"],
         "explanation": full_result["explanation"],
-        "reconstruct": {
+        "rounding": (
+            "JSON/calculations unrounded; display only: PVOUT/difference 3dp, "
+            "relative difference 2dp percent"
+        ),
+        "limitations": full_result["limitations"],
+        "source_details": full_result["source_details"],
+    }
+
+    if not experiment:
+        compact["operand_metadata"] = operand_metadata
+
+    if not experiment:
+        compact["reconstruct"] = {
             "source_fixed": [
                 "point_value",
                 "PV power potential",
@@ -663,14 +783,37 @@ def compact_gsa_comparison(
                 "completeness",
             ],
             "missing_key_is_null": True,
-        },
-        "rounding": (
-            "JSON/calculations unrounded; display only: PVOUT/difference 3dp, "
-            "relative difference 2dp percent"
-        ),
-        "limitations": full_result["limitations"],
-        "source_details": full_result["source_details"],
-    }
+        }
+
+    if not experiment:
+        legacy_order = (
+            "status",
+            "format_version",
+            "summary",
+            "header",
+            "shared_null_fields",
+            "row_fields",
+            "rows",
+            "values",
+            "operand_metadata",
+            "comparison",
+            "comparison_threshold",
+            "explanation",
+            "reconstruct",
+            "rounding",
+            "limitations",
+            "source_details",
+        )
+        compact = {key: compact[key] for key in legacy_order}
+
+    if experiment:
+        for key in (
+            "shared_null_fields",
+            "rounding",
+            "source_details",
+            "source_details_tool",
+        ):
+            compact.pop(key, None)
 
     if operand_null_fields:
         compact["operand_null_fields"] = operand_null_fields

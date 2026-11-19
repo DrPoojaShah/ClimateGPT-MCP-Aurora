@@ -288,6 +288,18 @@ GSA_POINT_LIMITATIONS = [
     ),
     *_GSA_DECISION_LIMITS,
 ]
+GSA_POINT_LIMITATIONS_COMPACT = [
+    (
+        "Area-level PVOUT estimate for the ~1 km grid cell near the place; it "
+        "cannot confirm whether a specific roof or site is suitable "
+        "(orientation, shading, structure)."
+    ),
+    (
+        "Solar resource only; excludes land, grid connection, demand, cost, "
+        "incentives and permits; it cannot decide whether or where to install."
+    ),
+    "Long-term average, not a specific year or day, and not a forecast.",
+]
 GSA_AREA_LIMITATIONS = [
     (
         "Mean of the valid ~1 km cells in a rectangular area; it does not "
@@ -334,9 +346,15 @@ def get_global_solar_atlas_annual_pv_power_potential_at_location(
         )
 
     try:
-        return _success_response(
-            _with_limitations(get_pilot_pvout_record(place), GSA_POINT_LIMITATIONS)
+        limitations = (
+            GSA_POINT_LIMITATIONS_COMPACT
+            if model_facing.settings().result_format == model_facing.COMPACT_V2
+            else GSA_POINT_LIMITATIONS
         )
+        payload = _with_limitations(get_pilot_pvout_record(place), limitations)
+        if model_facing.settings().result_format == model_facing.COMPACT_V2:
+            payload = model_facing.compact_gsa_annual_result_v2(payload)
+        return _success_response(payload)
     except PilotLocationError as exc:
         return _error_response(
             "invalid_parameter",
@@ -559,29 +577,30 @@ def get_nasa_power_daily_solar_and_weather_at_location(
             arguments,
             lambda: get_daily_records(**arguments),
         )
-        return _success_response(
-            {
-                "series": series,
-                "limitations": [
-                    (
-                        "NASA POWER values are dated grid-cell estimates, "
-                        "not site measurements or forecasts."
-                    ),
-                    (
-                        "Recent values may be provisional and may be revised "
-                        "by the provider."
-                    ),
-                    (
-                        "NASA POWER irradiance is not Global Solar Atlas "
-                        "photovoltaic power potential and is not numerically "
-                        "interchangeable with it."
-                    ),
-                ],
-                "source_details_tool": (
-                    "list_available_solar_and_weather_data_sources_and_locations"
+        payload = {
+            "series": series,
+            "limitations": [
+                (
+                    "NASA POWER values are dated grid-cell estimates, "
+                    "not site measurements or forecasts."
                 ),
-            }
-        )
+                (
+                    "Recent values may be provisional and may be revised "
+                    "by the provider."
+                ),
+                (
+                    "NASA POWER irradiance is not Global Solar Atlas "
+                    "photovoltaic power potential and is not numerically "
+                    "interchangeable with it."
+                ),
+            ],
+            "source_details_tool": (
+                "list_available_solar_and_weather_data_sources_and_locations"
+            ),
+        }
+        if model_facing.settings().result_format == model_facing.COMPACT_V2:
+            payload = model_facing.compact_daily_result_v2(payload)
+        return _success_response(payload)
     except NasaPowerRequestError as exc:
         return _error_response("invalid_parameter", str(exc))
     except NasaPowerTemporalError as exc:
@@ -629,7 +648,13 @@ def compare_global_solar_atlas_pv_power_potential_between_locations(
         record_b = get_pilot_pvout_record(places[1])
         full_result = compare_records(record_a, record_b)
         append_full_result_audit(tool, arguments, full_result)
-        return _success_response(compact_gsa_comparison(full_result, places))
+        chosen = model_facing.settings()
+        payload = compact_gsa_comparison(
+            full_result,
+            places,
+            experiment=chosen.result_format == model_facing.COMPACT_V2,
+        )
+        return _success_response(payload)
     except (PilotLocationError, ComparisonInputError) as exc:
         return _error_response("invalid_parameter", str(exc))
     except (*_DATA_ERRORS, csv.Error):
@@ -687,7 +712,12 @@ def get_nasa_power_seasonal_cycle_at_location(
             lambda: seasonal_cycle(place, parameter, start_year, end_year),
         )
         append_full_result_audit(tool, arguments, full_result)
-        return _success_response(compact_seasonal_cycle(full_result))
+        chosen = model_facing.settings()
+        payload = compact_seasonal_cycle(
+            full_result,
+            experiment=chosen.result_format == model_facing.COMPACT_V2,
+        )
+        return _success_response(payload)
     except (
         NasaPowerRequestError,
         NasaPowerTemporalError,

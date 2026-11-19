@@ -1,0 +1,84 @@
+{
+  "source_steps": "docs/evaluation/01A-174/evidence/campaign2",
+  "source_run_commit": "7e61521cb08605aec5846eb9db80569cf713c953",
+  "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "chat_template_sha256": "5186f0defcd7f232382c7f0aebcd2252d073bb921ab240e407b7ae8745d2b29b",
+  "model_requests_sent": 0,
+  "requests_replayed": 243,
+  "baseline_count_matches_stored": 243,
+  "stored_count_mismatches": [],
+  "baseline_prompt_tokens_total": 1737379,
+  "baseline_over_8000": 106,
+  "baseline_max_prompt_tokens": 21877,
+  "compact_v2_prompt_tokens_total": 1502879,
+  "compact_v2_over_8000": 46,
+  "compact_v2_max_prompt_tokens": 16541,
+  "gate_passed": false,
+  "aggressive_offline_prompt_tokens_total": 1493568,
+  "aggressive_offline_over_8000": 46,
+  "aggressive_offline_max_prompt_tokens": 16538,
+  "recorded_tool_result_tokens_by_tool": {
+    "list_available_solar_and_weather_data_sources_and_locations": {
+      "before": 10852,
+      "after": 10852,
+      "result_messages": 12
+    },
+    "get_global_solar_atlas_annual_pv_power_potential_at_location": {
+      "before": 70853,
+      "after": 55506,
+      "result_messages": 148
+    },
+    "get_nasa_power_seasonal_cycle_at_location": {
+      "before": 323057,
+      "after": 200382,
+      "result_messages": 206
+    },
+    "compare_nasa_power_periods_at_location": {
+      "before": 25888,
+      "after": 25888,
+      "result_messages": 20
+    },
+    "get_nasa_power_daily_solar_and_weather_at_location": {
+      "before": 34747,
+      "after": 23116,
+      "result_messages": 30
+    },
+    "compare_global_solar_atlas_pv_power_potential_between_locations": {
+      "before": 84626,
+      "after": 49652,
+      "result_messages": 99
+    }
+  },
+  "tool_result_tokens_by_tool": {
+    "list_available_solar_and_weather_data_sources_and_locations": {
+      "before": 28040,
+      "after": 28040,
+      "appearances": 32
+    },
+    "get_global_solar_atlas_annual_pv_power_potential_at_location": {
+      "before": 113639,
+      "after": 89045,
+      "appearances": 237
+    },
+    "get_nasa_power_seasonal_cycle_at_location": {
+      "before": 386039,
+      "after": 239958,
+      "appearances": 249
+    },
+    "compare_nasa_power_periods_at_location": {
+      "before": 36104,
+      "after": 36104,
+      "appearances": 30
+    },
+    "get_nasa_power_daily_solar_and_weather_at_location": {
+      "before": 36124,
+      "after": 24000,
+      "appearances": 33
+    },
+    "compare_global_solar_atlas_pv_power_potential_between_locations": {
+      "before": 125451,
+      "after": 73750,
+      "appearances": 148
+    }
+  }
+}

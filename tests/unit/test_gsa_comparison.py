@@ -147,13 +147,23 @@ def test_gsa_compaction_preserves_values_and_metadata():
     a, b = pair()
     full = compare_records(a, b)
 
-    compact = compact_gsa_comparison(
+    default = compact_gsa_comparison(
         full,
         ["Fairfax, VA (GMU)", "Richmond, VA"],
     )
+    assert default["format_version"] == "01A-216-v1.3r1"
+    assert "reconstruct" in default
+    assert "operand_metadata" in default
 
-    assert compact["format_version"] == "01A-216-v1.3r1"
+    compact = compact_gsa_comparison(
+        full,
+        ["Fairfax, VA (GMU)", "Richmond, VA"],
+        experiment=True,
+    )
+
+    assert compact["format_version"] == "01A-216-v1.3r2"
     assert "records" not in compact
+    assert "reconstruct" not in compact
 
     assert compact["summary"]["places"] == [
         "Fairfax, VA (GMU)",
@@ -179,7 +189,7 @@ def test_gsa_compaction_preserves_values_and_metadata():
 
     assert compact["comparison_threshold"] == full["comparison_threshold"]
     assert compact["limitations"] == full["limitations"]
-    assert compact["source_details"] == full["source_details"]
+    assert "source_details" not in compact
 
     _assert_no_none(compact)
 
@@ -194,6 +204,7 @@ def test_gsa_compaction_preserves_zero_baseline_explanation():
     compact = compact_gsa_comparison(
         full,
         ["Fairfax, VA (GMU)", "Richmond, VA"],
+        experiment=True,
     )
 
     assert compact["comparison"]["status"] == "available"
@@ -216,6 +227,7 @@ def test_gsa_compaction_preserves_unavailable_without_json_null():
     compact = compact_gsa_comparison(
         full,
         ["Reykjavik, Iceland", "Richmond, VA"],
+        experiment=True,
     )
 
     assert compact["status"] == "unavailable"

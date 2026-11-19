@@ -10,12 +10,12 @@ In Campaign 2, 106 of 1,586 single-turn requests (6.7%) were above 8,000 tokens 
 
 - Separate automatic experiment on the same 87 complete runs. Nothing from Campaign 1 or Campaign 2 changes.
 - Frozen evidence is read-only: `docs/evaluation/01A-171/` and `docs/evaluation/01A-174/`.
-- Branch: `01A-token-size-experiment`. Evidence folder: `docs/evaluation/01A-token-size-experiment/`.
+- Branch: `01A-token-size-compaction` (branched from current `main` after review). Evidence folder: `docs/evaluation/01A-token-size-experiment/`.
 - Any result is reported as "automatic, 87 runs". It does not replace the headline results.
 
 ## 3. What changes
 
-Only the three largest tool results (from the profile): the NASA seasonal-cycle tool, the GSA annual PV potential tool and the compare-locations tool.
+The three largest profiled results are the NASA seasonal-cycle tool, GSA annual PV potential tool, and compare-locations tool. The replay also applies value-preserving daily-series compaction to NASA POWER daily results.
 Allowed: remove repeated fields, shorten long series where the answer does not need every value.
 Must keep: units, dates or periods, missing-data status, provenance, limitation text.
 
@@ -44,7 +44,7 @@ Must keep: units, dates or periods, missing-data status, provenance, limitation 
 
 1. Plan note and branch (this file).
 2. Profile the 106 requests.
-3. Compact the three tool results.
+3. Compact the three profiled tool results and apply the documented daily-series extension.
 4. Offline replay of 87 runs, check the gate.
 5. Live run on the Aurora VM, only if the gate passed. The runner selects questions, not single repeats, so it runs all three repeats of the 37 questions (111 runs, about 30 minutes; the 87 runs took 24.4 minutes in Campaign 2). The comparison uses the 87 affected runs; the other 24 are a secondary check.
 6. Experiment note: denominators, before and after table, changed verdicts, decision.

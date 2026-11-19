@@ -224,6 +224,7 @@ def test_the_snapshot_would_notice_a_variant(
 ):  # noqa: F811
     """A setting that is on changes the snapshot, so the check has teeth."""
     monkeypatch.setenv(model_facing.RESULT_FORMAT_ENV, model_facing.COMPACT_V1)
+    monkeypatch.setenv("NASA_POWER_STORE", str(nasa_store))
     # snapshot() clears the variant settings itself; build the server part
     # directly with one of them on.
     changed = default_path.json.loads(

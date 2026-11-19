@@ -18,9 +18,11 @@ wording is at the time.
     message, provisional flags, counts, coverage, the explanation) stay in
     the result.
 ``TEAM_AURORA_RESULT_FORMAT``
-    ``frozen`` (default) or ``compact-v1``: fields that are null or empty are
-    left out, as are the fixed reconstruction notes and repeated provenance;
-    daily rows give a field that is the same on every day once.
+    ``frozen`` (default), ``compact-v1`` or ``compact-v2``. ``compact-v1``
+    drops null/empty values and fixed notes, and compacts daily rows. The
+    experiment-only ``compact-v2`` selects separately versioned formats
+    for seasonal-cycle, GSA annual point and comparison, and NASA daily
+    results.
 
 Errors are never changed. Arguments, validation and the calculations are the
 same under every setting: only the representation sent to the model differs.
@@ -44,11 +46,14 @@ SHORT_V1 = "short-v1"
 IN_RESULT = "in-result"
 IN_DESCRIPTION = "in-description"
 COMPACT_V1 = "compact-v1"
+COMPACT_V2 = "compact-v2"
+DAILY_COMPACT_V2_FORMAT_VERSION = "01A-216-v1.4r1"
+GSA_ANNUAL_COMPACT_V2_FORMAT_VERSION = "01A-216-v1.5r1"
 
 CHOICES = {
     DESCRIPTIONS_ENV: (FROZEN, SHORT_V1),
     QUALIFICATIONS_ENV: (IN_RESULT, IN_DESCRIPTION),
-    RESULT_FORMAT_ENV: (FROZEN, COMPACT_V1),
+    RESULT_FORMAT_ENV: (FROZEN, COMPACT_V1, COMPACT_V2),
 }
 ENVIRONMENT = tuple(CHOICES)
 
@@ -233,6 +238,20 @@ def compact_result(payload: dict[str, Any]) -> dict[str, Any]:
     if isinstance(payload.get("series"), dict):
         payload["series"] = _compact_daily_series(payload["series"])
     return _prune(payload)
+
+
+def compact_daily_result_v2(payload: dict[str, Any]) -> dict[str, Any]:
+    """Versioned compact-v2 representation of a NASA daily result."""
+    result = compact_result(payload)
+    result["format_version"] = DAILY_COMPACT_V2_FORMAT_VERSION
+    return result
+
+
+def compact_gsa_annual_result_v2(payload: dict[str, Any]) -> dict[str, Any]:
+    """Versioned compact-v2 representation of a GSA annual point result."""
+    result = compact_result(payload)
+    result["format_version"] = GSA_ANNUAL_COMPACT_V2_FORMAT_VERSION
+    return result
 
 
 def present_result(payload: Any, chosen: Settings) -> Any:

@@ -10,6 +10,7 @@ touched. No test skips.
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -52,7 +53,7 @@ def record_of(payload):
     return record
 
 
-def exchange(requests=(), *, fault=None):
+def exchange(requests=(), *, fault=None, result_format=None):
     """Bound initialization + all calls + cleanup, with per-request deadlines."""
 
     async def run():
@@ -60,8 +61,11 @@ def exchange(requests=(), *, fault=None):
             args = ["-m", "src.mcp.server"]
             if fault:
                 args = [str(ROOT / "tests/fixtures/mcp/gsa_fault_server.py"), fault]
+            env = os.environ.copy() if result_format is not None else None
+            if result_format is not None:
+                env["TEAM_AURORA_RESULT_FORMAT"] = result_format
             params = StdioServerParameters(
-                command=sys.executable, args=args, cwd=str(ROOT)
+                command=sys.executable, args=args, cwd=str(ROOT), env=env
             )
             async with Client(params, read_timeout_seconds=10) as client:
                 discovery = await client.list_tools()
@@ -430,7 +434,8 @@ def test_comparison_mcp_returns_source_records_and_valid_difference(places):
                 {"place": places[1]},
             ),
             (COMPARISON_TOOL, {"places": places}),
-        ]
+        ],
+        result_format="compact-v2",
     )
     result = results[2]
     assert result.is_error is False
@@ -439,7 +444,7 @@ def test_comparison_mcp_returns_source_records_and_valid_difference(places):
     a = record_of(results[0].structured_content)
     b = record_of(results[1].structured_content)
 
-    assert payload["format_version"] == "01A-216-v1.3r1"
+    assert payload["format_version"] == "01A-216-v1.3r2"
     assert "records" not in payload
 
     assert payload["values"]["A"] == pytest.approx(a["value"])
@@ -462,12 +467,14 @@ def test_comparison_mcp_returns_source_records_and_valid_difference(places):
     ],
 )
 def test_comparison_mcp_preserves_nodata(places):
-    _, results = exchange([(COMPARISON_TOOL, {"places": places})])
+    _, results = exchange(
+        [(COMPARISON_TOOL, {"places": places})], result_format="compact-v2"
+    )
     result = results[0]
     assert result.is_error is False
     text_equals_structured(result)
     payload = result.structured_content
-    assert payload["format_version"] == "01A-216-v1.3r1"
+    assert payload["format_version"] == "01A-216-v1.3r2"
     assert "records" not in payload
     assert payload["comparison"]["status"] == "unavailable"
     assert payload["comparison"]["reason"] == "masked_in_bounds"

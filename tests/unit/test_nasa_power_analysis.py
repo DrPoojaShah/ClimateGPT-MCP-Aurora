@@ -476,6 +476,7 @@ def _call(name, arguments):
 
 def test_seasonal_cycle_tool_returns_compact_result(store, monkeypatch):
     monkeypatch.setenv("NASA_POWER_STORE", str(store))
+    monkeypatch.setenv("TEAM_AURORA_RESULT_FORMAT", "compact-v2")
     result = _call(
         "get_nasa_power_seasonal_cycle_at_location",
         {
@@ -494,8 +495,8 @@ def test_seasonal_cycle_tool_returns_compact_result(store, monkeypatch):
     assert payload["status"] == "available"
     assert "reason" not in payload
 
-    # ClimateGPT gets the compact v1.1 representation only.
-    assert payload["format_version"] == SEASONAL_FORMAT_VERSION
+    # The experimental compact-v2 result has its own format revision.
+    assert payload["format_version"] == "01A-216-v1.1r3"
     assert "records" not in payload
     assert len(payload["rows"]) == 12
     assert payload["row_fields"] == ["month", "value"]
@@ -728,9 +729,12 @@ def test_seasonal_compaction_preserves_values_counts_and_provenance(store):
         2024,
         store,
     )
-    compact = compact_seasonal_cycle(full)
+    compact = compact_seasonal_cycle(full, experiment=True)
+    frozen_format = compact_seasonal_cycle(full)
 
-    assert compact["format_version"] == SEASONAL_FORMAT_VERSION
+    assert compact["format_version"] == "01A-216-v1.1r3"
+    assert frozen_format["format_version"] == SEASONAL_FORMAT_VERSION
+    assert frozen_format["explanation"] == full["explanation"]
     assert "records" not in compact
 
     monthly = full["records"][:12]
@@ -790,8 +794,12 @@ def test_seasonal_compaction_preserves_values_counts_and_provenance(store):
 
     assert compact["exceptions"] == {}
     assert compact["thresholds"] == full["thresholds"]
-    assert compact["limitations"] == full["limitations"]
-    assert compact["source_details_tool"] == full["source_details_tool"]
+    assert len(compact["limitations"]) == 1
+    assert "missing days are excluded" in compact["limitations"][0]
+    assert "not GSA PVOUT" in compact["limitations"][0]
+    assert "not observations of any single year" in compact["explanation"]
+    assert len(compact["explanation"]) < len(full["explanation"])
+    assert "source_details_tool" not in compact
 
     _assert_no_none(compact)
 
@@ -829,7 +837,7 @@ def test_seasonal_compaction_omits_inapplicable_temperature_ratio(store):
     )
     assert full["ratio_min_over_max"] is None
 
-    compact = compact_seasonal_cycle(full)
+    compact = compact_seasonal_cycle(full, experiment=True)
 
     assert "ratio_min_over_max" not in compact["summary"]
     assert "No ratio is reported for a temperature" in compact["explanation"]
@@ -851,7 +859,7 @@ def test_seasonal_compaction_uses_exceptions_instead_of_null_values(tmp_path):
         2017,
         store,
     )
-    compact = compact_seasonal_cycle(full)
+    compact = compact_seasonal_cycle(full, experiment=True)
 
     assert compact["status"] == "insufficient_data"
     assert compact["reason"] == "too_few_periods"
@@ -872,6 +880,52 @@ def test_seasonal_compaction_uses_exceptions_instead_of_null_values(tmp_path):
 
     # No unavailable value is replaced by zero or JSON null.
     _assert_no_none(compact)
+
+
+@pytest.mark.parametrize("failure", ["too_few_periods", "below_agreed_threshold"])
+def test_experimental_seasonal_explanation_keeps_provisional_notice(tmp_path, failure):
+    if failure == "too_few_periods":
+        missing = {
+            ("ALLSKY_SFC_SW_DWN", date(year, 7, day))
+            for year in (2015, 2016)
+            for day in range(1, 5)
+        }
+        store = build_store(
+            tmp_path,
+            missing=missing,
+            provisional_from=date(2017, 10, 1),
+        )
+        full = seasonal_cycle(
+            PLACE,
+            "solar_irradiance_all_sky",
+            2015,
+            2017,
+            store,
+        )
+    else:
+        missing = {
+            ("ALLSKY_SFC_SW_DWN", date(year, month, day))
+            for year in range(2015, 2020)
+            for month in range(1, 13)
+            for day in range(1, calendar.monthrange(year, month)[1] + 1)
+        }
+        store = build_store(
+            tmp_path,
+            missing=missing,
+            provisional_from=date(2024, 10, 1),
+        )
+        full = seasonal_cycle(
+            PLACE,
+            "solar_irradiance_all_sky",
+            2015,
+            2024,
+            store,
+        )
+
+    assert full["status"] == "insufficient_data"
+    assert full["reason"] == failure
+    compact = compact_seasonal_cycle(full, experiment=True)
+    assert "Some input days are provisional" in compact["explanation"]
 
 
 def test_seasonal_full_result_audit_is_local_and_untouched(store, tmp_path):
@@ -939,6 +993,8 @@ def test_seasonal_mcp_boundary_sends_compact_and_audits_full(store, monkeypatch)
 
     import src.mcp.server as server_module
 
+    monkeypatch.setenv("TEAM_AURORA_RESULT_FORMAT", "compact-v2")
+
     full = seasonal_cycle(
         PLACE,
         "solar_irradiance_all_sky",
@@ -993,7 +1049,7 @@ def test_seasonal_mcp_boundary_sends_compact_and_audits_full(store, monkeypatch)
         )
     )
 
-    expected = compact_seasonal_cycle(full)
+    expected = compact_seasonal_cycle(full, experiment=True)
 
     assert result.is_error is False
     assert result.structured_content == expected

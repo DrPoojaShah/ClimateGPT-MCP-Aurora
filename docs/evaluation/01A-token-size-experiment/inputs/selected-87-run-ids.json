@@ -1,0 +1,437 @@
+[
+  {
+    "question_id": "B010",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B010",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B015",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B015",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B021",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B024",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B024",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B024",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B025",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B025",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B025",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B026",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B026",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B026",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B032",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B045",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B045",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B047",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B047",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B060",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B061",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B061",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B073",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B073",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B073",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B074",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B074",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B074",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B075",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B076",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B076",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B076",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B082",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B082",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B107",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B107",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B107",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B123",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B123",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B123",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B124",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B124",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B125",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B125",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B125",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B130",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B130",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B130",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B141",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B141",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B212",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B263",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B263",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B263",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B264",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B264",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B264",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B265",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B265",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B265",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B266",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B266",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B266",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B267",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B268",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B268",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B269",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B269",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B269",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B270",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B270",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B270",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B272",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B272",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B273",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B273",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B273",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B274",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B274",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B274",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B275",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B275",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B275",
+    "mode": "mcp",
+    "repeat": 3
+  },
+  {
+    "question_id": "B276",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B277",
+    "mode": "mcp",
+    "repeat": 1
+  },
+  {
+    "question_id": "B277",
+    "mode": "mcp",
+    "repeat": 2
+  },
+  {
+    "question_id": "B277",
+    "mode": "mcp",
+    "repeat": 3
+  }
+]

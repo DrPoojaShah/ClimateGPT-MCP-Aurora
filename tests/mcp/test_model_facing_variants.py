@@ -36,6 +36,7 @@ from tests.unit.test_nasa_power_analysis import PLACE, build_store
 SHORT = {model_facing.DESCRIPTIONS_ENV: model_facing.SHORT_V1}
 MOVED = {model_facing.QUALIFICATIONS_ENV: model_facing.IN_DESCRIPTION}
 COMPACT = {model_facing.RESULT_FORMAT_ENV: model_facing.COMPACT_V1}
+COMPACT_EXPERIMENT = {model_facing.RESULT_FORMAT_ENV: model_facing.COMPACT_V2}
 ALL = {**SHORT, **MOVED, **COMPACT}
 VARIANTS = {
     "frozen": {},
@@ -210,6 +211,32 @@ def test_descriptions_without_the_move_do_not_claim_it(server):
     assert "limitations list" in server.tools(SHORT)[AT_LOCATION].description
 
 
+def test_gsa_annual_compact_v2_is_versioned_and_keeps_unavailable_answer(server):
+    frozen = server.content({}, AT_LOCATION, {"place": "Reykjavik, Iceland"})
+    compact = server.content(
+        COMPACT_EXPERIMENT, AT_LOCATION, {"place": "Reykjavik, Iceland"}
+    )
+    assert "format_version" not in frozen
+    assert compact["format_version"] == (
+        model_facing.GSA_ANNUAL_COMPACT_V2_FORMAT_VERSION
+    )
+    for key in ("status", "reason", "value", "unit"):
+        assert compact[key] == frozen[key]
+    assert compact["status"] == "unavailable" and compact["value"] is None
+
+
+def test_experimental_point_limitations_keep_all_fixed_qualifications(server):
+    result = server.content(COMPACT_EXPERIMENT, AT_LOCATION, SUCCESSFUL[AT_LOCATION])
+    sentences = result["limitations"]
+    assert len(sentences) == 3
+    assert "~1 km grid cell" in sentences[0]
+    assert "roof or site" in sentences[0]
+    assert "grid connection" in sentences[1]
+    assert "where to install" in sentences[1]
+    assert "Long-term average" in sentences[2]
+    assert "not a forecast" in sentences[2]
+
+
 def test_moving_the_qualifications_changes_nothing_else_in_a_result(server):
     for name, arguments in SUCCESSFUL.items():
         frozen = server.content({}, name, arguments)
@@ -316,9 +343,23 @@ def test_compact_result_keeps_every_value_of_the_frozen_result(server, name):
             assert key in set(keys_of(compact)), key
 
 
-def test_compact_daily_rows_rebuild_to_the_frozen_rows(server):
-    frozen = server.content({}, NASA_DAILY, DAILY_ARGS)["series"]
-    compact = server.content(COMPACT, NASA_DAILY, DAILY_ARGS)["series"]
+@pytest.mark.parametrize(
+    "compact_settings",
+    [COMPACT, COMPACT_EXPERIMENT],
+    ids=["compact-v1", "compact-v2"],
+)
+def test_compact_daily_rows_rebuild_to_the_frozen_rows(server, compact_settings):
+    frozen_payload = server.content({}, NASA_DAILY, DAILY_ARGS)
+    frozen = frozen_payload["series"]
+    compact_payload = server.content(compact_settings, NASA_DAILY, DAILY_ARGS)
+    compact = compact_payload["series"]
+    assert compact_payload["limitations"] == frozen_payload["limitations"]
+    if compact_settings == COMPACT_EXPERIMENT:
+        assert compact_payload["format_version"] == (
+            model_facing.DAILY_COMPACT_V2_FORMAT_VERSION
+        )
+    else:
+        assert "format_version" not in compact_payload
     assert compact["source_product"] == (
         frozen["parameter_series"][0]["source_product"]
     )

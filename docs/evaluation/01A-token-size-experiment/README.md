@@ -72,4 +72,77 @@ Rule for compaction: limitation text is never deleted; send it once per request 
 
 - Exact counts need the `tokenizers` package and the tokenizer file: `python3 -I inputs/profile_requests.py --tokenizer <path>/tokenizer.json`. Without the option the script splits the recorded tool-result tokens by characters, records `"counting_method": "characters"` and writes its four files with the suffix `_estimate`, so the exact files are never overwritten; those numbers are estimates.
 - The classes are a proposal made by reading field names and samples. A second member should check them before compaction is judged safe.
-- The profile covers the single-turn requests of Campaign 2 only.
+
+## Stored-response replay
+
+The tool-result size table distinguishes **recorded result messages** from **prompt appearances**. A recorded result message is counted once in its stored run context; it is not deduplicated by comparing JSON payload contents. Prompt appearances count each time that result is included again in an assembled request.
+
+This is a separate automatic experiment. It does not replace or change the Campaign 1 or Campaign 2 headline results. The replay uses 87 selected runs (243 model requests), their saved prompts and tool schemas, and the pinned campaign tokenizer and chat template. It makes no model or MCP calls.
+
+The no-compaction baseline matched all 243 stored prompt counts: 1,737,379 prompt tokens, 106 prompts above 8,000, and a maximum of 21,877.
+
+The primary candidate is result-only, opt-in compact-v2, with frozen tool descriptions and schemas. GSA annual point results use format `01A-216-v1.5r1`; NASA POWER daily results use format `01A-216-v1.4r1`. The refreshed pinned replay matched all 243 stored baseline counts and reduced the total to 1,502,879 tokens, with 46 prompts above 8,000 and a maximum of 16,541. The zero-over-limit gate was not met, so the live run was not started.
+
+The separate qualifications-in-description replay changed five tool descriptions as well as removing result limitations. Its refreshed reproducible run produced 43 prompts above 8,000, a total of 1,514,685 tokens, and a maximum of 15,905. An earlier unrecorded transformation showed 34 prompts over 8,000, but could not be reproduced; it is excluded from this comparison.
+
+See [the primary replay evidence](replay-exact-daily-v2-versioned/RESULTS.md) for per-tool token counts, the 46 remaining requests, and the B082 blocker analysis. The separate qualifications-in-description replay files are in `replay-qualifications-in-description-versioned/`.
+
+The focused test set passed: 89 tests. Black completed. The CI fatal-error flake8 check reported 0 errors; its advisory style report listed 37 findings. The default response path remains unchanged. The experiment remains incomplete under the zero-over-limit gate; the live evaluation and headline results remain unchanged.
+
+
+Compact-v2 evidence notes: the seasonal result omits `derived_fields`, which also defines coverage, completeness, `n_missing`, and the null-value rule for unavailable results; these quantities remain answerable from the returned counts. The GSA comparison omits `operand_metadata`, and the seasonal result omits `methods.range`.
+
+Reproduce the primary replay with the pinned tokenizer and chat template:
+
+```sh
+PYTHONPATH="$PWD" python docs/evaluation/01A-token-size-experiment/inputs/replay_stored_responses.py \
+  --run-ids docs/evaluation/01A-token-size-experiment/inputs/selected-87-run-ids.json \
+  --tokenizer /path/to/tokenizer.json \
+  --chat-template /path/to/tokenizer_config.json \
+  --out docs/evaluation/01A-token-size-experiment/replay-exact-daily-v2-versioned
+```
+
+This profile covers the selected Campaign 2 single-turn requests only. The experiment remains incomplete under the zero-over-limit gate; the live evaluation and headline results remain unchanged.
+
+
+## 01A-267 experiment note
+
+This is a separate automatic offline experiment using 87 selected Campaign 2 runs (243 requests). It sent **0 model requests**. The pinned replay matched the stored baseline counts in **243/243** requests. The zero-over-8,000 gate was not met; the live run was not started. Campaign 1 and Campaign 2 headline results are unchanged.
+
+### Replay results
+
+| Configuration | Prompt tokens | Requests above 8,000 | Maximum prompt tokens |
+|---|---:|---:|---:|
+| No-compaction baseline | 1,737,379 | 106/243 | 21,877 |
+| compact-v2 (results only; frozen descriptions and schemas) | 1,502,879 | 46/243 | 16,541 |
+| compact-v2 + qualifications in descriptions (separate variant) | 1,514,685 | 43/243 | 15,905 |
+
+The qualifications-in-description result is reported separately because it changes five tool descriptions. An earlier unrecorded transformation showed 34 prompts over 8,000 but could not be reproduced, so it is excluded.
+
+### Tool-result tokens by tool
+
+Counts below are for each recorded result every time it appears in a prompt (prompt appearances), using the campaign tokenizer.
+
+| Tool | Before | compact-v2 |
+|---|---:|---:|
+| GSA annual PVOUT | 113,639 | 89,045 |
+| NASA POWER seasonal cycle | 386,039 | 239,958 |
+| NASA POWER daily | 36,124 | 24,000 |
+| GSA comparison | 125,451 | 73,750 |
+
+### Requests still above 8,000
+
+| Configuration | Remaining requests | Evidence |
+|---|---:|---|
+| compact-v2 | 46 | [Full request list](replay-exact-daily-v2-versioned/over-limit-requests.csv) |
+| Qualifications in descriptions | 43 | [Full request list](replay-qualifications-in-description-versioned/over-limit-requests.csv) |
+
+### Sample-check notes
+
+| Result | Information omitted by compaction | Review note |
+|---|---|---|
+| NASA POWER seasonal cycle | `derived_fields` definitions, including coverage, completeness, `n_missing`, and the null-when-unavailable rule; `methods.range` | Counts still support the values, but the definitions are no longer stated in the result. |
+| GSA comparison | `operand_metadata` | Coordinates and `data_basis` are omitted; values, units, period, status, source, and limitations remain. |
+| GSA annual PVOUT | `schema_version` and `source_unit` in compact output | `format_version` `01A-216-v1.5r1` distinguishes the compact format; unavailable results retain status, reason, null value, and unit. |
+
+The primary [replay results](replay-exact-daily-v2-versioned/RESULTS.md) include the per-tool evidence and blocker analysis; the linked CSVs list every request still above the threshold.

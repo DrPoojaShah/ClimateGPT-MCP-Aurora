@@ -1,0 +1,4 @@
+tool,unique_result_count,unique_before_tokens,unique_after_tokens,unique_tokens_saved,unique_reduction_pct,prompt_appearances,prompt_before_tokens,prompt_after_tokens,prompt_tokens_saved,prompt_reduction_pct
+get_global_solar_atlas_annual_pv_power_potential_at_location,148,70853,52990,17863,25.21,237,113639,85016,28623,25.19
+get_nasa_power_seasonal_cycle_at_location,206,323057,200382,122675,37.97,249,386039,239958,146081,37.84
+compare_global_solar_atlas_pv_power_potential_between_locations,99,84626,49652,34974,41.33,148,125451,73750,51701,41.21
