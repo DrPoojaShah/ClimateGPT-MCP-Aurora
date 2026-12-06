@@ -84,8 +84,8 @@ Release produced on 03 October 2026 (UTC).
 - Producer: `src/preprocessing/raster_pipeline.py` at commit 36956ff (task 01A-77), script SHA-256 `29fba1014270d217a980df7a1f0005701a73e6f2fab57f7feacbfeaf2984156a`; run manifest `gsa_pvout_records.run.json`, generated 2026-10-03T20:09:09.639212+00:00.
 - dataset_version `gsa-v2.2.68-2026-05-06`; 27 records (26 pilot points: 25 available, Reykjavik unavailable; one Virginia bounding-box mean).
 - Source archive SHA-256 verified by the pipeline: `97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb` (the staged release in `docs/provenance/gsa_manifest.json`).
-- The four record files are byte-identical to the artefacts validated in task 01A-78: [`docs/validation/01A-78/final-validation-2026-09-30.json`](../validation/01A-78/final-validation-2026-09-30.json), `artifact_sha256`.
-- Release inventory and checksums: [`docs/provenance/processed_manifest.md`](../provenance/processed_manifest.md) (6 files, 107,161 bytes), packaged from commit `56b2a61`.
+- The four record files are byte-identical to the artefacts validated in task 01A-78: [`docs/validation/01A-78/final-validation-2026-09-30.json`](../../validation/01A-78/final-validation-2026-09-30.json), `artifact_sha256`.
+- Release inventory and checksums: [`docs/provenance/processed_manifest.md`](../../provenance/processed_manifest.md) (6 files, 107,161 bytes), packaged from commit `56b2a61`.
 - Storage: SharePoint Data > global-solar-atlas > processed > gsa (the 6 files of the release folder). In a checkout the release is rebuilt at `data/processed/gsa/` with `python -m src.preprocessing.raster_pipeline` and `bash scripts/release_processed.sh`.
 - Separate-copy check by the owner: a copy of the release folder made outside the checkout passed `processed_manifest verify` with ALL PASS (6 of 6 files) on 03 October 2026. The verifier's check of the stored copy is recorded on PR #40.
 

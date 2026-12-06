@@ -18,7 +18,7 @@ from src.preprocessing import processed_manifest as pm
 ROOT = Path(__file__).resolve().parents[2]
 DICTIONARY = ROOT / "docs" / "data_dictionary" / "gsa_pvout_processed.md"
 README = ROOT / "docs" / "data_dictionary" / "README.md"
-HANDOFF = ROOT / "docs" / "handoff" / "sprint2_processed_handoff.md"
+HANDOFF = ROOT / "docs" / "handoff" / "archive" / "sprint2_processed_handoff.md"
 
 DICTIONARY_TEXT = DICTIONARY.read_text(encoding="utf-8")
 DOCUMENTED = cov.documented_fields(DICTIONARY_TEXT)

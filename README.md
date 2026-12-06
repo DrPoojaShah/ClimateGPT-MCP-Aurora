@@ -156,7 +156,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 │   ├── processed/           # Validated data and small committed reference tables
 │   └── external/            # Third-party reference data
 ├── docker/                  # MCP server container files (docker/mcp)
-├── docs/                    # Project documentation
+├── docs/                    # Project documentation (map: docs/README.md)
 │   ├── adr/                 # Architecture Decision Records
 │   ├── analysis/            # Analytical metrics (01A-127)
 │   ├── ci/                  # CI runner records
@@ -222,7 +222,7 @@ JSON run configurations. `nasa_power_sprint3.json` lists the places, parameters 
 All data files. Excluded from git because of size; the stores are produced by the documented workflows. The shared NASA POWER store lives on the team VM. Only small reference tables (for example `data/processed/pilot_locations.csv`) are committed.
 
 ### `docs/`
-All project documentation, organised by topic. Most records are named after their YouTrack task (for example `docs/updates/01A-110-nasa-power-data-validation.md`) and keep their evidence in a sibling `*-evidence/` folder. The [Tokens and Optimization case study](docs/evaluation/01A-218/README.md) records the ClimateGPT context-limit problem and how request size was measured and reduced.
+All project documentation, organised by topic; [`docs/README.md`](docs/README.md) is the map. Most records are named after their YouTrack task (for example `docs/updates/01A-110-nasa-power-data-validation.md`) and keep their evidence in a sibling `*-evidence/` folder. The [Tokens and Optimization case study](docs/evaluation/01A-218/README.md) records the ClimateGPT context-limit problem and how request size was measured and reduced.
 
 ### `logs/`
 Run logs. Excluded from git; logs used as evidence are copied into the matching `docs/**/evidence/` folder.
@@ -276,7 +276,7 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
 cd 202670-001-Team-Aurora
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt   # pinned versions, same as the VM CI runner
 pip install --require-hashes -r requirements-mcp.txt
 cp .env.example .env                                # fill in any keys you hold
 python -m pytest tests/unit

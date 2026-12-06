@@ -60,7 +60,7 @@ Solar-only scope (L14). These records provide solar-resource evidence, not inves
 
 ## 4. Handoff
 
-The processed-data handoff for the Sprint 2 MCP server skeleton and for Sprint 3 is `docs/handoff/sprint2_processed_handoff.md`: what to load, how to verify it, the rules above as code-level checks on the schema fields, the questions the data can and cannot answer, the open items Sprint 3 inherits, and the completion evidence of this release.
+The processed-data handoff for the Sprint 2 MCP server skeleton and for Sprint 3 is `docs/handoff/archive/sprint2_processed_handoff.md`: what to load, how to verify it, the rules above as code-level checks on the schema fields, the questions the data can and cannot answer, the open items Sprint 3 inherits, and the completion evidence of this release.
 
 ## 5. Known limitations
 

@@ -1,9 +1,9 @@
-
-requests
-rasterio
-numpy
-duckdb>=1.0
-python-dotenv
+# Pinned to the versions the VM CI runner uses (scripts/ci/dependencies.txt).
+requests==2.32.5
+rasterio==1.4.3
+numpy==2.2.6
+duckdb==1.4.3
+python-dotenv==1.2.3
 # Required for schema and processed-artifact Parquet serialization.
 pyarrow==21.0.0
 # 01A-220: exact Qwen request token counting and chat-template rendering.
