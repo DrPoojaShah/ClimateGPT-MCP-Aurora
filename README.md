@@ -284,6 +284,8 @@ python -m pytest tests/unit
 
 The main environment targets Python 3.12. The Aurora VM has only Python 3.14, where `pyarrow==21.0.0` does not build; the team's VM test environment uses pyarrow 26 instead. The MCP-only environment below can use `python3`.
 
+The one-off preprocessing script `src/preprocessing/extract_pilot_pvout.py` also needs pandas, which is not in `requirements.txt`: run `pip install pandas` before using it.
+
 MCP environment and server check:
 
 ```bash
