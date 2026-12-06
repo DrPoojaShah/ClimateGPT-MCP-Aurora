@@ -1,4 +1,4 @@
-Validated: /home/ppotnuru/202670-001-Team-Aurora/docs/testing/01A-134-detailed-test-cases/detailed_test_cases.csv
+Validated: <vm-home>/202670-001-Team-Aurora/docs/testing/01A-134-detailed-test-cases/detailed_test_cases.csv
 Total cases: 162
 Verified ground truth: 147
 Pending ground truth: 15

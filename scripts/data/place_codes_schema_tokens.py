@@ -9,7 +9,7 @@ template (one short user message, so the difference is the schemas alone).
     python scripts/data/place_codes_schema_tokens.py \\
         --tokenizer ~/01A-220-tokenizer/tokenizer.json \\
         --chat-template ~/01A-220-tokenizer/tokenizer_config.json \\
-        --out docs/evaluation/draft-place-code-convention/schema-tokens-vm.json
+        --out docs/evaluation/archive/place-code-convention/schema-tokens-vm.json
 
 Without the tokenizer files only characters are reported. No model request
 is sent; the place lists come from the repository's place files (no NASA

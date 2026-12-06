@@ -4,12 +4,12 @@
   "python_version": "3.12.11",
   "platform": "macOS-15.7.4-arm64-arm-64bit",
   "command": [
-    "/Users/matt/Desktop/Capstone/team-aurora-integration-20260929/.venv/bin/python",
+    "<local-home>/Desktop/Capstone/team-aurora-integration-20260929/.venv/bin/python",
     "-m",
     "src.mcp.server"
   ],
   "server_commit": "544af1261eafc5ba6065aeb05c33ad75386f012b",
-  "cwd": "/Users/matt/Desktop/Capstone/team-aurora-pr41-oct1",
+  "cwd": "<local-home>/Desktop/Capstone/team-aurora-pr41-oct1",
   "timeout_seconds": 30.0,
   "transport": "stdio",
   "mode": "auto",

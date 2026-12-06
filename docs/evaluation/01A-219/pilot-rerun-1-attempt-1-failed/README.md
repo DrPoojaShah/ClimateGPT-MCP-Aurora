@@ -18,7 +18,7 @@
 
 * After about 3 minutes, a model request failed with
   `ConnectionResetError: [Errno 104] Connection reset by peer`, raised in
-  `http.client.getresponse` ([runner-traceback.log](runner-traceback.log)).
+  `http.client.getresponse` (the runner traceback; the log file was not kept).
 * `scripts/climategpt_validation/probe.py` `request_json` caught only
   `URLError`, `HTTPError` and timeouts, so the error escaped and the run
   crashed before it wrote its evidence.

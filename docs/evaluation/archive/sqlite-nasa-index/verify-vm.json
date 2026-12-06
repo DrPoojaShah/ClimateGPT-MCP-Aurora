@@ -1,5 +1,5 @@
 {
-  "sqlite_file": "/home/jkope/sqlite-bench/store-x10/versions/nasa-power-daily-20261027-r20261030T061501236256Z-x10/nasa_power_daily.sqlite",
+  "sqlite_file": "<vm-home>/sqlite-bench/store/versions/nasa-power-daily-20261027-r20261030T061501236256Z/nasa_power_daily.sqlite",
   "checks": {
     "dataset_version": true,
     "csv_bytes": true,
@@ -13,27 +13,27 @@
     "rows_identical": true,
     "row_count": true
   },
-  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z-x10",
-  "rows": 17139720,
+  "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
+  "rows": 1713972,
   "query_plan": [
     "SEARCH nasa_power_daily USING INDEX nasa_power_daily_place_parameter_date (place=? AND parameter=? AND date>? AND date<?)",
     "USE TEMP B-TREE FOR ORDER BY"
   ],
-  "rows_compared": 17139720,
+  "rows_compared": 1713972,
   "tables": {
     "nasa_power_daily": {
-      "rows": 17139720,
-      "sha256": "ae3d92613c80977679f59bc3213c088e863dad717aa4eb2963885c94d4289bdb",
+      "rows": 1713972,
+      "sha256": "ab60ca2cda6309a89593490e3724a93f79823d93d7ec0ad3d6861eb7c3262d8c",
       "as_recorded": true
     },
     "places": {
-      "rows": 260,
-      "sha256": "f0ecb36682a28248e1c8a22fe2927581d79a63f4525c8fef6945d52d83d276b3",
+      "rows": 26,
+      "sha256": "ff64ba9d75a8dcb18524784758bfd71001ba4fd8ce3b0e9f9f9fe4db3a0e03e5",
       "as_recorded": true
     },
     "gsa_records": {
-      "rows": 270,
-      "sha256": "5b45bbd3696e73c44e280dcee0c8ed516d2a6562dd7a2c281915cf3c541a8d14",
+      "rows": 27,
+      "sha256": "e8c5732620eb3087190bc4496df7f381f58d582a4e101b76b79fbeb3064c63bb",
       "as_recorded": true
     },
     "gsa_pilot_values": {
@@ -49,7 +49,7 @@
   },
   "sources": {
     "gsa_records": {
-      "file": "gsa_pvout_records.json",
+      "file": "gsa_pvout_records_snapshot.json",
       "stored": true,
       "reason": null,
       "same_as_current_file": true

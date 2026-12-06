@@ -240,7 +240,8 @@ def test_isolation():
     assert os.getuid() == 65532
     assert "GITHUB_TOKEN" not in os.environ
     assert not Path("/var/run/docker.sock").exists()
-    assert not Path("/home/matt").exists()
+    home = Path("/home")
+    assert not home.exists() or not any(home.iterdir()), "host home exposed"
     assert not Path("/etc/team-aurora-ci/env").exists()
     status = Path("/proc/self/status").read_text()
     assert "NoNewPrivs:\\t1" in status

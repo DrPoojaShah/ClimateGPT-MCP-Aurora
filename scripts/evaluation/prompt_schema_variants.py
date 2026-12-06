@@ -80,7 +80,7 @@ DEFAULT_STEPS = ROOT / "docs/evaluation/01A-223/01A-223-mcp-20261103-steps.json"
 # so they can be appended there as one block once that is merged.
 CHANGELOG = (
     ROOT
-    / "docs/evaluation/draft-system-prompt-date-schema-optimisation"
+    / "docs/evaluation/archive/system-prompt-date-schema-optimisation"
     / "variant-changelog.csv"
 )
 CHANGELOG_FIELDS = (

@@ -4,7 +4,7 @@ Partner guide for the optional SQLite store of the MCP server. YouTrack card
 [01A-228](https://daencapstone.myjetbrains.com/youtrack/issue/01A-228):
 "Move All MCP Server Data into One Indexed SQLite Store So the Server Scales"
 (related: 01A-219, 01A-205, 01A-202, 01A-77). Evidence and measurements:
-[`docs/evaluation/draft-sqlite-nasa-index/`](../evaluation/draft-sqlite-nasa-index/README.md).
+[`docs/evaluation/archive/sqlite-nasa-index/`](../evaluation/archive/sqlite-nasa-index/README.md).
 
 **Status: optional and off by default.** Without the setting below the server
 behaves exactly as before (in-memory index for NASA POWER, 01A-219; file
@@ -249,7 +249,7 @@ and the list the server resolves names with.
 Measured on the Aurora VM on 11 November 2026 with the published store
 (26 places, 7 parameters, 2001 to 2026, 27 GSA records) and with a store
 scaled to 10 times the places. Details:
-`docs/evaluation/draft-sqlite-nasa-index/README.md`, section 4 (measured
+`docs/evaluation/archive/sqlite-nasa-index/README.md`, section 4 (measured
 at commit `91c4931`, 12 November 2026, the final source).
 
 **Server memory and start-up, per server process**
@@ -326,7 +326,7 @@ NASA_POWER_STORE=/path/to/nasa_power_store \
 
 Exit code 0 means every call was identical and was answered by SQLite. It
 sends no model request. Details:
-`docs/evaluation/draft-sqlite-nasa-index/README.md`, section 3.
+`docs/evaluation/archive/sqlite-nasa-index/README.md`, section 3.
 
 With the setting off (the default), tool output is byte-identical to the
 version before this change; a test checks that

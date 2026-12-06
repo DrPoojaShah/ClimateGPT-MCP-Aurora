@@ -128,7 +128,7 @@ argument are unchanged, and the discovery tool still lists the labels.
 
 Schema size, counted on the Aurora VM with the pinned model tokenizer
 (`scripts/data/place_codes_schema_tokens.py`; full report in
-`docs/evaluation/draft-place-code-convention/schema-tokens-vm.json`):
+`docs/evaluation/archive/place-code-convention/schema-tokens-vm.json`):
 
 | | Setting off | Setting on | Difference |
 |---|---|---|---|
@@ -513,7 +513,7 @@ Checked on 10 and 11 November 2026.
 | Global Solar Atlas PVOUT resolution | Corrected from "about 250 m (9 arc-seconds)" to 30 arc-seconds (about 1 km) for the downloadable PVOUT file. 9 arc-seconds applies to GHI, DNI, DIF and GTI | team inspection of the provider's files: `docs/provenance/gsa_pvout_provenance.md`, `docs/provenance/gsa_manifest.json` |
 | Global Solar Atlas coverage | Corrected from "about 60°N to 55°S" to 60°S to 65°N (60°N across Siberia; Iceland absent), as measured in the downloaded raster | same |
 | Global Solar Atlas terms: CC BY 4.0 with an attribution sentence; no robots against the web application | From the team's September 2026 record (`docs/limitations/gsa_pvout_limitations.md`, L8). **Not re-read today:** the site's pages are built by JavaScript and returned no text to a plain fetch on 11 November 2026. Terms for an API or for commercial use are **not verified** | <https://globalsolaratlas.info/support/terms-of-use> |
-| Storage for approach B | Corrected from "a few GB": about 1 GB for climatology only and about 28 GB for monthly values since 2001. These are **estimates**, scaled from the 26-place store | `docs/evaluation/draft-sqlite-nasa-index/manifest-vm.json` in pull request 137 |
+| Storage for approach B | Corrected from "a few GB": about 1 GB for climatology only and about 28 GB for monthly values since 2001. These are **estimates**, scaled from the 26-place store | `docs/evaluation/archive/sqlite-nasa-index/manifest-vm.json` in pull request 137 |
 | Search tool token cost (150 to 300) | **Not verified:** an estimate until the tool exists | none |
 | Boundary polygon sizes | **Not verified** | none |
 | Example rows for Paris | The draft's IDs and populations were not checked, so the example now shows placeholders | none |

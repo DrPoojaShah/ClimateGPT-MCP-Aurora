@@ -43,7 +43,7 @@
       "runs_planned": 417,
       "runs_recorded": 417
     },
-    "evidence_file": "/home/jkope/c1-wt/c1-run/RUN-baseline-B001-B139.json"
+    "evidence_file": "<vm-home>/c1-wt/c1-run/RUN-baseline-B001-B139.json"
   },
   "records": [
     {

@@ -182,21 +182,21 @@ the same relative paths and will be uploaded to SharePoint.
 
 | File | What it is | SHA-256 |
 |---|---|---|
-| `docs/evaluation/draft-place-code-convention/astra-review-1.md` | Astra review, saved unedited | `0e0f955aff83d8f401968f4f2a4b8b7c3fa053d23f6a01f45afac39fc0103104` |
-| `docs/evaluation/draft-place-code-convention/astra-review-2.md` | Astra review, saved unedited | `fdf7e6678dd0cebff28821ce2025d35197abebcdd20140fe060b812291fb88b4` |
-| `docs/evaluation/draft-place-code-convention/astra-review-3.md` | Astra review, saved unedited | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
-| `docs/evaluation/draft-place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
-| `docs/evaluation/draft-place-code-convention/astra-review-5.md` | Astra review, saved unedited | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
-| `docs/evaluation/draft-place-code-convention/astra-review-6-after-trim.md` | Astra review after the evidence trim, before stacking on 137 (was astra-review-latest.md) | `5cb1153227bdbbda25339f0e1bbd7c3c05c211155018e6d6b49be46a4f476a0b` |
-| `docs/evaluation/draft-place-code-convention/astra-review-stacked-1.md` | Astra review, round 1 on the branch stacked on 137 | `f674170a23e6bc0f4854c68262bf8b38618fa3d9b5c540feab42a4cd244acc02` |
-| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
-| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
-| `docs/evaluation/draft-place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
-| `docs/evaluation/draft-place-code-convention/sqlite-merge-trial.txt` | log of the first Mac trial merge with pull request 137 | `799056b6043ddb022cf7b89fb59a14ddd209cc9f2cc3c5752501d0972dd604a4` |
-| `docs/evaluation/draft-place-code-convention/sqlite-places-hook.patch` | the two-line call used before this pull request was stacked on 137 | `df9d9d5e13c6810642bacd7a2e973cce6971327f5f10f83bc9dd7e4f6950b06c` |
-| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-1.md` | Astra review, saved unedited | `de14a8a6afcfe42662b56d96a16f76835696c8388b100de747ed77f2c7ab778e` |
-| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-2.md` | Astra review, saved unedited | `57da1cdde69913645ab23cb4e44ef4baeb738b2c45e72cba952f09e131cda069` |
-| `docs/evaluation/draft-place-code-convention/stored-codes-stage/astra-review-3.md` | Astra review, saved unedited | `ec460244066a572d9e2e887fb03543840b5ccc1b459e21b302bd073f54057574` |
+| `docs/evaluation/archive/place-code-convention/astra-review-1.md` | Astra review, saved unedited | `0e0f955aff83d8f401968f4f2a4b8b7c3fa053d23f6a01f45afac39fc0103104` |
+| `docs/evaluation/archive/place-code-convention/astra-review-2.md` | Astra review, saved unedited | `fdf7e6678dd0cebff28821ce2025d35197abebcdd20140fe060b812291fb88b4` |
+| `docs/evaluation/archive/place-code-convention/astra-review-3.md` | Astra review, saved unedited | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
+| `docs/evaluation/archive/place-code-convention/astra-review-4.md` | Astra review, saved unedited | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
+| `docs/evaluation/archive/place-code-convention/astra-review-5.md` | Astra review, saved unedited | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
+| `docs/evaluation/archive/place-code-convention/astra-review-6-after-trim.md` | Astra review after the evidence trim, before stacking on 137 (was astra-review-latest.md) | `5cb1153227bdbbda25339f0e1bbd7c3c05c211155018e6d6b49be46a4f476a0b` |
+| `docs/evaluation/archive/place-code-convention/astra-review-stacked-1.md` | Astra review, round 1 on the branch stacked on 137 | `f674170a23e6bc0f4854c68262bf8b38618fa3d9b5c540feab42a4cd244acc02` |
+| `docs/evaluation/archive/place-code-convention/note-only-stage/astra-review-1.md` | Astra review, saved unedited | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
+| `docs/evaluation/archive/place-code-convention/note-only-stage/astra-review-2.md` | Astra review, saved unedited | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
+| `docs/evaluation/archive/place-code-convention/note-only-stage/astra-review-3.md` | Astra review, saved unedited | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
+| `docs/evaluation/archive/place-code-convention/sqlite-merge-trial.txt` | log of the first Mac trial merge with pull request 137 | `799056b6043ddb022cf7b89fb59a14ddd209cc9f2cc3c5752501d0972dd604a4` |
+| `docs/evaluation/archive/place-code-convention/sqlite-places-hook.patch` | the two-line call used before this pull request was stacked on 137 | `df9d9d5e13c6810642bacd7a2e973cce6971327f5f10f83bc9dd7e4f6950b06c` |
+| `docs/evaluation/archive/place-code-convention/stored-codes-stage/astra-review-1.md` | Astra review, saved unedited | `de14a8a6afcfe42662b56d96a16f76835696c8388b100de747ed77f2c7ab778e` |
+| `docs/evaluation/archive/place-code-convention/stored-codes-stage/astra-review-2.md` | Astra review, saved unedited | `57da1cdde69913645ab23cb4e44ef4baeb738b2c45e72cba952f09e131cda069` |
+| `docs/evaluation/archive/place-code-convention/stored-codes-stage/astra-review-3.md` | Astra review, saved unedited | `ec460244066a572d9e2e887fb03543840b5ccc1b459e21b302bd073f54057574` |
 | `tests/fixtures/mcp/place_codes_outputs_main.json` | full tool list and 47 results written on `main` (4,654 lines); the repository keeps the checksum file of the same name | `e8e02d1865e62b22c12dd70608aae3b3f46944d14d08385fe4de7355ee504988` |
 
 Kept in the repository: this summary, `schema-tokens-vm.json`,

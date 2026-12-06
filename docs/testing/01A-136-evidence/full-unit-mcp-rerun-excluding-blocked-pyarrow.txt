@@ -18,19 +18,19 @@ tests/unit/test_gsa_update_workflow.py: 1 warning
 tests/unit/test_gsa_validation_reference.py: 18 warnings
 tests/unit/test_pipeline_delivery.py: 4 warnings
 tests/unit/test_raster_pipeline.py: 10 warnings
-  /home/ppotnuru/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  <vm-home>/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
     return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
 
 tests/unit/test_raster_pipeline.py::test_all_missing_area
-  /home/ppotnuru/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/windows.py:387: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  <vm-home>/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/windows.py:387: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
     left, bottom = transform * (col_min, row_max)
 
 tests/unit/test_raster_pipeline.py::test_all_missing_area
-  /home/ppotnuru/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/windows.py:388: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  <vm-home>/202670-001-Team-Aurora/.venv/lib/python3.14/site-packages/rasterio/windows.py:388: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
     right, top = transform * (col_max, row_min)
 
 tests/mcp/test_connection.py::test_reference_connection[legacy]
-  /home/ppotnuru/202670-001-Team-Aurora/scripts/mcp_validation/probe.py:170: MCPDeprecationWarning: ping is removed as of 2026-07-28; the method only works under mode='legacy'.
+  <vm-home>/202670-001-Team-Aurora/scripts/mcp_validation/probe.py:170: MCPDeprecationWarning: ping is removed as of 2026-07-28; the method only works under mode='legacy'.
     await client.send_ping()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

@@ -1,4 +1,4 @@
-	Command being timed: "python -m scripts.evaluation.scale_nasa_store --store /home/jkope/sqlite-bench/store --out /home/jkope/sqlite-bench/store-x10 --factor 10 --sqlite"
+	Command being timed: "python -m scripts.evaluation.scale_nasa_store --store <vm-home>/sqlite-bench/store --out <vm-home>/sqlite-bench/store-x10 --factor 10 --sqlite"
 	User time (seconds): 322.71
 	System time (seconds): 11.06
 	Percent of CPU this job got: 99%

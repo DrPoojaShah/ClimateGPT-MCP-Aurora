@@ -2,7 +2,7 @@
 =============================== warnings summary ===============================
 tests/unit/test_gsa_missingness.py: 24 warnings
 tests/unit/test_gsa_quality.py: 2 warnings
-  /Users/matt/Desktop/Capstone/.venv-geo/lib/python3.14/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  <local-home>/venv/lib/python3.14/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
     return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

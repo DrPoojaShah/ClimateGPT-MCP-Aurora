@@ -1,4 +1,4 @@
-	Command being timed: "python -m src.mcp.nasa_power_sqlite build --store /home/jkope/sqlite-bench/store"
+	Command being timed: "python -m src.mcp.nasa_power_sqlite build --store <vm-home>/sqlite-bench/store"
 	User time (seconds): 23.72
 	System time (seconds): 1.39
 	Percent of CPU this job got: 99%

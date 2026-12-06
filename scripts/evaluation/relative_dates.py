@@ -3,7 +3,7 @@
 Draft card "Optimise the System Prompt and Tool Schemas" (partner meeting,
 10 November 2026). The questions say "last month", "this year" or "the past
 30 days". Their ``answer_spec`` in
-docs/evaluation/draft-system-prompt-date-schema-optimisation/benchmark/relative_date_questions.csv
+docs/evaluation/archive/system-prompt-date-schema-optimisation/benchmark/relative_date_questions.csv
 is a template: ``{last_month_start}`` and the other placeholders below are
 filled from the run date (UTC), the date the runner puts in the system prompt
 with ``--system-prompt-date run``. The expected answer is then calculated from
@@ -47,7 +47,7 @@ from scripts.evaluation import compute_expected_answers as cea
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = (
     ROOT
-    / "docs/evaluation/draft-system-prompt-date-schema-optimisation/benchmark"
+    / "docs/evaluation/archive/system-prompt-date-schema-optimisation/benchmark"
     / "relative_date_questions.csv"
 )
 PHRASES = ("last month", "this year", "the past 30 days")

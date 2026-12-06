@@ -10,7 +10,7 @@
   "inputs": [
     {
       "label": "01A-229-followup-short-schemas-date-full-20261114T021540Z-batch1",
-      "path": "/home/ppotnuru/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch1.json",
+      "path": "<vm-home>/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch1.json",
       "sha256": "0743120791191e86bac0914c180d5e6926b0dfc86ac609e0c072da8a8715d675",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
@@ -22,7 +22,7 @@
     },
     {
       "label": "01A-229-followup-short-schemas-date-full-20261114T021540Z-batch2",
-      "path": "/home/ppotnuru/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch2.json",
+      "path": "<vm-home>/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch2.json",
       "sha256": "f1f15921a8d3674e836236224324f011b03bc8a5ed4735998753c60e8d0c27ff",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
@@ -34,7 +34,7 @@
     },
     {
       "label": "01A-229-followup-short-schemas-date-full-20261114T021540Z-batch3",
-      "path": "/home/ppotnuru/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch3.json",
+      "path": "<vm-home>/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch3.json",
       "sha256": "498707e5d0e4900f11fec1c9cd19137b5610ad8347feb2c32becf4a9e8100b24",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
@@ -46,7 +46,7 @@
     },
     {
       "label": "01A-229-followup-short-schemas-date-full-20261114T021540Z-batch4",
-      "path": "/home/ppotnuru/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch4.json",
+      "path": "<vm-home>/01A-229-followup/out/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch4.json",
       "sha256": "f18be0bafea84ea518f0d5a8e44540f97ba43bc7af959a8c461b5e238e2ed587",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",

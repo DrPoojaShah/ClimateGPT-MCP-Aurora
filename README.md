@@ -29,33 +29,48 @@ This repository started from the GMU DAEN capstone template. Section [Team Custo
 
 ---
 
-## Current Project Phase
+## Project Status
 
-Sprint 5 is in progress, focused on final documentation, deployment verification and system handover.
+The project is complete (Fall 2026, Sprint 5): the MCP server, the data workflows, both evaluation campaigns and the partner handoff are delivered to Erasmus.ai.
 
 | Area | Status |
 |---|---|
 | Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 through the latest validated date) in a versioned store on the team VM |
 | Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
-| MCP server | Seven tools are available; the HTTP transport (01A-214), Docker packaging (01A-213) and the partner deployment guide (01A-205) are merged |
-| Evaluation | Campaign 1 final-verdict results and Campaign 2 token, runtime, and automatic grading results are available |
-| Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), Sprint 4 end-to-end test plan (01A-137) |
+| MCP server | Seven tools over stdio or HTTP; Docker packaging (01A-213), HTTP transport (01A-214) and partner deployment guide (01A-205) |
+| Evaluation | Campaign 1 (baseline vs MCP, human-reviewed final verdicts) and Campaign 2 (optimised MCP, automatic grading) complete |
+| Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), end-to-end test plan (01A-137) |
 
-Tasks and progress are tracked in YouTrack (project 01A).
+Tasks and progress were tracked in YouTrack (project 01A).
+
+### Plan vs delivered
+
+| Original plan | Delivered | Why |
+|---|---|---|
+| Three candidate sources, including Surface PM2.5 as backup | Global Solar Atlas and NASA POWER only | PM2.5 was not needed once both solar sources were validated |
+| MCP server for local use | MCP server over stdio and HTTP, packaged in Docker | The partner asked for a deployable server (authentication stays in a separate layer, agreed 3 November) |
+| Course template stack (Flask, PostgreSQL, nginx, Kubernetes) | Removed | ClimateGPT is the user interface; the data are files and SQLite on the team VM (see Team Customization) |
+| GitHub Actions CI | Checks run on the school VM | The organization disables Actions and the data live on the VM |
+| One evaluation run | Two campaigns (277 questions × 3 = 831 runs each) | Campaign 2 measured the partner's request-size changes |
 
 ---
 
-## Sprint 4 Evaluation and Request Profile
+## Results
 
-An offline tokenizer replay of stored run steps (01A-220) covered 605 requests: 117 baseline and 488 MCP. Baseline prompts had a median of 60 tokens (p90 142); MCP prompts had a median of 5,572 tokens (p90 12,810; maximum 43,836).
+All numbers below match the final project report.
 
-Fixed context—tool schemas, system prompt, template and wrappers—accounted for 70.8% of MCP prompt tokens. With a 65,536-token context window and 2,048-token output allowance, no replayed MCP prompt exceeded the 63,488-token prompt limit; the largest left 19,652 tokens of headroom. Median MCP request time was 3.1 seconds (p95 8.3 seconds).
+| Measure | Baseline (no MCP) | MCP |
+|---|---|---|
+| Campaign 1 final-verdict pass rate | 137 of 831 (16.5%) | 663 of 831 (79.8%) |
+| Campaign 1 MCP answer / tool pass rate | — | 668 of 831 (80.4%) / 806 of 831 (97.0%) |
+| Automatic checklist score, Campaign 1 → Campaign 2 | — | 688 of 831 (82.8%) → 701 of 831 (84.4%) |
 
-Pilot testing exposed three HTTP 400 rejections after large NASA POWER results accumulated in a conversation. Replaying the requests showed that they exceeded ClimateGPT’s 65,536-token context window; with 2,048 tokens reserved for the answer, the prompt limit was 63,488 tokens. The team compacted large tool results, added token-count logging, limited tool loops, and improved error handling. In Campaign 1, no HTTP 400 errors were recorded and the largest prompt was 25,061 tokens. See the [pilot error investigation](docs/evaluation/01A-211/README.md) and [Campaign 1 token profile](docs/evaluation/01A-215/campaign-1/README.md).
+- **Request size.** Campaign 2 (shorter tool descriptions, today's date in the prompt, conversation memory) cut the median MCP request from 5,599 to 4,269 tokens (about 24%) and the first request of a question from 5,067 to 3,934 tokens.
+- **Context limit.** Pilot runs hit three HTTP 400 errors when large NASA POWER results exceeded ClimateGPT's 65,536-token window. After compacting tool results, logging token counts and limiting tool loops, Campaign 1 had no HTTP 400 errors and its largest prompt was 25,061 tokens.
+- **Run time.** The smaller Campaign 2 requests did not make answers faster: the median run took 6.5 seconds in Campaign 1 and 6.6 seconds in Campaign 2 ([01A-271](docs/evaluation/01A-271/README.md)). Campaign 2 ran 831 MCP runs (1,755 requests) with no request errors in 111.5 minutes.
+- The Campaign 2 score is automatic, not human-reviewed, so it is not a proven accuracy improvement.
 
-See the [01A-220 token replay profile](docs/evaluation/01A-220/token-replay-profile.md). The [01A-218 Tokens and Optimization case study](docs/evaluation/01A-218/README.md) explains the context-limit issue and related changes. The replay figures here are not whole-campaign runtime or final campaign scores.
-
-The current Campaign 1 final-verdict analysis reports 137 of 831 baseline runs passing (16.5%) and 663 of 831 MCP runs passing (79.8%); MCP answer and tool pass rates were 668 of 831 (80.4%) and 806 of 831 (97.0%). On the paired 102-question sample, median MCP prompt size fell from 5,609 to 4,374 tokens (22%). Full-bank median MCP run time was 6.4 seconds in both campaigns. Campaign 1 took 4 hours 26 minutes, including a 48-minute interruption. Campaign 2 automatic checklist grading passed 701 of 831 MCP runs (84.4%); this is an automatic score, not a human-reviewed result or proven accuracy improvement. Campaign 2 ran 831 MCP runs across 1,755 requests with no request errors; its batches took 111.5 minutes. See the [Campaign 1 results analysis](docs/evaluation/01A-182/), [Campaign 2 run evidence](docs/evaluation/01A-174/README.md), and [Campaign 1 human-review data note](docs/evaluation/01A-258/README.md).
+Where the numbers come from: [Campaign 1 results analysis](docs/evaluation/01A-182/), [Campaign 2 run evidence](docs/evaluation/01A-174/README.md), [Campaign 1 human-review data](docs/evaluation/01A-258/README.md), [pilot error investigation](docs/evaluation/01A-211/README.md), [Tokens and Optimization case study](docs/evaluation/01A-218/README.md). The [evaluation index](docs/evaluation/README.md) lists every evaluation folder and its status.
 
 ## Technical Direction
 
@@ -133,7 +148,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 
 ```
 .
-├── .github/                 # Issue and pull request templates; GitHub Actions workflow (disabled, see CI below)
+├── .github/                 # Issue and pull request templates
 ├── config/                  # Run configurations (NASA POWER Sprint 3 places, parameters and dates)
 ├── data/                    # Data files, not in git
 │   ├── raw/                 # Original downloads
@@ -198,7 +213,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 ## Detailed Directory Descriptions
 
 ### `.github/`
-Issue templates (`ISSUE_TEMPLATE/`) and the pull request template (`PULL_REQUEST_TEMPLATE/`) used for every change. `workflows/` holds a GitHub Actions file that is disabled; checks run on the team VM instead (see [CI operations](scripts/ci/README.md)).
+Issue templates (`ISSUE_TEMPLATE/`) and the pull request template (`PULL_REQUEST_TEMPLATE/`) used for every change. Checks run on the team VM, not GitHub Actions (see [CI operations](scripts/ci/README.md)).
 
 ### `config/`
 JSON run configurations. `nasa_power_sprint3.json` lists the places, parameters and start date for the NASA POWER store. Keys and passwords are never stored here.
@@ -267,7 +282,7 @@ cp .env.example .env                                # fill in any keys you hold
 python -m pytest tests/unit
 ```
 
-The main environment requires Python 3.12 and cannot currently be built on the Aurora VM because Python 3.12 is not installed there. The MCP-only environment below can use `python3`.
+The main environment targets Python 3.12. The Aurora VM has only Python 3.14, where `pyarrow==21.0.0` does not build; the team's VM test environment uses pyarrow 26 instead. The MCP-only environment below can use `python3`.
 
 MCP environment and server check:
 
@@ -351,14 +366,14 @@ We kept the template layout and changed it where the project needed it.
 | `deployment/` (Kubernetes, Terraform) | Not used | The project runs on the team VM and a local MCP server; no cloud deployment is in scope |
 | `docker/app`, `docker/nginx`, `docker/database`, `docker-compose.yml` | Removed | The course template stack (Flask, PostgreSQL, Redis, nginx) was not used. The MCP server and test harness have their own images: `docker/mcp/Dockerfile` and `docker-compose.mcp.yml` (see [`docs/mcp/01A-213-docker.md`](docs/mcp/01A-213-docker.md)); the CI runner has its own container (`scripts/ci/Dockerfile`) |
 | `src/api/`, `src/gui/`, `src/models/`, `src/database/`, `src/utils/` | Removed | Our interface is the MCP server (`src/mcp/`) and ClimateGPT is the user interface; no ML model or database server |
-| `flask`, `flask-cors` in `requirements.txt` | Kept | Still pinned for the offline-install check in the CI runner tests (`tests/ci/test_controller.py`); no project code imports them |
+| `flask`, `flask-cors` in `requirements.txt` | Removed | No project code uses them (the CI runner keeps its own pinned copies in `scripts/ci/dependencies.txt` for its offline-install test) |
 | `src/mcp/`, `src/preprocessing/`, `src/schema/`, `src/validation/` | Added | MCP server, data workflows, output schema and data contracts |
 | `notebooks/exploratory/`, `notebooks/reports/` | Notebooks kept in one folder | Few notebooks, named by task |
 | `scripts/deployment/`, `data_processing/`, `utilities/` | Replaced by folders per purpose | Matches how scripts are used (validation, evaluation, integration, CI) |
 | `tests/e2e/` | No separate suite | HTTP end-to-end smoke checks run from scripts/mcp_validation/http_smoke.py; plan: 01A-137 |
 | `tests/mcp/`, `tests/ci/`, `tests/fixtures/` | Added | MCP server tests, CI runner tests and small test data |
 | `docs/user_guide/`, `technical/`, `api/`, `images/` | Replaced by folders per topic | Documentation follows the YouTrack tasks |
-| GitHub Actions CI | Disabled; replaced by the VM runner | Checks run on the school VM where the data lives |
+| GitHub Actions CI (`.github/workflows/ci.yml`) | Removed; replaced by the VM runner | Checks run on the school VM where the data lives |
 
 ---
 

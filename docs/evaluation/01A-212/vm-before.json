@@ -1,8 +1,8 @@
 {
   "task": "01A-212",
-  "repo": "/home/bdamarla/work/before",
+  "repo": "<vm-home>/work/before",
   "commit": "c2ee606ac8b404cb416230c490b63e5e938ca043",
-  "server_module": "/home/bdamarla/work/before/src/mcp/server.py",
+  "server_module": "<vm-home>/work/before/src/mcp/server.py",
   "store": "/srv/team-aurora/data/nasa_power_sprint3",
   "dataset_version": "nasa-power-daily-20261021-r20261024T061501681212Z",
   "host": "aurora",

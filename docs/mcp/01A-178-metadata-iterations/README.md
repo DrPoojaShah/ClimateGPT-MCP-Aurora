@@ -289,7 +289,7 @@ schemas 4,785 to 3,959). Its change-log row is added when it merges.
 **Short descriptions and place codes together (12 November 2026, Mac).**
 Neither branch is merged yet, so they were measured on a scratch merge of
 `main` (`838a821`), `draft-system-prompt-date-schema-optimisation`
-(`78a67c0`) and `draft-place-code-convention` (`7799e5e`). `src/mcp/server.py`
+(`78a67c0`) and `archive/place-code-convention` (`7799e5e`). `src/mcp/server.py`
 merged without conflict. The runner file conflicted, but the count uses this
 branch's system prompt (41 tokens), so the conflict does not affect the
 numbers.

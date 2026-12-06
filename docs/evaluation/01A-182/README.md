@@ -79,7 +79,7 @@ Where the tokens go, MCP mode, same 102 questions (share of all prompt tokens; f
 | Chat template and wrappers | 3.0 % | 3.7 % | median 225 tokens per request (95th percentile 276 before, 286 after) |
 | Output allowance (not part of the prompt) | 2,048 tokens per request | 2,048 tokens per request | The window is 65,536 tokens, input and output together, so a prompt may use at most 63,488 tokens |
 
-Campaign 2 uses the short tool descriptions: counted offline, the tool schemas are 3,634 tokens against 4,785 (`../draft-system-prompt-date-schema-optimisation/README.md`). The two counts of the default descriptions differ by 7 tokens, one newline per tool, as `../01A-215/README.md` states (the seven schemas add up to 4,785, the template's newlines add 7): 4,792 is the tool-schemas column of the request profile, and 4,785 is the offline count of the schemas as the template writes them. The component split of the Campaign 2 requests itself was not computed.
+Campaign 2 uses the short tool descriptions: counted offline, the tool schemas are 3,634 tokens against 4,785 (`../archive/system-prompt-date-schema-optimisation/README.md`). The two counts of the default descriptions differ by 7 tokens, one newline per tool, as `../01A-215/README.md` states (the seven schemas add up to 4,785, the template's newlines add 7): 4,792 is the tool-schemas column of the request profile, and 4,785 is the offline count of the schemas as the template writes them. The component split of the Campaign 2 requests itself was not computed.
 
 The baseline is unchanged (median 60 tokens, no request over any limit), so
 the differences come from the tool side. The median request did not move because it is dominated by the tool descriptions; in Campaign 1 every MCP

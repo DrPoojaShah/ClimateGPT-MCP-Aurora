@@ -52,7 +52,7 @@ from scripts.evaluation.replay_nasa_tool_calls import (
     canonical,
 )
 
-OWN_EVIDENCE = "docs/evaluation/draft-sqlite-nasa-index"
+OWN_EVIDENCE = "docs/evaluation/archive/sqlite-nasa-index"
 
 
 def family(name: str) -> str:

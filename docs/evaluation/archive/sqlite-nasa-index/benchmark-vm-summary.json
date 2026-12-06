@@ -24,7 +24,7 @@
   ]
  },
  "store": {
-  "path": "/home/jkope/sqlite-bench/store",
+  "path": "<vm-home>/sqlite-bench/store",
   "dataset_version": "nasa-power-daily-20261027-r20261030T061501236256Z",
   "rows": 1713972,
   "places": 26,

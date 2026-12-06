@@ -10,7 +10,7 @@
   "inputs": [
     {
       "label": "campaign2-smoke-B253-20261114T014859Z",
-      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B253-20261114T014859Z.json",
+      "path": "<vm-home>/01A-229-followup/smoke/campaign2-smoke-B253-20261114T014859Z.json",
       "sha256": "263f2a19dd280a3763fc6860418eb205a20e19d9bf04da9a925d438ea5d4f893",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
@@ -22,7 +22,7 @@
     },
     {
       "label": "campaign2-smoke-B256-20261114T015316Z",
-      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B256-20261114T015316Z.json",
+      "path": "<vm-home>/01A-229-followup/smoke/campaign2-smoke-B256-20261114T015316Z.json",
       "sha256": "0c0f749377542963d1173525a1179612e85acca01b3c46e2d93df80bfe2eba2a",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",
@@ -34,7 +34,7 @@
     },
     {
       "label": "campaign2-smoke-B001-20261114T015436Z",
-      "path": "/home/ppotnuru/01A-229-followup/smoke/campaign2-smoke-B001-20261114T015436Z.json",
+      "path": "<vm-home>/01A-229-followup/smoke/campaign2-smoke-B001-20261114T015436Z.json",
       "sha256": "f7f5d5b8d2966365e6b5a4bbefd89cd2e27875673e977f24f92ade586fa3b444",
       "mode": "mcp",
       "commit": "7e61521cb08605aec5846eb9db80569cf713c953",

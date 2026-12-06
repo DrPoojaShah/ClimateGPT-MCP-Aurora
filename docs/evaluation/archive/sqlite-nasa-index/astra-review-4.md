@@ -1,6 +1,6 @@
 Reviewed `bf665ce` without editing files. **Criteria 1–5 are met by the implementation and recorded evidence. Criterion 6 still has a CI evidence gap beyond review and merge.**
 
-1. **MET — SQLite builder and complete data store.** `src/mcp/nasa_power_sqlite.py:244` builds the NASA table and composite index; `src/mcp/store_tables.py:281` adds GSA records, values, shared places and manifests. Per-data-table counts and checksums are recorded. `docs/evaluation/draft-sqlite-nasa-index/verify-vm.json` confirms row equality, checksums and index use.
+1. **MET — SQLite builder and complete data store.** `src/mcp/nasa_power_sqlite.py:244` builds the NASA table and composite index; `src/mcp/store_tables.py:281` adds GSA records, values, shared places and manifests. Per-data-table counts and checksums are recorded. `docs/evaluation/archive/sqlite-nasa-index/verify-vm.json` confirms row equality, checksums and index use.
 
 2. **MET — Read-only readers, fallback and version pickup.** `src/mcp/nasa_power_sqlite.py:380` opens read-only; `:553` detects changed versions/files; `:597` implements query fallback. GSA integration is in `src/mcp/store_tables.py:568`. Tests cover read-only access, fallback, replacement and restart-free version pickup in `tests/unit/test_nasa_power_sqlite.py:505`, `:599`, `:644` and `:689`.
 

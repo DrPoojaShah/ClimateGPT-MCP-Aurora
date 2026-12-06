@@ -22,7 +22,7 @@ Runtime and image-build inputs were checked against the PC release manifest at `
 sha256:defd8057f0da8afcc9149c0ae24d87fb1cca7373acf8dc7b0479c41bffc7418f
 ```
 
-The portable installer requires a root-owned regular private `/etc/team-aurora-ci/env` before any service changes. It no longer searches `/home/matt`. Missing timers on a fresh host are handled. Credential validation errors do not display file contents. This installer completed successfully on the school VM; scheduling is enabled after verified PC retirement.
+The portable installer requires a root-owned regular private `/etc/team-aurora-ci/env` before any service changes. It no longer searches `<vm-home>`. Missing timers on a fresh host are handled. Credential validation errors do not display file contents. This installer completed successfully on the school VM; scheduling is enabled after verified PC retirement.
 
 ## Preflight on aurora
 

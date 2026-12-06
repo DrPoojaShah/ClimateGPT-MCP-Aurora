@@ -28,7 +28,7 @@ only by the evaluation runner; neither data job reads it.
 | Configuration | `config/nasa_power_sprint3.json` | `docs/provenance/gsa_manifest.json` (validated raw files) |
 | Data | `/srv/team-aurora/data/nasa_power_sprint3` | Raw files `/srv/team-aurora/data/global-solar-atlas/raw`; processed release `data/processed/gsa` in the repository copy |
 | State on 3 November 2026 | Paused since 30 October for the evaluation campaigns (01A-170); not resumed, stopped and archived after Campaign 2 (section 5) | Last check: no check recorded on the VM (no state file found on 3 November 2026); the development check of 01A-98 found no change |
-| Run by | Pooja Shah's VM account `pshah33` (its crontab) | Any team member with a repository copy on the VM |
+| Run by | the team VM account `<vm-user>` (its crontab) | Any team member with a repository copy on the VM |
 
 ## 2. NASA POWER update job
 
@@ -66,7 +66,7 @@ later.
 
 ### 2.2 Schedule
 
-The schedule is in the crontab of the VM account `pshah33` (Pooja Shah). Times
+The schedule is in the crontab of the VM account `<vm-user>` . Times
 are UTC; the VM clock is set to UTC. While paused, each line starts with
 `#PAUSED# `:
 
@@ -77,20 +77,20 @@ are UTC; the VM clock is set to UTC. While paused, each line starts with
 
 Both lines were paused on 30 October 2026 so that Campaigns 1 and 2 grade
 against the same data (01A-170). The schedule as it was before the pause is
-saved in `/home/pshah33/crontab.backup-20261030`.
+saved in `<vm-home>/crontab.backup-20261030`.
 
-The job runs the code in a separate clone, `/home/pshah33/aurora-updater`, so
+The job runs the code in a separate clone, `<vm-home>/aurora-updater`, so
 that work in the team's other clones never changes the running job. Its Python
-is the virtual environment of `/home/pshah33/202670-001-Team-Aurora` (Python
+is the virtual environment of `<vm-home>/202670-001-Team-Aurora` (Python
 3.14.4). The store folder belongs to the group `aurora-data`, which all six
 team members are in.
 
 ### 2.3 Run
 
 All commands run on the VM from the job's clone
-(`cd /home/pshah33/aurora-updater`), with its Python
-(`/home/pshah33/202670-001-Team-Aurora/.venv/bin/python`, written `python`
-below). A run by hand is done from the same account (`pshah33`), so the files
+(`cd <vm-home>/aurora-updater`), with its Python
+(`<vm-home>/202670-001-Team-Aurora/.venv/bin/python`, written `python`
+below). A run by hand is done from the same account (`<vm-user>`), so the files
 it writes have the same owner as the scheduled runs.
 
 | Purpose | Command |
@@ -115,7 +115,7 @@ The commands below are kept only for the case that the team decides otherwise,
 for example to take newer data for a demonstration. Resume the schedule:
 
 ```bash
-# as pshah33
+# as <vm-user>
 crontab -l > ~/crontab.backup-$(date -u +%Y%m%d)                # keep a copy
 crontab -l | sed 's/^#PAUSED# //' | crontab -                    # remove the pause mark
 crontab -l | grep -c '^15 6 .*nasa_power_update'                 # must print 2
@@ -124,7 +124,7 @@ crontab -l | grep -c '^15 6 .*nasa_power_update'                 # must print 2
 Pause it again:
 
 ```bash
-# as pshah33
+# as <vm-user>
 crontab -l > ~/crontab.backup-$(date -u +%Y%m%d)
 crontab -l | sed '/nasa_power_update/s/^\(15 6\)/#PAUSED# \1/' | crontab -
 crontab -l | grep -c '^#PAUSED# 15 6 .*nasa_power_update'        # must print 2
@@ -143,7 +143,7 @@ by every member of `aurora-data`.
 |---|---|---|
 | Current version and dates | `python3 -c "import json; p=json.load(open('/srv/team-aurora/data/nasa_power_sprint3/current.json')); print(p['dataset_version'], p['published_at']); print(p['latest_validated_date'])"` | Published within the last day while the schedule runs; temperature and precipitation about 3 days behind today, irradiance about 5, cloud amount about 3 months |
 | Last run outcome | `ls -t /srv/team-aurora/data/nasa_power_sprint3/runs \| head -3`, then open the newest record | `"outcome": "published"` or `"no_update"`; `"validation_status": "passed"` |
-| Log (readable by `pshah33`) | `tail -n 30 /home/pshah33/logs/nasa_power_update.log` | One `run ...: published` or `no_update` line per day; no `failed` |
+| Log (readable by `<vm-user>`) | `tail -n 30 <vm-home>/logs/nasa_power_update.log` | One `run ...: published` or `no_update` line per day; no `failed` |
 | Space | `df -h /srv/team-aurora` and `du -sh /srv/team-aurora/data/nasa_power_sprint3/versions` | At least 2 GB free; about 1.4 GB for five versions |
 
 Run the validation script (section 2.3) after any recovery and before a
@@ -188,7 +188,7 @@ with a reason instead of failing the run.
 
 ### 2.7 Point `current.json` back to an earlier version
 
-Run as `pshah33` from the job's clone, for a version still in `versions/`:
+Run as `<vm-user>` from the job's clone, for a version still in `versions/`:
 
 ```bash
 S=/srv/team-aurora/data/nasa_power_sprint3
@@ -280,13 +280,13 @@ campaigns. A new release during the campaign window is not applied (01A-170).
 | NASA POWER versions (about 270 MB each, newest five) | `/srv/team-aurora/data/nasa_power_sprint3/versions/` | No |
 | Current NASA POWER version pointer | `/srv/team-aurora/data/nasa_power_sprint3/current.json` | No |
 | NASA POWER run records (one per run, with every request URL, status, checksum and API version) | `/srv/team-aurora/data/nasa_power_sprint3/runs/` | No |
-| NASA POWER cron log | `/home/pshah33/logs/nasa_power_update.log` | No |
+| NASA POWER cron log | `<vm-home>/logs/nasa_power_update.log` | No |
 | NASA POWER configuration | `config/nasa_power_sprint3.json` | Yes |
 | Validation evidence of the first load | `docs/updates/01A-110-evidence/` | Yes |
 | GSA raw files | `/srv/team-aurora/data/global-solar-atlas/raw` | No |
 | GSA raw manifest and release history | `docs/provenance/gsa_manifest.json`, `docs/provenance/gsa_release_history.json` | Yes |
 | GSA check state and run history | `data/interim/gsa_update/` in the clone where the check was run (none on the VM on 3 November 2026) | No |
-| Schedule backup | `/home/pshah33/crontab.backup-20261030` | No |
+| Schedule backup | `<vm-home>/crontab.backup-20261030` | No |
 
 ## 5. End-of-project plan
 
@@ -312,8 +312,8 @@ on the team can keep the jobs running after the semester.
 
 ### 5.2 Stop
 
-All steps run as `pshah33`. The archive is assembled in
-`/home/pshah33/archive-final/`, because `/srv/team-aurora` itself is not
+All steps run as `<vm-user>`. The archive is assembled in
+`<vm-home>/archive-final/`, because `/srv/team-aurora` itself is not
 writable by team members.
 
 1. Make sure no update is running: `pgrep -af nasa_power_update` shows nothing
@@ -339,7 +339,7 @@ Copy the NASA POWER files into `~/archive-final/nasa-power/`. After
 | The Campaign 1 and 2 version (`nasa-power-daily-20261027-r20261030T061501236256Z`), if different | Reproduces the evaluation |
 | `current.json` | Names the version, checksum and latest dates |
 | `runs/` (all run records) | Provenance of every request |
-| `/home/pshah33/logs/nasa_power_update.log` | Full history of the scheduled runs |
+| `<vm-home>/logs/nasa_power_update.log` | Full history of the scheduled runs |
 | `validation-final.json` and `crontab-final.txt` | Final state |
 | `SHA256SUMS` | `sha256sum` of every file above, written last |
 
@@ -389,5 +389,5 @@ minutes.
 | Run, monitor and recover steps written for the NASA POWER job and the GSA update check | Sections 2 and 3 |
 | End-of-project decision recorded: owner after handover, or stop-and-archive steps | Section 5 |
 | No secrets, keys or passwords in the document | Checked: no key, token or password values; the only key location named is the file path, which is not read by these jobs |
-| Reviewed by the verifier who configured the job | Pull request review (the job runs in the account `pshah33`, so that account's owner is asked to review as well) |
+| Reviewed by the verifier who configured the job | Pull request review (the job runs in the account `<vm-user>`, so that account's owner is asked to review as well) |
 | Pull request reviewed and merged | Pull request |

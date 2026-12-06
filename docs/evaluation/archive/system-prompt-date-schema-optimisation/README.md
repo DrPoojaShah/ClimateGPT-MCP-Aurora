@@ -64,7 +64,7 @@ the short schemas". They were appended to the end of
 the file has 15 fields, 16 rows with the header) with:
 
 ```sh
-tail -n +2 docs/evaluation/draft-system-prompt-date-schema-optimisation/variant-changelog.csv \
+tail -n +2 docs/evaluation/archive/system-prompt-date-schema-optimisation/variant-changelog.csv \
   >> docs/mcp/01A-178-metadata-iterations/CHANGELOG.csv
 ```
 
@@ -562,7 +562,7 @@ removed on 12 November: it was a copy of the default wording of that day, and
 the default-path test now compares with `main` at the time of the test. It
 is in git history (`e6fd667`).
 
-Paths are under `docs/evaluation/draft-system-prompt-date-schema-optimisation/`.
+Paths are under `docs/evaluation/archive/system-prompt-date-schema-optimisation/`.
 The per-request CSVs can be written again with the replay command above; the
 VM logs were never tracked by git (`*.log` is ignored) and only the latest is
 now added.

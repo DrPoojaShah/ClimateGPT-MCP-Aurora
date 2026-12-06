@@ -500,7 +500,7 @@
       "runs_planned": 144,
       "runs_recorded": 144
     },
-    "evidence_file": "/home/jkope/c1-wt/c1-run/RUN-mcp-B001-B069-resume1.json"
+    "evidence_file": "<vm-home>/c1-wt/c1-run/RUN-mcp-B001-B069-resume1.json"
   },
   "records": [
     {

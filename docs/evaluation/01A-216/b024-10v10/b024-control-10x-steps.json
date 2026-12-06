@@ -489,7 +489,7 @@
       "runs_planned": 10,
       "runs_recorded": 10
     },
-    "evidence_file": "/home/jkope/01A-216-b024-10v10/b024-control-10x.json"
+    "evidence_file": "<vm-home>/01A-216-b024-10v10/b024-control-10x.json"
   },
   "records": [
     {

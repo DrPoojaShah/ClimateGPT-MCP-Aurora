@@ -415,7 +415,7 @@ the period comparison (959) and the seasonal cycle (802)
 (`docs/evaluation/01A-215/README.md`). So the first request of a question is
 already about 5,060 tokens at the median before any tool result; counted
 offline for one fixed question, it is 5,056, of which 4,785 are tool schemas
-(`docs/evaluation/draft-system-prompt-date-schema-optimisation/README.md`).
+(`docs/evaluation/archive/system-prompt-date-schema-optimisation/README.md`).
 
 Tool results are what makes a request grow. In Campaign 1 the seasonal-cycle
 results in one request had a median of 1,654 tokens (p95 6,250, max 14,370;
@@ -627,7 +627,7 @@ To be made consistent with report Section 6.4. Known now:
 Sources: the team's follow-up emails to Erasmus.ai after the meetings of
 28 October and 3 November 2026; for 10 November, the report's section "Tokens
 and Optimisation" (draft of 14 November 2026) and
-`docs/evaluation/draft-system-prompt-date-schema-optimisation/README.md`. The
+`docs/evaluation/archive/system-prompt-date-schema-optimisation/README.md`. The
 request-size figures are from the team's record of the 3 November meeting, as
 restated in Matthew's note of 13 November 2026; the 3 November follow-up
 email's "around 10,000" was a figure from the team's own drafts. The

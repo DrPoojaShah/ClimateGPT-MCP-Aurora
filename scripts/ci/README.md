@@ -2,7 +2,7 @@
 
 ## MCP unit-test dependencies — September 28, 2026
 
-CI runs on aurora (`jkope@10.192.127.86`). PR #34 imports the MCP SDK
+CI runs on the team's GMU school VM (`aurora`). PR #34 imports the MCP SDK
 from `tests/unit`, outside the existing `tests/mcp` environment. When `src/mcp`
 is present, the runner creates a separate unit-test environment, installs
 the PR's regular requirements from the reviewed offline wheels, then installs
@@ -15,7 +15,7 @@ The active host is now the school VM **aurora** (September 25, 2026). The PC tim
 
 New hosts must explicitly provision root-owned mode-0600 `/etc/team-aurora-ci/env` before installation. The installer no longer reads a PC user's home directory.
 
-For the historical PC deployment notes below, substitute the school SSH target `jkope@10.192.127.86` for `pc` when administering the active runner. Use the school's VPN/campus network. Do not re-enable the PC scheduler while the VM runner is active.
+For the historical PC deployment notes below, substitute the school VM for `pc` when administering the active runner. Use the school's VPN/campus network. Do not re-enable the PC scheduler while the VM runner is active.
 
 ## MCP connection checks - September 23, 2026
 

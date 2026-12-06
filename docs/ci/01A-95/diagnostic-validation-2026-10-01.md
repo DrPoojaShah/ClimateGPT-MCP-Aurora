@@ -42,7 +42,7 @@ def test_gsa_intentional_wrong_value():
 
 ## Operational boundary and remaining acceptance
 
-The candidate controller was staged separately under `/home/jkope/ci-feedback-20261001`; it was **not installed** over `/opt/team-aurora-ci`. No real credential was used by the validation or passed to its jobs. The status API payload was captured locally and was **not posted as a false production failure** on a healthy PR. This record proves the real failing run and proposed status content; installed-controller publication remains a post-review acceptance step.
+The candidate controller was staged separately under `<vm-home>/ci-feedback-20261001`; it was **not installed** over `/opt/team-aurora-ci`. No real credential was used by the validation or passed to its jobs. The status API payload was captured locally and was **not posted as a false production failure** on a healthy PR. This record proves the real failing run and proposed status content; installed-controller publication remains a post-review acceptance step.
 
 The timer was temporarily paused for isolated container validation and restored afterward. Wait for the service ActiveState to become `inactive` or `failed`, including time in `activating`/`deactivating`, before launching validation; the service's container cleanup must not overlap a validation job. The installed release remains `20260929T173302Z`.
 

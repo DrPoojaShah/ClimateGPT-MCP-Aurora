@@ -14,7 +14,7 @@ YouTrack: [01A-228](https://daencapstone.myjetbrains.com/youtrack/issue/01A-228)
   scope and was measured again.
 * All evidence here is offline. **No ClimateGPT or other model request was
   sent.**
-* Partner guide: [`docs/mcp/nasa-power-sqlite-store.md`](../../mcp/nasa-power-sqlite-store.md).
+* Partner guide: [`docs/mcp/nasa-power-sqlite-store.md`](../../../mcp/nasa-power-sqlite-store.md).
 
 ## No effect on results
 
@@ -166,7 +166,7 @@ with the Python standard-library `sqlite3` module (no new dependency).
 
 ## 3. Replay: every stored call of every tool, current readers against SQLite
 
-[`scripts/evaluation/replay_nasa_sqlite.py`](../../../scripts/evaluation/replay_nasa_sqlite.py)
+[`scripts/evaluation/replay_nasa_sqlite.py`](../../../../scripts/evaluation/replay_nasa_sqlite.py)
 collects every executed tool call stored under `docs/evaluation`: the 19
 files of the 01A-219 replay set and 42 more evidence files that store executed
 calls (which add the Global Solar Atlas and discovery calls). **5,310 stored
@@ -226,7 +226,7 @@ archived full file `rerun-b2e4d6d/replay-vm-b2e4d6d.json`, section 8),
 
 ## 4. Benchmark on the Aurora VM (method of 01A-219 section 5)
 
-[`scripts/evaluation/nasa_sqlite_benchmark.py`](../../../scripts/evaluation/nasa_sqlite_benchmark.py):
+[`scripts/evaluation/nasa_sqlite_benchmark.py`](../../../../scripts/evaluation/nasa_sqlite_benchmark.py):
 offline calls through `server.call_tool`, and through the runner's
 `open_mcp_session` over stdio. Each reader and each tool family runs in a
 fresh process.
@@ -352,7 +352,7 @@ records and 260 places, are the same).
 
 ## 5. Partner documentation
 
-[`docs/mcp/nasa-power-sqlite-store.md`](../../mcp/nasa-power-sqlite-store.md):
+[`docs/mcp/nasa-power-sqlite-store.md`](../../../mcp/nasa-power-sqlite-store.md):
 
 * section 1: what the file holds;
 * section 2: how to build and verify it, and how to build it at publication;
@@ -465,7 +465,7 @@ also still in the branch history (last present at `36da1ee`).
   and the benchmarks (each names the SHA-256 of its full file), the manifests
   and `verify` reports with the checksums, the latest Astra review and the
   latest VM test log.
-* Paths are under `docs/evaluation/draft-sqlite-nasa-index/`.
+* Paths are under `docs/evaluation/archive/sqlite-nasa-index/`.
 
 | Archived file | SHA-256 |
 |---|---|
