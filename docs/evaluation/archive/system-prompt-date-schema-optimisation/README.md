@@ -550,10 +550,10 @@ is about 2.7 times that.
 ## Archived evidence
 
 To keep the pull request small, the files below were moved out of the
-repository, with their paths kept, to
-`~/Desktop/Capstone/evidence-archive/wt-draft-system-prompt-date-schema-optimisation/`
-on Matt's Mac. The folder will be uploaded to SharePoint; it is not there yet.
-Nothing was deleted without a copy whose SHA-256 was checked. Kept here: this
+repository. Nothing was deleted without a copy whose SHA-256 was checked.
+12 of the 21 moved files are still in the repository's history; the table
+[Where each moved file is in history](#where-each-moved-file-is-in-history) gives the
+commit and path for each (read one with `git show <commit>:<path>`). The others were never committed; the repository keeps only their checksums. Kept here: this
 README, the token summaries (`token-replay.md`, `token-replay.json`), the
 relative-date questions and resolved banks, the latest Astra review and the
 latest VM test log. The stored snapshot of `main`
@@ -745,3 +745,31 @@ until the live runs (after Campaign 2), 6 and 7 open. All 17 defects it reported
 comparison of live runs (`prompt_schema_variants.py compare` and the run script), which has not been
 used yet; none was in the prompt, the server settings, the relative-date questions or the token
 replay. Every fix up to round 8 was seen by a later round; rounds 9 and 10 found nothing further in the code.
+
+## Where each moved file is in history
+
+File is relative to the experiment's original folder `docs/evaluation/draft-system-prompt-date-schema-optimisation/`. Every commit listed is on `main`; read the file with `git show <commit>:<path>`. "Checksum only" means the file was never committed.
+
+| File | Commit | Path in that commit | SHA-256 |
+|---|---|---|---|
+| `astra-review-1.md` | `285fa0d59306a11804858f6c9a0b671726fbda12` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-1.md` | `49c0fabec5f6000908497c7aaf47bb46c7d09a0379da6079b6f434283161b159` |
+| `astra-review-2.md` | `2d9d086801fe6392d68e2083297ddddad5ba1e76` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-2.md` | `04ef15843ababdd4461af2722355f4d352e64d63f27b47bda8e728b32c4e1325` |
+| `astra-review-3.md` | `33349885ee04d929038b531ea915379167565d63` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-3.md` | `21606ef0868fc5e831e989d3a130073631a62f7b3c192008762a3aa2a99699ff` |
+| `astra-review-4.md` | `ea88534b0fb42a8ece3bc18cbb24b6b21f90fa1c` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-4.md` | `1f957249c154aa12d3125189ca6a0dd5599e84391306414de01a4f205d15f8f9` |
+| `astra-review-5.md` | `772eb42225c46c6669b2d4e64c483ba045d2832c` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-5.md` | `f7ce7198bffe0927be229ebcf22a0a78a07423248914bb517a7e90f931b7a6ce` |
+| `astra-review-6.md` | `f0d0203a9839a53458bc6bbe0c9919a01143a043` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-6.md` | `8dd5c4984889f473d94df4543ed634d038ffc6741f77f89184d1edd8107b5d9a` |
+| `astra-review-7.md` | `2cb18df5ab826c3394baa9f4044f79172f19a7d4` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-7.md` | `4880a68d67762a3caaf7cdd1ebc8ddce4de892a328da71ec32b6b2c5b4932020` |
+| `astra-review-8.md` | `bb63aa1391173173f37d00ed79acdfbe6bbf4ffd` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-8.md` | `05a5461a5d99c3caa292e1af5922d39f151267e2829b2719f96f95c224265063` |
+| `astra-review-9.md` | `9717d87e4a68fce948d3ddd6d36b5ecc7e9b14e6` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/astra-review-9.md` | `5ccf768ec8b8fdd0a6bf671fdd17c1d8dfabb0dd14646722e0fe0e22ab93bf70` |
+| `token-replay-mac/token-replay-requests.csv` | `1e8ffdf78e92797b1948ab3379c3ceb92fbc897b` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/token-replay-mac/token-replay-requests.csv` | `6b72cc953821b09b88e0d8b16153b1b50493c5fc19b9f8c1c78cbc2bd6962dd3` |
+| `token-replay-vm/token-replay-requests.csv` | `5449dddefde0a6f5cfababf0439e6628624298af` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/token-replay-vm/token-replay-requests.csv` | `5746892c0a5dba4597bdf637303ad21a2c6de98fc381879f350cb3a684847541` |
+| `vm/tests-10109c5.log` | checksum only | | `6bf274336a8c1f7a98e05fd8c3a165563cfdd446d97718bdcb9da1ac1efe0389` |
+| `vm/tests-28efd18.log` | checksum only | | `878ada9175447561ec0aae1fc215c155c0c90367d8eb11fd4f00c4823192bc2b` |
+| `vm/tests-2b2d5d2.log` | checksum only | | `05e2e8c7011004ceb135b96af27161d61453794306a5fd0b9a112c3c7b3e2d10` |
+| `vm/tests-4b61868.log` | checksum only | | `2f15cffc699dcd552cb18ebc43f0b657c6c5fe58082f737c0e1403f9924cc093` |
+| `vm/tests-6bbf06b.log` | `31678a7c7d5569144938d4f23424ee38e9cbf632` | `docs/evaluation/draft-system-prompt-date-schema-optimisation/vm/tests-6bbf06b.log` | `44d907bf6333c3659faafb28419fbe459ad65cff94ff4ea0c9f4e576d0a24792` |
+| `vm/tests-72fe63f.log` | checksum only | | `40a8a9b195e05886c616c5f2d6e4819b60f76cd2c10e702b94d641eadde837c3` |
+| `vm/tests-7ffc256.log` | checksum only | | `66593464a99d3f4562d4c984c288b22d0e6d8ae76efbb07724ec554ba32ad1b4` |
+| `vm/tests-ae062d1.log` | checksum only | | `a9b60769550213b2fdde71aca1c8123fc47f7fda725ba49e7b11b2af529f4972` |
+| `vm/tests-bfd53f5.log` | checksum only | | `bec55a772764c85ce479be04006d60e56f295bf21316d949ff823c1c030310c3` |
+| `vm/tests-e36e73c.log` | checksum only | | `57e3d8e90a6694d2c781133159b1ca7dd3ba4abef70d44d5dcc17d74d5823937` |

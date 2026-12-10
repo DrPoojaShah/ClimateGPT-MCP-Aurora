@@ -114,3 +114,15 @@ The comparison's automatic fail-to-pass counts were 52 single-turn and 1 multi-t
 ## Review notes and limits
 
 The figures above are automatic grader outputs: the checklist pipeline passed 701 of 831 runs (84.4%), and the separate runner-verdict comparison passed 734 of 831 runs (88.3%). These values must remain separately labeled because the pipelines differ. Some answer checks are sensitive to exact decline phrases, and some bank criteria do not line up cleanly with the grader's required values or tool calls. The trace-based examples are explanations of automatic outputs, not human adjudications. Do not interpret the automatic comparison as proof of an accuracy improvement.
+
+## Checksums after the path redaction (5 December 2026)
+
+Pull request #180 (01A-278, commit `5eb5106`) replaced the VM home-directory paths in the evidence files with `<vm-home>`; no other field changed. The graded file therefore still records the SHA-256 its four input batches had when they were graded, which differ from the committed (redacted) batches. `evidence/SHA256SUMS` lists the committed files. To check the grading inputs, read the batches at commit `212f7b6`, the last commit before the redaction: `git show 212f7b6:docs/evaluation/01A-174/evidence/campaign2/<file> | sha256sum`. The Campaign 2 score (701 of 831) recomputes from the graded file either way.
+
+| File | SHA-256 when graded (commit `212f7b6`) | SHA-256 committed now |
+|---|---|---|
+| `campaign2/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch1.json` | `0743120791191e86bac0914c180d5e6926b0dfc86ac609e0c072da8a8715d675` | `adb792eb258f8b1a4f2f10c30edd2cf437f019528d43b1340dad5eff0fe6bf33` |
+| `campaign2/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch2.json` | `f1f15921a8d3674e836236224324f011b03bc8a5ed4735998753c60e8d0c27ff` | `32907e1a6e1b67e1f2c1b66e94d62a8f8984ecf18ad6b2fa523478549e85c8aa` |
+| `campaign2/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch3.json` | `498707e5d0e4900f11fec1c9cd19137b5610ad8347feb2c32becf4a9e8100b24` | `658079d52973f66efb7c20ce2d2fef9199d3302912b3dada57b912035ad664f4` |
+| `campaign2/01A-229-followup-short-schemas-date-full-20261114T021540Z-batch4.json` | `f18be0bafea84ea518f0d5a8e44540f97ba43bc7af959a8c461b5e238e2ed587` | `1c6c13a3fc1906166f71b1d11e256d6f7fd0cbedef06affff61d08a737f40066` |
+| `campaign2/01A-174-campaign2-graded-20261114T041251Z.json` | `bdfd0dc3cbc8167049b318a284c68fa5be85019612be51daaab72d503bd2f4cd` | `d715cd5785ca2612c4434c7e6e04d2493e6c7a7b1f5daf0b282a05cee01a32e7` |

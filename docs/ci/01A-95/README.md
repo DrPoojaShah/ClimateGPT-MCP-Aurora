@@ -1,9 +1,9 @@
 # 01A-95 — MCP CI integration and acceptance
 
-Status: In Progress. Owner: Matt. Started September 26, 2026.
+Status: complete (Sprint 2 to 3; started September 26, 2026). Kept as the historical record of the CI work; the current runner is described in [scripts/ci/README.md](../../../scripts/ci/README.md).
 [YouTrack task](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95).
 
-## Work in progress
+## Work items at the time
 
 - Configure real MCP tests to run in the isolated VM CI environment.
 - Prepare the server dependency and configuration handoff.
@@ -178,7 +178,5 @@ The retained Aurora state and log were inspected on October 1. PR #41 head `28a7
 ### VM and log access when Matt is unavailable
 
 Aurora has individual accounts for each team member and the instructor. Account existence was verified; this does not establish that every account currently authenticates or has administrative log access. GMU VPN/campus connectivity and each person's own SSH credentials are required. CI logs live in `/var/lib/team-aurora-ci/logs`, under the service's private permissions; the `<vm-user>` session has working administrative access. No alternate log-access operator has been verified. The team should name a backup administrator and have GMU grant the minimum required read access; meanwhile, status diagnostics and committed sanitized evidence are readable from GitHub without VM access. No account privileges were changed.
-
-When merging this PR, supply an explicit squash title/body describing the final CI change. Exclude the inherited `Co-Authored-By: Claude` trailers from `0b31782` and `0a5a930`.
 
 Controlled-run evidence: [October 1 diagnostic validation](diagnostic-validation-2026-10-01.md), with a real GSA wrong-value failure, its readable traceback and the proposed GitHub status payload.

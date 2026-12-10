@@ -105,6 +105,28 @@ def store(tmp_path):
     return tmp_path
 
 
+def test_duplicated_day_does_not_stand_in_for_a_missing_day(store):
+    data_path = store / "versions/nasa-power-test-version/nasa_power_daily.csv"
+    with data_path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    for row in rows:
+        if row["parameter"] == "ALLSKY_SFC_SW_DWN" and row["date"] == "2026-01-02":
+            row["date"] = "2026-01-01"
+    with data_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    with pytest.raises(NasaPowerDataError, match="incomplete"):
+        get_daily_records(
+            place="Fairfax, VA (GMU)",
+            parameters=["solar_irradiance_all_sky"],
+            start_date="2026-01-01",
+            end_date="2026-01-02",
+            store=store,
+        )
+
+
 def test_public_parameter_names_are_exactly_the_approved_seven():
     assert list_parameter_names() == [
         "solar_irradiance_all_sky",

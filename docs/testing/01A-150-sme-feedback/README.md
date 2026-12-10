@@ -109,3 +109,7 @@ No expert raised a point, because no expert feedback was received. The limitatio
 | Categories and assumptions updated | carried to 01A-184 (no feedback received) | section 6 |
 | Unresolved questions and limitations documented | carried to 01A-184; the lack of external expert input is stated as a limitation in the Sprint 4 report | section 7 |
 | Independent team review | 01A-150 verified by Pooja (closed 25 October 2026); this record through its pull request | card and pull request |
+
+## Redaction (10 December 2026)
+
+For the final submission the contact line of `expert_review_sheet.md` no longer gives a personal email address; nothing else changed. SHA-256 before: `948fc9354c5728307d822d9e4cfaec401c1ba9e96ed3192375c5558c9d13855e`; after: `920cbb3687bc8375e745fd3531a86414c721826edbbc8a32ac134dc8ec868fa9`.

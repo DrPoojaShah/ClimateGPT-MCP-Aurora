@@ -1,16 +1,41 @@
-# Local MCP foundation — Matt's validation work
+# MCP server and validation
 
-This delivers a real local MCP connection and independent test harness for
-01A-83/01A-94. It includes a minimal reference server to make validation runnable
-before the team server arrives. Pranavi retains ownership of 01A-81's production
-server. No GSA or NASA POWER tools are implemented here.
+The Team Aurora MCP server (`src/mcp/server.py`) gives ClimateGPT seven bounded, read-only tools over validated Global Solar Atlas (GSA) and NASA POWER data. It runs over stdio (default, used in the evaluation campaigns) or Streamable HTTP, and is packaged for Docker. The six data tools build their results from ADR-0002 records (value, units, status, reason, coverage and provenance); the comparison and summary tools return compact forms of them; the discovery tool, `list_available_solar_and_weather_data_sources_and_locations`, returns the sources, places, areas and parameters the others accept.
 
-Current Sprint 2 scope includes a real GSA-backed tool (01A-81), response tests
-(01A-83) and implementation/architecture validation (01A-94). The September 23
-local-first discussion justified starting with a reference harness; it does not
-defer those current acceptance criteria to another sprint.
+## Check the delivered server
 
-## Run the demonstration
+From the repository root, in the MCP environment (Python 3.12):
+
+```sh
+python3.12 -m venv .venv-mcp
+.venv-mcp/bin/python -m pip install --require-hashes -r requirements-mcp.txt
+.venv-mcp/bin/python -m scripts.mcp_validation.demo
+.venv-mcp/bin/python -m scripts.mcp_validation.probe -- .venv-mcp/bin/python -m src.mcp.server
+.venv-mcp/bin/python -m pytest tests/mcp -q
+```
+
+`demo` starts the server, lists the seven tools and makes four example calls to the two GSA tools (a place, an area mean, a place with no data and a place that is not stored, which is rejected). `probe` checks the protocol handshake against the same server and prints JSON evidence. Neither needs a key, network access or an LLM. NASA POWER tools need a store; see the main README, "Build the NASA POWER store locally".
+
+## Documents in this folder
+
+| Topic | Document |
+|---|---|
+| Tool set and output | [Bounded tool set (ADR-0003)](../adr/0003-bounded-mcp-tool-set.md), [model-facing tool descriptions (01A-115)](01A-115-model-facing-tool-descriptions.md) |
+| GSA tools | [GSA tool description (01A-82)](01A-82-gsa-tool-description.md), [location comparison (01A-146)](01A-146-location-comparison.md), [place-name matching (01A-147)](01A-147-place-name-matching.md) |
+| NASA POWER tools | [NASA POWER MCP tool (01A-116)](01A-116-nasa-power-mcp-tool.md), [seasonal cycle and period comparison (01A-128)](01A-128-evidence-aware-analysis.md), [optional SQLite store](nasa-power-sqlite-store.md) |
+| Validation | [Source-appropriate access (01A-117)](01A-117-source-access-validation.md), [retrieval-to-decision boundary (01A-129)](01A-129-retrieval-analysis-decision-boundary.md) |
+| Deployment | [Docker (01A-213)](01A-213-docker.md), [HTTP transport (01A-214)](01A-214-http-transport.md), [partner deployment guide (01A-205)](../handoff/01A-205-partner-deployment-guide.md) |
+| Sprint 2 history | [Initial GSA server (01A-81)](01A-81-initial-gsa-server.md), [tool-name review (01A-113)](01A-113-gsa-tool-name-review.md), [test plan (01A-83)](01A-83-test-plan.md), [architecture validation (01A-94)](architecture-validation.md), and the section below |
+
+## History: Sprint 2 reference harness (01A-83, 01A-94)
+
+In Sprint 2 (September 2026) the team built a local MCP connection and an
+independent test harness for 01A-83 and 01A-94, with a minimal reference server
+so that validation could run before the data-backed server (01A-81) existed. The
+reference server exposes no data tools. The harness is still used: the probe and
+`tests/mcp/test_connection.py` check the MCP connection itself.
+
+### Run the demonstration
 
 From the repository root, with Python 3.12 installed:
 
@@ -41,7 +66,7 @@ Optional machine-readable evidence (also written on failure, exit code 1):
 .venv/bin/python -m scripts.mcp_validation.probe --output logs/mcp-local.json
 ```
 
-## Show the team server answering tool calls
+### Show the team server answering tool calls
 
 To see the team's own server answer real tool calls, run the demonstration script in the
 MCP environment:
@@ -55,7 +80,7 @@ lists the tools it offers and calls them with four inputs: a normal place, an ar
 place with no data and a place that is not stored. It changes nothing and needs no key,
 network access or LLM.
 
-## Validate the team server when ready
+### Probe the delivered server or another MCP server
 
 Supply its actual executable and argument list after `--`, for example:
 
@@ -78,7 +103,7 @@ SDK subprocess cleanup can add roughly 2–4 seconds after the timeout; the
 wall-clock budget must include cleanup. An empty discovery result is not evidence
 that the real GSA data-access tool has been implemented.
 
-## Files and responsibilities
+### Files and responsibilities
 
 | File | Purpose |
 |---|---|
@@ -111,7 +136,7 @@ reference connection harness, not real GSA tools or ClimateGPT integration.
 [01A-95](https://daencapstone.myjetbrains.com/youtrack/issue/01A-95) tracks real
 server/tool CI acceptance after the implementation handoff.
 
-## Sources
+### Sources
 
 - [Official Python SDK](https://github.com/modelcontextprotocol/python-sdk)
 - [SDK server concepts](https://py.sdk.modelcontextprotocol.io/servers/)

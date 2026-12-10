@@ -176,9 +176,9 @@ elsewhere share) still resolved to our place; that is corrected with
 
 Moved out of the repository on 11 November 2026 to keep the pull request
 small. Nothing was deleted: each file was copied, its SHA-256 compared, and
-only then removed. The files are in
-`~/Desktop/Capstone/evidence-archive/wt-draft-place-code-convention/` under
-the same relative paths and will be uploaded to SharePoint.
+only then removed. 16 of the 16 moved files are still in the repository's history; the table
+[Where each moved file is in history](#where-each-moved-file-is-in-history) gives the
+commit and path for each (read one with `git show <commit>:<path>`).
 
 | File | What it is | SHA-256 |
 |---|---|---|
@@ -206,3 +206,26 @@ the GeoNames rows the codes were built from
 (`docs/provenance/place_codes_sources/`, 57 lines). Those rows stay because
 GeoNames republishes its files daily, so a new download is not the same
 file, and the tests check the codes against them.
+
+## Where each moved file is in history
+
+File is relative to the experiment's original folder `docs/evaluation/draft-place-code-convention/`. Every commit listed is on `main`; read the file with `git show <commit>:<path>`. "Checksum only" means the file was never committed.
+
+| File | Commit | Path in that commit | SHA-256 |
+|---|---|---|---|
+| `astra-review-1.md` | `fcf21bdeb89809e3d3b7075ac8ded3e3dad040db` | `docs/evaluation/draft-place-code-convention/astra-review-1.md` | `0e0f955aff83d8f401968f4f2a4b8b7c3fa053d23f6a01f45afac39fc0103104` |
+| `astra-review-2.md` | `46ecd0ad50e68488b822f6e57c4dd4c581d8ee04` | `docs/evaluation/draft-place-code-convention/astra-review-2.md` | `fdf7e6678dd0cebff28821ce2025d35197abebcdd20140fe060b812291fb88b4` |
+| `astra-review-3.md` | `f44b4ec55559085ced3cdb7bcb3cf9666bb30518` | `docs/evaluation/draft-place-code-convention/astra-review-3.md` | `a94b05d08477e07ce64b87a5dc58ae138e0fb32c26ea0c129fbf49ca5383e9b5` |
+| `astra-review-4.md` | `8f6310ab82d59508d779f5b9a5d868888269e184` | `docs/evaluation/draft-place-code-convention/astra-review-4.md` | `3ead704eaaa99f26f4f8b8404d2e572a8e8b930a9b1ceac462e925723b17fa13` |
+| `astra-review-5.md` | `1f0c201565830d2d2be318bb31c745af95a5cb1d` | `docs/evaluation/draft-place-code-convention/astra-review-5.md` | `d5433c53b6c7a38f222d3abfc171219cefe13431997af19d991f9517344b2521` |
+| `astra-review-6-after-trim.md` | `e0b4eb3247865427b9170b8f6178a779d8f6a2ef` | `docs/evaluation/draft-place-code-convention/astra-review-latest.md` | `5cb1153227bdbbda25339f0e1bbd7c3c05c211155018e6d6b49be46a4f476a0b` |
+| `astra-review-stacked-1.md` | `5ebca52dd07b41839b416b056312c90bd8d2f8a1` | `docs/evaluation/draft-place-code-convention/astra-review-latest.md` | `f674170a23e6bc0f4854c68262bf8b38618fa3d9b5c540feab42a4cd244acc02` |
+| `note-only-stage/astra-review-1.md` | `2504280f0e2d0c723f2bff8d0aa56ffced034518` | `docs/evaluation/draft-place-code-convention/astra-review-1.md` | `add2105a7aac3fbac6db7178b1263090e6d37619b1e38af1342f4151e828edfb` |
+| `note-only-stage/astra-review-2.md` | `2504280f0e2d0c723f2bff8d0aa56ffced034518` | `docs/evaluation/draft-place-code-convention/astra-review-2.md` | `561e07534626b4aeda7c8a485e8cc374a2cbff85465a902dacb5d82a33017565` |
+| `note-only-stage/astra-review-3.md` | `2504280f0e2d0c723f2bff8d0aa56ffced034518` | `docs/evaluation/draft-place-code-convention/astra-review-3.md` | `912b972e3e2741fe27dccb6d101d1461b21e1720de069a1136dde37a576fdb9e` |
+| `sqlite-merge-trial.txt` | `013da4a30571d6c3f155d70a2baa4c66bfefe6d7` | `docs/evaluation/draft-place-code-convention/sqlite-merge-trial.txt` | `799056b6043ddb022cf7b89fb59a14ddd209cc9f2cc3c5752501d0972dd604a4` |
+| `sqlite-places-hook.patch` | `013da4a30571d6c3f155d70a2baa4c66bfefe6d7` | `docs/evaluation/draft-place-code-convention/sqlite-places-hook.patch` | `df9d9d5e13c6810642bacd7a2e973cce6971327f5f10f83bc9dd7e4f6950b06c` |
+| `stored-codes-stage/astra-review-1.md` | `f093573d22177fab510fcdd8af101c7e617197dd` | `docs/evaluation/draft-place-code-convention/astra-review-1.md` | `de14a8a6afcfe42662b56d96a16f76835696c8388b100de747ed77f2c7ab778e` |
+| `stored-codes-stage/astra-review-2.md` | `e66a0265623d069311ce8c8e11cf93a2fca9da2c` | `docs/evaluation/draft-place-code-convention/astra-review-2.md` | `57da1cdde69913645ab23cb4e44ef4baeb738b2c45e72cba952f09e131cda069` |
+| `stored-codes-stage/astra-review-3.md` | `c9c535015d656b93e8e84f4b45cbf67556c9e568` | `docs/evaluation/draft-place-code-convention/astra-review-3.md` | `ec460244066a572d9e2e887fb03543840b5ccc1b459e21b302bd073f54057574` |
+| `tests/fixtures/mcp/place_codes_outputs_main.json` | `c231ea0aa95c8f6b4618284f063d1c90b19b8d82` | `tests/fixtures/mcp/place_codes_outputs_main.json` | `e8e02d1865e62b22c12dd70608aae3b3f46944d14d08385fe4de7355ee504988` |

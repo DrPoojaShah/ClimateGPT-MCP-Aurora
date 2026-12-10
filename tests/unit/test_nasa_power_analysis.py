@@ -465,6 +465,17 @@ def test_incomplete_store_is_a_data_error_not_an_estimate(tmp_path):
         seasonal_cycle(OTHER, "solar_irradiance_all_sky", 2015, 2024, store)
 
 
+def test_duplicated_day_is_a_data_error_even_when_every_day_is_present(tmp_path):
+    store = build_store(tmp_path)
+    data_path = store / json.loads((store / "current.json").read_text())["data_path"]
+    lines = data_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    data_path.write_text(
+        "".join(lines + [lines[-1]]), encoding="utf-8"
+    )  # every day stored, the last one twice
+    with pytest.raises(NasaPowerDataError, match="incomplete"):
+        seasonal_cycle(OTHER, "solar_irradiance_all_sky", 2015, 2024, store)
+
+
 # ---------------------------------------------------------------- server tools
 
 

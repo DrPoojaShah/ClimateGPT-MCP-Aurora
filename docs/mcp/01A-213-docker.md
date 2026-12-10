@@ -50,7 +50,9 @@ curl http://127.0.0.1:8000/health
 The MCP endpoint is `http://<host>:8000/mcp`; the health check is `/health`;
 there is no authentication at the MCP layer (partner decision, 3 November 2026).
 Optional settings (see `docs/mcp/01A-214-http-transport.md`):
-`MCP_HTTP_ALLOWED_HOSTS`, and `MCP_PUBLISH_PORT` to publish another host port.
+`MCP_HTTP_ALLOWED_HOSTS`, `MCP_PUBLISH_PORT` to publish another host port, and
+`MCP_PUBLISH_ADDR` (default `127.0.0.1`) to publish on another interface, only
+behind the partner's authenticated gateway.
 
 Optional: `NASA_POWER_SQLITE=on` makes every tool read its data (NASA POWER,
 Global Solar Atlas, place lists) from the SQLite file built for the current
@@ -70,12 +72,16 @@ Stop it with `docker compose -f docker-compose.mcp.yml down`. Two people on the 
 ```bash
 export NASA_POWER_STORE_DIR=/srv/team-aurora/data/nasa_power_sprint3
 export MCP_DATA_GID=1008
-export CLIMATEGPT_TEAM_A_KEY=...            # your key; do not save it in a file
+mkdir -p out && sudo chown 10001 out        # once: the container runs as uid 10001
+docker compose -f docker-compose.mcp.yml --profile harness run --rm --entrypoint sh harness \
+  -c 'touch /app/out/.write-test && rm /app/out/.write-test' && echo "out is writable"
+read -rs CLIMATEGPT_TEAM_A_KEY && export CLIMATEGPT_TEAM_A_KEY   # paste the key; not shown, not in history
 docker compose -f docker-compose.mcp.yml --profile harness run --rm harness \
   --mode mcp --only Q01 --out /app/out/smoke.json
 ```
 
-Results are written to `./out`. The harness starts the server itself over stdio
+Results are written to `./out`, which must be writable by uid 10001 before the first run (the
+runner writes the result only after the model has answered). The harness starts the server itself over stdio
 inside its container, as the evaluation campaigns do. To run the tests in the
 harness image:
 
@@ -103,7 +109,7 @@ each tool in the before sample (`docs/evaluation/01A-223`).
 
 | Check | Expected |
 |---|---|
-| `docker compose -f docker-compose.mcp.yml build` | Both images build |
+| `docker compose -f docker-compose.mcp.yml --profile harness build` | Both images build (without `--profile harness`, only the server image) |
 | `docker compose -f docker-compose.mcp.yml ps` after `up -d` | the `mcp-server` service shows `healthy` |
 | `curl http://127.0.0.1:8000/health` | HTTP 200 |
 | Smoke test (section 5) | Four `PASS` lines: seven tools listed, all calls succeed, schemas equal, results equal over HTTP and stdio |

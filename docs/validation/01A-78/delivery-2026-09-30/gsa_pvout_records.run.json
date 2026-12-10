@@ -10,7 +10,7 @@
   "source_sha256_verified": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb",
   "inputs": {
     "source_archive": {
-      "path": "/Users/matt/Desktop/Capstone/team-aurora-task78-final/data/raw/gsa/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
+      "path": "data/raw/gsa/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip",
       "sha256": "97a206a0ba78ce4d0b08cb640003d0bc5c6066ffc79c63a5dd335bc3ec4852eb"
     },
     "source_manifest": {

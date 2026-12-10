@@ -429,3 +429,12 @@ export NASA_POWER_STORE=/srv/team-aurora/data/nasa_power_sprint3
 ```
 
 None of these commands sends a request to ClimateGPT.
+
+## Redaction (10 December 2026)
+
+For the final submission the `node` field (the name of the Mac that ran these files) was replaced with `team-mac`. The values the evidence reports are unchanged. SHA-256 before and after:
+
+| File | Before | After |
+|---|---|---|
+| `benchmark-mac.json` | `2a0e7ac01cfcbdaa95460bfb60b56af0684f743ceb3b1a90d4d450f3fe07af87` | `8354cbbf84f71547c536815beebca53301f1bd8b26b1ec185db365523e90652d` |
+| `replay-mac.json` | `d0284cb8e0d569179f2c5f2397e82882b5c238f46863f59e8329121b6a73117e` | `6f7ff26fcf851feb6f8680c20e5e4a22b042328a858d6b0d210c79c3aaedd412` |

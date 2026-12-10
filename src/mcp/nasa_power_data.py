@@ -6,7 +6,7 @@ import csv
 import json
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator, Sequence
 
@@ -430,8 +430,15 @@ def get_daily_records(
             "The published NASA POWER store is missing the requested records."
         )
 
-    expected = requested_days * len(parameters)
-    if len(matched) != expected:
+    # Exactly one record per requested parameter and day: a duplicated day must
+    # not stand in for a missing one, even when the row count matches.
+    expected_keys = {
+        (PARAMETER_CODES[name], (start + timedelta(days=offset)).isoformat())
+        for name in parameters
+        for offset in range(requested_days)
+    }
+    found_keys = [(record["layer"], str(record["period_start"])) for record in matched]
+    if len(found_keys) != len(set(found_keys)) or set(found_keys) != expected_keys:
         raise NasaPowerDataError(
             "The published NASA POWER store is incomplete for the request."
         )

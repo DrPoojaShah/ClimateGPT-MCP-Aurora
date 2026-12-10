@@ -4,7 +4,7 @@ Team Aurora — DAEN 690, Fall 2026 — Version 1.2 (25 September 2026)
 
 Welcome. This file explains how we work together in this repository: how to start a task, how to save and share your work, how we review each other's changes, and how a change reaches `main`. Read it once before your first change and come back to it whenever you are unsure. It applies to code, tests, and documents alike.
 
-The repository holds the ClimateGPT MCP project for Erasmus.ai. Our current data sources are Global Solar Atlas, with Surface PM2.5 as backup. Tasks live in YouTrack (this file is task 01A-21, under story 01A-19); GitHub holds the code, the documents, and the reviews.
+The repository holds the ClimateGPT MCP project for Erasmus.ai. Our data sources are Global Solar Atlas and NASA POWER (Surface PM2.5 was the Sprint 1 backup and is no longer used). Tasks live in YouTrack (this file is task 01A-21, under story 01A-19); GitHub holds the code, the documents, and the reviews.
 
 If a rule here stops working for the team, say so at stand-up and change this file through a pull request, the same way as any other change.
 
@@ -24,7 +24,7 @@ If a rule here stops working for the team, say so at stand-up and change this fi
 
 ### Your first day
 
-1. Clone the repository and follow the setup in Section 6. Run `pytest` and make sure it passes.
+1. Clone the repository and follow the setup in Section 6. Run `python -m pytest tests/unit` and make sure it passes.
 2. Pick your task in YouTrack and note its ID.
 3. Create a branch named after the task (Section 2), make your change in small commits (Section 3), push, and open a pull request (Section 4).
 4. Ask one teammate to review (Section 5). When they approve, squash and merge, delete the branch, and update the YouTrack task.
@@ -78,20 +78,18 @@ are now returned as null with a coverage flag, so callers can tell
 
 **Never commit:**
 
-- Secrets or credentials of any kind, including any API key or token. Keys go in `.env`, which is git-ignored; `.env.example` lists the variable names. If a key is committed by accident, tell the Scrum Master at once and rotate the key. Removing it from history is not enough.
-- Raw data downloads such as GeoTIFF or NetCDF files. `data/raw`, `data/external`, `data/interim` and `data/processed` are never committed. The README's "Data sources" section records where each dataset comes from and its licence; a checksum is added there when a file is downloaded.
+- Secrets or credentials of any kind, including any API key or token. Keys are exported in the shell when a run needs them and are never written to a file; `.env` (git-ignored, copied from `.env.example`) holds settings only. If a key is committed by accident, tell the Scrum Master at once and rotate the key. Removing it from history is not enough.
+- Raw data downloads such as GeoTIFF or NetCDF files. `data/raw`, `data/external` and `data/interim` are never committed, and `data/processed` holds only the small reference tables listed in the README (the stores live on the team VM). The README's "Data sources" section records where each dataset comes from and its licence; a checksum is added there when a file is downloaded.
 - Generated files: `__pycache__`, `.venv`, `logs/`, build output, editor settings.
 - Large binary files. Reports and slides belong in the team's shared drive.
 
-**Before every push,** run the local checks below. The PC-hosted runner also checks new commits on open PRs and posts `team-aurora/local-ci` after its next poll. A pending or absent status is not a pass. See [CI operations](scripts/ci/README.md) for deployment, isolation and dependency-bundle details:
+**Before every push,** run the local checks below. The VM runner also checks new commits on open PRs and posts `team-aurora/local-ci` after its next poll. A pending or absent status is not a pass. See [CI operations](scripts/ci/README.md) for deployment, isolation and dependency-bundle details:
 
 ```
-flake8 src tests
-black --check src tests
-pytest tests/unit
+bash scripts/check.sh
 ```
 
-Install the pinned check tools from `scripts/ci/tools.txt` in your development environment. `bash scripts/check.sh` runs the runner's fatal-error lint, formatting and unit-test checks locally. Runtime packages remain in `requirements.txt`; the PC's offline package bundle is maintained separately as described in the CI runbook.
+It runs the same checks as the runner: `flake8 src tests scripts/mcp_validation --select=E9,F63,F7,F82` (fatal errors only), `black --check src tests scripts/mcp_validation`, `pytest tests/unit`, and `pytest tests/mcp` in the MCP-only environment `.venv-mcp` (created as in the README; set `MCP_PYTHON` to use another interpreter). Install the pinned check tools with `pip install -r requirements-dev.txt`. Runtime packages remain in `requirements.txt`; the CI image's offline package bundle is maintained separately as described in the CI runbook.
 
 **Identity.** Commit under your real name and the email address linked to your GitHub account (`git config user.name "Your Name"`, `git config user.email "you@example.com"`) so your work is attributed to you.
 
@@ -174,7 +172,7 @@ Most disagreements are settled in the PR thread. If author and reviewer still di
 
 ## 6. Contribution guidelines
 
-**Setting up.** Clone the repository, create a virtual environment with `python -m venv .venv` and activate it, run `pip install -r requirements.txt`, copy `.env.example` to `.env` and fill in any keys you hold, then run `pytest`. When it passes, tell the Scrum Master so the team knows everyone can run the project.
+**Setting up.** Follow [Getting Started in the README](README.md#getting-started): Python 3.12, a main virtual environment with `requirements.txt`, `requirements-dev.txt` and the hash-locked `requirements-mcp.txt`, the MCP-only environment `.venv-mcp` that `scripts/check.sh` uses for the MCP suite, and `.env` copied from `.env.example` with the key left empty. Then run `python -m pytest tests/unit`. When it passes, tell the Scrum Master so the team knows everyone can run the project.
 
 ### Automatic Python formatting (one-time setup per checkout)
 
@@ -183,8 +181,8 @@ into your task branch (`git fetch origin`, then `git merge origin/main`). Resolv
 any conflicts before continuing. Updating `main` does not update existing task
 branches automatically.
 
-From the repository root, with your Python 3.11+ project virtual environment
-activated (Python 3.12 recommended to match the VM), run:
+From the repository root, with your Python 3.12 project virtual environment
+activated, run:
 
 ```sh
 python -m pip install -r requirements-dev.txt
@@ -227,7 +225,7 @@ and [pre-commit setup guide](https://pre-commit.com/#install).
 |---|---|
 | `src/` | The application code. |
 | `tests/` | Tests, mirroring the layout of `src/`. |
-| `data/` | `raw`, `external`, `interim`, `processed`. Never committed; the README says where the data comes from and how to fetch it. |
+| `data/` | `raw`, `external`, `interim`, `processed`. Not committed, except the small reference tables in `data/processed/`; the README says where the data come from and how to fetch or build them. |
 | `docker/` | Container setup for the MCP server (`docker/mcp/`), used with `docker-compose.mcp.yml` at the root. |
 | `docs/` | Documents kept with the code, including Architecture Decision Records in `docs/adr/`. |
 
@@ -237,7 +235,7 @@ and [pre-commit setup guide](https://pre-commit.com/#install).
 
 **Tasks and issues.** YouTrack is the backlog; we do not use GitHub Issues for planning. If you find a bug or an idea while working, create a YouTrack task and mention it at stand-up. A branch and PR follow from the task.
 
-**Licences and attribution.** Every data source has attribution requirements; the current sources (Global Solar Atlas, Surface PM2.5) are CC BY 4.0. Code that returns data must carry the source name, dataset title, reporting period, and URL in its response, and the README records the licence terms. Do not add a new data source without a feasibility note and an ADR.
+**Licences and attribution.** Every data source has attribution requirements; the current sources (Global Solar Atlas, NASA POWER) are CC BY 4.0. Code that returns data must carry the source name, dataset title, reporting period, and URL in its response, and the README records the licence terms. Do not add a new data source without a feasibility note and an ADR.
 
 **Communication.** Post PR links and review requests in the Team Climate A chat. Keep technical discussion in the PR so it is recorded. Bring anything that blocks you for more than a day to stand-up.
 
@@ -247,8 +245,8 @@ The repository is private on GitHub's free plan, so branch protection
 rules and rulesets are not available and GitHub Actions is disabled.
 The rules in this document are therefore enforced by convention:
 every change goes through a pull request with one approval, and the
-author runs `flake8 src tests`, `black --check src tests` and
-`pytest tests/unit` locally before requesting review. If the repository becomes public or
+author runs `bash scripts/check.sh` (fatal-error flake8, black,
+`pytest tests/unit` and `pytest tests/mcp`) locally before requesting review. If the repository becomes public or
 the plan changes, the administrator enables: require a pull request,
 1 approval, dismiss stale approvals, require conversation resolution,
 no force pushes, no deletions.

@@ -1,0 +1,14 @@
+# Optional: notebooks and the one-off Sprint 1 scripts
+# (src/preprocessing/extract_pilot_pvout.py, validate_pilot_pvout.py).
+# Install on top of requirements.txt, Python 3.12:
+#   pip install -r requirements.txt -r requirements-analysis.txt
+# The GSA notebooks also read the team's GSA data package through gsa_loader
+# (see notebooks/README.md); it is not a PyPI package.
+pandas==2.3.3
+geopandas==1.2.1
+scipy==1.18.1
+matplotlib==3.11.2
+adjustText==1.4.0
+duckdb==1.4.3
+notebook==7.6.6
+ipykernel==7.4.0

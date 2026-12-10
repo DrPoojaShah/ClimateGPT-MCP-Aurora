@@ -1,4 +1,8 @@
 import json
+import math
+import os
+import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -15,6 +19,10 @@ INPUT = ROOT / "data" / "processed" / "pilot_pvout_values.csv"
 OUTPUT = ROOT / "data" / "processed" / "pilot_pvout_api_validation.csv"
 
 API_URL = "https://api.globalsolaratlas.info/data/lta?loc={},{}"
+
+# A place passes when the API daily value is within this many percent of the
+# raster value (the 30 September 2026 run differed by less than 0.08%).
+TOLERANCE_PERCENT = 1.0
 
 
 # Five geographically varied pilot locations
@@ -39,6 +47,17 @@ def get_gsa_data(lat, lon):
         return json.loads(response.read().decode("utf-8")), url
 
 
+def status_for(percent_difference):
+    """Return "validated" only when the difference is within tolerance."""
+    if (
+        percent_difference is None
+        or not math.isfinite(percent_difference)
+        or percent_difference > TOLERANCE_PERCENT
+    ):
+        return "outside_tolerance"
+    return "validated"
+
+
 def main():
 
     print("Reading:", INPUT)
@@ -47,10 +66,14 @@ def main():
 
     selected = df[df["place"].isin(VALIDATION_PLACES)].copy()
 
-    if len(selected) != len(VALIDATION_PLACES):
-        found = set(selected["place"])
-        missing = [p for p in VALIDATION_PLACES if p not in found]
-        raise ValueError(f"Missing validation places: {missing}")
+    counts = selected["place"].value_counts()
+    missing = [p for p in VALIDATION_PLACES if p not in counts.index]
+    repeated = sorted(counts[counts > 1].index)
+    if missing or repeated:
+        raise ValueError(
+            f"Need exactly one row per validation place; missing {missing}, "
+            f"repeated {repeated}"
+        )
 
     results = []
 
@@ -75,13 +98,15 @@ def main():
             api_daily = api_annual_kwh_kwp / 365.0
 
             raster_daily = float(row["pvout_annual"])
+            if not math.isfinite(raster_daily) or raster_daily <= 0:
+                raise ValueError(
+                    f"raster value is not a positive number: {raster_daily}"
+                )
 
             difference = api_daily - raster_daily
             absolute_difference = abs(difference)
 
-            percent_difference = (
-                absolute_difference / raster_daily * 100 if raster_daily != 0 else None
-            )
+            percent_difference = absolute_difference / raster_daily * 100
 
             results.append(
                 {
@@ -95,7 +120,7 @@ def main():
                     "absolute_difference": absolute_difference,
                     "percent_difference": percent_difference,
                     "api_url": api_url,
-                    "status": "validated",
+                    "status": status_for(percent_difference),
                 }
             )
 
@@ -126,24 +151,37 @@ def main():
 
     result_df = pd.DataFrame(results)
 
-    OUTPUT.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    result_df.to_csv(
-        OUTPUT,
-        index=False,
-    )
-
     print("\n--------------------------------")
-    print("Validation completed")
-    print("--------------------------------")
     print(result_df.to_string(index=False))
 
-    print("\nOutput:")
-    print(OUTPUT)
+    failed = result_df[result_df["status"] != "validated"]
+    if not failed.empty:
+        # Keep the last good output; a failed run must not replace it.
+        print(f"\nValidation FAILED for {len(failed)} place(s); {OUTPUT} unchanged.")
+        return 1
+
+    # Write beside the target and swap in only a complete file.
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=OUTPUT.parent, suffix=".tmp")
+    os.close(handle)
+    try:
+        result_df.to_csv(temporary, index=False)
+        # Keep the permissions the published file had (mkstemp makes it 0600).
+        if OUTPUT.exists():
+            mode = OUTPUT.stat().st_mode & 0o777
+        else:
+            umask = os.umask(0)
+            os.umask(umask)
+            mode = 0o666 & ~umask
+        os.chmod(temporary, mode)
+        os.replace(temporary, OUTPUT)
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+    print("\nValidation passed for every place.")
+    print("Output:", OUTPUT)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

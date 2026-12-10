@@ -40,23 +40,19 @@ for file in sorted(root.rglob('*')):
         manifest['files'][str(file.relative_to(root))] = hashlib.sha256(file.read_bytes()).hexdigest()
 (root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 PY
-CI_INSTALL_IMAGE="$ci_image" python3 - <<'PY'
+# Rewrite the env file with the validated credentials (token and expected
+# login) plus the reviewed image; validate_env.render_installed is unit-tested.
+CI_INSTALL_IMAGE="$ci_image" CI_INSTALL_DEST="$ci_dest" python3 -B - <<'PY'
 import os
 from pathlib import Path
-import shlex
+import sys
+sys.path.insert(0, os.path.join(os.environ['CI_INSTALL_DEST'], 'ci'))
+import validate_env
 os.umask(0o077)
 target = Path('/etc/team-aurora-ci/env')
-source = target
-values = {}
-for line in source.read_text().splitlines():
-    if line.strip() and not line.lstrip().startswith('#'):
-        for assignment in shlex.split(line):
-            key, value = assignment.split('=', 1)
-            values[key] = value
-token = values['GITHUB_TOKEN']
-assert token and '\n' not in token and ' ' not in token
+values = validate_env.validate(target)
 temporary = target.with_suffix('.new')
-temporary.write_text('GITHUB_TOKEN=' + token + '\nCI_IMAGE=' + os.environ['CI_INSTALL_IMAGE'] + '\n')
+temporary.write_text(validate_env.render_installed(values, os.environ['CI_INSTALL_IMAGE']))
 temporary.chmod(0o600)
 temporary.replace(target)
 PY

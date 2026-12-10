@@ -136,6 +136,11 @@ def load_daily_series(
         ):
             typed = _typed_row(row)
             day = date.fromisoformat(typed["date"])
+            if day in values:
+                # One record per day: a duplicate must not overwrite silently.
+                raise NasaPowerDataError(
+                    "The published NASA POWER store is incomplete for the request."
+                )
             values[day] = typed["value"] if typed["status"] == "available" else None
             provisional[day] = typed["provisional"]
             if template is None:

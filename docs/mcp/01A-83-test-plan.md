@@ -2,7 +2,7 @@
 
 > **Historical contract notice:** This document records the GSA-only contract at the time of its task. Task 01A-116 later replaced the `list_global_solar_atlas_available_pv_power_potential_geographies` tool with `list_available_solar_and_weather_data_sources_and_locations`. See `docs/mcp/01A-116-nasa-power-mcp-tool.md` for the current contract.
 
-Updated September 30, 2026. In Progress; data-backed cases use real 01A-77 records (see the September 30 section); the server-to-pipeline comparison is recorded below.
+Updated September 30, 2026 (status at that date: in progress; the task was later completed and this document is kept as the historical record). Data-backed cases use real 01A-77 records (see the September 30 section); the server-to-pipeline comparison is recorded below.
 
 ## Verified inputs
 

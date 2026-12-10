@@ -8,7 +8,7 @@ All **20 controller/container/credential regression tests passed** on aurora in 
 sha256:7b457667088b0ec4f47955c7409cc3e2693a7187677a1a5c293b2044c0401a40
 ```
 
-Installed root-owned release: `/opt/team-aurora-ci-releases/20260925T170545Z`. School credential identity was verified as Matt2434 and provisioned root-only (0600). PC scheduler retirement was confirmed before starting the VM controller: timer disabled/inactive, controller inactive, no CI containers or inflight records. The prior PC release remains available for rollback.
+Installed root-owned release: `/opt/team-aurora-ci-releases/20260925T170545Z`. School credential identity was verified as the team's school CI account and provisioned root-only (0600). PC scheduler retirement was confirmed before starting the VM controller: timer disabled/inactive, controller inactive, no CI containers or inflight records. The prior PC release remains available for rollback.
 
 First VM poll: 17:11:49–17:14:28 UTC. All nine then-open PR head commits received `team-aurora/local-ci` results, with zero infrastructure errors. PRs #13, #19, #20, #21 and #22 passed; #23, #25, #26 and #27 failed checks. GitHub API responses confirmed exact-head results after cutover. PR #27's 24 unit tests passed; inherited formatting failures remain. CI migration does not resolve unrelated PR failures.
 
@@ -45,7 +45,7 @@ Tests must exercise container isolation, actual pass/fail, offline geospatial/Du
 
 ## Provision and install
 
-Create root-only `/etc/team-aurora-ci` and securely provision `/etc/team-aurora-ci/env` (regular file, root-owned, mode 0600) with the existing approved school `GITHUB_TOKEN`. Transfer only the required credential over authenticated encrypted channels without terminal output, shell history or logs. Do not copy a personal account credential or the whole application environment. The controller checks that the API identity is Matt2434.
+Create root-only `/etc/team-aurora-ci` and securely provision `/etc/team-aurora-ci/env` (regular file, root-owned, mode 0600) with the existing approved school `GITHUB_TOKEN`. Transfer only the required credential over authenticated encrypted channels without terminal output, shell history or logs. Do not copy a personal account credential or the whole application environment. Add `CI_EXPECTED_LOGIN=<the team's school CI account>` to the same file; the controller checks that the API identity matches it.
 
 Run `sudo bash scripts/ci/install.sh` from reviewed staging. It selects a root-owned versioned release and immutable image ID; the VM timer must remain stopped until cutover. Verify installed manifest, unit configuration and credential permissions without printing the env file.
 

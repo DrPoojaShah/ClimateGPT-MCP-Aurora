@@ -1,6 +1,6 @@
 # Team Aurora — ClimateGPT MCP Data Integration
 
-Team Aurora is working with Erasmus.ai on a George Mason University DAEN 690 Capstone project that expands ClimateGPT through Model Context Protocol (MCP) data integrations. ClimateGPT answers solar and weather questions by calling a bounded set of MCP tools that read validated, versioned Global Solar Atlas (GSA) and NASA POWER data, and every answer keeps its source, units and provenance.
+Team Aurora is working with Erasmus.ai on a George Mason University DAEN 690 Capstone project that expands ClimateGPT through Model Context Protocol (MCP) data integrations. ClimateGPT answers solar and weather questions by calling a bounded set of MCP tools that read validated, versioned Global Solar Atlas (GSA) and NASA POWER data. Every tool result carries its source, units, provenance and explicit limits; how often ClimateGPT's answers use them correctly is measured in [Results](#results).
 
 This repository started from the GMU DAEN capstone template. Section [Team Customization](#team-customization) lists where and why it differs from that template.
 
@@ -35,8 +35,8 @@ The project is complete (Fall 2026, Sprint 5): the MCP server, the data workflow
 
 | Area | Status |
 |---|---|
-| Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 through the latest validated date) in a versioned store on the team VM |
-| Data updates | NASA POWER updated automatically every day, with a weekly refresh of revised values; GSA checked for new releases by a validated update workflow |
+| Data | GSA PVOUT for 26 pilot places and the Virginia area; NASA POWER daily data (7 parameters, 26 places, 2001 to late October 2026) in a versioned store on the team VM. Version `nasa-power-daily-20261027-r20261030T061501236256Z` (published 30 October 2026) was frozen for both evaluation campaigns |
+| Data updates | Built and run during the project: a daily NASA POWER update with a weekly refresh of revised values, and a validated GSA release check. The NASA POWER schedule was paused on 30 October 2026 for the evaluation campaigns and not resumed; after handover Erasmus.ai runs the same jobs in its own environment ([01A-206](docs/updates/01A-206-data-jobs-operations.md)) |
 | MCP server | Seven tools over stdio or HTTP; Docker packaging (01A-213), HTTP transport (01A-214) and partner deployment guide (01A-205) |
 | Evaluation | Campaign 1 (baseline vs MCP, human-reviewed final verdicts) and Campaign 2 (optimised MCP, automatic grading) complete |
 | Testing | Testing methodology (01A-133), detailed and negative test cases (01A-134, 01A-135), requirements traceability (01A-132), end-to-end test plan (01A-137) |
@@ -51,7 +51,7 @@ Tasks and progress were tracked in YouTrack (project 01A).
 | MCP server for local use | MCP server over stdio and HTTP, packaged in Docker | The partner asked for a deployable server (authentication stays in a separate layer, agreed 3 November) |
 | Course template stack (Flask, PostgreSQL, nginx, Kubernetes) | Removed | ClimateGPT is the user interface; the data are files and SQLite on the team VM (see Team Customization) |
 | GitHub Actions CI | Checks run on the school VM | The organization disables Actions and the data live on the VM |
-| One evaluation run | Two campaigns (277 questions × 3 = 831 runs each) | Campaign 2 measured the partner's request-size changes |
+| One evaluation run | Two campaigns of 277 questions × 3 repeats: Campaign 1 with 831 baseline and 831 MCP runs, Campaign 2 with 831 MCP runs | Campaign 2 measured the partner's request-size changes |
 
 ---
 
@@ -113,7 +113,7 @@ Raw downloads are never committed (see `.gitignore` and `CONTRIBUTING.md`). When
 
 | Source | How | Details |
 |---|---|---|
-| NASA POWER | Scheduled job on the team VM, Monday to Saturday at 06:15 UTC; on Sunday the same job re-fetches the last 120 days to take NASA's revised values. Each run writes a new version, validates it and only then switches the current pointer; a failed run leaves the data unchanged. The last five versions are kept. | [01A-99 workflow](docs/updates/01A-99-nasa-power-data-update-workflow.md), [01A-109 configuration](docs/updates/01A-109-nasa-power-sprint3-configuration.md), [01A-110 validation](docs/updates/01A-110-nasa-power-data-validation.md), [01A-206 operations note](docs/updates/01A-206-data-jobs-operations.md) |
+| NASA POWER | During the project a scheduled job on the team VM ran Monday to Saturday at 06:15 UTC; on Sunday the same job re-fetched the last 120 days to take NASA's revised values. The schedule was paused on 30 October 2026 so that both campaigns used one frozen version; after handover the partner runs the job itself. Each run writes a new version, validates it and only then switches the current pointer; a failed run leaves the data unchanged. The last five versions are kept. | [01A-99 workflow](docs/updates/01A-99-nasa-power-data-update-workflow.md), [01A-109 configuration](docs/updates/01A-109-nasa-power-sprint3-configuration.md), [01A-110 validation](docs/updates/01A-110-nasa-power-data-validation.md), [01A-206 operations note](docs/updates/01A-206-data-jobs-operations.md) |
 | Global Solar Atlas | GSA is a long-term average that changes only with a new release. The update workflow checks the source for a change, validates a candidate and keeps the current validated version until the candidate passes. | `src/preprocessing/gsa_update_workflow.py` (01A-98), `src/preprocessing/gsa_versioning.py` (01A-93) |
 
 ### Solar and Weather MCP Tools
@@ -204,7 +204,7 @@ For details see the [GSA tool description](docs/mcp/01A-82-gsa-tool-description.
 ├── LICENSE
 ├── README.md
 ├── docker-compose.mcp.yml
-├── requirements.txt, requirements-dev.txt, requirements-mcp.in, requirements-mcp.txt
+├── requirements.txt, requirements-dev.txt, requirements-mcp.in, requirements-mcp.txt, requirements-analysis.txt
 └── setup.py
 ```
 
@@ -255,6 +255,7 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 | `requirements.txt` | Python packages for the data pipelines |
 | `requirements-dev.txt` | Development and QA tools (shared with the CI runner) |
 | `requirements-mcp.in`, `requirements-mcp.txt` | MCP environment; the `.txt` file is pinned with hashes |
+| `requirements-analysis.txt` | Optional packages for the notebooks and the one-off Sprint 1 scripts |
 | `setup.py` | Makes `src/` installable with `pip install -e .` |
 | `docker-compose.mcp.yml` | Starts the MCP server in Docker and runs the test harness on request |
 
@@ -267,7 +268,8 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 - Python 3.12, the version the VM CI runner uses (`scripts/ci/Dockerfile`). Pinned packages such as `pyarrow==21.0.0` do not install on Python 3.14, so create environments with `python3.12`, not a generic `python`
 - Git
 - Node.js, only to open the MCP Inspector
-- Access to the team VM and the GMU VPN, for the shared NASA POWER store and the ClimateGPT runs
+- Access to the team VM and the GMU VPN, only for the team's shared NASA POWER store (you can build your own, see [Build the NASA POWER store locally](#build-the-nasa-power-store-locally))
+- A ClimateGPT key, only for the evaluation runs
 - Docker and Docker Compose (optional)
 
 ### Initial Setup
@@ -275,25 +277,28 @@ pytest suites: fast unit tests, integration tests on real data, MCP server tests
 ```bash
 git clone https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora.git
 cd 202670-001-Team-Aurora
-python3.12 -m venv .venv && source .venv/bin/activate   # Windows: py -3.12 -m venv .venv
+python3.12 -m venv .venv && source .venv/bin/activate   # Windows: use WSL 2 (the runner uses POSIX file locks)
 pip install -r requirements.txt -r requirements-dev.txt   # pinned versions, same as the VM CI runner
-pip install --require-hashes -r requirements-mcp.txt
-cp .env.example .env                                # fill in any keys you hold
+pip install --require-hashes -r requirements-mcp.txt      # MCP SDK, needed by unit tests that import the server
+cp .env.example .env      # settings only: leave the key empty and export it in your shell
 python -m pytest tests/unit
 ```
 
-The main environment targets Python 3.12. The Aurora VM has only Python 3.14, where `pyarrow==21.0.0` does not build; the team's VM test environment uses pyarrow 26 instead. The MCP-only environment below can use `python3`.
+The main environment targets Python 3.12. The MCP lock file pins pytest 9.1.1, which replaces the 9.0.2 from `requirements-dev.txt` in this environment; the suites pass with either. The Aurora VM has only Python 3.14, where `pyarrow==21.0.0` does not build; the team's VM test environment uses pyarrow 26 instead. The MCP-only environment below also uses Python 3.12, the version its lock file was compiled for.
 
-The one-off preprocessing script `src/preprocessing/extract_pilot_pvout.py` also needs pandas, which is not in `requirements.txt`: run `pip install pandas` before using it.
+The notebooks and the one-off Sprint 1 scripts `src/preprocessing/extract_pilot_pvout.py` and `src/preprocessing/validate_pilot_pvout.py` need analysis packages (pandas, GeoPandas, SciPy, matplotlib, Jupyter) that are not in `requirements.txt`: run `pip install -r requirements-analysis.txt`. The GSA notebooks also need the team's GSA data package (see [`notebooks/README.md`](notebooks/README.md)).
 
 MCP environment and server check:
 
 ```bash
-python3 -m venv .venv-mcp
+python3.12 -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install --require-hashes -r requirements-mcp.txt
-.venv-mcp/bin/python -m scripts.mcp_validation.probe
+.venv-mcp/bin/python -m scripts.mcp_validation.demo        # starts src/mcp/server.py, lists the 7 tools and makes four example calls
+.venv-mcp/bin/python -m scripts.mcp_validation.probe -- .venv-mcp/bin/python -m src.mcp.server   # protocol check against the same server
 .venv-mcp/bin/python -m pytest tests/mcp -q
 ```
+
+The demo needs no key, network or LLM. GSA tools answer from the committed pilot data; NASA POWER tools need a store (see below).
 
 Open the server in the MCP Inspector:
 
@@ -307,9 +312,21 @@ Run the server over HTTP instead of stdio. Endpoint: `http://127.0.0.1:8000/mcp`
 .venv-mcp/bin/python -m src.mcp.server --transport http
 ```
 
-HTTP settings: `MCP_HTTP_HOST` defaults to `127.0.0.1`, `MCP_HTTP_PORT` to `8000`, and `MCP_HTTP_PATH` to `/mcp`. `MCP_HTTP_ALLOWED_HOSTS` is optional. In Docker, set the host to `0.0.0.0`; use `MCP_PUBLISH_PORT` to change the published host port. Check server health with `curl http://127.0.0.1:8000/health`.
+HTTP settings: `MCP_HTTP_HOST` defaults to `127.0.0.1`, `MCP_HTTP_PORT` to `8000`, and `MCP_HTTP_PATH` to `/mcp`. `MCP_HTTP_ALLOWED_HOSTS` is optional. In Docker, set the host to `0.0.0.0`; use `MCP_PUBLISH_PORT` to change the published host port. Compose publishes it on `127.0.0.1` only; `MCP_PUBLISH_ADDR` changes that, for use behind the partner's authenticated gateway. Check server health with `curl http://127.0.0.1:8000/health`.
 
-ClimateGPT runs need `CLIMATEGPT_BASE_URL`, `CLIMATEGPT_MODEL` and `CLIMATEGPT_TEAM_A_KEY` in the environment. Keys are never written to files or logs.
+ClimateGPT runs need `CLIMATEGPT_TEAM_A_KEY` in the environment: read it without echo (`read -rs CLIMATEGPT_TEAM_A_KEY && export CLIMATEGPT_TEAM_A_KEY`) rather than typing it into a command line. `CLIMATEGPT_BASE_URL` and `CLIMATEGPT_MODEL` default to the values in `.env.example`, and the runner refuses any other endpoint or model. The runner never writes the key to its output or logs. (The team's campaign launchers on the project VM loaded it from a root-managed file outside the repository, `/etc/team-aurora/.env`; that file is not part of the handover.)
+
+### Build the NASA POWER store locally
+
+The NASA POWER tools read a versioned store. Without access to the team VM, build your own copy from the public NASA POWER API (standard library only, so the MCP environment is enough; the first full load of 26 places × 7 parameters from 2001 sends one API request per place and year, 676 in all for 2001 to 2026, with a pause between each; a test build on 10 December 2026 took about 20 minutes and used 273 MB):
+
+```bash
+export NASA_POWER_STORE_DIR="$PWD/data/processed/nasa_power_sprint3"
+.venv-mcp/bin/python -m src.preprocessing.nasa_power_update --config config/nasa_power_sprint3.json --store "$NASA_POWER_STORE_DIR"
+.venv-mcp/bin/python scripts/validation/check_nasa_power_store.py --store "$NASA_POWER_STORE_DIR" --config config/nasa_power_sprint3.json --out /tmp/nasa-power-validation.json
+```
+
+The server reads `data/processed/nasa_power_sprint3` by default. The update and refresh schedule the team used is in the [partner deployment guide](docs/handoff/01A-205-partner-deployment-guide.md) (section 9).
 
 ---
 
@@ -349,12 +366,12 @@ The full rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 |---|---|
 | Unit tests | `python -m pytest tests/unit` |
 | MCP server tests | `.venv-mcp/bin/python -m pytest tests/mcp -q` |
-| Integration tests (real data) | `python -m pytest tests/integration` |
+| Integration tests (real data) | `GSA_RUN_REAL_DATA_TESTS=1 python -m pytest tests/integration` (needs the GSA provider ZIP in `data/raw/gsa/`, downloaded with `python -m src.preprocessing.acquire_gsa download --layer PVOUT_LTAy`; without the variable the six tests are skipped) |
 | Data store validation | `python scripts/validation/check_nasa_power_store.py --store /srv/team-aurora/data/nasa_power_sprint3 --config config/nasa_power_sprint3.json --out /tmp/nasa-power-validation.json` (shared store on the VM) |
 | Requirements traceability | `python scripts/validation/check_traceability_matrix.py docs/testing/01A-132-requirements-traceability/traceability_matrix.csv` |
 | Baseline vs MCP evaluation | `.venv-mcp/bin/python -m scripts.integration.climategpt_mcp_nl --mode baseline --set smoke --out /tmp/baseline-smoke.json` (use `--mode mcp` for the MCP run; needs the ClimateGPT variables; see [`docs/evaluation/01A-152/README.md`](docs/evaluation/01A-152/README.md)) |
 
-Every open pull request is checked by the VM CI runner, which posts the `team-aurora/local-ci` status (formatting check and unit tests with coverage). The test approach is in the [testing methodology (01A-133)](docs/testing/01A-133-testing-methodology) and the [Sprint 4 end-to-end test plan (01A-137)](docs/testing/01A-137-sprint4-e2e-test-plan).
+Every open pull request is checked by the VM CI runner, which posts the `team-aurora/local-ci` status: black formatting, fatal-error flake8 (`--select=E9,F63,F7,F82`) on `src`, `tests` and `scripts/mcp_validation`, the unit tests and the MCP tests. `scripts/check.sh` runs the same checks locally. The test approach is in the [testing methodology (01A-133)](docs/testing/01A-133-testing-methodology) and the [Sprint 4 end-to-end test plan (01A-137)](docs/testing/01A-137-sprint4-e2e-test-plan).
 
 ---
 
@@ -395,7 +412,7 @@ How we branch, commit, open pull requests and review each other's work is docume
 - **Git Documentation:** https://git-scm.com/doc
 - **Docker Documentation:** https://docs.docker.com/
 - **Python Best Practices:** https://docs.python-guide.org/
-- **MCP validation guide (this repository):** [docs/mcp/README.md](docs/mcp/README.md)
+- **MCP server and validation guide (this repository):** [docs/mcp/README.md](docs/mcp/README.md)
 
 ---
 

@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import re
 import shlex
 import stat
 import sys
@@ -22,6 +23,23 @@ def validate(path):
     token = values.get("GITHUB_TOKEN", "")
     if not token or any(c.isspace() for c in token) or "\x00" in token:
         raise ValueError("Missing or invalid GITHUB_TOKEN")
+    login = values.get("CI_EXPECTED_LOGIN", "")
+    if not login or any(c.isspace() for c in login) or "\x00" in login:
+        raise ValueError("Missing or invalid CI_EXPECTED_LOGIN")
+    return values
+
+
+def render_installed(values, image):
+    """Return the env file the installer writes: the credentials it validated
+    plus the reviewed image. Nothing the controller needs may be dropped."""
+    # Same contract as the controller (scripts/ci_status.py).
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise ValueError("Invalid CI image id")
+    return (
+        f"GITHUB_TOKEN={values['GITHUB_TOKEN']}\n"
+        f"CI_EXPECTED_LOGIN={values['CI_EXPECTED_LOGIN']}\n"
+        f"CI_IMAGE={image}\n"
+    )
 
 
 if __name__ == "__main__":
@@ -32,6 +50,7 @@ if __name__ == "__main__":
     except (OSError, ValueError, IndexError):
         sys.exit(
             "Provision /etc/team-aurora-ci/env as a root-owned regular file "
-            "with mode 0600 and a valid GITHUB_TOKEN before installing. "
+            "with mode 0600, a valid GITHUB_TOKEN and CI_EXPECTED_LOGIN "
+            "(the GitHub login the token belongs to) before installing. "
             "No services were changed."
         )

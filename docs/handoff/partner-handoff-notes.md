@@ -8,7 +8,7 @@ For Erasmus.ai. One page: what is delivered, how to run it, and what it cannot y
 |---|---|---|
 | MCP server | Seven read-only tools over Global Solar Atlas (GSA) and NASA POWER data, served over MCP Streamable HTTP | src/mcp/, docker/mcp/Dockerfile, docker-compose.mcp.yml |
 | Test harness | Evaluation runner (with and without the tools) and the automated tests | scripts/integration/climategpt_mcp_nl.py, tests/ |
-| Data and update jobs | GSA records for 26 prepared places and the Virginia area; NASA POWER daily store (7 parameters, 26 places, 2001 to today) with a daily update job | data/, src/preprocessing/, docs/updates/ |
+| Data and update jobs | GSA records for 26 prepared places and the Virginia area; NASA POWER daily store (7 parameters, 26 places, 2001 to late October 2026; version `nasa-power-daily-20261027-r20261030T061501236256Z`, frozen for both campaigns) and its daily update job (paused on the team VM since 30 October 2026; the partner runs it after handover) | data/, src/preprocessing/, docs/updates/ |
 | Question bank | 277 questions with expected answers and criteria | docs/testing/01A-151-question-generation/question_bank.csv |
 | Evaluation evidence | Campaign 1 (with and without MCP) and Campaign 2 (MCP only), frozen | docs/evaluation/01A-171/, 01A-172/, 01A-174/, 01A-182/ |
 | Guides | Full deployment guide, Docker page, HTTP transport page | docs/handoff/01A-205-partner-deployment-guide.md, docs/mcp/01A-213-docker.md, docs/mcp/01A-214-http-transport.md |

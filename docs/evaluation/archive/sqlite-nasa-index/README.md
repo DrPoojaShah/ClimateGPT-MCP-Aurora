@@ -456,11 +456,11 @@ build commands above.
 To keep the pull request small, the bulky evidence was moved out of the
 repository on 11 November 2026. Nothing was deleted: every file below was
 copied, compared byte for byte, and only then removed from the branch. It is
-also still in the branch history (last present at `36da1ee`).
+also still in the repository's history, except the files marked below.
 
-* **Where now:** `~/Desktop/Capstone/evidence-archive/wt-draft-sqlite-nasa-index/`
-  on Matt's Mac, with the same relative paths. **It will be uploaded to
-  SharePoint** (not uploaded yet).
+* **Where now:** 46 of the 53 moved files are still in the repository's history; the table
+  [Where each moved file is in history](#where-each-moved-file-is-in-history) gives the
+  commit and path for each (read one with `git show <commit>:<path>`). The others were never committed; the repository keeps only their checksums.
 * **What stays in the repository:** this README, the summaries of the replay
   and the benchmarks (each names the SHA-256 of its full file), the manifests
   and `verify` reports with the checksums, the latest Astra review and the
@@ -520,3 +520,72 @@ also still in the branch history (last present at `36da1ee`).
 | `superseded-b6f7ff6-benchmarks/build-time-vm.txt` | `ed366e875dbb1990e16d6990367817726bd70e1883a9773c21875b510ef494d6` |
 | `superseded-b6f7ff6-benchmarks/build-time-vm-x10.txt` | `ec7013c4cfd2f8c02db3bcd0aeccfe3bfcbc42ab03c3d86cda97c151ac4b4d9b` |
 | `run-vm-8f74fdd.txt` | `4a7cedd740d9dbe647c66bfe40f9c88f96aeea3dd36696cb24ba4ee02aa06fcd` |
+
+## Redaction (10 December 2026)
+
+For the final submission the `node` field (the name of the Mac that ran these files) was replaced with `team-mac`. The values the evidence reports are unchanged. SHA-256 before and after:
+
+| File | Before | After |
+|---|---|---|
+| `benchmark-mac-summary.json` | `99e2e14684c7b3a6d6a49fb130b5f1d2b6f012f8a8c6e5943ca082dbcc06ea89` | `d23f30e8b7fe3171aca4d0252914e0672c07c5cb639c13557c4ee7b9cfec29e4` |
+| `replay-mac-summary.json` | `0aa3600af6d75c3ab5a2634da82a9c84be1f026206e1799fc3dea8ab84dc83d3` | `29b4454a2f7acb43eec391ecbe74923a782bff9d174228c220685d279bbc7721` |
+
+## Where each moved file is in history
+
+File is relative to the experiment's original folder `docs/evaluation/draft-sqlite-nasa-index/`. Every commit listed is on `main`; read the file with `git show <commit>:<path>`. "Checksum only" means the file was never committed.
+
+| File | Commit | Path in that commit | SHA-256 |
+|---|---|---|---|
+| `astra-review-1.md` | `a0658ba030f4e5860a117f9c539bfc45d2d34a9b` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-1.md` | `5f53b4d0548e7cb1a4f32e1f9461861200ba5bd13db534240d2ecd2c4ce9ca07` |
+| `astra-review-2.md` | `ccaf2b0aae2f5697dd6c512707277c280383a8eb` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-2.md` | `3f753d16be5588f7a50d0944261740d36879a30afbf4c4fba80e177c6be6d45c` |
+| `astra-review-3.md` | `36da1ee6d85eeece5d27ea2e9ac73a2350281505` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-3.md` | `21c576a6febe64d3167ea88855e8c8d9afc5716579b0a0623b12e2c406ea4c4d` |
+| `astra-review-4.md` | `8f74fdd6440a5397550d704eddcf508ea562f8b4` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-4.md` | `91f356ab59d179846402f083602ad99d516c391d724dbb5df71852073a44f8dc` |
+| `benchmark-mac.json` | `2709edd59999d9cb3f86fcabba03a47b0d284987` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-mac.json` | `d8a7fa7b65a8736ae35343e43a467a9095d58d37dc9d3466ee70924743012c61` |
+| `benchmark-vm-x10.json` | `2709edd59999d9cb3f86fcabba03a47b0d284987` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm-x10.json` | `f737cce2e632ef751f9607cc1bd95979930fb1e1c3cbdd4b1cccef3c9a7d5030` |
+| `benchmark-vm.json` | `2709edd59999d9cb3f86fcabba03a47b0d284987` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm.json` | `8ed122c0b8643af90a5443501cfadc984ad8940d86a42be5e72e54068634eae9` |
+| `build-vm-x10.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-vm-x10.json` | `0940b8af500de3a85524fd7c16a33002f1852ee6d8f9bc440d46e5b5d4c751ac` |
+| `build-vm.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-vm.json` | `6b3992f42d79d1dc37994c702cb032365becc7f93f7342a835efc75a76539dea` |
+| `nasa-power-only-stage/astra-review-1.md` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-1.md` | `80f16f782527936bf459bd26a92a4563dff91281f2f31e80550c888d0afe8f67` |
+| `nasa-power-only-stage/astra-review-2.md` | `e0bdb65d50923427b44a6b0f45828b4512f9bb9d` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-2.md` | `91c0b050f7bef4bda114b86e996f3079ec9bc176d711732ae4fb35b46729439e` |
+| `nasa-power-only-stage/astra-review-3.md` | `8b4fac9be5ea2959a4cef97f35b302b4bfc0aff1` | `docs/evaluation/draft-sqlite-nasa-index/astra-review-3.md` | `7b4f6f32ccdb420fb4bb90dc02cff9225e6008e52890531bec5e4d76f937d4d2` |
+| `nasa-power-only-stage/benchmark-mac.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-mac.json` | `f82344d7064f66a5a3b58eb57a596b8d26641818230232b4a3c09c46f2b9a77d` |
+| `nasa-power-only-stage/benchmark-vm-6005664.json` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm-6005664.json` | `f5952c563d40fcca57de48a6894ae9cfda34f324dd38b1f822f7469edb767e92` |
+| `nasa-power-only-stage/benchmark-vm-x10.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm-x10.json` | `3225b7e66de261fa3a15dcc6c14ffd796c4be7ce136dad6d11b92b4d518f830e` |
+| `nasa-power-only-stage/benchmark-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm.json` | `a22e29679ccc77534e23d65c0062fb8cdc54672f87a12882ce409b1836dcde10` |
+| `nasa-power-only-stage/build-memory-vm.txt` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/build-memory-vm.txt` | `577add8a1d9092a5098fa4ba068fc14fe9015c28a4528f55e9acca88ec0db13e` |
+| `nasa-power-only-stage/build-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/build-vm.json` | `69aa01cd4d8c3c0978101ece0510ce092099f3daeae8f1533d30c66fd5219f97` |
+| `nasa-power-only-stage/manifest-vm-x10.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/manifest-vm-x10.json` | `77eb75e2652b0b80a019328851873b31888da488bcab45f62ed27206f621cbb1` |
+| `nasa-power-only-stage/manifest-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/build-vm.json` | `69aa01cd4d8c3c0978101ece0510ce092099f3daeae8f1533d30c66fd5219f97` |
+| `nasa-power-only-stage/replay-mac.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/replay-mac.json` | `c87456b350e600caff2577a443af6e8555a6611b55139e63a60d05f62ed3c055` |
+| `nasa-power-only-stage/replay-vm-6005664.json` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/replay-vm-6005664.json` | `7d71e5afea30cd97e3fca5f4d05ecdf0f58636084fb2a69813c4f4775fbb1f6b` |
+| `nasa-power-only-stage/replay-vm-e0bdb65.json` | `c52181755367de0f197d7d097bbfe342392e8be9` | `docs/evaluation/draft-sqlite-nasa-index/replay-vm-e0bdb65.json` | `70ed6a076d1f6ac6f7e19aff1f556939d5ef64f463003d3116877877f6179994` |
+| `nasa-power-only-stage/replay-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/replay-vm.json` | `5a3d05af275df934b6dc848ae2ad4a440ae547b89b65c850b246c8878eb2def1` |
+| `nasa-power-only-stage/run-vm-6005664.txt` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-6005664.txt` | `c8f5d2bd2e6c435da845c04212dd7acdd249fed7417040cecbccb521414805d4` |
+| `nasa-power-only-stage/run-vm-e0bdb65.txt` | `c52181755367de0f197d7d097bbfe342392e8be9` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-e0bdb65.txt` | `6ffebc86b95e299153b2fb6a2a3737bebcaab20ede509b38226a04f4947bb2c9` |
+| `nasa-power-only-stage/run-vm-x10.txt` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-x10.txt` | `eee8be80ab874a5df13ce98b55e276348ff25f6536d88e4cc3350a82ed8e4ef2` |
+| `nasa-power-only-stage/run-vm.txt` | `03da21f4b9192634bb7101733fa17bc5c346e03a` | `docs/evaluation/draft-sqlite-nasa-index/run-vm.txt` | `6da9a416d01a89d2c3fbb9082268a25ec3c190c6d1d889f5c3863932d7ca17e6` |
+| `nasa-power-only-stage/scale-x10-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/scale-x10-vm.json` | `85c79ba8eb90f724bee2b720b69784ef69dae66e89399c240a43fa64d1d12c8d` |
+| `nasa-power-only-stage/verify-vm.json` | `9d8b8c26903780c23dd56c0abaa4d6298191fa62` | `docs/evaluation/draft-sqlite-nasa-index/verify-vm.json` | `68361a0e57b7d6d6c4ccccedb87fcc3424857dec840e2a4c151a8b6e9fce83e4` |
+| `replay-mac.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/replay-mac.json` | `d1186b833d1b25cab43cb68bcca265895c64f1520c8888b1b103f7c3655d0608` |
+| `replay-vm-summary-a0658ba.json` | `87c4b284720faea31046534bcab1639f152b8d44` | `docs/evaluation/draft-sqlite-nasa-index/replay-vm-summary.json` | `01a6d4c2376aa0f919545b0df049bac89087a67a9e19eae30a9f25221bc0b088` |
+| `replay-vm.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/replay-vm.json` | `3d1c6006be93d20dbfcaf40213055395594b8b0f8bc6f1efbdeb4aec2468c612` |
+| `rerun-91c4931/bench-pub.log` | checksum only | | `ba35ee1b89341be43e18ebdb1fea5e403949b97e39f66576c4f0ca3094f5b7d3` |
+| `rerun-91c4931/bench-x10.log` | checksum only | | `263a1667076a11e005f4cac447c85145ef8bbda3fe286111db90d245a4eff1ef` |
+| `rerun-91c4931/benchmark-vm-x10.json` | checksum only | | `7af2a70ad93bbcff730f0d8c9121db230e59e7a9850e0bb63dc234108d5e7240` |
+| `rerun-91c4931/benchmark-vm.json` | checksum only | | `5ee04adebbe0c272ec2379e79adba426081fea6fb6c047ca893cbfdc029a116f` |
+| `rerun-91c4931/scale-x10-vm.json` | checksum only | | `13a56cd43b04543084379b24366c7384bc0a2d477667b82120acbcd2fc63a678` |
+| `rerun-b2e4d6d/replay-vm-b2e4d6d.json` | checksum only | | `87e11f88fb3e6efc751328d67686a5e64a852506bdb886d553907cced3f526f1` |
+| `run-vm-6bdbba4.txt` | `d136df45980ece9b915a0b0e18e72479ecfb1e14` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-6bdbba4.txt` | `571497c08a4a4a3d1bf3fe385989cce55e3c65963828737501200560d92e8a84` |
+| `run-vm-87c4b28.txt` | `bf665ce2e4c891937587e52110e7dff6f59591ec` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-87c4b28.txt` | `5656c88a264e0fcdc0ba96e3ea01d78be4dbc1b8fd34c47e3ccbc4a59f559304` |
+| `run-vm-8f74fdd.txt` | `96a6b1fd709f183b6a964f1200ad291e58f2ac8a` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-8f74fdd.txt` | `4a7cedd740d9dbe647c66bfe40f9c88f96aeea3dd36696cb24ba4ee02aa06fcd` |
+| `run-vm-a0658ba.txt` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-a0658ba.txt` | `133ddf2e57a16e84d4567d6b42e1cec282ba43f7c0c624316f8eb3eaf43a2ab6` |
+| `run-vm-b6f7ff6.txt` | `2709edd59999d9cb3f86fcabba03a47b0d284987` | `docs/evaluation/draft-sqlite-nasa-index/run-vm-b6f7ff6.txt` | `4e8da6b55a2aec45f6ddaad0db22045abcc9ca786c40c6bf46a4f37a910813e4` |
+| `superseded-b6f7ff6-benchmarks/SHA256SUMS` | checksum only | | `eaafb3f46c634a7cdbb79faebca71ef302c2ed5cf10d7e70f6b4af1baf63f611` |
+| `superseded-b6f7ff6-benchmarks/benchmark-vm-summary.json` | `87c4b284720faea31046534bcab1639f152b8d44` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm-summary.json` | `9ce0e6fc15d286c8fd6a285f508f7e15ebf673e514b984bde909eb710ffeb5e6` |
+| `superseded-b6f7ff6-benchmarks/benchmark-vm-x10-summary.json` | `87c4b284720faea31046534bcab1639f152b8d44` | `docs/evaluation/draft-sqlite-nasa-index/benchmark-vm-x10-summary.json` | `9bde05f6dfb7cbff0e7f0b66f2d37b5ccac380b8239f718dde51f30a23310e11` |
+| `superseded-b6f7ff6-benchmarks/build-time-vm-x10.txt` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-time-vm-x10.txt` | `ec7013c4cfd2f8c02db3bcd0aeccfe3bfcbc42ab03c3d86cda97c151ac4b4d9b` |
+| `superseded-b6f7ff6-benchmarks/build-time-vm.txt` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-time-vm.txt` | `ed366e875dbb1990e16d6990367817726bd70e1883a9773c21875b510ef494d6` |
+| `superseded-b6f7ff6-benchmarks/manifest-vm-x10.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-vm-x10.json` | `0940b8af500de3a85524fd7c16a33002f1852ee6d8f9bc440d46e5b5d4c751ac` |
+| `superseded-b6f7ff6-benchmarks/manifest-vm.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/build-vm.json` | `6b3992f42d79d1dc37994c702cb032365becc7f93f7342a835efc75a76539dea` |
+| `superseded-b6f7ff6-benchmarks/verify-vm-x10.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/verify-vm-x10.json` | `c3bdab3aed29a582131260a90ef81d60ce2bf1c15db22ce8c77d991ac63bc1cd` |
+| `superseded-b6f7ff6-benchmarks/verify-vm.json` | `57e3b9952e95bdacc3c915b6b278f99b2eadcf7b` | `docs/evaluation/draft-sqlite-nasa-index/verify-vm.json` | `4f34242f532ac7438a8bc72a715e83ec67bd2288fdcc9cc12d26f2e8d01cef1d` |

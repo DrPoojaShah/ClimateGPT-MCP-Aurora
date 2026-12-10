@@ -189,3 +189,11 @@ run is not an independent signoff. PR43 must remain open until that reproduction
 review of any discrepancy, and fresh CI on the final reviewed head are complete.
 
 Local final checks:175unit tests passed (PyArrow enabled), pinned Black and critical Flake8 passed. Hosted CI must be checked on the published head.
+
+## Redaction (10 December 2026)
+
+For the final submission the source-archive `path` in the run record was changed from an absolute path on the producing machine to the repository path `data/raw/gsa/…zip`. `final-validation-2026-09-30.json` keeps the hash the file had when it was validated (`run_record_sha256`). The values the evidence reports are unchanged. SHA-256 before and after:
+
+| File | Before | After |
+|---|---|---|
+| `delivery-2026-09-30/gsa_pvout_records.run.json` | `b8c5f2454a2e8aa09c31e76bb6fc6c37538b6d9c5955fce3039385da6b42bf86` | `056cdb897b1cc356f859eced1e9cba9f18f4d70083220f45d2b41e6e80af9c44` |

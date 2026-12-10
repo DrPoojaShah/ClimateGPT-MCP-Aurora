@@ -2,7 +2,7 @@
 
 Task [01A-100](https://daencapstone.myjetbrains.com/youtrack/issue/01A-100). Owner: Bhuvan Sri Sai Damarla. Version 1.0, 01 October 2026. Reviewer: ______ (independent review required by the last exit criterion).
 
-Everything in this document was produced by `notebooks/01A_100_nasa_power_eda.ipynb` in one run (analysis only, no token needed; `notebooks/01A_100_publish.ipynb` executes it inside a clone and commits the results); the tables it cites are in `tables/`, the figures in `figures/`, the retrieved samples in `samples/` and every API call in `request_log.csv`. Re-running the notebook reproduces all of it.
+Everything in this document was produced by `notebooks/01A_100_nasa_power_eda.ipynb` in one run (analysis only, no token needed); the tables it cites are in `tables/`, the figures in `figures/`, the retrieved samples in `samples/` and every API call in `request_log.csv`. Re-running the notebook reproduces all of it.
 
 ## 1. Sources and purpose
 
@@ -220,5 +220,5 @@ Classification: comparable - GHI/ALLSKY_SFC_SW_DWN, DNI/ALLSKY_SFC_SW_DNI, DIF/A
 | Comparable / complementary / not comparable | Section 12 |
 | Use cases | Section 13 |
 | Final candidates with justification | Section 14 |
-| Code, tables, figures, findings in the repository | this folder, `notebooks/01A_100_nasa_power_eda.ipynb` (analysis) and `notebooks/01A_100_publish.ipynb` (commit and push) |
+| Code, tables, figures, findings in the repository | this folder, `notebooks/01A_100_nasa_power_eda.ipynb` |
 | Independent review | reviewer named at the top after the review; review comment on the pull request |

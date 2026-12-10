@@ -9,7 +9,7 @@
   "os": "Darwin",
   "release": "24.6.0",
   "machine": "arm64",
-  "node": "Johns-MacBook-Pro.local",
+  "node": "team-mac",
   "python": "3.11.15",
   "cpus": 14,
   "load_average_at_start": [

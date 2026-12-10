@@ -1,17 +1,17 @@
 # 01A-217: Limiting tool-call rounds per question, and repeated tool calls
 
-Card: [01A-217](https://daencapstone.myjetbrains.com/youtrack/issue/01A-217). Status: **preparation for Campaign 2**. Every new limit is opt-in. With no limit options the runner behaves exactly as it did at the Campaign 1 freeze.
+Card: [01A-217](https://daencapstone.myjetbrains.com/youtrack/issue/01A-217). Status: **preparation for Campaign 2** (complete; the turn limit below was not used in the end, see the first bullet). Every new limit is opt-in. With no limit options the runner behaves exactly as it did at the Campaign 1 freeze.
 
 ## Agreed turn limit (3 November 2026 partner meeting)
 
 The partner agreed at the 3 November 2026 partner meeting to "fail after about five turns, as a limit on conversation length", which means **5 user turns**.
 
-- **Campaign 2 applies it.** `scripts/evaluation/run_campaign_2.sh` passes `--max-user-turns 5` in both modes (`CAMPAIGN2_LIMIT_ARGS`). It keeps the existing cap of 4 model requests per user turn (`MAX_ROUNDS`) and passes no cap on model requests per case, because a cap of 5 would stop B253 and B256, which both pass.
+- **Planned for Campaign 2, not applied.** `scripts/evaluation/run_campaign_2.sh` passes `--max-user-turns 5` in both modes (`CAMPAIGN2_LIMIT_ARGS`). That script was superseded: Campaign 2 ran on 14 November 2026 in MCP mode only, with no turn limit, using `scripts/evaluation/run_prompt_schema_followup.sh` (01A-174; its evidence records no `max_user_turns`). The plan kept the existing cap of 4 model requests per user turn (`MAX_ROUNDS`) and passed no cap on model requests per case, because a cap of 5 would stop B253 and B256, which both pass.
 - The script refuses to run until the 01A-224 re-freeze fills in the frozen commit and the batch plan (`FROZEN_COMMIT`, `MAX_REQUESTS`, `ONLY`).
 - The runner default stays off, so Campaign 1 is unchanged, with all limits off.
 - **Still a proposal, not agreed:** leave `--max-tool-calls-per-response` off and report calls per response as a tool-design signal (see section 3). The token target is tracked separately and is not covered here.
 
-> **Pre-Campaign-1 data.** Campaign 1 has not run yet. The analysis below uses evidence already on `main`: the 01A-223 before-sample (102 questions, both modes), the 01A-169 multi-turn dry run, the 01A-153 and 01A-211 pilots, the 01A-180 robustness run and the 01A-204 pending-14 runs. The same analysis will be rerun on the Campaign 1 step files once they exist and added here as a separate section.
+> **Pre-Campaign-1 data (written before Campaign 1 ran).** The analysis below uses evidence already on `main`: the 01A-223 before-sample (102 questions, both modes), the 01A-169 multi-turn dry run, the 01A-153 and 01A-211 pilots, the 01A-180 robustness run and the 01A-204 pending-14 runs. The rerun on the Campaign 1 step files is in the next section.
 
 ## Campaign 1 step-file analysis
 
@@ -110,8 +110,8 @@ When a limit is reached:
 
 ## 6. Open items
 
-- [x] Definition agreed with the partner: 5 user turns (3 November 2026 partner meeting). Applied in `scripts/evaluation/run_campaign_2.sh`, keeping the cap of 4 model requests per user turn.
-- [ ] Tool-calls-per-response limit decided. Proposed: off, reported as a metric only. Pending.
-- [ ] Frozen commit and batch plan filled into `run_campaign_2.sh` at the 01A-224 re-freeze.
+- [x] Definition agreed with the partner: 5 user turns (3 November 2026 partner meeting). Written into `scripts/evaluation/run_campaign_2.sh`, keeping the cap of 4 model requests per user turn; that script was superseded and Campaign 2 ran without a turn limit (see the top of this page).
+- [ ] Tool-calls-per-response limit decided. Proposed: off, reported as a metric only. Not decided before the project ended; Campaign 2 ran with it off.
+- Superseded: frozen commit and batch plan for `run_campaign_2.sh`. Campaign 2 used `scripts/evaluation/run_prompt_schema_followup.sh` instead.
 - [x] Rerun section 2 on the Campaign 1 step files: [`campaign1-step-analysis.md`](campaign1-step-analysis.md) (input files from PR #105, now on main).
-- [ ] Partner to confirm cancellation behaviour before any change to the timeout and retry policy.
+- [ ] Partner to confirm cancellation behaviour before any change to the timeout and retry policy. Not confirmed before the project ended; the policy was not changed.

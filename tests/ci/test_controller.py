@@ -1,6 +1,6 @@
 """Regression checks run outside PR jobs: python -m unittest discover -s tests/ci.
 
-Set CI_TEST_IMAGE to an immutable image ID for PC container integration checks.
+Set CI_TEST_IMAGE to an immutable image ID for the CI container integration checks.
 No test posts GitHub statuses or uses a real credential.
 """
 
@@ -145,6 +145,15 @@ class ControllerTests(unittest.TestCase):
                     t.extractfile("requirements.txt").read(), b"pytest==9.0.2\n"
                 )
 
+    def test_expected_login_is_required_and_must_match(self):
+        with self.assertRaisesRegex(SystemExit, "CI_EXPECTED_LOGIN is required"):
+            ci.require_expected_login("team-ci", None)
+        with self.assertRaisesRegex(SystemExit, "CI_EXPECTED_LOGIN is required"):
+            ci.require_expected_login("team-ci", "  ")
+        with self.assertRaisesRegex(SystemExit, "configured CI account"):
+            ci.require_expected_login("someone-else", "team-ci")
+        self.assertIsNone(ci.require_expected_login("team-ci", " team-ci\n"))
+
     def test_subprocess_does_not_inherit_token(self):
         with patch.dict(os.environ, {"GITHUB_TOKEN": "fixture-secret"}):
             code, out = ci.command(
@@ -197,7 +206,9 @@ class ControllerTests(unittest.TestCase):
             self.assertFalse((work / "state.json").exists())
 
 
-@unittest.skipUnless(os.environ.get("CI_TEST_IMAGE"), "PC image required")
+@unittest.skipUnless(
+    os.environ.get("CI_TEST_IMAGE"), "CI container image required (set CI_TEST_IMAGE)"
+)
 class ContainerTests(unittest.TestCase):
     def test_archive_traversal_is_a_setup_error(self):
         archive = self.fixture("def test_fixture():\n    assert True\n")

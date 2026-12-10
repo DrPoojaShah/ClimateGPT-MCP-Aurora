@@ -70,4 +70,4 @@ We would value about 30 minutes of your time, in writing or in a short call, on 
 
 Your comments will be recorded with your name and date in the team's evaluation record, used to revise the categories and the question bank, and cited in our Sprint 3 report. Any limitation you raise that we cannot resolve will be documented as an open scientific limitation rather than hidden. If you prefer not to be named, we will record the feedback as anonymous faculty input.
 
-Contact: Bhuvan Sri Sai Damarla, bdamarla@gmu.edu. Thank you for your time.
+Contact: Bhuvan Sri Sai Damarla, Team Aurora (GMU DAEN 690). Thank you for your time. (The sheet sent to the experts gave his GMU email address; it is omitted from this repository copy.)

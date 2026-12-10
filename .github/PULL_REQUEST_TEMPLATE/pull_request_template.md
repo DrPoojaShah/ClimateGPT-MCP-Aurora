@@ -9,7 +9,7 @@
 
 
 **How was it tested?**
-<!-- Commands run: flake8 src tests / black --check src tests / pytest tests/unit, plus anything manual -->
+<!-- Commands run: bash scripts/check.sh (flake8 fatal errors, black, unit tests), plus anything manual -->
 
 
 **What should the reviewer look at closely?**
@@ -17,6 +17,6 @@
 
 ---
 - [ ] Branch is named `<YouTrack-ID>-<short-description>` and commits start with the YouTrack ID
-- [ ] Local checks pass (`flake8 src tests`, `black --check src tests`, `pytest tests/unit`)
+- [ ] Local checks pass (`bash scripts/check.sh`: the same flake8, black and unit-test checks as the VM CI runner)
 - [ ] No raw data, keys, or generated files are committed
 - [ ] Docs affected by this change are updated in this PR

@@ -213,6 +213,11 @@ def test_regenerate_agreed_outputs(tmp_path, monkeypatch, pvout_dataset):
     assert run["source_sha256_verified"] == pipeline.GSA_SOURCE_SHA256
     assert run["pipeline_script_sha256"]
     assert run["inputs"]["source_archive"]["sha256"] == pipeline.GSA_SOURCE_SHA256
+    # Provenance never records an absolute (home) path.
+    assert run["inputs"]["source_archive"]["path"] == "source.zip"
+    assert (
+        pipeline._recorded_path(pipeline.GSA_RAW_DIR / "a.zip") == "data/raw/gsa/a.zip"
+    )
     assert run["inputs"]["source_manifest"]["sha256"]
     assert run["inputs"]["pilot_places"]["sha256"]
     assert set(run["artifacts"]) == {

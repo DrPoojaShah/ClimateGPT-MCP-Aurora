@@ -133,6 +133,7 @@ external, untested consumer. Testing is not a production request intermediary.
 These are evidence-preserving fallbacks, not substitutes for the missing exit
 criteria. Record the implemented component, limitation, owner and next check;
 keep 94 In Progress until the real implementation and independent review exist.
+(Historical note: both later existed; 01A-94 was completed and the delivered server is described in [README.md](README.md).)
 
 ## Reassessment after the 01A-77 merge (2026-09-30)
 

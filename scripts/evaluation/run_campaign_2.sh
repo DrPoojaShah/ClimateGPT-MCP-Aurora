@@ -1,4 +1,10 @@
 #!/bin/bash
+# SUPERSEDED, NOT USED. This was the 01A-217 plan for Campaign 2 (baseline and
+# MCP, five-turn limit). Campaign 2 was run instead on 14 November 2026 in MCP
+# mode only, without a turn limit, with scripts/evaluation/run_prompt_schema_followup.sh
+# (evidence and settings: docs/evaluation/01A-174/). Kept as the record of the plan;
+# it still refuses to run because FROZEN_COMMIT was never filled in.
+#
 # 01A-174 Campaign 2 run command (prepared in 01A-217). Full bank, baseline then
 # MCP, three repeats, --steps-out in both modes, one request at a time.
 #

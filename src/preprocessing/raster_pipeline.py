@@ -328,6 +328,18 @@ def _geometry(record):
     }
 
 
+def _recorded_path(path):
+    """Path as written to provenance: relative to the repository, never a home path.
+
+    A file outside the checkout is recorded by its file name only.
+    """
+    path = Path(path)
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return path.name
+
+
 def _sha256(path):
     """Return the SHA-256 checksum of a file."""
     digest = hashlib.sha256()
@@ -425,7 +437,7 @@ def regenerate_outputs():
         "source_sha256_verified": actual_source_sha256,
         "inputs": {
             "source_archive": {
-                "path": str(GSA_YEARLY_ZIP),
+                "path": _recorded_path(GSA_YEARLY_ZIP),
                 "sha256": actual_source_sha256,
             },
             "source_manifest": {

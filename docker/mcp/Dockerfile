@@ -72,7 +72,12 @@ USER root
 COPY scripts ./scripts
 COPY tests ./tests
 COPY docs/testing ./docs/testing
-RUN mkdir -p /app/out && chown -R mcp:mcp /app
+# The runner keeps its one-run-at-a-time lock in $HOME/.cache/team-aurora. The
+# mcp user has no home directory, so HOME is /app; docker-compose.mcp.yml mounts
+# a named volume on the lock folder so that separate `compose run` containers
+# share one lock.
+ENV HOME=/app
+RUN mkdir -p /app/out /app/.cache/team-aurora && chown -R mcp:mcp /app
 USER mcp
 
 # The runner starts the server itself over stdio inside this container.

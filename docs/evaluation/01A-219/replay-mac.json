@@ -7,7 +7,7 @@
   "host": {
     "os": "Darwin",
     "machine": "arm64",
-    "node": "Johns-MacBook-Pro.local",
+    "node": "team-mac",
     "python": "3.14.8"
   },
   "store": {

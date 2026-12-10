@@ -10,8 +10,9 @@
 # #139 place codes stay OFF: the script refuses to start if
 # TEAM_AURORA_PLACE_CODES is set at all.
 #
-# NOT RUN YET. It sends ClimateGPT requests, so it refuses to start unless Matt
-# has approved the run. The switch applies to this command only: nothing has to
+# RUN on 14 November 2026 as Campaign 2 (SIZE=full, 831 MCP runs; evidence in
+# docs/evaluation/01A-174/). It sends ClimateGPT requests, so it refuses to start
+# unless Matt has approved the run. The switch applies to this command only: nothing has to
 # be turned off again afterwards.
 #
 #   LIVE_COMPARISON_APPROVED_BY_MATT=yes \

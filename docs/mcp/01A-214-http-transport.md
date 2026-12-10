@@ -93,8 +93,9 @@ callers and decides who may reach it. Consequences:
   laptop or the VM is not reachable from other machines. On loopback the MCP
   SDK also rejects requests whose `Host` or `Origin` is not local.
 - With `MCP_HTTP_HOST=0.0.0.0` anyone who can reach the port can call the tools.
-  Expose it only behind the partner's gateway, or set `MCP_HTTP_ALLOWED_HOSTS`
-  to the gateway's host name.
+  Expose it only behind the partner's authenticated gateway. Compose publishes
+  the container port on `127.0.0.1` by default (`MCP_PUBLISH_ADDR`).
+  `MCP_HTTP_ALLOWED_HOSTS` is an extra `Host`-header check, not authentication.
 - The tools are read-only: they return stored records and change nothing.
 
 ## 5. Check it with the MCP Inspector

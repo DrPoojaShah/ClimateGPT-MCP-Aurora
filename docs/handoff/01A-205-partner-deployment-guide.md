@@ -72,11 +72,16 @@ All commands below run from the repository root.
 
 ## 3. Build the images
 
+Compose needs the store folder set before any command, including `build`
+(section 5.2 explains where the store comes from):
+
 ```bash
-docker compose -f docker-compose.mcp.yml build
+export NASA_POWER_STORE_DIR=/path/to/nasa_power_sprint3
+export MCP_DATA_GID=$(stat -c %g "$NASA_POWER_STORE_DIR")
+docker compose -f docker-compose.mcp.yml --profile harness build
 ```
 
-This builds both images from `docker/mcp/Dockerfile` (about 50 seconds for
+With `--profile harness` this builds both images from `docker/mcp/Dockerfile`; without it, only the server image (about 50 seconds for
 the server image on the Aurora VM). The warning "Docker Compose is configured
 to build using Bake, but buildx isn't installed" is harmless and can be
 ignored: the build still completes. To build only the server
@@ -127,6 +132,7 @@ message that names the variable, for example
 | `NASA_POWER_STORE_DIR` | required | Folder of the NASA POWER store on the host |
 | `MCP_DATA_GID` | `10001` | Group id that may read that folder (`stat -c %g <folder>`) |
 | `MCP_PUBLISH_PORT` | `8000` | Host port the server is published on |
+| `MCP_PUBLISH_ADDR` | `127.0.0.1` | Host interface the port is published on. Change it (for example to `0.0.0.0` or an internal address) only when the authenticated gateway reaches the server from another host |
 
 ### 4.3 Test harness
 
@@ -201,10 +207,13 @@ It reads no data and calls no tool.
 
 **Authentication.** There is no authentication at the MCP layer (partner
 decision, 3 November 2026). Authentication is handled by a separate layer in
-front of the server. With `MCP_HTTP_HOST=0.0.0.0`, which the image uses, anyone
-who can reach the port can call the tools, so publish the port only behind
-that layer, or set `MCP_HTTP_ALLOWED_HOSTS` to the gateway's host name. The
-tools are read-only: they return stored records and change nothing.
+front of the server. Inside the container the server listens on `0.0.0.0`, and
+anyone who can reach the published port can call the tools. Compose therefore
+publishes the port on `127.0.0.1` only (`MCP_PUBLISH_ADDR`); expose it more
+widely only so that the authenticated gateway can reach it, never directly to
+users. `MCP_HTTP_ALLOWED_HOSTS` is an extra check on the `Host` header, not
+authentication. The tools are read-only: they return stored records and change
+nothing.
 
 Stop the server with `docker compose -f docker-compose.mcp.yml down`. To run a
 second stack on the same machine, give it its own project name and port:
@@ -312,7 +321,8 @@ python scripts/validation/check_nasa_power_store.py \
 ```
 
 Run these from a checkout with the MCP environment
-(`pip install --only-binary=cryptography -r requirements-mcp.in`, Python 3.12).
+(Python 3.12: `python3.12 -m venv .venv-mcp && .venv-mcp/bin/python -m pip install --require-hashes -r requirements-mcp.txt`,
+the same hash-locked versions as the Docker image; run the commands with `.venv-mcp/bin/python`).
 The update prints `run <id>: published` or `run <id>: no_update` and exits 0;
 any other outcome prints the reason and exits 1, so a scheduler's log catches
 it. For a first run into an empty folder add `--initial-start YYYYMMDD`. To
@@ -345,14 +355,23 @@ its own MCP server over stdio inside the container, as in the team's
 evaluation campaigns.
 
 ```bash
-export CLIMATEGPT_TEAM_A_KEY=...    # type it in the shell; never save it in a file
+mkdir -p out && sudo chown 10001 out    # once: the container runs as uid 10001
+docker compose -f docker-compose.mcp.yml --profile harness run --rm --entrypoint sh harness \
+  -c 'touch /app/out/.write-test && rm /app/out/.write-test' && echo "out is writable"
+read -rs CLIMATEGPT_TEAM_A_KEY && export CLIMATEGPT_TEAM_A_KEY   # paste the key; not shown, not in history
 docker compose -f docker-compose.mcp.yml --profile harness run --rm harness \
   --mode mcp --bank docs/testing/01A-151-question-generation/question_bank.csv \
   --only B097 --out /app/out/sample.json --steps-out /app/out/sample-steps.json
 ```
 
-Results are written to `./out` on the host. The runner refuses an output file
-that already exists. To run the tests:
+Results are written to `./out` on the host. Prepare that folder and check it
+("out is writable") before the first run, as above: the runner checks the output file before it calls
+ClimateGPT but writes it only after the answer comes back, so an unwritable
+folder would spend a request and lose its result. The runner refuses an output
+file that already exists. Its one-run-at-a-time lock lives in the named volume
+`harness-lock`, so a second `compose run` of the same Compose project on this
+machine is refused while the first is running. For `--compare` runs, export
+`OPENROUTER_API_KEY` in the shell as well; Compose passes it through. To run the tests:
 
 ```bash
 docker compose -f docker-compose.mcp.yml --profile harness run --rm \
@@ -362,7 +381,8 @@ docker compose -f docker-compose.mcp.yml --profile harness run --rm \
 **Rules for the ClimateGPT endpoint.**
 
 - **One request at a time.** The runner waits for each response before it
-  sends the next request, and a lock refuses a second run on the same machine.
+  sends the next request, and a lock refuses a second run on the same machine
+  (in Docker: in the same Compose project, through the `harness-lock` volume).
   The lock does not reach other machines, so agree one person and time window
   per endpoint.
 - **65,536-token context limit.** Input and output together must fit in

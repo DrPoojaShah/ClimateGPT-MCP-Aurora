@@ -353,6 +353,15 @@ class Controller:
             path.unlink()
 
 
+def require_expected_login(actual, expected):
+    """Fail closed unless the token belongs to the configured CI account."""
+    expected = (expected or "").strip()
+    if not expected:
+        raise SystemExit("CI_EXPECTED_LOGIN is required in /etc/team-aurora-ci/env")
+    if actual != expected:
+        raise SystemExit("CI credential does not belong to the configured CI account")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -383,8 +392,10 @@ def main():
         except BlockingIOError:
             return 0
         controller = Controller(workdir, image, token)
-        if controller.api("GET", "/user").get("login") != "Matt2434":
-            raise SystemExit("CI credential must belong to school account Matt2434")
+        require_expected_login(
+            controller.api("GET", "/user").get("login"),
+            os.environ.get("CI_EXPECTED_LOGIN"),
+        )
         if args.recover:
             controller.recover()
         else:

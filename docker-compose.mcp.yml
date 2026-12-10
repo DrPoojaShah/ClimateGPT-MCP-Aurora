@@ -21,7 +21,10 @@ services:
       target: server
     image: team-aurora-mcp-server:latest
     ports:
-      - "${MCP_PUBLISH_PORT:-8000}:8000"
+      # Published on 127.0.0.1 only by default. Remote callers must go through the
+      # authenticated gateway in front of the server; set MCP_PUBLISH_ADDR to the
+      # interface that gateway uses (for example 0.0.0.0) only behind it.
+      - "${MCP_PUBLISH_ADDR:-127.0.0.1}:${MCP_PUBLISH_PORT:-8000}:8000"
     environment:
       # Optional: comma-separated Host headers the endpoint accepts.
       - MCP_HTTP_ALLOWED_HOSTS=${MCP_HTTP_ALLOWED_HOSTS:-}
@@ -54,6 +57,13 @@ services:
       - CLIMATEGPT_TEAM_A_KEY
       - CLIMATEGPT_BASE_URL
       - CLIMATEGPT_MODEL
+      # Only for --compare runs against the comparison models.
+      - OPENROUTER_API_KEY
     volumes:
       - ${NASA_POWER_STORE_DIR:?Set NASA_POWER_STORE_DIR to the NASA POWER store folder}:/app/data/processed/nasa_power_sprint3:ro
       - ./out:/app/out
+      # Shared run lock: a second harness run on this machine is refused.
+      - harness-lock:/app/.cache/team-aurora
+
+volumes:
+  harness-lock:
