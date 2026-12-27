@@ -1,5 +1,7 @@
 # Team Aurora — ClimateGPT MCP Data Integration
 
+> **Personal copy.** This is a copy of the Team Aurora capstone project, kept for the author's records. The original team repository is [GMU-DAEN-Program/202670-001-Team-Aurora](https://github.com/GMU-DAEN-Program/202670-001-Team-Aurora). All work is by the team named under [Contact](#contact) and is shared under the Apache 2.0 licence.
+
 Team Aurora is working with Erasmus.ai on a George Mason University DAEN 690 Capstone project that expands ClimateGPT through Model Context Protocol (MCP) data integrations. ClimateGPT answers solar and weather questions by calling a bounded set of MCP tools that read validated, versioned Global Solar Atlas (GSA) and NASA POWER data. Every tool result carries its source, units, provenance and explicit limits; how often ClimateGPT's answers use them correctly is measured in [Results](#results).
 
 This repository started from the GMU DAEN capstone template. Section [Team Customization](#team-customization) lists where and why it differs from that template.
@@ -429,7 +431,7 @@ The data is not covered by this licence:
 
 ## Contact
 
-- **Project team:** Team Aurora — Pooja Shah, John Matthew Kope, Bhuvan Sri Sai Damarla, Pranavi Potnuru, Santhoshini Batchu, Wafaa Abdelmalak
+- **Project team:** Team Aurora — Pooja Jitendra Shah, John Matthew Kope, Bhuvan Sri Sai Damarla, Pranavi Potnuru, Santhoshini Batchu, Wafaa Abdelmalak
 - **Faculty advisor:** Bernard Schmidt, George Mason University
 - **Capstone partner:** Erasmus.ai
 - **Questions about the code:** open a GitHub issue or contact the team through the course channel
